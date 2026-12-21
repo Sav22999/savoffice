@@ -41,6 +41,31 @@ function library_status(): array
     return ['total' => count($pids), 'published' => $in];
 }
 
+/**
+ * The library in the Catalogue by itself, without a master pressing «Publish them»: when a piece is missing, or
+ * library.json changed since the last time (its hash, kept in a small file of the temporary folder), every piece is
+ * published or updated, in the account of the first master (master_emails) that exists. Cheap otherwise: one COUNT.
+ */
+function library_ensure(): void
+{
+    try {
+        $f = __DIR__ . '/library.json';
+        if (!is_file($f)) return;
+        $hash = sha1_file($f) . ':' . LIBRARY_BY . ':' . LIBRARY_KIND;
+        $mark = rtrim(sys_get_temp_dir(), '/') . '/savscores-library-' . substr(sha1(__DIR__ . t('sc_pubs')), 0, 12);
+        $st = library_status();
+        if ($st['published'] >= $st['total'] && @file_get_contents($mark) === $hash) return;
+        $emails = array_values(array_filter(array_map(fn($e) => mb_strtolower(trim((string)$e)), (array)config_value('master_emails', []))));
+        if (!$emails) return;
+        $admin = q('SELECT * FROM ' . t('users') . ' WHERE LOWER(email) IN (' . implode(',', array_fill(0, count($emails), '?')) . ') AND email_verified_at IS NOT NULL ORDER BY id LIMIT 1', $emails)->fetch();
+        if (!$admin) return;
+        library_publish($admin);
+        @file_put_contents($mark, $hash, LOCK_EX);
+    } catch (Throwable $e) {
+        error_log('SavScores library: ' . $e->getMessage()); // the Catalogue goes on without it
+    }
+}
+
 /** Every piece into the Catalogue: the new ones added (owned by $admin), the others updated. Returns [added, updated]. */
 function library_publish(array $admin): array
 {

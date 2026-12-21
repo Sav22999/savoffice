@@ -55,7 +55,8 @@ pictures, `api/?r=pub.thumb`).
   publishes them from SavOffice Admin › SavScores › Catalogue (`master.library`,
   `lib/library.php`), as «SavScores», of the kind `sys` (users cannot choose it: the Catalogue marks it as coming from
   the system), in the account of that master. Each piece keeps its address, so publishing again updates them (plays,
-  copies and likes stay) and adds the new ones.
+  copies and likes stay) and adds the new ones. Nobody has to: the list of the Catalogue publishes them by itself
+  (`library_ensure`, in the account of the first master) when one is missing or `library.json` changed.
 - **External sources** — the Catalogue also searches the two collections of OpenScore (CC0 MusicXML on GitHub: Lieder
   and String Quartets), in a section of their own marked «External». `tools/openscore.mjs` writes their index
   (`lib/openscore.json`: titles, composers, paths, pinned to a commit; only composers who died more than 70 years ago);

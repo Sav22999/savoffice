@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 
 export const CHANGES = [
+  {
+    v: '1.2.1', date: '2026-12-21', items: [
+      ['The scores of the SavScores library are in the Catalogue from the start, without waiting for an administrator to publish them', 'Gli spartiti della biblioteca di SavScores sono nel Catalogo da subito, senza aspettare che un amministratore li pubblichi'],
+      ['On the first page of the Catalogue all the scores of the external sources can be browsed, the best known first («Show more»)', 'Nella prima pagina del Catalogo si possono sfogliare tutti gli spartiti delle fonti esterne, prima i più noti («Mostra altri»)'],
+    ],
+  },
   {
     v: '1.2.0', date: '2026-12-21', items: [
       ['The Catalogue also searches external sources: the Lieder and string quartets of OpenScore (CC0), more than 1,600 scores, in a section of their own marked «External». They are converted from MusicXML when opened, so a part may differ from the original: their page says so and links to it', 'Il Catalogo cerca anche in fonti esterne: i Lieder e i quartetti d’archi di OpenScore (CC0), più di 1.600 spartiti, in una sezione a parte segnata «Esterno». Si convertono dal MusicXML quando li apri, quindi qualche parte potrebbe essere diversa dall’originale: la loro pagina lo dice e porta all’originale'],

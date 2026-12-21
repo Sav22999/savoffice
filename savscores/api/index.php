@@ -495,6 +495,7 @@ switch ($r) {
     case 'pub.list':
         // anybody: the published scores, with the filters of the Catalogue
         only('GET');
+        library_ensure(); // the library of SavScores, there from the start (lib/library.php)
         $u = visitor();
         [$rows, $more] = pub_search($_GET);
         send_json(['ok' => true, 'scores' => pub_cards($rows, $u), 'more' => $more]);
@@ -529,6 +530,7 @@ switch ($r) {
     case 'pub.composers':
         // anybody: the composers of the Catalogue, with how many scores each
         only('GET');
+        library_ensure();
         send_json(['ok' => true, 'composers' => array_map(fn($x) => ['name' => $x['composer'], 'n' => (int)$x['n']], q('SELECT composer, COUNT(*) n FROM ' . t('sc_pubs') . " WHERE status = 'active' AND composer <> '' GROUP BY composer ORDER BY composer LIMIT 2000")->fetchAll())]);
 
     case 'ext.search':

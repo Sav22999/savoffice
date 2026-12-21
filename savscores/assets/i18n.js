@@ -660,7 +660,7 @@ const T = {
   ext_n1: ["{n} score", "{n} spartito"],
   ext_n: ["{n} scores", "{n} spartiti"],
   ext_note: ["Not in SavScores: they come from OpenScore (CC0) and are converted from MusicXML when you open them, so a part may be missing or differ from the original.", "Non sono in SavScores: vengono da OpenScore (CC0) e sono convertiti dal MusicXML quando li apri, quindi qualche parte potrebbe mancare o essere diversa dall’originale."],
-  ext_featured_t: ["{n} more scores from OpenScore, an external source: search for a title or a composer to find them. They are converted when you open them and may not be perfect.", "Altri {n} spartiti da OpenScore, una fonte esterna: cerca un titolo o un compositore per trovarli. Sono convertiti quando li apri e potrebbero non essere perfetti."],
+  ext_featured_t: ["{n} more scores from OpenScore, an external source: the best known first, or search for a title or a composer. They are converted from MusicXML when you open them, so a part may differ from the original.", "Altri {n} spartiti da OpenScore, una fonte esterna: prima i più noti, oppure cerca un titolo o un compositore. Sono convertiti dal MusicXML quando li apri, quindi qualche parte potrebbe essere diversa dall’originale."],
   ext_none_here: ["Nothing in SavScores for this search; below, what the external sources have.", "Niente in SavScores per questa ricerca; qui sotto, quello che hanno le fonti esterne."],
   ext_from: ["from {x}", "da {x}"],
   ext_composers: ["On OpenScore (external source)", "Su OpenScore (fonte esterna)"],

@@ -159,7 +159,7 @@ async function listView(main, q) {
     return r.scores.length;
   };
   // the external sources (OpenScore), searched at the same time: after the scores of SavScores, in a section of their own
-  const extQ = plain ? { featured: 1 } : { q: f.q, composer: f.composer, ins: f.ins, genre: f.genre, level: f.level || '' };
+  const extQ = plain ? {} : { q: f.q, composer: f.composer, ins: f.ins, genre: f.genre, level: f.level || '' };
   const extP = api('ext.search', undefined, extQ).catch(() => null);
   const first = await load(), ext = await extP;
   // the first page of the Catalogue: some collections and the composers before the latest scores

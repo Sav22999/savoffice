@@ -10,7 +10,7 @@
 
 const EXT_MAX_BYTES = 4000000;   // a .mxl read from a source
 const EXT_PER_PAGE = 24;
-/** The scores shown on the first page of the Catalogue, as a taste of what the sources hold. */
+/** The best known scores of the sources: the first ones when the whole of them is browsed. */
 const EXT_FEATURED = ['L29062370', 'L30321236', 'L5701612', 'L6900961', 'L6885211', 'Q20428156'];
 
 function ext_index(): array
@@ -62,17 +62,26 @@ function ext_card(array $s): array
 /**
  * The scores of the sources for a search of the Catalogue: q (title, collection, composer, author of the words), composer
  * (exact), ins, genre and level as the list of the Catalogue (the sources have neither a level nor a genre but «classical»:
- * with another one, nothing), page; featured: the few of the first page.
+ * with another one, nothing), page; with none of them, the whole of the sources, the best known first.
  */
 function ext_search(array $g): array
 {
     $X = ext_index();
-    if (!empty($g['featured'])) {
-        $out = array_values(array_filter(array_map('ext_find', EXT_FEATURED)));
-        return ['scores' => array_map('ext_card', $out), 'total' => count($X['scores']), 'more' => false];
-    }
     $q = trim(s($g, 'q', 120)); $comp = trim(s($g, 'composer', 120)); $ins = s($g, 'ins', 24); $genre = s($g, 'genre', 24);
-    if ((int)($g['level'] ?? 0) || ($genre !== '' && $genre !== 'classical') || ($q === '' && $comp === '' && $ins === '')) return ['scores' => [], 'total' => 0, 'more' => false];
+    if ((int)($g['level'] ?? 0) || ($genre !== '' && $genre !== 'classical')) return ['scores' => [], 'total' => 0, 'more' => false];
+    $page = max(0, min(500, (int)($g['page'] ?? 0)));
+    if ($q === '' && $comp === '' && $ins === '') {
+        // the whole of the sources, to browse: the best known first, then the composers with the most scores
+        static $all = null;
+        if ($all === null) {
+            $n = [];
+            foreach ($X['scores'] as $s) $n[$s['c']] = ($n[$s['c']] ?? 0) + 1;
+            $first = array_flip(EXT_FEATURED);
+            $all = $X['scores'];
+            usort($all, fn($a, $b) => (($first[$a['id']] ?? 99) <=> ($first[$b['id']] ?? 99)) ?: ($n[$b['c']] <=> $n[$a['c']]) ?: ($a['c'] <=> $b['c']) ?: strcmp($a['s'] ?? '', $b['s'] ?? '') ?: strcmp($a['t'], $b['t']));
+        }
+        return ['scores' => array_map('ext_card', array_slice($all, $page * EXT_PER_PAGE, EXT_PER_PAGE)), 'total' => count($all), 'more' => count($all) > ($page + 1) * EXT_PER_PAGE];
+    }
     $words = array_values(array_filter(preg_split('/\s+/u', ext_fold($q)) ?: [], fn($w) => $w !== ''));
     $hits = [];
     foreach ($X['scores'] as $s) {
@@ -85,7 +94,6 @@ function ext_search(array $g): array
         }
         $hits[] = $s;
     }
-    $page = max(0, min(500, (int)($g['page'] ?? 0)));
     $slice = array_slice($hits, $page * EXT_PER_PAGE, EXT_PER_PAGE);
     return ['scores' => array_map('ext_card', $slice), 'total' => count($hits), 'more' => count($hits) > ($page + 1) * EXT_PER_PAGE];
 }
