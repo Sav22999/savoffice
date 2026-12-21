@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.0';
+export const VERSION = '1.5.1';
 
 export const CHANGES = [
+  {
+    v: '1.5.1', date: '2026-12-21', items: [
+      ['In Manage sharing, the name of a single-use link has its own line, so «For whom (optional)» is read in full', 'In Gestisci la condivisione, il nome di un link usa e getta ha una riga sua, così «Per chi (facoltativo)» si legge per intero'],
+    ],
+  },
   {
     v: '1.5.0', date: '2026-12-21', items: [
       ['The link of a board that anybody with the link may open shows its own picture in chats and on social networks: the title and the picture of the board. A private link keeps the picture of the app, without even the name; the address to copy is now ?…= instead of #/…/ (the old links still work)', 'Il link di una lavagna che chiunque con il link può aprire mostra un’immagine tutta sua nelle chat e sui social: il titolo e l’immagine della lavagna. Un link privato tiene l’immagine dell’app, senza nemmeno il nome; l’indirizzo da copiare ora è ?…= invece di #/…/ (i vecchi link funzionano ancora)'],
