@@ -7,6 +7,8 @@
  *            auth.reset, auth.profile, auth.export, auth.delete
  * Contacts:  con.init, con.prefs, con.contact, con.contact.save, con.contact.star, con.contact.delete, con.contact.restore,
  *            con.contact.purge, con.trash.empty, con.bulk, con.photo, con.duplicates, con.merge
+ *            A contact carries its version (rev); con.contact.save sends the one the change was made on and is refused
+ *            with 409 «changed» (and the contact as it is now) when it changed meanwhile, elsewhere
  * Groups:    con.group.save, con.group.delete, con.group.order
  * Files:     con.import (vCard 2.1/3.0/4.0, CSV of Google or Outlook, .savcon), con.export (vcf3, vcf4, csv, outlook, savcon)
  * Devices:   con.dav, con.dav.password, con.dav.revoke (the passwords of the devices that sync through dav/, CardDAV)
@@ -98,6 +100,27 @@ function photo_in($v)
 function send_contact(array $u, string $cid): void
 {
     send_json(['ok' => true, 'contact' => contact_api(contact_row((int)$u['id'], $cid))]);
+}
+
+/** The version a change was made on (the rev of the contact the app shows), or null when none was sent. */
+function rev_in(array $b): ?int
+{
+    return isset($b['rev']) && is_numeric($b['rev']) ? (int)$b['rev'] : null;
+}
+
+/**
+ * Runs a change of a contact; when the contact changed meanwhile (a ConflictError of store_contact) answers 409
+ * «changed» with the contact as it is now, so the app can show it and let the person choose.
+ */
+function unless_changed(callable $save, int $uid, string $cid): string
+{
+    try {
+        return $save();
+    } catch (ConflictError $e) {
+        if (db_in_transaction()) db()->rollBack();
+        $r = contact_row($uid, $cid);
+        send_json(['ok' => false, 'error' => 'changed', 'contact' => $r && !$r['deleted_at'] ? contact_api($r) : null], 409);
+    }
 }
 
 function validate_password(string $pw): void
@@ -382,7 +405,8 @@ switch ($r) {
         send_json(['ok' => true, 'contact' => contact_api($r), 'other' => jdec($r['other'])]);
 
     case 'con.contact.save':
-        // A new contact, or one changed (with id). photo: a data: URL, '' to take it away, absent to leave it as it is
+        // A new contact, or one changed (with id). photo: a data: URL, '' to take it away, absent to leave it as it is;
+        // rev: the version it was changed from (refused with 409 «changed» when it is no longer the current one)
         $u = writer();
         $b = body();
         $c = clean_contact($b, group_ids((int)$u['id']));
@@ -391,7 +415,7 @@ switch ($r) {
         $old = !empty($b['id']) ? own($u, $b['id']) : null;
         if ($old && $old['deleted_at']) fail('not_found', 404);
         if (!$old && count_contacts((int)$u['id']) >= MAX_CONTACTS) fail('too_many_contacts', 409);
-        $cid = store_contact((int)$u['id'], $c, $old, $photo);
+        $cid = unless_changed(fn() => store_contact((int)$u['id'], $c, $old, $photo, null, $old ? rev_in($b) : null), (int)$u['id'], $old['cid'] ?? '');
         // "this is me": the owner of the account (one contact at most; it has no relationship with itself)
         if (array_key_exists('me', $b)) set_me((int)$u['id'], $cid, !empty($b['me']));
         send_contact($u, $cid);

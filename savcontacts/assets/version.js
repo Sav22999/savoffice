@@ -1,7 +1,13 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.22';
+export const VERSION = '1.3.23';
 
 export const CHANGES = [
+  {
+    v: '1.3.23', date: '2026-12-21', items: [
+      ['A contact changed in two places at once is never overwritten without a word: if it was changed elsewhere (another tab, another device, a phone that syncs) while you were writing, the contact window says so and lets you see the new version or keep your changes; phones and Thunderbird that sync through CardDAV get the same check', 'Un contatto modificato in due posti insieme non viene mai sovrascritto in silenzio: se mentre scrivevi è stato modificato altrove (un’altra scheda, un altro dispositivo, un telefono sincronizzato), la finestra del contatto lo dice e ti fa vedere la nuova versione o tenere le tue modifiche; i telefoni e Thunderbird sincronizzati con CardDAV hanno lo stesso controllo'],
+      ['Terms and privacy: the account is the SavOffice account, the same in every app, and the common Terms of use and Privacy notice of SavOffice always apply together with the ones of SavContacts', 'Termini e privacy: l’account è quello di SavOffice, lo stesso in tutte le app, e i Termini d’uso e l’Informativa privacy comuni di SavOffice valgono sempre insieme a quelli di SavContacts'],
+    ],
+  },
   {
     v: '1.3.22', date: '2026-12-19', items: [
       ['Footer above the phone bar; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Piè di pagina sopra la barra del telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

@@ -15,7 +15,9 @@
  * No session cookie, no CSRF: nothing here is reachable without those credentials.
  *
  * A card's name is its UID + ".vcf", or the name a client gave it when it made it (dav_name). Its ETag is the rev of the
- * contact (it grows at every change). A contact deleted from a device goes to the trash (30 days), as from the app; a
+ * contact (it grows at every change, here and in the app). A PUT or DELETE with If-Match is checked and written in one
+ * statement (store_contact with the rev): when the card changed meanwhile (in the app, on another device) the answer is
+ * 412 and nothing is written, so the client fetches the card again instead of writing over the other change. A contact deleted from a device goes to the trash (30 days), as from the app; a
  * contact in the trash is gone for the devices. sync-token: the moment of the last sync (seconds), what changed since
  * then is sent again (the trash and the tombstones of con_tombstones say what went away).
  */
@@ -140,6 +142,11 @@ function card_href(array $r): string
 function etag(array $r): string
 {
     return '"' . $r['cid'] . '-' . (int)$r['rev'] . '"';
+}
+/** Does an If-Match header (one ETag or a list) name the current ETag of the card? */
+function etag_matches(array $r, string $header): bool
+{
+    return in_array(etag($r), array_map('trim', explode(',', $header)), true);
 }
 /** The contact of a card name, the ones in the trash too (null when there is none). */
 function card_row(int $uid, string $name, bool $full = false): ?array
@@ -411,7 +418,7 @@ switch ($method) {
         $ifMatch = trim((string)($_SERVER['HTTP_IF_MATCH'] ?? ''));
         $ifNone = trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
         if ($ifNone === '*' && $live) plain(412, 'It exists already');
-        if ($ifMatch !== '' && ($ifMatch === '*' ? !$live : (!$live || !in_array(etag($old), array_map('trim', explode(',', $ifMatch)), true)))) plain(412, 'It changed meanwhile');
+        if ($ifMatch !== '' && ($ifMatch === '*' ? !$live : (!$live || !etag_matches($old, $ifMatch)))) plain(412, 'It changed meanwhile');
         if (!$live && count_contacts($uid) >= MAX_CONTACTS) plain(507, 'The address book is full');
         if (!savspace_allows((string)$u['email'], 'savcontacts', strlen($text), con_bytes($uid))) plain(507, 'The space of SavOffice is full');
         // the groups of its categories (made when missing); a card without categories keeps the groups it had (some
@@ -427,7 +434,13 @@ switch ($method) {
         $photo = !empty($card['photo']) ? photo_clean($card['photo']) : null;
         $other = array_values(array_filter(array_map(fn($o) => is_string($o) ? mb_substr($o, 0, 4000) : null, $card['other']), 'is_string'));
         db()->beginTransaction();
-        $cid = store_contact($uid, $c, $old, $photo, $other);
+        try {
+            // with If-Match the version it names must still be the current one when the card is written
+            $cid = store_contact($uid, $c, $old, $photo, $other, $live && $ifMatch !== '' && $ifMatch !== '*' ? (int)$old['rev'] : null);
+        } catch (ConflictError $e) {
+            db()->rollBack();
+            plain(412, 'It changed meanwhile');
+        }
         $davName = $name === $c['uid'] . '.vcf' ? null : $name;
         q('UPDATE ' . t('con_contacts') . ' SET dav_name = ?, uid = ?, deleted_at = NULL WHERE cid = ?', [$davName, $c['uid'], $cid]);
         db()->commit();
@@ -439,9 +452,11 @@ switch ($method) {
         $r = card_row($uid, (string)$cardName);
         if (!$r || $r['deleted_at']) plain(404, 'Not found');
         $ifMatch = trim((string)($_SERVER['HTTP_IF_MATCH'] ?? ''));
-        if ($ifMatch !== '' && $ifMatch !== '*' && !in_array(etag($r), array_map('trim', explode(',', $ifMatch)), true)) plain(412, 'It changed meanwhile');
-        // to the trash, as from the app: it can come back for 30 days
-        q('UPDATE ' . t('con_contacts') . ' SET deleted_at = ?, rev = rev + 1, updated_at = ? WHERE id = ?', [now_utc(), now_utc(), $r['id']]);
+        $check = $ifMatch !== '' && $ifMatch !== '*';
+        if ($check && !etag_matches($r, $ifMatch)) plain(412, 'It changed meanwhile');
+        // to the trash, as from the app: it can come back for 30 days (with If-Match, only if it is still that version)
+        $st = q('UPDATE ' . t('con_contacts') . ' SET deleted_at = ?, rev = rev + 1, updated_at = ? WHERE id = ? AND deleted_at IS NULL' . ($check ? ' AND rev = ?' : ''), [now_utc(), now_utc(), $r['id'], ...($check ? [(int)$r['rev']] : [])]);
+        if ($check && $st->rowCount() === 0) plain(412, 'It changed meanwhile');
         plain(204);
 
     case 'MKCOL':

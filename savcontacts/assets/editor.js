@@ -70,6 +70,9 @@ export function openEditor(c0, o = {}) {
     c.urls = c.urls.filter((x) => !CHATS_RE.test(x.value || ''));
     let photo; // undefined: as it is · '': taken away · data: URL: the new one
     let saved = null;
+    // the version this change is made on: the server refuses it when the contact changed meanwhile elsewhere («changed»),
+    // and the person chooses: the new version, or theirs over it (then made on the new version)
+    let rev = c0?.rev ?? null, theirs = null;
     const inp = (k, label, o2 = {}) => { const i = h('sav-input', { label, value: c[k] || '', size: 'sm', maxlength: o2.max || 100, autocomplete: 'off', ...o2.attrs }); i.addEventListener('input', () => { c[k] = i.value; if (/first|last|company/.test(k)) paintPic(); }); return i; };
 
     // ---- photo and name
@@ -191,9 +194,26 @@ export function openEditor(c0, o = {}) {
         emails: c.emails.filter((x) => x.value.trim()), phones: c.phones.filter((x) => x.value.trim()), urls: [...c.urls.filter((x) => x.value.trim()), ...(chatsId ? [{ label: 'SavChats', value: chatsLink(chatsId) }] : [])],
         addresses: c.addresses.filter((a) => [a.street, a.city, a.region, a.code, a.country].some((v) => (v || '').trim())) };
       if (photo !== undefined) payload.photo = photo;
-      const r = await api('con.contact.save', payload);
-      saved = r.contact;
+      if (rev !== null) payload.rev = rev;
+      try {
+        const r = await api('con.contact.save', payload);
+        saved = r.contact;
+      } catch (e) {
+        if (e.code !== 'changed') throw e;
+        conflict(e.data?.contact || null);
+        return false; // the window stays open, with the choice
+      }
     } }] });
+    /** Changed elsewhere while this window was open: say so above the buttons, with the two ways out. */
+    function conflict(now) {
+      theirs = now;
+      dlg.querySelector('.edconflict')?.remove();
+      const see = btn(t('changed_theirs'), { size: 'sm', icon: 'refresh-cw', appearance: 'outline', onclick: () => { saved = theirs; dlg.hide(); } });
+      const mine = now ? btn(t('changed_mine'), { size: 'sm', icon: 'check', variant: 'primary', appearance: 'soft', onclick: () => { rev = theirs.rev; al.remove(); dlg.primary?.click(); } }) : null;
+      const al = h('sav-alert.edconflict', { variant: 'warning', heading: t('changed_h'), open: true }, h('sav-icon', { name: 'circle-alert', slot: 'icon' }), h('p', t(now ? 'changed_t' : 'changed_gone')), h('div.prow', now ? see : null, mine));
+      body.prepend(al);
+      al.scrollIntoView?.({ block: 'nearest' });
+    }
     // Enter in a one-line field saves (the dialog of ui.js does it for sav-input)
     dlg.setAttribute('aria-label', c0 ? fullName(c0) : t('new_contact'));
   });

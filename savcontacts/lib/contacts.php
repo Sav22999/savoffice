@@ -230,6 +230,9 @@ function contact_api(array $r): array
     return $out + [
         'birthday' => $c['birthday'], 'notes' => $c['notes'], 'emails' => $c['emails'], 'phones' => $c['phones'], 'addresses' => $c['addresses'], 'urls' => $c['urls'],
         'groups' => $c['groups'], 'favorite' => $c['favorite'], 'me' => !empty($r['me']), 'photo' => (int)$r['photo_rev'] ?: null, 'extra' => !empty($r['has_other']),
+        // the version of the contact (it grows at every change, here and from the devices that sync): a change is sent
+        // with the version it was made on, and refused when the contact changed meanwhile (con.contact.save, dav/)
+        'rev' => (int)$r['rev'],
         'created' => iso($r['created_at']), 'updated' => iso($r['updated_at']), 'deleted' => iso($r['deleted_at']),
     ];
 }
@@ -245,8 +248,18 @@ function contact_row(int $uid, string $cid, bool $full = false): ?array
     return $r ?: null;
 }
 
-/** Keeps a contact (new, or over the row $old): $photo false = leave it as it is, null = take it away, bytes = the new one. */
-function store_contact(int $uid, array $c, ?array $old = null, $photo = false, ?array $other = null): string
+/** A change made on a version of a contact that is no longer the current one (store_contact). */
+final class ConflictError extends RuntimeException
+{
+}
+
+/**
+ * Keeps a contact (new, or over the row $old): $photo false = leave it as it is, null = take it away, bytes = the new one.
+ * $rev: the version the change was made on (the rev of contact_api, the ETag of dav/): when the contact has another one
+ * now (changed meanwhile in another tab, on another device, from a phone that syncs) nothing is written and a
+ * ConflictError is thrown, so a change is never lost under another one.
+ */
+function store_contact(int $uid, array $c, ?array $old = null, $photo = false, ?array $other = null, ?int $rev = null): string
 {
     $vals = [];
     foreach (CONTACT_TEXT as $k) $vals[$k] = $c[$k];
@@ -264,7 +277,9 @@ function store_contact(int $uid, array $c, ?array $old = null, $photo = false, ?
     $vals['updated_at'] = now_utc();
     if ($old) {
         $set = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
-        q('UPDATE ' . t('con_contacts') . " SET $set, rev = rev + 1 WHERE id = ?", [...array_values($vals), $old['id']]);
+        // one statement: the version is checked and raised together, so two changes at the same moment cannot both pass
+        $st = q('UPDATE ' . t('con_contacts') . " SET $set, rev = rev + 1 WHERE id = ?" . ($rev !== null ? ' AND rev = ?' : ''), [...array_values($vals), $old['id'], ...($rev !== null ? [$rev] : [])]);
+        if ($rev !== null && $st->rowCount() === 0) throw new ConflictError('changed');
         return $old['cid'];
     }
     $vals['cid'] = new_code('con_contacts', 'cid');
