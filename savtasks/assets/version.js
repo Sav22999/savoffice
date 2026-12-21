@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.3';
+export const VERSION = '1.5.4';
 
 export const CHANGES = [
+  {
+    v: '1.5.4', date: '2026-12-21', items: [
+      ['In English the keyboard shortcuts say that «*» in the quick add puts the task in favourites', 'In inglese le scorciatoie da tastiera dicono che «*» nell’aggiunta rapida mette l’attività nei preferiti'],
+    ],
+  },
   {
     v: '1.5.3', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

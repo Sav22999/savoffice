@@ -101,7 +101,7 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   qa_understood: ['Understood:', 'Ho capito:'], qa_hint: ['Enter adds it. Days, times, !priority, #labels and @lists are understood.', 'Invio la aggiunge. Giorni, orari, !priorità, #etichette e @liste vengono capiti.'], added_to: ['Added to {l}', 'Aggiunta a {l}'],
   mark_done: ['Mark as done', 'Segna come fatta'], mark_open: ['Mark as not done', 'Segna come da fare'], star: ['Add to favourites', 'Aggiungi ai preferiti'], unstar: ['Remove from favourites', 'Togli dai preferiti'], no_title: ['(no title)', '(senza titolo)'],
   done_one: ['Done!', 'Fatto!'], done_next: ['Done! The next one is {d}', 'Fatto! La prossima è {d}'],
-  k_new: ['New task (quick add)', 'Nuova attività (aggiunta rapida)'], k_search: ['Search', 'Cerca'], k_board: ['List or board', 'Lista o bacheca'], k_quick: ['In the quick add: “tomorrow”, “friday 3pm”, “every monday”, “!high”, “#label”, “@list”, “*” for the star.', 'Nell’aggiunta rapida: «domani», «venerdì 15:00», «ogni lunedì», «!alta», «#etichetta», «@lista», «*» per la stella.'],
+  k_new: ['New task (quick add)', 'Nuova attività (aggiunta rapida)'], k_search: ['Search', 'Cerca'], k_board: ['List or board', 'Lista o bacheca'], k_quick: ['In the quick add: “tomorrow”, “friday 3pm”, “every monday”, “!high”, “#label”, “@list”, “*” for favourites.', 'Nell’aggiunta rapida: «domani», «venerdì 15:00», «ogni lunedì», «!alta», «#etichetta», «@lista», «*» per la stella.'],
 
   // a task
   task: ['Task', 'Attività'], title_l: ['Title', 'Titolo'], title_ph: ['What is there to do?', 'Cosa c’è da fare?'], list: ['List', 'Lista'], column: ['Column', 'Colonna'], when: ['When', 'Quando'], due: ['Due', 'Scadenza'],
