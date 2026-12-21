@@ -1,7 +1,12 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 
 export const CHANGES = [
+  {
+    v: '1.1.2', date: '2026-12-21', items: [
+      ['Co-hosts: the list shows every person, without a box of its own to scroll; the permission of a single-use link is no longer cut short; when a link stops working is written in the language of the app', 'Co-organizzatori: l’elenco mostra tutte le persone, senza un riquadro da scorrere; il permesso di un link monouso non è più tagliato; quando un link smette di funzionare è scritto nella lingua dell’app'],
+    ],
+  },
   {
     v: '1.1.1', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the cards of your invitations, the invitation, the guests) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede dei tuoi inviti, l’invito, gli ospiti) al posto della rotellina'],

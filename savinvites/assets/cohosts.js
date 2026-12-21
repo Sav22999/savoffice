@@ -4,7 +4,7 @@
  * invitation, which is for the guests and is shared from «Share».
  */
 import { btn, copyText, dialog, errText, face, fail, h, icon, iconBtn, put, select, toast } from './ui.js';
-import { t, when } from './i18n.js';
+import { getLang, t, when } from './i18n.js';
 import { api } from './store.js';
 import { confirmRemove, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
@@ -32,13 +32,15 @@ export async function cohostsDialog(E, after = () => {}) {
       owner ? L.owner() : roleSel(p.role, (v) => call('share.role', { person: p.id, plan: p.plan, role: v }).then(() => toast(t('saved'), 'success'))),
       owner ? null : iconBtn('x', L.word('rm_title'), async () => { if (await confirmRemove(p.name || p.email, title)) call('share.remove', { person: p.id, plan: p.plan }); }));
 
-    const label = h('sav-input', { placeholder: t('once_label'), maxlength: 60, 'aria-label': t('once_label'), class: 'grow' }), once = roleSel('editor', null, { ...md, class: 'rolesel narrow' });
+    const label = h('sav-input', { placeholder: t('once_label'), maxlength: 60, 'aria-label': t('once_label'), class: 'grow' }), once = roleSel('editor', null, { ...md, class: 'rolesel' });
     const hours = select(null, HOURS(), '168', null, { ...md, 'aria-label': t('once_lasts'), class: 'rolesel narrow' });
     const make = async () => { const r = await call('invite.create', { role: once.value, hours: +hours.value, label: label.value.trim() }); if (r) { fresh = r.url; draw(r); } };
+    /** When a link stops working, in the language of the app: «28 Dec, 09:31». */
+    const untilText = (iso) => new Date(iso).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const linkRow = (l) => {
       const dead = l.used || new Date(l.expires) < new Date();
       return h('div.person.lnk' + (dead ? '.dead' : ''), h('span.lic', icon(l.used ? 'circle-check' : 'timer')), h('div.pinfo', h('b', l.label || L.name(l.role)),
-        h('small', l.used ? t('once_used', { name: l.by || '—', when: when(l.used) }) : dead ? t('once_dead') : t('once_until', { when: new Date(l.expires).toLocaleString() }), ' · ', L.name(l.role))),
+        h('small', l.used ? t('once_used', { name: l.by || '—', when: when(l.used) }) : dead ? t('once_dead') : t('once_until', { when: untilText(l.expires) }), ' · ', L.name(l.role))),
       iconBtn('x', t('remove'), async () => { if (await confirmRemove('', title, { link: true })) await call('invite.remove', { link: l.id }); }));
     };
     put(body,
