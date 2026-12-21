@@ -224,6 +224,20 @@ function catalog_page(array $g, bool $it): ?array
             'alt' => $x['title'] . ($x['composer'] !== '' ? ' – ' . $x['composer'] : ''), 'ld' => ['@context' => 'https://schema.org', '@type' => 'MusicComposition', 'name' => $x['title'], 'url' => $url],
             'html' => '<p><a href="?catalog">' . $e($name) . '</a></p><h1>' . $e($x['title']) . '</h1>' . ($x['composer'] !== '' ? '<p>' . $e($x['composer']) . '</p>' : '') . '<p>' . $e($desc) . '</p>'];
     }
+    // a score shared with a link: its title, who wrote it and its picture for link previews only (never indexed: index.php).
+    // A private or suspended score says nothing: the page of the app (that says the link does not work)
+    if (!empty($g['s'])) {
+        $s = shared_score((string)$g['s'], null);
+        if (!$s) return null;
+        $set = json_decode((string)$s['settings'], true) ?: [];
+        $comp = trim((string)($set['composer'] ?? ''));
+        $desc = $it ? 'Lo spartito di «' . $s['title'] . '»' . ($comp !== '' ? ' di ' . $comp : '') . ', condiviso da ' . $s['owner'] . ' con SavScores: guardalo, ascoltalo, scaricalo in PDF, MusicXML o MIDI e copialo tra i tuoi spartiti.'
+            : 'The score of “' . $s['title'] . '”' . ($comp !== '' ? ' by ' . $comp : '') . ', shared by ' . $s['owner'] . ' with SavScores: look at it, listen to it, download it as PDF, MusicXML or MIDI and copy it into your scores.';
+        $url = app_url() . '?s=' . $s['sid'];
+        return ['title' => $s['title'] . ($comp !== '' ? ' – ' . $comp : '') . ' · SavScores', 'desc' => $desc, 'url' => $url, 'og' => 's=' . $s['sid'] . '&v=' . strtotime($s['updated_at'] . ' UTC'),
+            'alt' => $s['title'] . ($comp !== '' ? ' – ' . $comp : ''), 'ld' => ['@context' => 'https://schema.org', '@type' => 'MusicComposition', 'name' => $s['title'], 'url' => $url],
+            'html' => '<h1>' . $e($s['title']) . '</h1>' . ($comp !== '' ? '<p>' . $e($comp) . '</p>' : '') . '<p>' . $e($desc) . '</p>'];
+    }
     if (!empty($g['c'])) {
         $p = pub_row((string)$g['c']);
         if (!$p || $p['status'] !== 'active') return null;

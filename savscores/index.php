@@ -9,13 +9,13 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.savaccount.eu; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.savaccount.eu https://savcomponents.com https://www.savcomponents.com; font-src 'self' data:; connect-src 'self' https://www.savaccount.eu; object-src 'none'; base-uri 'self'; form-action 'self' https://www.savaccount.eu; frame-ancestors 'self'");
 $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f) ?: 1);
-// A score of an external source of the Catalogue (?x=<id>, OpenScore): not ours, never indexed
-if (isset($_GET['x'])) header('X-Robots-Tag: noindex');
+// A score of an external source of the Catalogue (?x=<id>, OpenScore): not ours, never indexed; nor a score shared with a link (?s=<id>)
+if (isset($_GET['x']) || isset($_GET['s'])) header('X-Robots-Tag: noindex');
 // A page of the Catalogue (?catalog, ?c=<id>, ?collection=<id>): its own title, words and picture for search engines and
 // link previews, and its words and links as plain HTML until the app draws the page (lib/catalog.php, catalog_page)
 $cat = null;
 $catIt = false;
-if (isset($_GET['catalog']) || isset($_GET['c']) || isset($_GET['collection']) || isset($_GET['x'])) {
+if (isset($_GET['catalog']) || isset($_GET['c']) || isset($_GET['collection']) || isset($_GET['x']) || isset($_GET['s'])) {
     try {
         require __DIR__ . '/lib/bootstrap.php';
         require __DIR__ . '/lib/scores.php';
@@ -27,7 +27,7 @@ if (isset($_GET['catalog']) || isset($_GET['c']) || isset($_GET['collection']) |
         error_log('SavScores catalogue page: ' . $err->getMessage());
         $cat = null;
     }
-    if (!$cat && !isset($_GET['x'])) header('X-Robots-Tag: noindex');
+    if (!$cat && !isset($_GET['x']) && !isset($_GET['s'])) header('X-Robots-Tag: noindex');
 }
 $x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 ?><!doctype html>

@@ -259,7 +259,7 @@ function own_score(array $u, $sid, bool $trashed = false, bool $lock = false): a
 function out_score_card(array $b): array
 {
     $s = json_decode((string)$b['settings'], true) ?: [];
-    return ['id' => $b['sid'], 'title' => $b['title'], 'composer' => (string)($s['composer'] ?? ''), 'parts' => array_values(array_map(fn($p) => (string)($p['ins'] ?? ''), $s['parts'] ?? [])), 'thumb' => (string)$b['thumb'], 'measures' => (int)$b['n_measures'], 'bytes' => (int)$b['bytes'],
+    return ['id' => $b['sid'], 'title' => $b['title'], 'shared' => ($b['visibility'] ?? 'private') === 'link', 'composer' => (string)($s['composer'] ?? ''), 'parts' => array_values(array_map(fn($p) => (string)($p['ins'] ?? ''), $s['parts'] ?? [])), 'thumb' => (string)$b['thumb'], 'measures' => (int)$b['n_measures'], 'bytes' => (int)$b['bytes'],
         'version' => (int)$b['version'], 'trashed' => iso($b['trashed_at']), 'opened' => iso($b['opened_at']), 'created' => iso($b['created_at']), 'updated' => iso($b['updated_at'])];
 }
 
@@ -270,7 +270,39 @@ function out_score(array $b): array
 
 function scores_of(int $uid): array
 {
-    return q('SELECT id, sid, title, settings, thumb, n_measures, bytes, version, trashed_at, opened_at, created_at, updated_at FROM ' . t('sc_scores') . ' WHERE user_id = ? ORDER BY updated_at DESC', [$uid])->fetchAll();
+    return q('SELECT id, sid, title, settings, thumb, n_measures, bytes, version, visibility, trashed_at, opened_at, created_at, updated_at FROM ' . t('sc_scores') . ' WHERE user_id = ? ORDER BY updated_at DESC', [$uid])->fetchAll();
+}
+
+// ------------------------------------------------------------------ a score shared with a link (?s=<sid>)
+
+/**
+ * A score as anybody with its link sees it: its link is on, it is not in the bin, its owner can still use SavOffice and
+ * the administrators did not suspend it (after a report: the shared moderation, kind 'sharedscore'). Its owner and the
+ * masters see it also when it is private or suspended (the masters to judge a report). Null otherwise: the link says
+ * nothing about whether the score exists.
+ */
+function shared_score(string $sid, ?array $u): ?array
+{
+    $sid = valid_code($sid);
+    if ($sid === '') return null;
+    $b = q('SELECT s.*, u.name AS owner, u.status AS ustatus FROM ' . t('sc_scores') . ' s JOIN ' . t('users') . ' u ON u.id = s.user_id WHERE s.sid = ?', [$sid])->fetch();
+    if (!$b || $b['trashed_at']) return null;
+    $mine = $u && (int)$b['user_id'] === (int)$u['id'];
+    // (also from index.php and og.php, which do not load the moderation of SavOffice themselves)
+    if (!function_exists('mod_is_suspended')) { require_once dirname(__DIR__, 2) . '/identity/moderation.php'; mod_setup('savscores', 'sc_'); }
+    $b['suspended'] = mod_is_suspended('sharedscore', (int)$b['id']);
+    if ($mine || ($u && is_master($u))) return $b;
+    if ($b['visibility'] !== 'link' || $b['ustatus'] !== 'active' || $b['suspended']) return null;
+    return $b;
+}
+
+function out_shared(array $b, ?array $u): array
+{
+    $s = clean_settings(json_decode((string)$b['settings'], true));
+    return ['id' => $b['sid'], 'title' => $b['title'], 'composer' => (string)($s['composer'] ?? ''), 'by' => (string)$b['owner'],
+        'parts' => array_values(array_map(fn($p) => (string)($p['ins'] ?? ''), $s['parts'] ?? [])), 'measures' => (int)$b['n_measures'],
+        'updated' => iso($b['updated_at']), 'shared' => $b['visibility'] === 'link', 'suspended' => (bool)$b['suspended'],
+        'mine' => $u && (int)$b['user_id'] === (int)$u['id'], 'settings' => $s, 'list' => json_decode((string)$b['items'], true) ?: []];
 }
 
 function starred_scores(int $uid): array

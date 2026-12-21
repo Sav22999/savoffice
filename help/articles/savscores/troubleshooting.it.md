@@ -50,7 +50,7 @@ Molti computer, come i Mac, non lo hanno: usa [[more]] › **Inserisci una battu
 
 ## Posso condividere uno spartito con qualcuno per scriverci insieme?
 
-No: gli spartiti non si condividono con altre persone. Puoi mandare il file (.savsco, PDF, MusicXML), o pubblicarlo nel Catalogo, dove chiunque può copiarlo tra i suoi ([Pubblicare nel Catalogo](help:savscores/publish)).
+Non per scriverlo insieme: solo tu modifichi i tuoi spartiti. Con un link altri possono guardarlo, ascoltarlo, scaricarlo e copiarlo tra i loro ([Condividere uno spartito con un link](help:savscores/share-link)); oppure pubblicalo nel Catalogo ([Pubblicare nel Catalogo](help:savscores/publish)).
 
 ## Posso tornare a una versione precedente?
 

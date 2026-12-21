@@ -196,6 +196,7 @@ export function homeScreen(root, view = '') {
       ['folder-open', t('open'), () => go('#/s/' + b.id)],
       ['pencil', t('rename'), async () => { const v = await ask(t('rename'), t('title_l'), b.title); if (!v || v === b.title) return; const was = b.title; const r = await api('sc.save', { id: b.id, base: b.version, title: v, lang: getLang() }); b.version = r.version; b.title = v; draw();
         did(t('h_renamed', { from: was, name: v }), async () => { const x = byId(b.id) || b; const r2 = await api('sc.save', { id: b.id, base: x.version, title: was, lang: getLang() }); x.version = r2.version; x.title = was; repaint(); }, { icon: 'pencil' }); }],
+      ['user-plus', t('share') + '…', async () => { const { shareDialog } = await import('./share.js'); shareDialog({ id: b.id, title: b.title, onChange: (on) => { b.shared = on; draw(); } }); }],
       ['copy-plus', t('duplicate'), async () => { const r = await api('sc.duplicate', { id: b.id, lang: getLang() }); S.scores.unshift(r.score); did(t('h_copied', { name: r.score.title }), () => toTrash(r.score.id), { icon: 'copy-plus' }); draw(); }],
       // the star of the card, also from the menu (as in SavDocuments)
       ['star' + (b.starred ? '-off' : ''), t(b.starred ? 'unstar' : 'star'), () => setStar(b, !b.starred)],
@@ -206,7 +207,7 @@ export function homeScreen(root, view = '') {
     const info = [when(b.updated), b.measures === 1 ? t('measures_1') : t('measures_n', { n: b.measures || 0 }), b.composer].filter(Boolean).join(' · ');
     const pic = h('div.thumbw', b.thumb ? h('img', { src: b.thumb, alt: '', loading: 'lazy' }) : icon('file-music'));
     return h('sav-card.card' + (trash ? '.away' : ''), { interactive: !trash || null, onclick: (e) => { if (!trash && !e.composedPath().some((x) => x.localName === 'sav-dropdown')) go('#/s/' + b.id); } },
-      h('div.cthumb', pic), h('div.cinfo', h('div', h('b', b.title), h('small', info)), trash ? null : star(b), menu));
+      h('div.cthumb', pic, b.shared && !trash ? h('span.cshared', { title: t('sh_is_on') }, icon('globe')) : null), h('div.cinfo', h('div', h('b', b.title), h('small', info)), trash ? null : star(b), menu));
   };
 
   function draw() {

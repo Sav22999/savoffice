@@ -120,6 +120,7 @@ function skeleton(kind, note) {
 /** The page of the Catalogue the address asks for, with the bar and the menu around it. Returns what to do when it is left. */
 export async function catalogScreen(root) {
   const q = new URLSearchParams(location.search), view = q.get('catalog') || '';
+  if (q.get('s')) return sharedScreen(root, q.get('s'));
   const where = q.get('c') ? 'score' : q.get('x') ? 'ext' : q.get('collection') ? 'col' : view === 'collections' ? 'cols' : view === 'composers' ? 'composers' : 'list';
   const main = h('main.hmain.cmain', skeleton(where === 'score' || where === 'ext' ? 'score' : 'list'));
   const search = h('sav-input', { type: 'search', placeholder: t('cat_search'), clearable: true, pill: true, 'aria-label': t('cat_search'), value: where === 'list' ? q.get('q') || '' : '' }, icon('search', { slot: 'prefix' }));
@@ -518,6 +519,74 @@ async function extPage(main, id) {
     orig);
   put(main, h('div.pscore', info, pagesBox));
   commands([x.title, [['play', t('play'), () => play()], ['file-pen-line', t('open_in'), () => copyB.click()], ['file-text', t('save_pdf'), () => exp('savePdf')]]]);
+  return V.stop;
+}
+
+// ------------------------------------------------------------------ a score shared with a link
+
+/**
+ * A score shared with a link (?s=<id>, share.js): not in the Catalogue, so without its menu. Whoever has the link looks
+ * at it, plays it, downloads it, copies it into their scores (or opens it in the editor without an account) and can
+ * report it; its owner also sees whether the link works, changes the score and the sharing.
+ */
+async function sharedScreen(root, id) {
+  const main = h('main.hmain.cmain.smain', skeleton('score'));
+  put(root, h('div.home.catalog.shared', h('header.htop', brand(member() ? './#/' : './'), h('div.spacer'), userMenu()), main, credit()));
+  document.title = 'SavScores';
+  let leave = null;
+  try {
+    leave = await sharedPage(main, id);
+  } catch (e) {
+    if (!e.code) console.error(e);
+    const gone = e.code === 'shared_not_found';
+    put(main, empty(gone ? 'search-x' : 'cloud-off', gone ? t('shared_gone') : errText(e), gone ? t('shared_gone_t') : '',
+      btn(t(member() ? 'my_scores' : 'cat_all'), { href: member() ? './#/' : '?catalog' })));
+  }
+  return () => leave?.();
+}
+
+async function sharedPage(main, id) {
+  const p = (await api('shared.get', undefined, { id })).score;
+  const d = { title: p.title, settings: p.settings, items: p.list };
+  document.title = p.title + (p.composer ? ' – ' + p.composer : '') + ' · SavScores';
+  const V = await viewer(d), { pagesBox, playB, speedSel, play } = V;
+  const exp = async (name) => { const f = await import('./files.js'); await f[name](d); };
+  const dlB = drop(h('sav-button', { variant: 'neutral', appearance: 'outline', caret: true }, icon('download', { slot: 'prefix' }), t('download')),
+    [['download', t('save_savsco'), () => exp('saveSavsco')], '-', ['file-text', t('save_pdf'), () => exp('savePdf')], ['file-music', t('save_musicxml'), () => exp('saveMusicXML')], ['audio-lines', t('save_midi'), () => exp('saveMidi')], ['image', t('save_png'), () => exp('savePng')], '-', ['printer', t('print'), () => exp('printScore')]], { label: t('download_as') });
+  const copyB = p.mine ? null : btn(t('open_in'), { icon: 'file-pen-line', title: t(member() ? 'open_in_m' : 'open_in_g'), onclick: () => openIn(d, async () => {
+    const x = await api('shared.copy', { id: p.id });
+    S.scores?.unshift(x.score);
+    return x.score.id;
+  }).catch(fail) });
+  const url = location.origin + location.pathname + '?s=' + p.id;
+  const shareB = iconBtn('share-2', t('share'), () => share(url, p.title));
+  const reportB = p.mine ? null : iconBtn('flag', t('report'), () => reportDialog({ what: p.title, signedIn: !!S.user, reasons: REASONS, send: (b) => api('report.add', { kind: 'sharedscore', id: p.id, ...b }).catch((e) => { throw new Error(errText(e)); }) }));
+  // its owner: the score in the editor, and who can open it
+  const sharing = async () => { const { shareDialog } = await import('./share.js'); shareDialog({ id: p.id, title: p.title, onChange: (on) => { p.shared = on; state(); } }); };
+  const stateBox = h('div');
+  const state = () => put(stateBox, p.suspended ? h('sav-alert', { variant: 'danger', open: true }, t('sh_suspended'))
+    : p.mine && !p.shared ? h('sav-alert', { variant: 'warning', open: true }, icon('lock', { slot: 'icon' }), t('shared_off')) : null);
+  state();
+  const own = p.mine ? h('div.pown', btn(t('pub_mine_edit'), { size: 'sm', icon: 'pencil', onclick: () => toApp('#/s/' + p.id) }), btn(t('sh_manage'), { size: 'sm', icon: 'user-plus', onclick: sharing })) : null;
+  const m0 = d.items.find((x) => x.t === 'm') || {};
+  const row = (k, v) => (v ? h('div.irow', h('dt', t(k)), h('dd', v)) : null);
+  const info = h('aside.pinfo',
+    h('div.sby', icon('link'), h('span', t('shared_by', { x: p.by }))),
+    h('h1', p.title),
+    p.composer ? h('p.pcomp', p.composer) : null,
+    stateBox,
+    h('div.pplay', playB, speedSel),
+    h('p.muted.small.playhint', t('play_tap')),
+    h('div.pacts', copyB, dlB, shareB, reportB),
+    copyB ? h('p.muted.small.openhint', t(member() ? 'open_in_m' : 'open_in_g')) : null,
+    member() || p.mine ? null : invite(),
+    own,
+    h('dl.pdl', row('info_ins', insList([...new Set(p.parts)])), row('info_key', m0.key != null ? keyName(m0.key, it()) : ''), row('info_time', Array.isArray(m0.ts) ? m0.ts.join('/') : ''),
+      row('info_measures', String(p.measures)), row('info_words', p.settings.lyricist || '')),
+    p.settings.desc ? h('section.pdesc', p.settings.desc.split(/\n\s*\n/).map((x) => h('p.pabout', x.trim()))) : null,
+    h('p.muted.small', t('shared_note')));
+  put(main, h('div.pscore', info, pagesBox));
+  commands([p.title, [['play', t('play'), () => play()], copyB ? ['file-pen-line', t('open_in'), () => copyB.click()] : null, ['file-text', t('save_pdf'), () => exp('savePdf')], ['share-2', t('share'), () => share(url, p.title)]].filter(Boolean)]);
   return V.stop;
 }
 

@@ -1,7 +1,14 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.8.0';
+export const VERSION = '1.9.0';
 
 export const CHANGES = [
+  {
+    v: '1.9.0', date: '2026-12-21', items: [
+      ['Share a score with a link: Share (in the title bar, in ⋮ and on the cards of the home) and «Anyone with the link». Who opens it looks at the score, plays it, downloads it and copies it into their scores, also without an account; only you change it, and back to «Only you» the link stops working', 'Condividi uno spartito con un link: Condividi (nella barra del titolo, in ⋮ e sulle schede della pagina iniziale) e «Chiunque abbia il link». Chi lo apre guarda lo spartito, lo ascolta, lo scarica e lo copia nei suoi spartiti, anche senza account; solo tu lo modifichi, e tornando a «Solo tu» il link smette di funzionare'],
+      ['The link of a shared score has its own picture in messages and social networks (title, composer, the top of the first page); a private one says nothing of the score', 'Il link di uno spartito condiviso ha una sua immagine nei messaggi e nei social (titolo, compositore, l’inizio della prima pagina); uno privato non dice nulla dello spartito'],
+      ['A shared score has a globe on its card; it can be reported, and the administrators can suspend its link', 'Uno spartito condiviso ha un globo sulla sua scheda; si può segnalare, e gli amministratori possono sospenderne il link'],
+    ],
+  },
   {
     v: '1.8.0', date: '2026-12-21', items: [
       ['Rest works like a duration: press it (it stays on) and click on the staff where each rest goes, with the rest shown under the mouse; 0 still writes one at once at the cursor, and Rest again or a letter goes back to notes. With nothing selected it turns on Note input with Rest on', 'Pausa funziona come una durata: premila (resta accesa) e fai clic sul pentagramma dove va ogni pausa, con la pausa che segue il mouse; 0 la scrive ancora subito al cursore, e di nuovo Pausa o una lettera tornano alle note. Senza nulla di selezionato accende Inserimento note con Pausa attiva'],

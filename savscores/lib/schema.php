@@ -161,6 +161,8 @@ function install_sc_schema(PDO $pdo, string $prefix): void
 {
     foreach (sc_schema_statements($prefix) as $sql) $pdo->exec($sql);
     sc_add_column($pdo, $prefix, 'sc_scores', 'origin', 'INT UNSIGNED NULL');
+    // 5: a score anybody with its link may look at, play, download and copy (?s=<sid>): 'private' or 'link'
+    sc_add_column($pdo, $prefix, 'sc_scores', 'visibility', "VARCHAR(8) NOT NULL DEFAULT 'private'");
     // 3: the description of a published score is a long text (the explanation of the piece), no longer 1000 letters
     $st = $pdo->prepare("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'about'");
     $st->execute([$prefix . 'sc_pubs']);

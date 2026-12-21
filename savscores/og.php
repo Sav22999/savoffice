@@ -6,6 +6,7 @@
  *   og.php?x=<id>           a score of an external source (no picture of it here: staves drawn instead)
  *   og.php?collection=<cid> a public collection (the picture of its first score)
  *   og.php?catalog[&composer=…]  the Catalogue, or the scores of one composer
+ *   og.php?s=<sid>          a score shared with a link (only while its link works: otherwise the picture of the app)
  *   &lang=it|en             the language of the words (index.php passes the one of the page)
  * Made once and kept in the temporary folder until the score changes; without FreeType in GD, the picture of the app.
  */
@@ -39,7 +40,22 @@ $INS = ['piano' => ['Piano', 'Pianoforte'], 'voice' => ['Voice', 'Voce'], 'violi
 // what the picture says: a label, the title, who wrote it, the details, the picture of the score (data: URL) if any
 $card = null;
 try {
-    if (isset($_GET['c'])) {
+    if (isset($_GET['s'])) {
+        $s = shared_score((string)$_GET['s'], null);
+        if ($s) {
+            $set = json_decode((string)$s['settings'], true) ?: [];
+            $parts = [];
+            foreach ($set['parts'] ?? [] as $x) {
+                $n = trim((string)($x['name'] ?? '')) ?: ($INS[$x['ins'] ?? ''][$it ? 1 : 0] ?? '');
+                $n = preg_replace('/\s+(I{1,3}|IV|\d)$/u', '', $n);
+                if ($n !== '' && !in_array($n, $parts, true)) $parts[] = $n;
+            }
+            $comp = trim((string)($set['composer'] ?? ''));
+            $card = ['key' => 's' . $s['sid'] . '-' . $s['updated_at'], 'title' => $s['title'], 'who' => $comp !== '' ? $comp : ($it ? 'Condiviso da ' : 'Shared by ') . $s['owner'], 'era' => '', 'shared' => true,
+                'details' => array_filter([$comp !== '' ? ($it ? 'Condiviso da ' : 'Shared by ') . $s['owner'] : '', implode(', ', array_slice($parts, 0, 3)), (int)$s['n_measures'] . ($it ? ' battute' : ' measures')]),
+                'thumb' => (string)$s['thumb']];
+        }
+    } elseif (isset($_GET['c'])) {
         $p = pub_row((string)$_GET['c']);
         if ($p && $p['status'] === 'active') {
             $row = q('SELECT settings, thumb FROM ' . t('sc_pubs') . ' WHERE id = ?', [$p['id']])->fetch();
@@ -199,7 +215,8 @@ if ($card['who'] !== '') {
 }
 $round($im, 72, $y + 22, 72 + 74, $y + 30, 4, $wine);
 // the pills, as those of the picture of the app (bottom 122): what is free, then the details, as many as fit in 540
-$pills = array_merge([$it ? 'Gratis' : 'Free', $it ? 'Pubblico dominio' : 'Public domain'], array_values($card['details']));
+// (a score shared with a link is not of the Catalogue: not free to use as the CC0 ones, so only its own details)
+$pills = array_merge(!empty($card['shared']) ? [] : [$it ? 'Gratis' : 'Free', $it ? 'Pubblico dominio' : 'Public domain'], array_values($card['details']));
 $x = 70; $py = 630 - 122 - 34;
 foreach ($pills as $p) {
     $p = $fit((string)$p, $F['bold'], 11.5, 300);

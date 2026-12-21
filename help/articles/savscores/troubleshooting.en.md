@@ -50,7 +50,7 @@ Many computers, Macs among them, do not have one: use [[more]] › **Insert a me
 
 ## Can I share a score with someone to write it together?
 
-No: scores are not shared with other people. You can send the file (.savsco, PDF, MusicXML), or publish it to the Catalogue, where anybody can copy it among their own ([Publish to the Catalogue](help:savscores/publish)).
+Not to write it together: only you change your scores. With a link, others can look at it, listen to it, download it and copy it among their own ([Share a score with a link](help:savscores/share-link)); or publish it to the Catalogue ([Publish to the Catalogue](help:savscores/publish)).
 
 ## Can I go back to an earlier version?
 

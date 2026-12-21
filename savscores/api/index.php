@@ -187,14 +187,20 @@ identity_route($r);
 require_once dirname(__DIR__, 2) . '/identity/moderation.php';
 mod_setup('savscores', 'sc_');
 mod_route($r, [
-    'kinds' => ['score', 'collection'],
+    'kinds' => ['score', 'collection', 'sharedscore'],
     'find' => function (array $b, ?array $u): ?array {
         $u = $u ? visitor() : null;
+        // a score shared with a link (?s=<sid>): whoever has the link can report it
+        if (($b['kind'] ?? '') === 'sharedscore') { $s = shared_score((string)($b['id'] ?? ''), $u); if (!$s) fail('shared_not_found', 404); return ['kind' => 'sharedscore', 'id' => (int)$s['id'], 'token' => null, 'owner_id' => (int)$s['user_id']]; }
         if (($b['kind'] ?? '') === 'collection') { $c = col_seen((string)($b['id'] ?? ''), $u); return ['kind' => 'collection', 'id' => (int)$c['id'], 'token' => null, 'owner_id' => (int)$c['user_id']]; }
         $p = pub_seen((string)($b['id'] ?? ''), $u);
         return ['kind' => 'score', 'id' => (int)$p['id'], 'token' => null, 'owner_id' => (int)$p['user_id']];
     },
     'describe' => function (array $x): ?array {
+        if ($x['content_kind'] === 'sharedscore') {
+            $s = q('SELECT sid, title, trashed_at FROM ' . t('sc_scores') . ' WHERE id = ?', [(int)$x['content_id']])->fetch();
+            return $s && !$s['trashed_at'] ? ['title' => $s['title'], 'look' => '/savscores/?s=' . $s['sid']] : null;
+        }
         if ($x['content_kind'] === 'collection') {
             $c = q('SELECT cid, title FROM ' . t('sc_cols') . ' WHERE id = ?', [(int)$x['content_id']])->fetch();
             return $c ? ['title' => $c['title'], 'look' => '/savscores/?collection=' . $c['cid']] : null;
@@ -203,11 +209,12 @@ mod_route($r, [
         return $p ? ['title' => $p['title'] . ($p['composer'] !== '' ? ' – ' . $p['composer'] : ''), 'look' => '/savscores/?c=' . $p['pid']] : null;
     },
     'owner' => function (string $k, int $id): ?int {
-        $o = q('SELECT user_id FROM ' . t($k === 'collection' ? 'sc_cols' : 'sc_pubs') . ' WHERE id = ?', [$id])->fetchColumn();
+        $o = q('SELECT user_id FROM ' . t($k === 'collection' ? 'sc_cols' : ($k === 'sharedscore' ? 'sc_scores' : 'sc_pubs')) . ' WHERE id = ?', [$id])->fetchColumn();
         return $o !== false ? (int)$o : null;
     },
-    'suspended' => fn(string $k, int $id) => q('SELECT status FROM ' . t($k === 'collection' ? 'sc_cols' : 'sc_pubs') . ' WHERE id = ?', [$id])->fetchColumn() === 'suspended',
-    'suspend' => fn(array $admin, string $k, int $id, bool $on, string $note) => pub_suspend($admin, $k, $id, $on, $note),
+    // a shared score is suspended in the shared table of SavOffice (its link stops working; the score stays its owner's)
+    'suspended' => fn(string $k, int $id) => $k === 'sharedscore' ? mod_is_suspended($k, $id) : q('SELECT status FROM ' . t($k === 'collection' ? 'sc_cols' : 'sc_pubs') . ' WHERE id = ?', [$id])->fetchColumn() === 'suspended',
+    'suspend' => fn(array $admin, string $k, int $id, bool $on, string $note) => $k === 'sharedscore' ? mod_suspend($admin, $k, $id, $on, $note) : pub_suspend($admin, $k, $id, $on, $note),
 ]);
 
 switch ($r) {
@@ -461,6 +468,35 @@ switch ($r) {
         $src = own_score($u, $b['id'] ?? '');
         $title = s($b, 'title', 160) ?: mb_substr((ui_lang($b) === 'it' ? 'Copia di ' : 'Copy of ') . $src['title'], 0, 160);
         $score = create_score($u, $title, json_decode((string)$src['settings'], true) ?: [], json_decode((string)$src['items'], true) ?: [], (string)$src['thumb']);
+        send_json(['ok' => true, 'score' => out_score_card($score)]);
+
+    case 'sc.share':
+        // {id, on}: anybody with the link (?s=<sid>) may look at the score, play it, download it and copy it, or nobody
+        // any more. Its address does not change: turned on again, the same link works again. {id} alone: how it is now
+        // (with the note of the administrators when they suspended the link after a report)
+        $u = writer();
+        $b = body();
+        $row = own_score($u, $b['id'] ?? '');
+        $on = array_key_exists('on', $b) ? !empty($b['on']) : $row['visibility'] === 'link';
+        if (array_key_exists('on', $b)) q('UPDATE ' . t('sc_scores') . ' SET visibility = ? WHERE id = ?', [$on ? 'link' : 'private', $row['id']]);
+        $sus = mod_suspension('sharedscore', (int)$row['id']);
+        send_json(['ok' => true, 'shared' => $on, 'url' => app_url() . '?s=' . $row['sid'], 'suspended' => $sus !== null, 'note' => (string)($sus['note'] ?? '')]);
+
+    case 'shared.get':
+        // anybody with the link: a shared score, to look at, play, download and copy (its owner and the masters also when
+        // it is private or suspended). Never says whether a score exists that is not shared
+        only('GET');
+        $u = visitor();
+        $s = shared_score((string)($_GET['id'] ?? ''), $u);
+        if (!$s) fail('shared_not_found', 404);
+        send_json(['ok' => true, 'score' => out_shared($s, $u)]);
+
+    case 'shared.copy':
+        // {id}: a copy of a shared score among the scores of the account
+        $u = writer();
+        $s = shared_score((string)(body()['id'] ?? ''), $u);
+        if (!$s) fail('shared_not_found', 404);
+        $score = create_score($u, (string)$s['title'], json_decode((string)$s['settings'], true) ?: [], json_decode((string)$s['items'], true) ?: [], (string)$s['thumb']);
         send_json(['ok' => true, 'score' => out_score_card($score)]);
 
     case 'sc.star':

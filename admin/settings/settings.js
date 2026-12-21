@@ -257,7 +257,7 @@ const S = {
   // what a report points to, in the apps of the shared moderation (mod_route of identity/moderation.php)
   mk_form: ['Form', 'Modulo'], mk_event: ['Invitation', 'Invito'], mk_album: ['Album', 'Album'], mk_tracker: ['Tracker', 'Tracker'], mk_item: ['Item', 'Elemento'],
   mk_group: ['Group', 'Gruppo'], mk_newsletter: ['Newsletter', 'Newsletter'], mk_board: ['Board', 'Lavagna'], mk_notebook: ['Notebook', 'Quaderno'],
-  mk_diagram: ['Diagram', 'Diagramma'], mk_score: ['Score', 'Spartito'], mk_collection: ['Collection', 'Raccolta'], mk_list: ['List', 'Lista'], mk_calendar: ['Calendar', 'Calendario'], mk_class: ['Class', 'Classe'], mk_post: ['Post', 'Post'],
+  mk_diagram: ['Diagram', 'Diagramma'], mk_score: ['Score', 'Spartito'], mk_sharedscore: ['Shared score', 'Spartito condiviso'], mk_collection: ['Collection', 'Raccolta'], mk_list: ['List', 'Lista'], mk_calendar: ['Calendar', 'Calendario'], mk_class: ['Class', 'Classe'], mk_post: ['Post', 'Post'],
   rd_blocked_already: ['The owner is already blocked in every app.', 'Il proprietario è già bloccato in tutte le app.'],
   rd_reopen_t: ['Back among those to decide', 'Torna tra quelle da decidere'],
   r_none: ['No reports.', 'Nessuna segnalazione.'],

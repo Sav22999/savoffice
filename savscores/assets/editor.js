@@ -246,6 +246,15 @@ export async function editorScreen(root, id) {
     const { publishDialog } = await import('./catalog.js');
     await publishDialog({ id: D.id, title, composer: settings.composer, desc: settings.desc, save: saveNow });
   };
+  /** «Share» (share.js): anybody with the link may look at the score, play it, download it and copy it. What it shows is
+   *  what is saved, so what waits to be saved leaves first. */
+  const openShare = async () => {
+    closeText();
+    if (guest) return window.SavOffice?.guest?.need?.(t('share'));
+    await saveNow().catch(() => {});
+    const { shareDialog } = await import('./share.js');
+    shareDialog({ id: D.id, title, publish, onChange: (on) => { D.shared = on; const c = S.scores?.find((x) => x.id === D.id); if (c) c.shared = on; syncShare(); } });
+  };
   /** Another window saved this score: its measures come here (nothing waits to leave from this one). */
   async function refresh() {
     const x = (await api('sc.get', undefined, { id: D.id, quiet: 1 })).score;
@@ -937,6 +946,7 @@ export async function editorScreen(root, id) {
     ['audio-lines', t('mixer'), () => setTab('sound')],
     ['arrow-up-down', t('transpose'), () => transposeDialog(ed)],
     '-',
+    ['user-plus', t('share') + '…', () => openShare()],
     ['send', t('pub_menu'), () => publish()],
     '-',
     ['plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }], ['between-vertical-start', t('insert_measure'), () => insertMeasures(1), { kbd: 'Ins' }], ['trash-2', t('delete_measures'), () => deleteMeasures(), { kbd: 'Mod+Del' }],
@@ -947,6 +957,10 @@ export async function editorScreen(root, id) {
     !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? ['-', ['cloud-upload', d.label, d.run]] : []; })()),
   ];
+  // «Share» in the title bar: a globe while anybody with the link can open the score
+  const shareB = h('sav-button', { icon: 'user-plus', label: t('share'), title: t('share'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true, onclick: () => openShare() });
+  const syncShare = () => { shareB.setAttribute('icon', D.shared ? 'globe' : 'user-plus'); shareB.title = t(D.shared ? 'sh_is_on' : 'share'); };
+  syncShare();
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
   const setTitle = (v) => { if (!v || v === title) return; title = v; titleIn.value = v; titleDirty = true; document.title = title + ' – SavScores'; render(); queueSave(300); };
   // the title bar, as in the other editors of SavOffice: the icon (home), the title with what happened to the saving under
@@ -955,9 +969,9 @@ export async function editorScreen(root, id) {
   const insB = h('span.ins.mhide', iconBtn('mic-vocal', t('lyrics'), () => startText('lyr'), { kbd: 'Mod+L' }), iconBtn('hash', t('chord'), () => startText('ch'), { kbd: 'Mod+K' }), iconBtn('type', t('staff_text'), () => startText('tx'), { kbd: 'Mod+T' }),
     iconBtn('m-mark', t('rehearsal'), () => measureProps({ mark: nextMark() }), { kbd: 'Mod+M' }), iconBtn('plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }));
   // between the title and ⋮ the buttons each person chose (⋮ → Customise the bars); Play is always there
-  const TB = { undo: undoB, redo: redoB, lyrics: insB.children[0], chord: insB.children[1], text: insB.children[2], mark: insB.children[3], append: insB.children[4], play: playG, download: downloadB };
-  const TB_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['lyrics', 'mic-vocal', t('lyrics')], ['chord', 'hash', t('chord')], ['text', 'type', t('staff_text')], ['mark', 'm-mark', t('rehearsal')], ['append', 'plus', t('append_measures')], ['play', 'play', t('play'), { lock: true }], ['download', 'download', t('download_as')]];
-  const TB_DEF = ['undo', 'redo', '|', 'lyrics', 'chord', 'text', 'mark', 'append', '~', 'play', '|', 'download'];
+  const TB = { undo: undoB, redo: redoB, lyrics: insB.children[0], chord: insB.children[1], text: insB.children[2], mark: insB.children[3], append: insB.children[4], play: playG, download: downloadB, share: shareB };
+  const TB_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['lyrics', 'mic-vocal', t('lyrics')], ['chord', 'hash', t('chord')], ['text', 'type', t('staff_text')], ['mark', 'm-mark', t('rehearsal')], ['append', 'plus', t('append_measures')], ['play', 'play', t('play'), { lock: true }], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]];
+  const TB_DEF = ['undo', 'redo', '|', 'lyrics', 'chord', 'text', 'mark', 'append', '~', 'play', '|', 'download', 'share'];
   const NARROW = new Set(['lyrics', 'chord', 'text', 'mark', 'append', '|', '_']); // not on phones (as before: room for the title)
   const top = h('header.stop'), titleBox = h('div.etitle', { 'data-so-name': '' }, titleIn, status), accountBox = h('span.mhide', userMenu());
   const layoutTitle = () => { let l = barList('title', TB_DEF, TB_ITEMS); if (!l.includes('~')) l = [...l, '~']; top.replaceChildren(homeA, titleBox, ...l.map((k) => { const e = barEl(k, TB); e?.classList.toggle('mhide', NARROW.has(k)); return e; }).filter(Boolean), moreB, accountBox); };

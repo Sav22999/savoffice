@@ -399,3 +399,10 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .invtop { display: none; }
 @media (max-width: 900px) { .invtop { display: block; } }
 
+/* sharing with a link (share.js): who can open it, the link; the page the link opens (catalog.js, sharedScreen) */
+.scshare { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; } .scshare section { display: grid; gap: .6rem; } .scshare h3 { font-size: .95rem; margin: 0; } .scshare p { margin: 0; }
+.scshare .access { display: grid; gap: .5rem; } .acc { display: inline-flex; gap: .6rem; align-items: start; } .acc > sav-icon { margin-top: .15rem; } .acc b, .acc small { display: block; } .acc small { color: var(--sav-color-text-muted); }
+.linkrow { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; } .linkrow code { flex: 1 1 12rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sav-color-surface-2); padding: .5rem .7rem; border-radius: 8px; font-size: .85rem; }
+.cthumb { position: relative; } .cshared { position: absolute; top: .45rem; left: .45rem; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-surface) 92%, transparent); color: var(--sav-color-primary); box-shadow: 0 1px 3px rgb(0 0 0 / .15); font-size: .85rem; }
+.shared .smain { width: 100%; max-width: 1480px; margin: 0 auto; padding: .6rem clamp(.8rem, 2vw, 1.6rem) 2rem; }
+.sby { display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--sav-color-text-muted); }
