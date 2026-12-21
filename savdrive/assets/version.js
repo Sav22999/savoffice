@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.67';
+export const VERSION = '1.2.68';
 
 export const CHANGES = [
+  {
+    v: '1.2.68', date: '2026-12-21', items: [
+      ['Nothing is written over a newer version: when somebody saved a file after you opened it (another person, or you on another device), saving your changes from an app of SavOffice or from the picture and video editors asks what to do: keep both, replace (what it had stays as a version) or discard yours. «Save as a copy» of a picture shared with you now goes into My drive (it failed before)', 'Niente viene scritto sopra una versione più recente: se qualcuno ha salvato un file dopo che l’hai aperto (un’altra persona, o tu da un altro dispositivo), salvando le tue modifiche da un’app di SavOffice o dagli editor di immagini e video ti viene chiesto cosa fare: mantenere entrambi, sostituire (il contenuto di prima resta come versione) o scartare le tue. «Salva una copia» di un’immagine condivisa con te ora va in Il mio drive (prima non riusciva)'],
+    ],
+  },
   {
     v: '1.2.67', date: '2026-12-20', items: [
       ['The time left of the uploads is rounded as in the menu bar of SavOffice for Mac: to 5 s, to 10 s, then to the minute, so it no longer jumps second by second', 'Il tempo rimasto dei caricamenti è arrotondato come nella barra dei menu di SavOffice per Mac: a 5 s, a 10 s, poi al minuto, così non salta più di secondo in secondo'],

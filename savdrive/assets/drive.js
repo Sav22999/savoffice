@@ -1389,12 +1389,15 @@ export async function home(root, a, b, c) {
       const sent = { signal: r.signal, onProgress: (n) => r.onProgress?.(n, r.blob.size) };
       const file = (name) => new File([r.blob], name, { type: r.blob.type, lastModified: Date.now() });
       let u;
-      if (r.replace) u = await upload(file(x.name), null, { ...sent, replace: x.id, version: r.version });
+      if (r.replace) u = await upload(file(x.name), null, { ...sent, replace: x.id, version: r.version, base: r.base }); // refused when changed meanwhile: the editor asks
       else {
         // next to the original; where the page does not know its folder (Recent, a search): a copy of it made by the
         // server, right there, which the edited file then becomes
         const to = fromOf([x.id])[0];
         if (to !== undefined) u = await upload(file(r.name), to, { ...sent, conflict: 'rename' });
+        // a file somebody shares with this person, its folder not reachable from here (Shared with me, Recent): the copy
+        // goes into My drive (made next to it, it would land among the owner's files, out of this person's reach)
+        else if (!can(x, 'owner')) u = await upload(file(r.name), null, { ...sent, conflict: 'rename' });
         else {
           const c = await api('node.copy', { id: x.id });
           try { u = await upload(file(c.item.name), null, { ...sent, replace: c.item.id, version: false /* a copy: nothing of it to keep */ }); } catch (e) { api('node.trash', { ids: [c.item.id] }).catch(() => {}); throw e; }

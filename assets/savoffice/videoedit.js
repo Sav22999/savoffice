@@ -15,7 +15,10 @@
  *     name, mime, size,                 the file
  *     src,                              its address, played while editing (of this site)
  *     open: (signal) => fetch(…),       its bytes (a Response), asked only when it is saved
- *     save: async ({blob, name, replace, width, height, duration, cover, onProgress, signal}) => …,
+ *     save: async ({blob, name, replace, width, height, duration, cover, onProgress, signal, base}) => …,
+ *                                       base: the revision of the file when the editor opened (SavDrive X-SavDrive-Rev):
+ *                                       a save over it is refused (code 'changed') when somebody saved it meanwhile,
+ *                                       then the window of conflict.js asks (keep both, replace, discard)
  *                                       replace: over the original, otherwise a copy called `name`; cover: a frame as
  *                                       a small JPEG (or null); onProgress(sent, total) while it travels
  *     canReplace, errText, version,     as in photoedit.js (save gets version too)
@@ -23,6 +26,7 @@
  */
 import { ask, el, narrow, readAll, say, win, words } from './editkit.js';
 import { keepSwitch } from './keepver.js';
+import { saveGuarded } from './conflict.js';
 import { videoCover } from './cover.js';
 
 const tx = words({
@@ -78,7 +82,10 @@ export function editVideo({ name, mime, size: bytes = 0, src, open, save, canRep
   const phone = narrow() || /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
   const MAX_IN = phone ? 7e8 : 2e9, MAX_OUT = phone ? 3e8 : 1.2e9, SIDE = phone ? 1280 : 1920;
   const ext = (/\.([a-z0-9]{1,5})$/i.exec(name || '')?.[1] || 'mp4').toLowerCase();
-  let st = fresh(0), dur = 0, tab = 'trim', closed = false, working = null, ac = null, gain = null;
+  let st = fresh(0), dur = 0, tab = 'trim', closed = false, working = null, ac = null, gain = null, rev = '';
+  // the revision of the file as it is seen now (only the headers are asked, the video plays from src): a save over it
+  // sends it back, and is refused when somebody saved the file meanwhile
+  { const probe = new AbortController(); Promise.resolve().then(() => open(probe.signal)).then((r) => { rev = r?.headers?.get?.('X-SavDrive-Rev') || ''; }).catch(() => {}).finally(() => probe.abort()); }
 
   const v = el('video', { class: 'so-ed-video', controls: true, playsinline: true, preload: 'metadata', src });
   const stage = el('div', { class: 'so-ed-stage' }, v, el('sav-spinner', { class: 'so-ed-spin' }));
@@ -268,10 +275,12 @@ export function editVideo({ name, mime, size: bytes = 0, src, open, save, canRep
       const info = await describe(blob);
       quit();
       // over the original only when the format is still the same (a file keeps its name): otherwise a copy
-      const over = replace && r.ext === ext, base = String(name).replace(/\.[^.]+$/, '');
-      await save({ blob, name: over ? name : `${base} (${tx('suffix')}).${r.ext}`, replace: over, version: over && keep ? keep.on() : undefined, width: info.width, height: info.height, duration: info.duration || len, cover: info.cover,
-        onProgress: (sent, total) => step(tx('w_save'), total ? sent / total : null), signal: ctrl.signal });
-      say(tx(over ? 'replaced' : replace ? 'copied_format' : 'copied'), 'success');
+      const over = replace && r.ext === ext, base = String(name).replace(/\.[^.]+$/, ''), copyName = `${base} (${tx('suffix')}).${r.ext}`;
+      // somebody saved the video meanwhile: asked (keep both, replace, discard); closed, the editor stays open
+      const how = await saveGuarded(save, { blob, name: over ? name : copyName, replace: over, version: over && keep ? keep.on() : undefined, base: over && rev ? rev : undefined, width: info.width, height: info.height, duration: info.duration || len, cover: info.cover,
+        onProgress: (sent, total) => step(tx('w_save'), total ? sent / total : null), signal: ctrl.signal }, { name, copyName, version });
+      if (!how) { if (!closed) drawTools(); return false; }
+      if (how !== 'discard') say(tx(how === 'replace' ? 'replaced' : replace && !over ? 'copied_format' : 'copied'), 'success');
       return true;
     } catch (e) {
       if (!closed) drawTools();

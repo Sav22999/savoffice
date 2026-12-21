@@ -333,3 +333,14 @@ function savspace_catalogs(string $email): array
     }
     return $out;
 }
+
+/**
+ * The revision of the content of a file of SavDrive: it changes with every new content (a save of an app, an upload with
+ * Replace, a version restored), never with a rename or a move. An app that saves over a file it opened sends the revision
+ * it started from (upload.start base): when somebody else saved meanwhile, SavDrive refuses (409 changed) instead of
+ * writing over their changes. The key of the content itself never leaves the server.
+ */
+function savspace_rev(?string $bkey): ?string
+{
+    return $bkey ? substr(hash('sha256', 'rev|' . $bkey), 0, 16) : null;
+}

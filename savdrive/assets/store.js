@@ -294,13 +294,14 @@ export async function readable(file) {
 }
 const unreadable = () => Object.assign(new Error('unreadable'), { code: 'unreadable' });
 
-export async function upload(file, folder, { onProgress, signal, name, replace, version, conflict, temp } = {}) {
+export async function upload(file, folder, { onProgress, signal, name, replace, version, conflict, temp, base } = {}) {
+  // base: the revision of the file it replaces as the editor read it (upload.start: 409 changed when it changed meanwhile)
   // replace: the id of the file it becomes the new content of (version false: what it had is not kept as a version); conflict: 'rename' keeps both when the name is taken
   // (otherwise a name already there answers name_taken, with the id of that file in e.data.existing); temp: the id of a
   // temporary link waiting for its files (assets/temp.js): the file becomes part of the link, not of the drive
   if (!(await readable(file))) throw unreadable(); // before anything is asked of the server
   // a start sent twice (the answer of the first one lost) only leaves an empty upload behind, forgotten after a day
-  const start = await apiAgain('upload.start', { name: name || file.name, size: file.size, mime: file.type, folder: folder || null, replace: replace || null, version: replace ? (version === false ? 'none' : 'new') : null, conflict: conflict || null, temp: temp || null, modified: file.lastModified || null }); // the date of the file on the device stays with it
+  const start = await apiAgain('upload.start', { name: name || file.name, size: file.size, mime: file.type, folder: folder || null, replace: replace || null, version: replace ? (version === false ? 'none' : 'new') : null, conflict: conflict || null, temp: temp || null, modified: file.lastModified || null, ...(replace && base ? { base } : {}) }); // the date of the file on the device stays with it
   if (start.done) return start;
   const id = start.upload, size = start.chunk || S.config.chunk || 4194304;
   let offset = 0, tries = 0;

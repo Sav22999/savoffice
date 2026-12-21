@@ -8,7 +8,8 @@
  *               node.trash, node.restore, node.delete, trash.empty, node.share
  * Check:        drive.check (the files of the account that are missing or damaged on the server, a step at a time: lib/check.php)
  * Files:        file.get (GET: the file itself; inline=1 shows it in the page when it is safe), folder.zip (a folder as a ZIP), file.thumb, file.thumbs, file.heads (what the cards show of many files), file.part (a picture inside a file of SavOffice), node.info, upload.start
- *               (conflict: rename keeps both when the name is taken, otherwise 409 name_taken),
+ *               (conflict: rename keeps both when the name is taken, otherwise 409 name_taken; base: the revision of the
+ *               file it replaces, out_node rev: 409 changed when another content came meanwhile, nothing is written),
  *               upload.chunk (the piece is the body), upload.cancel, upload.check (which folders and files of an upload are already there)
  * People:       people.get, people.set (levels by folder, inherited below, with exceptions: lib/access.php), drive.list?in=withme
  * Comments:     comment.list, comment.add, comment.delete
@@ -83,6 +84,8 @@ if ($r === 'file.get') {
         exit;
     }
     if ($role === 'owner' && (empty($_GET['inline']) || !empty($_GET['open']))) db()->prepare('UPDATE ' . t('nodes') . ' SET opened_at = ? WHERE id = ?')->execute([now_utc(), $n['id']]);
+    // the revision of this content (lib/space.php): an app that saves over the file later sends it back (upload.start base)
+    header('X-SavDrive-Rev: ' . savspace_rev((string)$n['bkey']));
     stream_file(blob_path((int)$n['user_id'], (string)$n['bkey']), (string)$n['name'], (string)$n['mime'], !empty($_GET['inline']));
 }
 
@@ -1804,6 +1807,13 @@ switch ($r) {
         }
         $old = !$temp && isset($b['replace']) && $b['replace'] !== null ? reach_node($u, $b['replace'], 'write', 'file') : null;
         if ($old && $old['trashed_at']) fail('in_trash', 409);
+        // base: the revision of the content the app started from (out_node rev, file.get X-SavDrive-Rev). Somebody else saved
+        // the file meanwhile: refused, so their changes are not written over; the app asks what to do (409 changed, with
+        // the revision of now, who made it and when). Without base, as always: no check.
+        if ($old && is_string($b['base'] ?? null) && $b['base'] !== '' && $b['base'] !== savspace_rev($old['bkey'] ?? null)) {
+            $vb = (int)($old['ver_by'] ?? 0) ?: (int)($old['created_by'] ?? 0) ?: (int)$old['user_id'];
+            send_json(['ok' => false, 'error' => 'changed', 'rev' => savspace_rev($old['bkey'] ?? null), 'by' => names_by_id([$vb])[$vb] ?? '', 'mine' => $vb === (int)$u['id'], 'at' => iso($old['ver_at'] ?: $old['updated_at'])], 409);
+        }
         $parent = $old || $temp ? null : reach_folder($u, $b['folder'] ?? null, 'add');
         // "Add only": never over what is there, a name already taken gets " 2" by itself (nothing to ask)
         $addOnly = $parent && level(node_role($u, $parent)) < level('write');

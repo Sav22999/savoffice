@@ -10,6 +10,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/space.php'; // savspace_rev(): the revision of the content of a file, the same for every app
+
 // The files of the apps of SavOffice: extension => [app folder, mime]. SavDrive can make an empty one of each and open
 // it in its app (the app reads it from ../savdrive/api/?r=file.get, see assets/savoffice/savoffice.js).
 const SAVOFFICE = [
@@ -374,6 +376,8 @@ function out_node(array $n, array $extra = []): array
         'trashed' => iso($n['trashed_at']),
         'created' => iso($n['created_at']),
         'ver' => max(1, (int)($n['ver'] ?? 1)), // its version (lib/versions.php): 1 until its content is replaced
+        // the revision of its content (lib/space.php): an app saving over the file sends it back (upload.start base)
+        'rev' => $n['kind'] === 'file' ? savspace_rev($n['bkey'] ?? null) : null,
         'updated' => iso($n['updated_at']),
         'opened' => iso($n['opened_at']),
     ];

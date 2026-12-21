@@ -26,6 +26,13 @@
  * long as the file has not changed in SavDrive meanwhile (h: its hash, the times inside the ZIP and the moment of the
  * export left out; next: the hash of a save still on its way; v: 2 for this hash). A file changed in SavDrive opens as
  * it is there now, and its document of before goes to the trash of the app: one document in the list for one file.
+ * Nothing is written over a content the document has not seen: a link keeps rev, the revision of the content of the file
+ * it last read or saved (SavDrive: file.get X-SavDrive-Rev, out_node rev), and every save sends it (upload.start base).
+ * When somebody else saved the file meanwhile, SavDrive refuses; unless that content is this same document of the
+ * account saved from another device (its hash, in the link of the account), the person chooses in the window of ./conflict.js: keep both (a copy next to it,
+ * which the document then saves into), replace with mine (what it had stays as a version, keepver.js), or discard mine
+ * (the file opened again as it is now: the document of before goes to the trash of the app). An editor can say which
+ * revision it holds (exporter rev()), handle the conflict itself (conflict(data)) or get ready to be left (discard()).
  *
  * RULE FOR EVERY APP — files of other formats stay in their format. Every standard format an app opens and edits (an .xlsx
  * opened in SavSpreadsheets, a .docx in SavDocuments) must be saved back in that same format: the editor lists it in
@@ -718,7 +725,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       panel.set({ name, total: +(r.headers.get('Content-Length') || 0) });
       const blob = await readBody(r, (got, total) => panel.set({ got, total }));
       panel.close();
-      return new File([blob], name, { type: r.headers.get('Content-Type') || '' });
+      // soRev: the revision of this content (SavDrive), kept in the link: a save over the file sends it back
+      return Object.assign(new File([blob], name, { type: r.headers.get('Content-Type') || '' }), { soRev: r.headers.get('X-SavDrive-Rev') || '' });
     })
     .catch(() => { panel?.close(); window.Sav?.toast?.(it() ? 'Il file di SavDrive non si è aperto: accedi a SavDrive e riprova.' : 'The SavDrive file did not open: sign in to SavDrive and try again.', { variant: 'danger', placement: 'bottom-start' }); return null; }));
   window.SavOffice = Object.assign(window.SavOffice || {}, {
@@ -752,14 +760,14 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         if (key && link && await alive(key) === false) { setLink(key, null); key = undefined; link = undefined; }
         if (link?.href && sameSite(link.href) && await sameFile(link, f, h)) {
           // the hash of now (a save that had not said it was done, a link made before, one the account did not know yet)
-          if (link.v !== 2 || link.next || link.also || acc === null || acc?.h !== h) setLink(key, { ...link, h, v: 2, next: undefined, also: undefined }, acc === null || (!!acc && acc.h !== h));
+          if (link.v !== 2 || link.next || link.also || acc === null || acc?.h !== h || (f.soRev && link.rev !== f.soRev)) setLink(key, { ...link, h, v: 2, next: undefined, also: undefined, rev: f.soRev || link.rev }, acc === null || (!!acc && acc.h !== h));
           say(it() ? 'Aperto il documento collegato al file di SavDrive.' : 'Opened the document linked to the SavDrive file.', 'neutral');
           if (link.href !== location.pathname + location.search + location.hash) location.assign(link.href);
           return;
         }
         // not linked yet, or the file changed in SavDrive since this document last saw it: the file opens as it is now
         // there; its document of before (was) leaves the list of the app when the new one is open (exporter, below)
-        pending = { id: driveId, name: f.name, at: Date.now(), h, was: key || null, file: f };
+        pending = { id: driveId, name: f.name, at: Date.now(), h, was: key || null, file: f, rev: f.soRev || undefined };
         consumer({ files: [{ kind: 'file', name: f.name, getFile: async () => f }] });
       });
     },
@@ -940,8 +948,9 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   /** One file into SavDrive, in pieces; replace: the id of the file it becomes the new content of. */
   // onProgress(bytes sent), signal: for the panel of the uploads of the app (keepInDrive)
   // version 'new': what the file had stays as a version whatever the time (the original of a file of another format)
-  async function send(blob, name, replace, csrf, folder = null, { onProgress, signal, version } = {}) {
-    const st = await post('upload.start', { name, size: blob.size, mime: blob.type, folder: folder || null, replace: replace || null, conflict: 'rename', ...(version ? { version } : {}) }, csrf); // a copy never stops on a name already there
+  // base: the revision of the content it replaces (SavDrive answers 409 changed when another one came meanwhile)
+  async function send(blob, name, replace, csrf, folder = null, { onProgress, signal, version, base } = {}) {
+    const st = await post('upload.start', { name, size: blob.size, mime: blob.type, folder: folder || null, replace: replace || null, conflict: 'rename', ...(version ? { version } : {}), ...(replace && base ? { base } : {}) }, csrf); // a copy never stops on a name already there
     if (st.done) { onProgress?.(blob.size); return st; }
     let off = 0;
     try {
@@ -964,6 +973,10 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
    * something changed.
    */
   async function saveToDrive(auto, doc) {
+    const r = await saveOnce(auto, doc);
+    return r && typeof r === 'object' ? onClash(auto === true, r) : r;
+  }
+  async function saveOnce(auto, doc) {
     auto = auto === true;
     // as a guest nothing goes to SavDrive: the window that says an account is needed (SavOffice.guest)
     if (window.SavOffice?.guest?.on?.()) return auto ? false : window.SavOffice.guest.need(it() ? 'Salvare in SavDrive' : 'Saving in SavDrive');
@@ -1002,20 +1015,105 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       if (link && h) setLink(key, { ...link, next: h }, false);
       // the first time a file of another format is written: what it had (the original) stays as a version
       const version = fmt && link.orig && link.h === link.orig ? 'new' : undefined;
-      try { r = await send(blob, name, link?.id || over, d.csrf, null, { version }); } catch (e) {
+      // the revision of the content the document holds: the editor's own, or the one of the link (nothing to send for a
+      // link made before revisions: then it is saved as before, and the link has one from this save on)
+      let base;
+      try { base = link ? (cur.rev ? cur.rev() : undefined) || link.rev || undefined : undefined; } catch { base = link?.rev; }
+      try { r = await send(blob, name, link?.id || over, d.csrf, null, { version, base }); } catch (e) {
+        // somebody saved the file meanwhile: nothing written; what to do is decided once this save is over (onClash)
+        if (e.code === 'changed' && link) { const k = links()[key]; if (k) setLink(key, { ...k, next: undefined }, false); return { clash: e.data || {}, cur, key, link, h, fmt, doc }; }
         if (!link || !['not_found', 'in_trash'].includes(e.code)) throw e;
         if (auto) { setLink(key, null); return false; } // the file of the drive is gone: no new one without asking
         r = await send(blob, name, null, d.csrf); // the file of the drive is gone (or in the trash): a new one
       }
-      setLink(key, { id: r.item.id, name: r.item.name, href: link?.href || here(), h, v: 2, ...(fmt ? { orig: link.orig, unread: link.unread, force: link.force } : {}) });
+      setLink(key, { id: r.item.id, name: r.item.name, href: link?.href || here(), h, v: 2, rev: r.item.rev, ...(fmt ? { orig: link.orig, unread: link.unread, force: link.force } : {}) });
       cur.base = null; // saved: from now on what SavDrive has is the measure
-      try { cur.saved?.(); } catch { /* the editor's */ }
+      try { cur.saved?.(r.item); } catch { /* the editor's */ } // the file as SavDrive has it now (its rev)
       if (!auto) say((l ? (r.replaced ? 'Salvato in SavDrive: ' : 'Salvato in SavDrive come ') : (r.replaced ? 'Saved in SavDrive: ' : 'Saved in SavDrive as ')) + r.item.name);
       return true;
     } catch (e) {
       if (!auto || e.code === 'quota') say(e.code === 'quota' ? (l ? 'Non c’è abbastanza spazio in SavDrive.' : 'There is not enough space in SavDrive.') : (l ? 'Non è stato possibile salvare in SavDrive.' : 'It could not be saved in SavDrive.'), 'danger');
       return false;
     } finally { busy = false; paintAll(); }
+  }
+  /**
+   * A save refused because the file of SavDrive got another content meanwhile (x: what saveOnce knew; x.clash: rev, by,
+   * at, mine of now). The same document of the account saved from another device is no conflict: saved again over it. Any
+   * other: the editor's own handling (exporter conflict), or the window of ./conflict.js. Returns true once saved, false
+   * otherwise (decided later: the automatic saves of that content do not ask again; a save by hand does).
+   */
+  const asking = new Set(), held = {};
+  async function onClash(auto, x, depth = 0) {
+    const { cur, key, link, fmt } = x, data = x.clash || {}, l = it();
+    // the window already open for it, or decided later while neither the file nor the document changed: nothing more
+    if (asking.has(key) || (auto && held[key] && held[key] === data.rev + '|' + x.h)) return false;
+    // what the file holds now: this document as it was saved elsewhere (or as it is here), or somebody else's work
+    try {
+      const res = await fetch(api('file.get') + '&inline=1&id=' + encodeURIComponent(link.id), { credentials: 'same-origin', cache: 'no-store' });
+      if (res.ok) {
+        const h2 = await fileHash(await res.blob()), k = links()[key] || link, rev = res.headers.get('X-SavDrive-Rev') || data.rev;
+        if (h2 && h2 === x.h) { setLink(key, { ...k, h: h2, v: 2, rev, next: undefined }, false); try { cur.saved?.({ ...link, id: link.id, rev }); } catch { /* the editor's */ } return true; }
+        const acc = h2 ? await accountLink(link.id) : undefined;
+        // the content of now was saved by this same document of the account (a document kept by the app on its server,
+        // the same on every device: the link of the account says so): no conflict, saved again over it. A document kept
+        // only in a browser (a PDF, a presentation on the device) is asked about, even from another window of this one
+        if (h2 && depth < 2 && acc && acc.key === cur.key && acc.h === h2) {
+          setLink(key, { ...k, rev }, false);
+          return saveToDrive(auto, x.doc);
+        }
+      }
+    } catch { /* asked */ }
+    if (cur.conflict) { try { cur.conflict(data); } catch { /* the editor's */ } return false; }
+    if (asking.has(key)) return false;
+    asking.add(key);
+    let ans = null;
+    try {
+      const { askConflict } = await import(new URL('assets/savoffice/conflict.js', root()).href);
+      ans = await askConflict({ name: link.name || '', by: data.by, at: data.at, mine: !!data.mine, version: { on: true } });
+    } catch { /* not shown: nothing is written */ } finally { asking.delete(key); }
+    if (!ans) { held[key] = data.rev + '|' + x.h; paintAll(); return false; }
+    delete held[key];
+    if (ans.choice === 'discard') {
+      // the file opened again as it is now in SavDrive: the document of before goes to the trash of the app (fromDrive)
+      try { await cur.discard?.(); } catch { /* the editor's */ }
+      location.assign(new URL(appId + '/?savdrive=' + encodeURIComponent(link.id), root()).href);
+      return false;
+    }
+    const d = await driveMe(true);
+    if (!d || busy) return false;
+    busy = true; paintAll();
+    let again = null;
+    try {
+      const { blob, name } = await cur.make(fmt ? fmt.ext : undefined); // the document as it is now
+      const h = await fileHash(blob);
+      if (ans.choice === 'replace') {
+        let r;
+        try { r = await send(blob, name, link.id, d.csrf, null, { version: ans.version ? 'new' : 'none', base: data.rev }); } catch (e) { if (e.code !== 'changed') throw e; again = e.data || {}; }
+        if (r) {
+          setLink(key, { ...(links()[key] || link), id: r.item.id, name: r.item.name, h, v: 2, rev: r.item.rev, next: undefined });
+          cur.base = null;
+          try { cur.saved?.(r.item); } catch { /* the editor's */ }
+          say((l ? 'Salvato in SavDrive: ' : 'Saved in SavDrive: ') + r.item.name);
+          return true;
+        }
+      } else {
+        // keep both: a copy next to it (in My drive where that folder cannot be reached), which the document saves into from now on
+        let folder = null, r;
+        try { const i = await fetch(api('node.info') + '&id=' + encodeURIComponent(link.id), { credentials: 'same-origin', cache: 'no-store' }).then((y) => y.json()); folder = i?.info?.path?.at?.(-1)?.id || null; } catch { /* My drive then */ }
+        try { r = await send(blob, name, null, d.csrf, folder); } catch (e) { if (!folder || e.code === 'quota') throw e; r = await send(blob, name, null, d.csrf, null); }
+        syncLink(key, null, link); // the file of before is no longer this document
+        setLink(key, { id: r.item.id, name: r.item.name, href: link.href || here(), h, v: 2, rev: r.item.rev });
+        cur.base = null;
+        try { cur.saved?.(r.item); } catch { /* the editor's */ }
+        say(l ? `Salvato come copia: «${r.item.name}». Da ora questo documento si salva lì.` : `Saved as a copy: “${r.item.name}”. This document now saves into it.`);
+        return true;
+      }
+    } catch (e) {
+      say(e.code === 'quota' ? (l ? 'Non c’è abbastanza spazio in SavDrive.' : 'There is not enough space in SavDrive.') : (l ? 'Non è stato possibile salvare in SavDrive.' : 'It could not be saved in SavDrive.'), 'danger');
+      return false;
+    } finally { busy = false; paintAll(); }
+    // changed once more while the person was choosing: asked again, with who saved now
+    return again && depth < 3 ? onClash(auto, { ...x, clash: again }, depth + 1) : false;
   }
   const here = () => location.pathname + location.search + location.hash;
   /** The words of the question before a copy goes over a file with the same name (the keys of upask.js). */
@@ -1092,7 +1190,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       if (progress) { progress.start({ name, size: blob.size, cancel: () => stop.abort() }); shown = true; }
       const h = await fileHash(blob), r = await send(blob, name, replace, d.csrf, fid, { onProgress: progress ? (n) => progress.sent(n) : null, signal: stop.signal });
       if (shown) progress.end(true, null, r.item);
-      setLink(key, { id: r.item.id, name: r.item.name, href: here(), h, v: 2 });
+      setLink(key, { id: r.item.id, name: r.item.name, href: here(), h, v: 2, rev: r.item.rev });
       try { cur.saved?.(); } catch { /* the editor's */ }
       const l = it();
       say((l ? 'Salvato in SavDrive' : 'Saved in SavDrive') + (folder ? (l ? ', nella cartella ' : ', in the folder ') + folder : '') + (l ? ': le modifiche ci tornano da sole.' : ': your changes go back there on their own.'), 'neutral');
@@ -1248,7 +1346,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       let r;
       try { r = await send(blob, name, null, d.csrf, folder); } catch (e) { if (!folder || e.code === 'quota') throw e; r = await send(blob, name, null, d.csrf, null); } // a folder of somebody else, no longer reachable: My drive
       syncLink(key, null, link); // the file of the other format is no longer this document (opened again, it comes in anew)
-      setLink(key, { id: r.item.id, name: r.item.name, href: link.href || here(), h: await fileHash(blob), v: 2 });
+      setLink(key, { id: r.item.id, name: r.item.name, href: link.href || here(), h: await fileHash(blob), v: 2, rev: r.item.rev });
       cur.base = null;
       try { cur.saved?.(); } catch { /* the editor's */ }
       document.dispatchEvent(new CustomEvent('savoffice-format', { detail: null }));
@@ -1290,7 +1388,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   function takePending(now, href, trash, only, cur = exp) {
     const was = pending.was, l = it(), file = pending.file, ext = extOf(pending.name), foreign = !only && ext && ext !== OWN_EXT[appId];
     // a file of another format: its hash of now is the original (written over the first time, it stays as a version)
-    setLink(now, { id: pending.id, name: pending.name, href, h: pending.h, v: 2, only: only ? 1 : undefined, ...(foreign ? { orig: pending.h } : {}) });
+    setLink(now, { id: pending.id, name: pending.name, href, h: pending.h, v: 2, rev: pending.rev, only: only ? 1 : undefined, ...(foreign ? { orig: pending.h } : {}) });
     pending = null;
     if (foreign) return foreignOpened(now, file, was, trash, cur);
     const changed = l ? 'Il file era cambiato in SavDrive: aperta la sua versione aggiornata.' : 'The file had changed in SavDrive: its updated version is open.';
@@ -1416,7 +1514,11 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       // the editor that closes saves its last changes into its file of SavDrive (it can still make its file now)
       if (exp && (!x || String(x.key) !== exp.key)) saveToDrive(true);
       // formats: the other formats it writes, {ext: {name, lost, unread, why}} (fmtNow); make(ext) makes the file in one of them
-      exp = x && x.key != null && typeof x.make === 'function' ? { key: String(x.key), make: x.make, saved: typeof x.saved === 'function' ? x.saved : null, button: x.button !== false, badge: x.button !== false || !!x.formats, formats: x.formats || null, base: null } : null;
+      // rev(): the revision of the file the document holds, when the editor knows it better than the link (it read the file
+      // itself); conflict(data): the editor handles a refused save itself; discard(): called before the file is opened
+      // again as it is now (the person discarded their changes): the editor stops asking to save them
+      exp = x && x.key != null && typeof x.make === 'function' ? { key: String(x.key), make: x.make, saved: typeof x.saved === 'function' ? x.saved : null, button: x.button !== false, badge: x.button !== false || !!x.formats, formats: x.formats || null, base: null,
+        rev: typeof x.rev === 'function' ? x.rev : null, conflict: typeof x.conflict === 'function' ? x.conflict : null, discard: typeof x.discard === 'function' ? x.discard : null } : null;
       // back: an app that used to take its files in only (driveOpened) and now writes them back: its documents of before
       // that were only taken in from a file go back into it from now on
       if (exp && x.back) { const k = linkKey(), l = links()[k], ext = extOf(l?.name); if (l?.only) setLink(k, { ...l, only: undefined, ...(ext && ext !== OWN_EXT[appId] ? { orig: l.h } : {}) }); }

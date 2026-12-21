@@ -13,8 +13,11 @@
  *   editImage({
  *     name, mime,                       the file as it is called and what it is
  *     open: () => fetch(…),             its bytes (a Response)
- *     save: async ({blob, name, replace, width, height, thumb}) => …,
+ *     save: async ({blob, name, replace, width, height, thumb, base}) => …,
  *                                       replace: over the original (asked first here), otherwise a copy called `name`;
+ *                                       base: the revision of the file as it was opened (SavDrive X-SavDrive-Rev), to
+ *                                       send with the save over it: refused (code 'changed') when somebody saved it
+ *                                       meanwhile, then the window of conflict.js asks (keep both, replace, discard)
  *                                       version: false when the person chose not to keep the original as a version
  *                                       thumb(side) gives the small picture (a JPEG Blob) when the app keeps one
  *     canReplace,                       false: only a copy can be saved (default true)
@@ -28,6 +31,7 @@
  */
 import { ask, blobOf, el, say, win, words } from './editkit.js';
 import { keepSwitch } from './keepver.js';
+import { saveGuarded } from './conflict.js';
 
 const tx = words({
   title: ['Edit the picture', 'Modifica l’immagine'], cancel: ['Cancel', 'Annulla'],
@@ -230,7 +234,7 @@ function thumbOf(c, side = 480) {
 // ---------------------------------------------------------------- the editor
 
 export function editImage({ name, mime, open, save, canReplace = true, errText, version = null }) {
-  let st = fresh(), src = null, small = null, bytes = null, tab = 'adjust', closed = false;
+  let st = fresh(), src = null, small = null, bytes = null, tab = 'adjust', closed = false, rev = '';
   const pen = { tool: 'pen', colour: INKS[2], size: 30, text: '' };
 
   const view = el('canvas', { class: 'so-ed-canvas' });
@@ -422,6 +426,7 @@ export function editImage({ name, mime, open, save, canReplace = true, errText, 
     try {
       const res = await open();
       if (!res.ok) throw new Error('load');
+      rev = res.headers?.get?.('X-SavDrive-Rev') || ''; // the content seen here: a save over it sends it back
       const blob = await res.blob();
       bytes = mime === 'image/jpeg' ? await blob.arrayBuffer() : null;
       src = await createImageBitmap(blob, { imageOrientation: 'from-image' });
@@ -454,8 +459,11 @@ export function editImage({ name, mime, open, save, canReplace = true, errText, 
     const seg = blob.type === 'image/jpeg' && bytes ? exifOf(bytes) : null;
     if (seg) blob = await withExif(blob, seg);
     const base = String(name).replace(/\.[^.]+$/, ''), ext = { 'image/png': '.png', 'image/webp': '.webp' }[blob.type] || '.jpg';
-    await save({ blob, name: replace ? name : `${base} (${tx('suffix')})${ext}`, replace, version: keep ? keep.on() : undefined, width: out.width, height: out.height, thumb: (side) => thumbOf(out, side) });
-    say(tx(replace ? 'replaced' : 'copied'), 'success');
+    const copyName = `${base} (${tx('suffix')})${ext}`;
+    // somebody saved the picture meanwhile: asked (keep both, replace, discard); closed, the editor stays open
+    const how = await saveGuarded(save, { blob, name: replace ? name : copyName, replace, version: keep ? keep.on() : undefined, base: replace && rev ? rev : undefined, width: out.width, height: out.height, thumb: (side) => thumbOf(out, side) }, { name, copyName, version });
+    if (!how) return false;
+    if (how !== 'discard') say(tx(how === 'replace' ? 'replaced' : 'copied'), 'success');
     return true;
   }
   return d;
