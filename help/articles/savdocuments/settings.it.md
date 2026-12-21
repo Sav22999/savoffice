@@ -34,7 +34,8 @@ Come si comporta l’editor, solo per te, in tutti i documenti:
 
 - **Accesso generale dei nuovi documenti**: **Solo le persone aggiunte** o **Chiunque abbia il link**;
 - **Chi ha il link può**: **Sola lettura**, **Commento** o **Scrittura**;
-- **Avvisami via email quando qualcuno condivide un documento con me**.
+- **Avvisami via email quando qualcuno condivide un documento con me**;
+- **Avvisami via email dei nuovi commenti**: sui tuoi documenti e nelle discussioni che hai iniziato.
 
 Vedi [Condividere un documento](help:savdocuments/share).
 

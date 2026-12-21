@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.1';
+export const VERSION = '1.3.0';
 
 export const CHANGES = [
+  {
+    v: '1.3.0', date: '2026-12-21', items: [
+      ['A new comment sends an email to the owner and to who started the thread, with a button that opens the comments panel at that thread and selects the commented cell. Personal notes never send one. It can be turned off in Settings › Sharing: «Email me about new comments»', 'Un nuovo commento manda un’email al proprietario e a chi ha iniziato la discussione, con un pulsante che apre il pannello dei commenti su quella discussione e sceglie la cella commentata. Le note personali non ne mandano mai. Si può disattivare in Impostazioni › Condivisione: «Avvisami via email dei nuovi commenti»'],
+    ],
+  },
   {
     v: '1.2.1', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

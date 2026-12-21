@@ -27,6 +27,10 @@ I commenti e le note seguono la loro cella quando inserisci, elimini o sposti ri
 - [[icon:check|Risolvi]]: la discussione è chiusa e si nasconde; **Mostra i risolti** la fa vedere di nuovo, con [[icon:rotate-ccw|Riapri]].
 - [[delete]]: i tuoi commenti; il proprietario può eliminare anche quelli degli altri.
 
+## Avvisi via email
+
+Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento (mai per le note personali), con un pulsante **Apri i commenti** che apre il pannello dei commenti su quella discussione e sceglie la cella commentata. Si può disattivare nelle [Impostazioni](help:savspreadsheets/settings): **Avvisami via email dei nuovi commenti**.
+
 ## Note personali
 
 1. Clic destro su una cella > **Aggiungi una nota personale**, oppure il pannello [[icon:sticky-note|Note]].

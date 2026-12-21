@@ -29,6 +29,10 @@ Nel pannello [[comments]] ogni commento mostra chi l’ha scritto, quando, e il 
 
 Se nel frattempo il passaggio è stato cancellato, il commento dice **Questo testo non è più nel libro**. Il numero su [[comments]] nella colonna dei pannelli conta i commenti aperti.
 
+## Avvisi via email
+
+Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento (mai per le note personali), con un pulsante **Apri i commenti** che apre il pannello dei commenti su quella discussione e mostra nel testo le parole commentate. Si può disattivare nelle [Impostazioni](help:savbooks/settings): **Avvisami via email dei nuovi commenti**.
+
 ## Le mie note
 
 1. Seleziona delle parole e scegli [[icon:sticky-note|Le mie note]] (dal pannello, o dal pulsante sopra la selezione quando puoi solo leggere).

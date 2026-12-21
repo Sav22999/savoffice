@@ -867,16 +867,22 @@ switch ($r) {
         $text = multiline($b, 'body', 4000);
         if ($text === '') fail('text_required', 422);
         $parent = null;
+        $starter = 0;
+        $on = null;
         if (!empty($b['parent'])) {
-            $st = db()->prepare('SELECT id, private FROM ' . t('comments') . ' WHERE id = ? AND doc_id = ? AND parent_id IS NULL AND (private = 0 OR user_id = ?)');
+            $st = db()->prepare('SELECT id, private, user_id, block FROM ' . t('comments') . ' WHERE id = ? AND doc_id = ? AND parent_id IS NULL AND (private = 0 OR user_id = ?)');
             $st->execute([(int)$b['parent'], $d['id'], $u['id']]);
             $p = $st->fetch();
             if (!$p) fail('bad_request', 422);
             $parent = (int)$p['id'];
+            $starter = (int)$p['user_id'];
+            $on = (string)$p['block'];
             if ((bool)$p['private'] !== $private) fail('bad_request', 422);
         }
         db()->prepare('INSERT INTO ' . t('comments') . ' (doc_id, user_id, parent_id, private, block, quote, body, created_at) VALUES (?,?,?,?,?,?,?,?)')
-            ->execute([$d['id'], $u['id'], $parent, $private ? 1 : 0, valid_anchor($b['block'] ?? null) ? $b['block'] : '', s($b, 'quote', 300), $text, now_utc()]);
+            ->execute([$d['id'], $u['id'], $parent, $private ? 1 : 0, $block = valid_anchor($b['block'] ?? null) ? $b['block'] : '', s($b, 'quote', 300), $text, now_utc()]);
+        // a reply is on the cell of its thread
+        if (!$private) comment_mail($d, $u, $text, $starter, $parent ?? (int)db()->lastInsertId(), $on ?? $block);
         send_json(['ok' => true, 'comments' => out_comments($d, $u, $role ?? null), 'stamp' => comments_stamp($d, $u)]);
 
     case 'comment.resolve':

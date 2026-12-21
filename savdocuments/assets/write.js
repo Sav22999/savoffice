@@ -20,6 +20,9 @@ const TYPES = ['p', 'title', 'subtitle', 'h1', 'h2', 'h3', 'h4', 'lead', 'small'
 const TYPE_ICONS = { p: 'pilcrow', title: 'type', subtitle: 'case-sensitive', h1: 'heading-1', h2: 'heading-2', h3: 'heading-3', h4: 'heading-4', lead: 'text-cursor-input', small: 'baseline', drop: 'a-large-small', blockquote: 'quote', pre: 'square-code' };
 const SIZES_PT = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 60, 72];
 
+/** The thread a comment email asked for (#/d/<doc>/comments/<thread>, read by app.js), once: 0 = the comments; null = none. */
+const cmLink = (pid) => { const v = JSON.parse(sessionStorage.getItem('savdocuments-cm') || 'null'); if (!v || v.id !== pid) return null; sessionStorage.removeItem('savdocuments-cm'); return v.c; };
+
 export async function openWriter(root, pid, opt = {}) {
   // guest-…: a document of a visit without an account (SavOffice.guest): like a local one, but nothing is saved by itself
   const isGuest = pid.startsWith('guest-'), isLocal = isGuest || pid.startsWith('local-');
@@ -788,6 +791,19 @@ export async function openWriter(root, pid, opt = {}) {
     CSS.highlights.set('sd-comment', new Highlight(...open.filter((c) => !c.private).flatMap(find)));
     CSS.highlights.set('sd-note', new Highlight(...open.filter((c) => c.private).flatMap(find)));
   }
+  /** The comments at a thread (the button of a comment email): its card in view and its words in the text. */
+  function openCm(id) {
+    const c = W.comments.find((x) => x.id === id && !x.private), top = c?.parent ? W.comments.find((x) => x.id === c.parent) : c;
+    if (top?.resolved) showDone = true;
+    setTab('comments', true);
+    if (!top) return;
+    setTimeout(() => {
+      const card = W.pbody.querySelector(`[data-c="${top.id}"]`), b = top.block && document.getElementById('b-' + top.block);
+      card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      card?.animate([{ outline: '2px solid var(--sav-color-primary, #4743D0)' }, { outline: '2px solid transparent' }], 1800);
+      if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.animate([{ background: '#fbe6dd' }, { background: 'transparent' }], 1400); }
+    }, 250);
+  }
   function startComment(priv) {
     const r = ed.range(), b = ed.selected()[0];
     if (!r || !b) return;
@@ -813,7 +829,7 @@ export async function openWriter(root, pid, opt = {}) {
       if (c.parent) return Object.assign(h('div.reply', inner), { soMenu: items });
       const box = h('sav-input', { placeholder: t('c_reply'), size: 'sm' });
       box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && box.value.trim()) api('comment.add', { doc: pid, parent: c.id, body: box.value.trim() }).then(setComments).catch(fail); });
-      return Object.assign(h('sav-card.comment' + (c.resolved ? '.done' : ''), h('div.stack', inner, reply.map(one), !c.private && can(W.doc.role, 'commenter') && W.canComment ? box : null)), { soMenu: items });
+      return Object.assign(h('sav-card.comment' + (c.resolved ? '.done' : ''), { 'data-c': c.id }, h('div.stack', inner, reply.map(one), !c.private && can(W.doc.role, 'commenter') && W.canComment ? box : null)), { soMenu: items });
     };
     return put(body, mayAdd ? h('div.form', W.draft?.quote ? h('sav-alert', { variant: 'primary', noicon: true }, '“' + W.draft.quote + '”') : null, ta, h('div.prow', h('span.grow'), primary(t(priv ? 'n_add' : 'c_send'), { size: 'sm', onclick: send }))) : null, roots.length ? h('div.stack.clist', roots.map(one)) : empty(priv ? 'sticky-note' : 'message-square-text', t(priv ? 'n_none' : 'c_none'), t(priv ? 'n_none_t' : 'c_none_t')), !priv && W.comments.some((c) => c.resolved) ? toggle(t('c_resolved'), showDone, (v) => { showDone = v; drawNotes(name); }) : null);
   }
@@ -1024,6 +1040,7 @@ export async function openWriter(root, pid, opt = {}) {
     removeEventListener('beforeunload', unload);
     for (const k of ['sd-find', 'sd-find-now', 'sd-comment', 'sd-note']) CSS.highlights?.delete(k);
   };
+  { const cm = isLocal ? null : cmLink(pid); if (cm !== null) openCm(cm); }
   window.__writer = W;
   return W;
 }

@@ -431,6 +431,30 @@ function grant_share(array $d, array $by, string $email, string $role, ?string $
     }
 }
 
+/**
+ * A new comment (not a personal note): an email to the owner and, for a reply, to who started the thread (never to its
+ * writer; unless they turned it off in the settings). Its button opens the comments at the thread (#/d/<doc>/comments/<id>).
+ */
+function comment_mail(array $d, array $by, string $text, int $starter, int $thread): void
+{
+    foreach (array_unique([(int)$d['owner_id'], $starter]) as $to) {
+        if (!$to || $to === (int)$by['id']) continue;
+        $st = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE id = ?');
+        $st->execute([$to]);
+        $row = $st->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        if ((prefs_of($to)['mailComments'] ?? true) === false) continue;
+        // who can no longer see the comments is not told what is said in them
+        $role = doc_role($d, $row);
+        if ($role === null || role_rank($role) < role_rank('commenter')) continue;
+        $lang = (string)($row['ui_lang'] ?: 'en');
+        $T = mail_t($lang);
+        $v = ['by' => $by['name'], 'title' => $d['title']];
+        send_notice((string)$row['email'], (string)$row['name'], $lang, fill($T['cm_subject'], $v), $T['cm_title'],
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/d/' . $d['pid'] . '/comments/' . $thread, $T['cm_button']);
+    }
+}
+
 /** The plan of a person whose start has come: the access, as if shared now (nothing when the document is gone). */
 function grant_planned(array $p): void
 {

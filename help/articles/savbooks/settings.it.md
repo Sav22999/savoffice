@@ -48,7 +48,8 @@ Con cosa parte un libro nuovo, e quando ricevere un’email:
 
 - **Accesso generale dei nuovi libri**: **Solo le persone aggiunte** o **Chiunque abbia il link**;
 - **Chi ha il link può**: **Sola lettura**, **Commento** o **Scrittura**;
-- **Avvisami via email quando qualcuno condivide un libro con me**.
+- **Avvisami via email quando qualcuno condivide un libro con me**;
+- **Avvisami via email dei nuovi commenti**: sui tuoi libri e nelle discussioni che hai iniziato.
 
 Vedi [Condividere un libro](help:savbooks/share-book).
 

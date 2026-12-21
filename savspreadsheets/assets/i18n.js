@@ -536,6 +536,8 @@ const T = {
   look_app: ["Look", "Aspetto"],
   mail_off: ["Email is not configured on this server: new accounts cannot be confirmed.", "L’email non è configurata su questo server: i nuovi account non si possono confermare."],
   mail_share: ["Tell me by email when someone shares a spreadsheet with me", "Avvisami via email quando qualcuno condivide un foglio di calcolo con me"],
+  mail_cm: ["Email me about new comments", "Avvisami via email dei nuovi commenti"],
+  mail_cm_t: ["On your spreadsheets and in the threads you started.", "Sui tuoi fogli di calcolo e nelle discussioni che hai iniziato."],
   merge: ["Merge cells", "Unisci celle"],
   merge_all: ["Merge all", "Unisci tutto"],
   merge_big: ["Choose fewer cells to merge.", "Scegli meno celle da unire."],

@@ -53,6 +53,8 @@ async function boot() {
 
 const take = async (p) => { for (const f of p.files || []) await openFile(await f.getFile()); };
 async function route() {
+  // the button of a comment email (#/d/<doc>/comments/<thread>): the editor opens its comments at the thread, once (cmLink in sheet.js)
+  { const m = location.hash.match(/^#\/d\/([^/]+)\/comments(?:\/(\d+))?$/); if (m) { sessionStorage.setItem('savspreadsheets-cm', JSON.stringify({ id: m[1], c: +(m[2] || 0) })); history.replaceState(null, '', '#/d/' + m[1]); } }
   // signed in after a guest visit: the workbook that was open comes into the account (SavOffice.guest)
   if (S.user?.verified) window.SavOffice?.guest?.claim?.(take);
   const [, a = '', b = ''] = location.hash.split('/'), n = ++turn;

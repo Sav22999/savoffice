@@ -29,6 +29,10 @@ In the [[comments]] panel each comment shows who wrote it, when, and the passage
 
 If the passage was deleted meanwhile, the comment says **This text is no longer in the book**. The number on [[comments]] in the column of panels counts the open comments.
 
+## Email
+
+The owner and whoever started a thread get an email for each new comment (never for personal notes), with an **Open the comments** button that opens the comments panel at that thread and shows the words it is about in the text. It can be turned off in the [Settings](help:savbooks/settings): **Email me about new comments**.
+
 ## My notes
 
 1. Select some words and choose [[icon:sticky-note|My notes]] (from the panel, or the button over the selection when you only read).

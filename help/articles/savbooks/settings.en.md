@@ -48,7 +48,8 @@ What a new book starts with, and when to get an email:
 
 - **General access of new books**: **Only people added** or **Anyone with the link**;
 - **Who has the link can**: **Read only**, **Comment** or **Write**;
-- **Tell me by email when someone shares a book with me**.
+- **Tell me by email when someone shares a book with me**;
+- **Email me about new comments**: on your books and in the threads you started.
 
 See [Share a book](help:savbooks/share-book).
 

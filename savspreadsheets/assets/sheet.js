@@ -25,6 +25,9 @@ const REFCOLORS = ['#2563eb', '#dc2626', '#7c3aed', '#059669', '#d97706', '#db27
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const FULLR = (g) => g.c1 <= 1 && g.c2 >= MAX_COLS, FULLC = (g) => g.r1 <= 1 && g.r2 >= MAX_ROWS;
 
+/** The thread a comment email asked for (#/d/<doc>/comments/<thread>, read by app.js), once: 0 = the comments; null = none. */
+const cmLink = (pid) => { const v = JSON.parse(sessionStorage.getItem('savspreadsheets-cm') || 'null'); if (!v || v.id !== pid) return null; sessionStorage.removeItem('savspreadsheets-cm'); return v.c; };
+
 export async function openSheet(root, pid, opt = {}) {
   // guest-…: a workbook of a visit without an account (SavOffice.guest): like a local one, but nothing is saved by itself
   const isGuest = pid.startsWith('guest-'), isLocal = isGuest || pid.startsWith('local-');
@@ -1971,6 +1974,14 @@ export async function openSheet(root, pid, opt = {}) {
   /** What a comment is on: the cell as it is called now (it may have moved since), and what it held then. */
   const markText = (c) => { const k = (c.block || '').split('!')[1] || '', q = c.quote || ''; return pos(k) ? (/^[A-Z]{1,2}\d+(?=:|$)/.test(q) ? q.replace(/^[A-Z]{1,2}\d+/, k) : q || k) : [t('c_gone'), q.replace(/^[A-Z]{1,2}\d+(:\s*|$)/, '')].filter(Boolean).join(' · '); };
   const markOn = (c) => !!pos((c.block || '').split('!')[1]);
+  /** The comments at a thread (the button of a comment email): its cell chosen and its card in view. */
+  function openCm(id) {
+    const c = W.comments.find((x) => x.id === id && !x.private), top = c?.parent ? W.comments.find((x) => x.id === c.parent) : c;
+    if (top) { const [sid, k] = (top.block || '').split('!'), p = pos(k); if (p && book.sheets.some((s) => s.id === sid)) { switchTo(sid); setSel(p[0], p[1]); } }
+    if (top?.resolved) W.showDone = true;
+    setTab('comments', true);
+    if (top) setTimeout(() => { const card = W.pbody.querySelector(`[data-c="${top.id}"]`); card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); card?.animate([{ outline: '2px solid var(--sav-color-primary, #4743D0)' }, { outline: '2px solid transparent' }], 1800); }, 250);
+  }
   function startComment(priv) {
     const { r, c } = act();
     W.draft = { block: sh.id + '!' + key(r, c), quote: (key(r, c) + ': ' + shown(r, c)).slice(0, 300) };
@@ -1994,7 +2005,7 @@ export async function openSheet(root, pid, opt = {}) {
       if (c.parent) return Object.assign(h('div.reply', inner), { soMenu });
       const box = h('sav-input', { placeholder: t('c_reply'), size: 'sm' });
       box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && box.value.trim()) api('comment.add', { doc: pid, parent: c.id, body: box.value.trim() }).then(setComments).catch(fail); });
-      return Object.assign(h('sav-card.comment' + (c.resolved ? '.done' : ''), h('div.stack', inner, reply.map(one), !c.private && can(W.doc.role, 'commenter') && W.canComment ? box : null)), { soMenu });
+      return Object.assign(h('sav-card.comment' + (c.resolved ? '.done' : ''), { 'data-c': c.id }, h('div.stack', inner, reply.map(one), !c.private && can(W.doc.role, 'commenter') && W.canComment ? box : null)), { soMenu });
     };
     const where = (W.draft && markText(W.draft)) || (() => { const { r, c } = act(); return key(r, c) + ': ' + shown(r, c); })();
     return put(body, mayAdd ? h('div.form', h('sav-alert', { variant: 'primary', noicon: true }, icon('map-pin'), ' ', where.slice(0, 80)), ta, h('div.prow', h('span.grow'), primary(t(priv ? 'n_send' : 'c_send'), { size: 'sm', onclick: send2 }))) : null, priv ? null : h('sav-switch.showdone', { size: 'sm', checked: W.showDone || null, onchange: (e) => { W.showDone = e.currentTarget.checked; drawNotes(name); } }, t('c_show_done')), roots.length ? h('div.stack.clist', roots.map(one)) : empty(priv ? 'sticky-note' : 'message-square-text', t(priv ? 'n_none' : 'c_none'), t(priv ? 'n_none_t' : 'c_none_t')));
@@ -2155,6 +2166,7 @@ export async function openSheet(root, pid, opt = {}) {
     removeEventListener('keydown', docKey);
     ownShortcuts(null);
   };
+  { const cm = isLocal ? null : cmLink(pid); if (cm !== null) openCm(cm); }
   window.__sheet = W;
   void words; void isDateFormat; void machine; void item;
   return W;

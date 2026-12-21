@@ -59,7 +59,7 @@ export function settingsScreen(root, want = '') {
   const sharing = () => section(t('sharing'), t('sharing_t'),
     row(t('access_new'), null, select(null, [['private', t('v_private')], ['link', t('v_link')]], p.access || 'private', (v) => save({ access: v }), { ...md, 'aria-label': t('access_new') })),
     row(t('link_role_new'), null, select(null, [['viewer', t('r_viewer')], ['commenter', t('r_commenter')], ['editor', t('r_editor')]], p.linkRole || 'viewer', (v) => save({ linkRole: v }), { ...md, 'aria-label': t('link_role_new') })),
-    sw('mailShare', t('mail_share')));
+    sw('mailShare', t('mail_share')), sw('mailComments', t('mail_cm'), t('mail_cm_t')));
 
   // ---------------------------------------------------------------- look and language
   const look = () => {

@@ -39,7 +39,8 @@ For a spreadsheet already made they are changed in **Workbook settings**: see [N
 
 - **General access of new spreadsheets**: **Only people added** or **Anyone with the link**;
 - **Who has the link can**: **Read only**, **Comment** or **Write**;
-- **Tell me by email when someone shares a spreadsheet with me**.
+- **Tell me by email when someone shares a spreadsheet with me**;
+- **Email me about new comments**: on your spreadsheets and in the threads you started.
 
 See [Share](help:savspreadsheets/share).
 

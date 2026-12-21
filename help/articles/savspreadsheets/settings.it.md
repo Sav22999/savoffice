@@ -39,7 +39,8 @@ Per un foglio di calcolo già fatto si cambiano in **Impostazioni della cartella
 
 - **Accesso generale dei nuovi fogli di calcolo**: **Solo le persone aggiunte** o **Chiunque abbia il link**;
 - **Chi ha il link può**: **Sola lettura**, **Commento** o **Scrittura**;
-- **Avvisami via email quando qualcuno condivide un foglio di calcolo con me**.
+- **Avvisami via email quando qualcuno condivide un foglio di calcolo con me**;
+- **Avvisami via email dei nuovi commenti**: sui tuoi fogli di calcolo e nelle discussioni che hai iniziato.
 
 Vedi [Condividere](help:savspreadsheets/share).
 

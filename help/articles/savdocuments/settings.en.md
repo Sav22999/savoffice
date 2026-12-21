@@ -34,7 +34,8 @@ How the editor behaves, only for you, in every document:
 
 - **General access of new documents**: **Only people added** or **Anyone with the link**;
 - **Who has the link can**: **Read only**, **Comment** or **Write**;
-- **Tell me by email when someone shares a document with me**.
+- **Tell me by email when someone shares a document with me**;
+- **Email me about new comments**: on your documents and in the threads you started.
 
 See [Share a document](help:savdocuments/share).
 

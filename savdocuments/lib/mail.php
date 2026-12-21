@@ -70,6 +70,8 @@ const MAIL_TEXT = [
         'share_body' => '{by} shared the document “{title}” with you. You can: {role}.',
         'share_signup' => 'Sign in, or create a SavOffice account with this email address, to open it.', 'share_button' => 'Open the document',
         'roles' => ['viewer' => 'read it', 'commenter' => 'read and comment', 'editor' => 'read, comment and edit'],
+        'cm_subject' => '{by} commented on “{title}”', 'cm_title' => 'A new comment',
+        'cm_body' => '{by} wrote a comment in the document “{title}”:', 'cm_button' => 'Open the comments',
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -78,6 +80,8 @@ const MAIL_TEXT = [
         'share_body' => '{by} ha condiviso con te il documento «{title}». Puoi: {role}.',
         'share_signup' => 'Accedi, o crea un account SavOffice con questo indirizzo email, per aprirlo.', 'share_button' => 'Apri il documento',
         'roles' => ['viewer' => 'leggerlo', 'commenter' => 'leggerlo e commentarlo', 'editor' => 'leggerlo, commentarlo e modificarlo'],
+        'cm_subject' => '{by} ha commentato «{title}»', 'cm_title' => 'Un nuovo commento',
+        'cm_body' => '{by} ha scritto un commento nel documento «{title}»:', 'cm_button' => 'Apri i commenti',
     ],
 ];
 

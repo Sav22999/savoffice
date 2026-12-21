@@ -27,6 +27,10 @@ Comments and notes go with their cell when you insert, delete or move rows and c
 - [[icon:check|Resolve]]: the discussion is closed and hidden; **Show resolved** shows it again, with [[icon:rotate-ccw|Reopen]].
 - [[delete]]: your own comments; the owner can delete the others’ too.
 
+## Email
+
+The owner and whoever started a thread get an email for each new comment (never for personal notes), with an **Open the comments** button that opens the comments panel at that thread and selects the cell it is about. It can be turned off in the [Settings](help:savspreadsheets/settings): **Email me about new comments**.
+
 ## Personal notes
 
 1. Right-click a cell > **Add a personal note**, or open the [[icon:sticky-note|Notes]] panel.

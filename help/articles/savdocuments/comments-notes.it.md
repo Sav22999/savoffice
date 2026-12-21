@@ -31,6 +31,10 @@ Il clic destro (una pressione lunga) su un commento ha **Mostra nel testo**, **R
 
 Chi ha il permesso **Commento** o **Scrittura**, con un account. Chi legge soltanto vede i commenti. Il proprietario può spegnere i commenti per chi legge: **Commenti** nella finestra [Condividi](help:savdocuments/share).
 
+## Avvisi via email
+
+Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento (mai per le note personali), con un pulsante **Apri i commenti** che apre il pannello dei commenti su quella discussione e mostra nel testo le parole commentate. Si può disattivare nelle [Impostazioni](help:savdocuments/settings): **Avvisami via email dei nuovi commenti**.
+
 ## Le mie note
 
 Le note sono come i commenti, ma **le vedi solo tu**, anche sui documenti degli altri (anche quelli che puoi solo leggere).
