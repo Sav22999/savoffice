@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.0';
+export const VERSION = '1.4.1';
 
 export const CHANGES = [
+  {
+    v: '1.4.1', date: '2026-12-21', items: [
+      ['Terms and privacy: the account is the SavOffice account, and the common terms and privacy notice of SavOffice apply too; the email to the people you share a board with is now written in the privacy notice', 'Termini e privacy: l’account è quello di SavOffice e valgono anche i termini e l’informativa privacy comuni di SavOffice; l’email alle persone con cui condividi una lavagna ora è scritta nell’informativa'],
+    ],
+  },
   {
     v: '1.4.0', date: '2026-12-20', items: [
       ['Share by link: only the people added, or anyone with the link, who can look at the board or (with an account) edit it; single-use links, each with its permission, how long it lasts and who it is for', 'Condividi con un link: solo le persone aggiunte, oppure chiunque abbia il link, che può guardare la lavagna o (con un account) modificarla; link usa e getta, ognuno con il suo permesso, quanto dura e per chi è'],
