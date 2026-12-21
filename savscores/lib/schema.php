@@ -15,6 +15,7 @@
  *               numbers (plays, copies, likes). score_id: the score it was published from (null once that one is deleted);
  *               origin: the published score it was copied from. status: active | suspended (by a master, with a note)
  * sc_likes      the published scores an account likes
+ * sc_ext_likes  the scores of external sources (lib/external.php: their id, as L123 or Q456) an account likes
  * sc_cols       a collection of published scores of an account (private, or public: then in the Catalogue too);
  *               status: active | suspended (by a master, with a note)
  * sc_col_items  the scores of a collection, in order
@@ -110,6 +111,13 @@ function sc_schema_statements(string $p): array
             KEY `ix_pub` (`pub_id`),
             CONSTRAINT `fk_{$p}scl_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}scl_pub` FOREIGN KEY (`pub_id`) REFERENCES `{$p}sc_pubs` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_ext_likes` (
+            `user_id` INT UNSIGNED NOT NULL,
+            `ext_id` VARCHAR(16) NOT NULL,
+            `created_at` DATETIME NOT NULL,
+            PRIMARY KEY (`user_id`, `ext_id`),
+            CONSTRAINT `fk_{$p}scxl_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
         ) $e",
         "CREATE TABLE IF NOT EXISTS `{$p}sc_cols` (
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

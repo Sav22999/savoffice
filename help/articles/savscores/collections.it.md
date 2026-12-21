@@ -18,7 +18,7 @@ Nella home, **Il mio Catalogo** (sui telefoni **Il mio**) mostra tre cose:
 
 ## Mi piace
 
-Nella pagina di uno spartito del Catalogo premi [[icon:heart|Mi piace]]: lo ritrovi in **Ti piacciono**. Premi di nuovo per toglierlo. Gli altri vedono solo quanti «Mi piace» ha uno spartito, mai chi glieli ha messi.
+Nella pagina di uno spartito del Catalogo premi [[icon:heart|Mi piace]]: lo ritrovi in **Ti piacciono**. Vale anche per gli spartiti delle fonti esterne. Premi di nuovo per toglierlo. Gli altri vedono solo quanti «Mi piace» ha uno spartito, mai chi glieli ha messi.
 
 ## Creare una raccolta
 

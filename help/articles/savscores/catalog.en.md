@@ -33,16 +33,16 @@ On the left: **Explore** (every score), **Collections** and **Composers**; below
 
 When you search for a title or a composer, below the scores of SavScores the Catalogue also shows those **from external sources**, marked **External**: for now the collections of [OpenScore](https://fourscoreandmore.org/openscore/) (Lieder for voice and piano, and string quartets), transcribed by volunteers and released into the public domain (CC0). You also find them at the bottom of the **Composers** page.
 
-These scores are not in SavScores: they are read from the source when you open them and converted from their format, MusicXML. So **something may be missing or differ** from the original, for example more than two voices on a staff, ornaments or the words. You can play them, download them (the original file too) and copy them into your scores; to compare, every page links to the original.
+These scores are not in SavScores: they are read from the source when you open them and converted from their format, MusicXML. So **something may be missing or differ** from the original, for example notes of a third voice on the same staff, ornaments or the words. You can play them, download them (the original file too), add them to your favourites and copy them into your scores; to compare, every page links to the original.
 
 ## The page of a score
 
 You see every page, as printed, and beside it:
 
-- [[icon:play|Play]] (or [[key:Space]]), with the speed from 50% to 150%: the note being played lights up on the page;
+- [[icon:play|Play]] (or [[key:Space]]), with the speed from 50% to 150%: the note being played lights up on the page. As in the editor: click a note to play from there (double-click: at once), [[key:Shift]]+click chooses several measures; **Pause** and **Play** again goes on from where you were, [[icon:square|Stop]] goes back to the beginning; the menu [[icon:chevron-down]] plays from the beginning ([[key:Shift+Space]]), from the choice, its line, its section or the measures chosen, also **in a loop**;
 - **Open in SavScores**: it becomes a score of yours to change;
 - [[download]]: .savsco, PDF, MusicXML, MIDI, PNG, or **Print**;
-- [[icon:heart|Like]], **Add to a collection** (see [My Catalogue and collections](help:savscores/collections));
+- [[icon:heart|Like]] (also for the scores of external sources), **Add to a collection** (see [My Catalogue and collections](help:savscores/collections));
 - [[icon:share-2|Share]]: on a phone it opens the sharing of the device, elsewhere it copies the link;
 - [[icon:flag|Report]].
 

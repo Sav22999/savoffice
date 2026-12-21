@@ -33,16 +33,16 @@ A sinistra: **Esplora** (tutti gli spartiti), **Raccolte** e **Compositori**; so
 
 Quando cerchi un titolo o un compositore, sotto gli spartiti di SavScores il Catalogo mostra anche quelli **da fonti esterne**, con il segno **Esterno**: per ora le raccolte di [OpenScore](https://fourscoreandmore.org/openscore/) (Lieder per voce e pianoforte e quartetti d’archi), trascritte da volontari e donate al pubblico dominio (CC0). Le trovi anche in fondo alla pagina **Compositori**.
 
-Questi spartiti non sono in SavScores: vengono letti dalla fonte quando li apri e convertiti dal loro formato, MusicXML. Per questo **qualcosa potrebbe mancare o essere diverso** dall’originale, per esempio più di due voci per rigo, abbellimenti o il testo. Puoi riprodurli, scaricarli (anche il file originale) e copiarli nei tuoi spartiti; per confrontarli, ogni pagina ha il link all’originale.
+Questi spartiti non sono in SavScores: vengono letti dalla fonte quando li apri e convertiti dal loro formato, MusicXML. Per questo **qualcosa potrebbe mancare o essere diverso** dall’originale, per esempio note di una terza voce sullo stesso rigo, abbellimenti o il testo. Puoi riprodurli, scaricarli (anche il file originale), metterli tra i preferiti e copiarli nei tuoi spartiti; per confrontarli, ogni pagina ha il link all’originale.
 
 ## La pagina di uno spartito
 
 Vedi tutte le pagine, come sono stampate, e a fianco:
 
-- [[icon:play|Riproduci]] (o [[key:Space]]), con la velocità dal 50% al 150%: la nota che suona si colora sulla pagina;
+- [[icon:play|Riproduci]] (o [[key:Space]]), con la velocità dal 50% al 150%: la nota che suona si colora sulla pagina. Come nell’editor: fai clic su una nota per riprodurre da lì (doppio clic: subito), [[key:Shift]]+clic sceglie più battute; **Pausa** e di nuovo **Riproduci** riprende da dove eri, [[icon:square|Stop]] torna all’inizio; il menu [[icon:chevron-down]] riproduce dall’inizio ([[key:Shift+Space]]), dalla selezione, la riga, la sezione o le battute scelte, anche **a ciclo**;
 - **Apri in SavScores**: diventa un tuo spartito da modificare;
 - [[download]]: .savsco, PDF, MusicXML, MIDI, PNG, o **Stampa**;
-- [[icon:heart|Mi piace]], **Aggiungi a una raccolta** (vedi [Il mio Catalogo e le raccolte](help:savscores/collections));
+- [[icon:heart|Mi piace]] (anche per gli spartiti delle fonti esterne), **Aggiungi a una raccolta** (vedi [Il mio Catalogo e le raccolte](help:savscores/collections));
 - [[icon:share-2|Condividi]]: sul telefono apre la condivisione del dispositivo, altrove copia il link;
 - [[icon:flag|Segnala]].
 

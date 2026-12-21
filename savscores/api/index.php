@@ -18,7 +18,7 @@
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
  *
  * The external sources of the Catalogue (OpenScore, lib/external.php), for anybody: ext.search, ext.composers, ext.get, ext.file
- * (the .mxl of a score, read from GitHub at the commit of the index).
+ * (the .mxl of a score, read from GitHub at the commit of the index); for an account, ext.like (among its favourites).
  *
  * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
  * for the masters (master_emails) only; Settings of /admin/ asks it. The Catalogue: master.pubs, master.pub (suspend or
@@ -375,6 +375,7 @@ switch ($r) {
         $cols = array_map(fn($c) => ['title' => $c['title'], 'about' => $c['about'], 'by' => $c['byname'], 'public' => (bool)(int)$c['public'], 'created' => iso($c['created_at']),
             'scores' => q('SELECT p.pid FROM ' . t('sc_col_items') . ' i JOIN ' . t('sc_pubs') . ' p ON p.id = i.pub_id WHERE i.col_id = ? ORDER BY i.pos', [$c['id']])->fetchAll(PDO::FETCH_COLUMN)], q('SELECT * FROM ' . t('sc_cols') . ' WHERE user_id = ?', [$u['id']])->fetchAll());
         $likes = q('SELECT p.pid FROM ' . t('sc_likes') . ' l JOIN ' . t('sc_pubs') . ' p ON p.id = l.pub_id WHERE l.user_id = ?', [$u['id']])->fetchAll(PDO::FETCH_COLUMN);
+        $likes = array_merge($likes, array_map(fn($x) => 'x:' . $x, q('SELECT ext_id FROM ' . t('sc_ext_likes') . ' WHERE user_id = ?', [$u['id']])->fetchAll(PDO::FETCH_COLUMN)));
         send_json(['app' => 'SavScores', 'exported' => gmdate('c'), 'account' => ['name' => $u['name'], 'email' => $u['email'], 'created' => iso($u['created_at'])],
             'prefs' => profile_prefs($p), 'scores' => $scores, 'catalogue' => ['published' => $pubs, 'collections' => $cols, 'likes' => $likes]]);
 
@@ -554,7 +555,19 @@ switch ($r) {
         only('GET');
         $s = ext_find((string)($_GET['id'] ?? ''));
         if (!$s) fail('pub_not_found', 404);
-        send_json(['ok' => true, 'score' => ext_card($s)]);
+        $me = current_user();
+        $liked = $me && (bool)q('SELECT 1 FROM ' . t('sc_ext_likes') . ' WHERE user_id = ? AND ext_id = ?', [$me['id'], $s['id']])->fetchColumn();
+        send_json(['ok' => true, 'score' => ext_card($s) + ['liked' => $liked]]);
+
+    case 'ext.like':
+        // {id, on}: the account likes a score of an external source (among its favourites with the others), or not any more
+        $u = writer();
+        $b = body();
+        $s = ext_find((string)($b['id'] ?? ''));
+        if (!$s) fail('pub_not_found', 404);
+        if (!empty($b['on'])) q('INSERT IGNORE INTO ' . t('sc_ext_likes') . ' (user_id, ext_id, created_at) VALUES (?,?,?)', [$u['id'], $s['id'], now_utc()]);
+        else q('DELETE FROM ' . t('sc_ext_likes') . ' WHERE user_id = ? AND ext_id = ?', [$u['id'], $s['id']]);
+        send_json(['ok' => true, 'liked' => !empty($b['on'])]);
 
     case 'ext.file':
         // anybody: the .mxl of a score of an external source, as the source has it (the browser imports it)
@@ -652,8 +665,11 @@ switch ($r) {
         foreach ($cards as $i => &$c) $c['score'] = $mine[$i]['sid'] ?: null;
         unset($c);
         $liked = q('SELECT ' . PUB_CARD_COLS . ' FROM ' . t('sc_likes') . ' l JOIN ' . t('sc_pubs') . " p ON p.id = l.pub_id WHERE l.user_id = ? AND p.status = 'active' ORDER BY l.created_at DESC LIMIT 500", [$u['id']])->fetchAll();
+        // and the scores of external sources it likes (a source may have dropped one: then it is left out)
+        $ext = [];
+        foreach (q('SELECT ext_id FROM ' . t('sc_ext_likes') . ' WHERE user_id = ? ORDER BY created_at DESC LIMIT 500', [$u['id']])->fetchAll(PDO::FETCH_COLUMN) as $xid) { $s = ext_find((string)$xid); if ($s) $ext[] = ext_card($s); }
         send_json(['ok' => true, 'pubs' => $cards, 'cols' => array_map(fn($c) => col_card($c, true), q('SELECT * FROM ' . t('sc_cols') . ' WHERE user_id = ? ORDER BY updated_at DESC', [$u['id']])->fetchAll()),
-            'liked' => pub_cards($liked, $u), 'name' => $u['name']]);
+            'liked' => pub_cards($liked, $u), 'liked_ext' => $ext, 'name' => $u['name']]);
 
     case 'pub.cols':
         // anybody: the public collections, newest first (q: in their title or description)

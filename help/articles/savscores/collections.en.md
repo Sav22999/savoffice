@@ -18,7 +18,7 @@ In the home, **My Catalogue** (on phones **Mine**) shows three things:
 
 ## Like
 
-On the page of a score of the Catalogue press [[icon:heart|Like]]: you find it again in **You like**. Press again to take it away. Others see only how many likes a score has, never who gave them.
+On the page of a score of the Catalogue press [[icon:heart|Like]]: you find it again in **You like**. The scores of external sources too. Press again to take it away. Others see only how many likes a score has, never who gave them.
 
 ## Make a collection
 

@@ -109,11 +109,19 @@ function colCard(c, o = {}) {
 
 // ------------------------------------------------------------------ the screen
 
+/** The shape of the page in soft grey while it loads (assets/skel.js, the same the page draws before the app): a score or
+ *  a list; note: a line under it (what it waits for). */
+function skeleton(kind, note) {
+  const box = h('div', { html: window.savSkel?.(kind, true) || '' });
+  if (note) (box.querySelector('.sk-info') || box.firstElementChild || box).append(h('p.muted.small.sk-wait', note));
+  return box.firstElementChild ? [...box.children] : h('div.sload', h('sav-spinner'));
+}
+
 /** The page of the Catalogue the address asks for, with the bar and the menu around it. Returns what to do when it is left. */
 export async function catalogScreen(root) {
   const q = new URLSearchParams(location.search), view = q.get('catalog') || '';
   const where = q.get('c') ? 'score' : q.get('x') ? 'ext' : q.get('collection') ? 'col' : view === 'collections' ? 'cols' : view === 'composers' ? 'composers' : 'list';
-  const main = h('main.hmain.cmain', h('div.sload', h('sav-spinner')));
+  const main = h('main.hmain.cmain', skeleton(where === 'score' || where === 'ext' ? 'score' : 'list'));
   const search = h('sav-input', { type: 'search', placeholder: t('cat_search'), clearable: true, pill: true, 'aria-label': t('cat_search'), value: where === 'list' ? q.get('q') || '' : '' }, icon('search', { slot: 'prefix' }));
   search.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); nav(listUrl({ q: search.value.trim() })); } });
   search.addEventListener('sav-clear', () => { if (q.get('q')) nav(listUrl()); });
@@ -226,8 +234,11 @@ async function composersView(main) {
 // ------------------------------------------------------------------ a score
 
 /**
- * The pages of a score as they are printed, Play and its speed (the note being played is marked on the pages, Space
- * plays or stops). o.played: called the first time it plays. stop(): when the page is left.
+ * The pages of a score as they are printed, and the ways of playing it of the editor: a note chosen on the pages (a click;
+ * Shift+click: the measures from it to another), Play (Space) plays from it or goes on from a pause, its menu plays from
+ * the beginning (Shift+Space), from the choice, its line, its section, the measures chosen, in a loop; Stop goes back to
+ * the beginning. The note being played is marked on the pages. o.played: called the first time it plays. stop(): when
+ * the page is left.
  */
 async function viewer(d, o = {}) {
   const [{ layout }, { pageSVG }, { createPlayer }] = await Promise.all([import('./engrave.js'), import('./render.js'), import('./play.js')]);
@@ -255,28 +266,131 @@ async function viewer(d, o = {}) {
     if (y0 < 70 || y1 > innerHeight - 20) scrollBy({ top: y0 - 110, behavior: 'smooth' });
   };
 
-  // Play and the speed
-  let player = null, counted = false, speed = 100, scale = 1;
+  // ---- the choice: a note ({k: 'ev', id, mi}) or measures ({k: 'range', m0, m1}), shown on the pages
+  const measures = d.items.filter((x) => x.t === 'm');
+  let sel = null, selMarks = [];
+  const showSel = () => {
+    for (const x of selMarks) x.remove();
+    selMarks = [];
+    const add = (page, at) => { const svg = boxes[page]?.querySelector('svg'); if (!svg) return; const r = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ class: 'psel', rx: .5, ...at })) r.setAttribute(k, v); svg.prepend(r); selMarks.push(r); };
+    if (sel?.k === 'ev') { const a = L.at.get(sel.id); if (a) add(a.page, { x: a.x - 1, y: a.y0, width: 3.4, height: a.y1 - a.y0 }); }
+    if (sel?.k === 'range') for (const b of L.boxes) if (b.mi >= sel.m0 && b.mi <= sel.m1) add(b.page, { x: b.x0, y: b.top - 1.5, width: b.x1 - b.x0, height: 7 });
+  };
+  const choose = (x) => { sel = x; showSel(); };
+  /** The page and the point (in the units of the layout) under a pointer. */
+  const pointOf = (e) => {
+    const pg = e.target.closest?.('.ppage'), i = boxes.indexOf(pg);
+    if (i < 0) return null;
+    const r = pg.getBoundingClientRect(), k = r.width / L.pages[i].w;
+    return { page: i, x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+  };
+  const noteAt = (pt) => {
+    let best = null, bd = 1e9;
+    for (const x of L.hits) {
+      if (x.page !== pt.page) continue;
+      const dx = Math.max(x.x - pt.x, 0, pt.x - (x.x + x.w)), dy = Math.max(x.y - pt.y, 0, pt.y - (x.y + x.h)), dd = Math.hypot(dx, dy);
+      if (dd < .6 && dd < bd) { bd = dd; best = x; }
+    }
+    if (!best) return null;
+    const [mi, sk, v, ei] = best.r.split(':'), ev = measures[+mi]?.s?.[sk]?.[+v]?.[+ei];
+    return ev ? { k: 'ev', id: ev.id, mi: +mi } : null;
+  };
+  const measureAt = (pt) => L.boxes.find((b) => b.page === pt.page && pt.x >= b.x0 && pt.x <= b.x1 && pt.y >= b.top - 3.5 && pt.y <= b.top + 7.5);
+  pagesBox.addEventListener('click', (e) => {
+    const pt = pointOf(e);
+    if (!pt) return;
+    const n = noteAt(pt), b = n ? null : measureAt(pt), mi = n ? n.mi : b?.mi;
+    if (mi == null) return choose(null);
+    const was = sel?.k === 'ev' ? sel.mi : sel?.k === 'range' ? sel.m0 : null;
+    if (e.shiftKey && was != null) return choose({ k: 'range', m0: Math.min(was, mi), m1: Math.max(was, mi) });
+    choose(n || { k: 'range', m0: mi, m1: mi });
+  });
+  pagesBox.addEventListener('dblclick', (e) => { const pt = pointOf(e), n = pt && noteAt(pt); if (n) { choose(n); play('here'); } });
+
+  /** Its section: from a rehearsal mark, a start of repeat, a segno or coda, or after a double or final barline or an end of
+   *  repeat, to the measure before the next one (as in the editor). */
+  const sectionOf = (mi) => {
+    const ms = measures, starts = (i) => i === 0 || !!(ms[i].rs || ms[i].mark || ms[i].nav === 'segno' || ms[i].nav === 'coda' || ms[i - 1].re || ms[i - 1].bl === 'double' || ms[i - 1].bl === 'final');
+    let a = mi, b = mi;
+    while (a > 0 && !starts(a)) a--;
+    while (b < ms.length - 1 && !starts(b + 1)) b++;
+    return [a, b];
+  };
+  /** What a way of playing plays: {from, to, startId} (null: it needs a choice that is not there). */
+  const rangeOf = (mode) => {
+    if (mode === 'start') return {};
+    if (mode === 'here') return sel?.k === 'range' ? { from: sel.m0 } : sel ? { startId: sel.id } : {};
+    const mi = sel?.k === 'range' ? sel.m0 : sel?.mi;
+    if (mi == null) return null;
+    if (mode === 'system') { const sy = L.systems.find((q) => q.list.includes(mi)); return sy ? { from: sy.list[0], to: sy.list[sy.list.length - 1] } : { from: mi, to: mi }; }
+    if (mode === 'section') { const [a, b] = sectionOf(mi); return { from: a, to: b }; }
+    return sel.k === 'range' ? { from: sel.m0, to: sel.m1 } : { from: mi, to: mi };
+  };
+
+  // ---- Play (pause and go on), its menu, Stop, the speed
+  let player = null, counted = false, speed = 100, scale = 1, loopOn = false, range = null, resume = null;
   const playIc = h('sav-icon', { slot: 'prefix', name: 'play' }), playTx = h('span', t('play'));
-  const playB = h('sav-button', { variant: 'primary', size: 'md' }, playIc, playTx);
-  const sync = () => { const on = !!player?.playing; playIc.name = on ? 'square' : 'play'; playTx.textContent = t(on ? 'stop' : 'play'); };
-  const play = (from) => {
-    player ||= createPlayer();
-    if (player.playing && from === undefined) { player.stop(); markAt(null); return sync(); }
+  const playB = h('sav-button', { variant: 'primary', size: 'md', title: t('play') + ' (Space)' }, playIc, playTx);
+  const stopB = h('sav-button', { variant: 'primary', size: 'md', square: true, icon: 'square', label: t('stop'), title: t('stop') });
+  const ways = () => [
+    ['skip-back', t('play_start'), () => play('start')],
+    ['play', t('play_here'), () => play('here'), { disabled: !sel }],
+    ['rows-3', t('play_system'), () => play('system'), { disabled: !sel }],
+    ['bookmark', t('play_section'), () => play('section'), { disabled: !sel }],
+    ['square-dashed', t('play_sel'), () => play('selection'), { disabled: !sel }],
+    '-', [loopOn ? 'check' : 'repeat', t('play_loop'), () => toggleLoop()],
+  ];
+  const playM = drop(h('sav-button', { variant: 'primary', size: 'md', square: true, icon: 'chevron-down', label: t('play_more'), title: t('play_more') }), ways, { placement: 'bottom-end', label: t('play_more') });
+  const group = h('sav-button-group.pgroup', playB, playM, stopB);
+  const sync = () => {
+    const on = !!player?.playing;
+    playIc.name = on ? 'pause' : 'play'; playTx.textContent = t(on ? 'pause' : 'play');
+    group.classList.toggle('looping', loopOn);
+    playM.querySelector('sav-button')?.setAttribute('icon', loopOn ? 'repeat' : 'chevron-down');
+  };
+  const opts = (r, fromTime) => {
     const parts = d.settings.parts;
+    return { ...r, fromTime, loop: loopOn, scale, mutes: new Set(parts.filter((x) => x.mute).map((x) => x.id)), volumes: Object.fromEntries(parts.map((x) => [x.id, x.vol ?? .8])) };
+  };
+  /** Play: pause, or go on from the pause, or play from the choice (or the beginning). play(mode): a way of the menu. */
+  const play = (mode) => {
+    player ||= createPlayer();
+    if (player.playing && !mode) { resume = { t: player.time * scale, sel, r: range }; player.stop(); return sync(); }
+    // (the time kept is the one at 100%: the speed may change before Play)
+    const back = !mode && resume && resume.sel === sel ? resume : null;
+    const r = back ? back.r : rangeOf(mode || 'here');
+    if (!r) return toast(t('play_pick_c'), 'neutral');
+    resume = null; range = r; scale = speed / 100;
     player.onPos = (mk) => markAt(mk.id);
-    player.onEnd = () => { markAt(null); sync(); };
-    scale = speed / 100;
-    player.play(d, { scale, mutes: new Set(parts.filter((x) => x.mute).map((x) => x.id)), volumes: Object.fromEntries(parts.map((x) => [x.id, x.vol ?? .8])), fromTime: from ?? null });
+    player.onEnd = () => { markAt(null); resume = null; sync(); };
+    player.play(d, opts(r, back ? back.t / scale : null));
     sync();
     if (!counted) { counted = true; o.played?.(); }
   };
+  const stop = () => { if (player?.playing) player.stop(); resume = null; markAt(null); sync(); };
+  /** In a loop, on or off: while playing, the same stretch goes on from where it is. */
+  const toggleLoop = () => {
+    loopOn = !loopOn;
+    if (player?.playing && range) player.play(d, opts(range, player.time));
+    else resume = null;
+    sync();
+    toast(t(loopOn ? 'loop_on' : 'loop_off'), 'neutral');
+  };
   playB.addEventListener('click', () => play());
-  const speedSel = select('', SPEEDS.map((v) => [String(v), v + '%']), '100', (v) => { speed = +v || 100; if (player?.playing) { const at = player.time * scale; player.stop(); play(at / (speed / 100)); } }, { 'aria-label': t('tempo_scale'), class: 'pspeed' });
+  stopB.addEventListener('click', () => stop());
+  const speedSel = select('', SPEEDS.map((v) => [String(v), v + '%']), '100', (v) => {
+    const was = scale;
+    speed = +v || 100;
+    if (player?.playing) { const at = player.time * was; scale = speed / 100; player.play(d, opts(range, at / scale)); }
+  }, { 'aria-label': t('tempo_scale'), class: 'pspeed' });
 
-  const onKey = (e) => { if (e.code === 'Space' && !e.target.closest?.('sav-input, sav-textarea, input, textarea, sav-dialog') && !document.querySelector('sav-dialog[open]')) { e.preventDefault(); play(); } };
+  const onKey = (e) => {
+    if (e.target.closest?.('sav-input, sav-textarea, input, textarea, sav-dialog') || document.querySelector('sav-dialog[open]')) return;
+    if (e.code === 'Space') { e.preventDefault(); play(e.shiftKey ? 'start' : undefined); }
+    else if (e.key === 'Escape' && sel) choose(null);
+  };
   addEventListener('keydown', onKey);
-  return { pagesBox, playB, speedSel, play, stop: () => { removeEventListener('keydown', onKey); if (player?.playing) player.stop(); } };
+  return { pagesBox, playB: group, speedSel, play, stop: () => { removeEventListener('keydown', onKey); if (player?.playing) player.stop(); } };
 }
 
 async function scorePage(main, id) {
@@ -322,6 +436,7 @@ async function scorePage(main, id) {
     p.kind === 'sys' ? h('div.psys', sysBadge(), h('span', h('b', t('kind_sys')), h('small.muted', t('kind_sys_t')))) : null,
     p.status === 'suspended' ? h('sav-alert', { variant: 'danger', open: true }, t('pub_suspended_t'), p.note ? h('div.small', p.note) : null) : null,
     h('div.pplay', playB, speedSel),
+    h('p.muted.small.playhint', t('play_tap')),
     h('div.pacts', copyB, dlB, h('span.plike', likeB, likeN), colB, shareB, reportB),
     h('p.muted.small.openhint', t(member() ? 'open_in_m' : 'open_in_g')),
     member() ? null : invite(),
@@ -347,7 +462,7 @@ async function scorePage(main, id) {
 async function extPage(main, id) {
   const x = (await api('ext.get', undefined, { id })).score;
   document.title = x.title + (x.composer ? ' – ' + x.composer : '') + ' · ' + t('catalog');
-  put(main, h('div.sload', h('sav-spinner'), h('p.muted.small', t('ext_loading', { x: x.source.name }))));
+  put(main, skeleton('score', t('ext_loading', { x: x.source.name })));
   const fileUrl = 'api/?r=ext.file&id=' + encodeURIComponent(x.id);
   const orig = h('p.small.elinks', h('a', { href: x.source.page, target: '_blank', rel: 'noopener' }, icon('external-link'), ' ', t('ext_orig')), ' · ',
     h('a', { href: x.source.file, target: '_blank', rel: 'noopener' }, t('ext_github')), ' · ', h('a', { href: fileUrl, download: x.id + '.mxl' }, t('ext_mxl')));
@@ -376,6 +491,13 @@ async function extPage(main, id) {
     return x.score.id;
   }).catch(fail) });
   const shareB = iconBtn('share-2', t('share'), () => share(location.href, x.title));
+  // among the favourites of the account, with the scores of the Catalogue (#/published)
+  const likeB = h('sav-favourite-button', { icon: 'heart', appearance: 'outline', label: t('like'), pressed: !!x.liked, title: t('like') });
+  likeB.addEventListener('change', async (e) => {
+    if (!member()) { likeB.pressed = false; return needAccount(t('need_like')); }
+    const on = !!e.detail?.pressed;
+    try { await api('ext.like', { id: x.id, on }); x.liked = on; toast(t(on ? 'liked_on' : 'liked_off'), 'success'); } catch (err) { likeB.pressed = !on; fail(err); }
+  });
   const row = (k, v) => (v ? h('div.irow', h('dt', t(k)), h('dd', v)) : null);
   const measures = d.items.filter((m) => m.t === 'm').length;
   const info = h('aside.pinfo',
@@ -385,7 +507,8 @@ async function extPage(main, id) {
     x.composer ? h('p.pcomp', link('a', listUrl({ composer: x.composer }), x.composer), x.era ? h('span.muted', ' (' + x.era + ')') : null) : null,
     h('sav-alert.extwarn', { variant: 'warning', open: true }, icon('info', { slot: 'icon' }), h('b', t('ext_warn_h')), h('div.small', t('ext_warn', { x: x.source.name }))),
     h('div.pplay', playB, speedSel),
-    h('div.pacts', copyB, dlB, shareB),
+    h('p.muted.small.playhint', t('play_tap')),
+    h('div.pacts', copyB, dlB, h('span.plike', likeB), shareB),
     h('p.muted.small.openhint', t(member() ? 'open_in_m' : 'open_in_g')),
     member() ? null : invite(),
     h('dl.pdl', row('info_set', x.set), row('info_words', x.lyricist ? x.lyricist + (x.lang ? ' (' + x.lang + ')' : '') : ''), row('info_ins', insList(x.ins)),
@@ -471,7 +594,7 @@ async function colPage(main, id) {
 
 /** #/published: the scores published by the account, its collections, the ones it likes. Draws into box. */
 export async function publishedView(box) {
-  put(box, h('div.sload', h('sav-spinner')));
+  put(box, skeleton('list'));
   const r = await api('pub.mine');
   const browse = btn(t('browse'), { size: 'sm', icon: 'globe', appearance: 'outline', variant: 'neutral', onclick: () => nav(listUrl()) });
   const pubMenu = (p) => drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), [
@@ -492,7 +615,7 @@ export async function publishedView(box) {
     h('div.chead', h('h2', t('cols_mine')), btn(t('new_col'), { size: 'sm', icon: 'plus', appearance: 'ghost', onclick: async () => { if (await colDialog(null)) publishedView(box); } })),
     r.cols.length ? h('div.grid', r.cols.map((c) => colCard(c, { own: true, menu: colMenu(c) }))) : h('p.muted.small', t('cols_mine_none')),
     h('h2', t('liked')),
-    r.liked.length ? h('div.grid', r.liked.map((p) => scoreCard(p))) : h('p.muted.small', t('liked_none')));
+    r.liked.length || r.liked_ext?.length ? h('div.grid', r.liked.map((p) => scoreCard(p)), (r.liked_ext || []).map((x) => extCard(x))) : h('p.muted.small', t('liked_none')));
 }
 
 // ------------------------------------------------------------------ in the editor: «Publish to the Catalogue»

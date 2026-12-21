@@ -1,7 +1,14 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 
 export const CHANGES = [
+  {
+    v: '1.5.0', date: '2026-12-21', items: [
+      ['The page of a score of the Catalogue plays as the editor does: click a note to play from there (double-click: at once), Shift+click chooses measures; Pause goes on from where it stopped, Stop goes back; the menu beside Play plays from the beginning, from the choice, its line, its section or the measures chosen, also in a loop', 'La pagina di uno spartito del Catalogo riproduce come l’editor: fai clic su una nota per riprodurre da lì (doppio clic: subito), Maiusc+clic sceglie le battute; Pausa riprende da dove si era fermata, Stop torna all’inizio; il menu accanto a Riproduci riproduce dall’inizio, dalla scelta, la riga, la sezione o le battute scelte, anche a ciclo'],
+      ['While a page loads, its shape in soft grey at once, on every page of the app: the home, a score in the editor, the settings, signing in, the Catalogue and its scores (also while an external score is converted)', 'Mentre una pagina si carica, subito la sua forma in grigio chiaro, in tutte le pagine dell’app: la home, uno spartito nell’editor, le impostazioni, l’accesso, il Catalogo e i suoi spartiti (anche mentre uno spartito esterno si converte)'],
+      ['The scores of external sources can be added to your favourites too: they come in My Catalogue, with the others you like', 'Anche gli spartiti delle fonti esterne si possono mettere tra i preferiti: arrivano in Il mio Catalogo, con gli altri che ti piacciono'],
+    ],
+  },
   {
     v: '1.4.0', date: '2026-12-21', items: [
       ['The SavScores library has fifteen new pieces, all complete: Schubert’s Erlkönig, Die Forelle, Heidenröslein, An die Musik, Gretchen am Spinnrade, Ständchen, Ave Maria, Der Lindenbaum and Auf dem Wasser zu singen; Brahms’s Lullaby; Beethoven’s Die Ehre Gottes aus der Natur; Fauré’s Après un rêve; and three whole string quartets: Haydn’s «Emperor», Mozart’s «Dissonance», Schubert’s «Death and the Maiden». Each explains its story and meaning', 'La biblioteca di SavScores ha quindici nuovi brani, tutti completi: di Schubert Erlkönig, Die Forelle, Heidenröslein, An die Musik, Gretchen am Spinnrade, Ständchen, Ave Maria, Der Lindenbaum e Auf dem Wasser zu singen; la Ninna nanna di Brahms; Die Ehre Gottes aus der Natur di Beethoven; Après un rêve di Fauré; e tre quartetti d’archi interi: «L’Imperatore» di Haydn, «Delle dissonanze» di Mozart, «La morte e la fanciulla» di Schubert. Ognuno ne spiega la storia e il significato'],

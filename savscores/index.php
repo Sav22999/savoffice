@@ -66,22 +66,16 @@ $x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
 </head>
 <body>
-<div id="app">
+<div id="app"<?= isset($_COOKIE['savoffice_auth']) ? ' data-signed="1"' : '' ?>>
 <?php if ($cat): ?>
-    <!-- the words and links of the page for search engines and assistants (never seen: the skeleton below is, until the app draws the page) -->
+    <!-- the words and links of the page for search engines and assistants (never seen: the skeleton of assets/skel.js is, until the app draws the page) -->
     <main class="seo"><?= $cat['html'] ?></main>
-    <noscript><style>.seo { position: static; width: auto; height: auto; clip: auto; overflow: visible; } .skel { display: none; }</style></noscript>
-    <div class="skel" aria-hidden="true">
-        <div class="sk-top"><span class="sk sk-logo"></span><span class="sk sk-search"></span><span class="sk sk-dot"></span></div>
-        <div class="sk-body">
-            <div class="sk-side"><span class="sk sk-item"></span><span class="sk sk-item"></span><span class="sk sk-item"></span><span class="sk sk-door"></span></div>
-            <div class="sk-main"><span class="sk sk-h1"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span>
-                <div class="sk-grid"><?= str_repeat('<span class="sk sk-card"></span>', 6) ?></div></div>
-        </div>
-    </div>
+    <noscript><style>.seo { position: static; width: auto; height: auto; clip: auto; overflow: visible; }</style></noscript>
 <?php endif; ?>
-    <noscript>SavScores needs JavaScript.</noscript>
+    <noscript>SavScores needs JavaScript.<style>.skel { display: none; }</style></noscript>
 </div>
+<!-- the shape of the page in soft grey, at once (not deferred), until the app draws it -->
+<script src="<?= $v('assets/skel.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <script defer src="../identity/identity.js?v=4"></script>
