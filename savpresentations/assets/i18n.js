@@ -521,8 +521,8 @@ u_folder_off|Folder “{name}” deleted|Cartella “{name}” eliminata
 u_frename|Folder “{from}” renamed “{name}”|Cartella “{from}” rinominata “{name}”
 u_rename|“{from}” renamed “{name}”|“{from}” rinominata “{name}”
 u_moved|“{title}” moved to {to}|“{title}” spostata in {to}
-u_star|“{title}” added to starred|“{title}” aggiunta ai preferiti
-u_unstar|“{title}” removed from starred|“{title}” tolta dai preferiti
+u_star|“{title}” added to favourites|“{title}” aggiunta ai preferiti
+u_unstar|“{title}” removed from favourites|“{title}” tolta dai preferiti
 u_copy|“{title}” created|“{title}” creata
 u_template|“{title}” added to your templates|“{title}” aggiunta ai tuoi modelli
 u_untemplate|“{title}” removed from your templates|“{title}” tolta dai tuoi modelli
@@ -659,7 +659,7 @@ ct_hbar|Bars|Barre
 ct_line|Lines|Linee
 ct_pie|Pie|Torta
 data|Data|Dati
-empty_starred|Nothing starred yet|Ancora nessun preferito
+empty_starred|No favourites yet|Ancora nessun preferito
 empty_starred_t|Press the star of a presentation to find it here.|Premi la stella di una presentazione per ritrovarla qui.
 find|Find|Trova
 find_replace|Find and replace|Trova e sostituisci
@@ -740,9 +740,9 @@ save_version|Save a version|Salva una versione
 search_icons|Search icons|Cerca icone
 series|Series|Serie
 show_values|Values|Valori
-starred|Starred|Preferiti
-star|Star|Aggiungi ai preferiti
-unstar|Unstar|Togli dai preferiti
+starred|Favourites|Preferiti
+star|Add to favourites|Aggiungi ai preferiti
+unstar|Remove from favourites|Togli dai preferiti
 style_copied|Style copied|Stile copiato
 table|Table|Tabella
 tc_business|Work|Lavoro

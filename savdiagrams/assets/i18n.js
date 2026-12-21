@@ -140,7 +140,7 @@ const T = {
 
   // home
   new_diagram: ['New diagram', 'Nuovo diagramma'], my_diagrams: ['My diagrams', 'I miei diagrammi'], search_diagrams: ['Search diagrams', 'Cerca diagrammi'], trash: ['Trash', 'Cestino'], recent: ['Recent', 'Recenti'],
-  starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a diagram to find it here.', 'Premi la stella di un diagramma per ritrovarlo qui.'],
+  starred: ['Favourites', 'Preferiti'], star: ['Add to favourites', 'Aggiungi ai preferiti'], unstar: ['Remove from favourites', 'Togli dai preferiti'], empty_starred: ['No favourites yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a diagram to find it here.', 'Premi la stella di un diagramma per ritrovarlo qui.'],
   empty_recent: ['Nothing opened yet', 'Ancora niente aperto'], empty_recent_t: ['The diagrams you open are found here, the latest first.', 'I diagrammi che apri si ritrovano qui, dal più recente.'],
   tools: ['Tools', 'Strumenti'], new_l: ['New', 'Nuovo'], all_templates: ['All templates', 'Tutti i modelli'], template_l: ['Template', 'Modello'],
   start_with: ['Start a diagram', 'Inizia un diagramma'], open_file: ['Open a file', 'Apri un file'], open_file_t: ['.savdia, diagrams.net (.drawio) or a board of SavWhiteboard (.savwhi)', '.savdia, diagrams.net (.drawio) o una lavagna di SavWhiteboard (.savwhi)'], opened_file: ['Diagram opened from the file', 'Diagramma aperto dal file'],
@@ -152,7 +152,7 @@ const T = {
   // «Recent actions» of the home (../../assets/savoffice/undo.js), as in SavWhiteboard
   h_trashed: ['«{name}» moved to the trash', '«{name}» spostato nel cestino'], h_restored: ['«{name}» restored', '«{name}» ripristinato'], h_deleted: ['«{name}» deleted for ever', '«{name}» eliminato per sempre'],
   h_renamed: ['«{from}» renamed «{name}»', '«{from}» rinominato «{name}»'], h_copied: ['Copy made: «{name}»', 'Copia creata: «{name}»'], h_emptied: ['Trash emptied', 'Cestino svuotato'],
-  h_star: ['«{name}» added to Starred', '«{name}» aggiunto ai Preferiti'], h_unstar: ['«{name}» taken out of Starred', '«{name}» tolto dai Preferiti'],
+  h_star: ['«{name}» added to Favourites', '«{name}» aggiunto ai Preferiti'], h_unstar: ['«{name}» taken out of Favourites', '«{name}» tolto dai Preferiti'],
   copy_link: ['Copy the link', 'Copia il link'], link_copied: ['Link copied', 'Link copiato'],
   title_l: ['Title', 'Titolo'], untitled: ['Untitled diagram', 'Diagramma senza titolo'], items_n: ['{n} items', '{n} elementi'], items_1: ['1 item', '1 elemento'], items_0: ['Empty', 'Vuoto'], changed_w: ['changed {w}', 'modificato {w}'],
   as_list: ['Show as a list', 'Mostra come elenco'], as_grid: ['Show as a grid', 'Mostra come griglia'], sort_updated: ['Last changed', 'Ultima modifica'], sort_title: ['By title', 'Per titolo'], sort_opened: ['Last opened', 'Ultima apertura'],

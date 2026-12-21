@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.7.0';
+export const VERSION = '1.7.1';
 
 export const CHANGES = [
+  {
+    v: '1.7.1', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.7.0', date: '2026-12-21', items: [
       ['Links to the Catalogue have their own picture, like the one of the app: the title of the piece, the composer and the details, with the top of its first page (a score of an external source, a collection and the Catalogue too)', 'I link al Catalogo hanno un’immagine tutta loro, come quella dell’app: il titolo del brano, il compositore e i dettagli, con l’inizio della sua prima pagina (anche uno spartito di una fonte esterna, una raccolta e il Catalogo)'],

@@ -139,7 +139,7 @@ const T = {
 
   // home
   new_notebook: ['New notebook', 'Nuovo quaderno'], my_notebooks: ['My notebooks', 'I miei quaderni'], search_notebooks: ['Search notebooks', 'Cerca quaderni'], trash: ['Trash', 'Cestino'],
-  starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a notebook to find it here.', 'Premi la stella di un quaderno per ritrovarlo qui.'],
+  starred: ['Favourites', 'Preferiti'], star: ['Add to favourites', 'Aggiungi ai preferiti'], unstar: ['Remove from favourites', 'Togli dai preferiti'], empty_starred: ['No favourites yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a notebook to find it here.', 'Premi la stella di un quaderno per ritrovarlo qui.'],
   new_l: ['New', 'Nuovo'], all_templates: ['All templates', 'Tutti i modelli'], recent: ['Recent', 'Recenti'],
   empty_recent: ['Nothing opened yet', 'Ancora niente aperto'], empty_recent_t: ['The notebooks you open are found here, the latest first.', 'I quaderni che apri si ritrovano qui, dal più recente.'],
   start_with: ['Start a notebook', 'Inizia un quaderno'], open_file: ['Open a file', 'Apri un file'], opened_file: ['Notebook opened from the file', 'Quaderno aperto dal file'], more_choices: ['More choices', 'Altre scelte'],
@@ -155,7 +155,7 @@ const T = {
   // «Recent actions» of the home (../../assets/savoffice/undo.js)
   h_trashed: ['«{name}» moved to the trash', '«{name}» spostato nel cestino'], h_restored: ['«{name}» restored', '«{name}» ripristinato'], h_deleted: ['«{name}» deleted for ever', '«{name}» eliminato per sempre'],
   h_renamed: ['«{from}» renamed «{name}»', '«{from}» rinominato «{name}»'], h_copied: ['Copy made: «{name}»', 'Copia creata: «{name}»'], h_emptied: ['Trash emptied', 'Cestino svuotato'],
-  h_star: ['«{name}» added to Starred', '«{name}» aggiunto ai Preferiti'], h_unstar: ['«{name}» taken out of Starred', '«{name}» tolto dai Preferiti'],
+  h_star: ['«{name}» added to Favourites', '«{name}» aggiunto ai Preferiti'], h_unstar: ['«{name}» taken out of Favourites', '«{name}» tolto dai Preferiti'],
   h_tags: ['Tags of «{name}» changed', 'Tag di «{name}» modificati'], h_tag_renamed: ['Tag #{from} renamed #{name}', 'Tag #{from} rinominato #{name}'], h_tag_deleted: ['Tag #{name} deleted', 'Tag #{name} eliminato'],
   title_l: ['Title', 'Titolo'], untitled: ['Untitled notebook', 'Quaderno senza titolo'], sheets_n: ['{n} sheets', '{n} fogli'], sheets_1: ['1 sheet', '1 foglio'], changed_w: ['changed {w}', 'modificato {w}'],
   as_list: ['Show as a list', 'Mostra come elenco'], as_grid: ['Show as covers', 'Mostra come copertine'], sort_updated: ['Last changed', 'Ultima modifica'], sort_title: ['By title', 'Per titolo'], sort_opened: ['Last opened', 'Ultima apertura'],

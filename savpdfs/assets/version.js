@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.36';
+export const VERSION = '1.0.37';
 
 export const CHANGES = [
+  {
+    v: '1.0.37', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.0.36', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (your PDFs, the bookmarks, the PDF being opened) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (i tuoi PDF, i segnalibri, il PDF che si apre) al posto della rotellina'],

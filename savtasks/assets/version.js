@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.2';
+export const VERSION = '1.5.3';
 
 export const CHANGES = [
+  {
+    v: '1.5.3', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.5.2', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the list of tasks, the time tracked, the sharing window) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (l’elenco delle attività, il tempo tracciato, la finestra di condivisione) al posto della rotellina'],

@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.29';
+export const VERSION = '1.2.30';
 
 export const CHANGES = [
+  {
+    v: '1.2.30', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.2.29', date: '2026-12-21', items: [
       ['While a page loads you now see its shape in soft grey (the groups, the newsletters, the subscribers, the editor) instead of a spinner', 'Mentre una pagina si carica ora vedi la sua forma in grigio chiaro (i gruppi, le newsletter, gli iscritti, l’editor) al posto della rotellina'],

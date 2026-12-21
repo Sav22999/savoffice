@@ -1,7 +1,12 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.28';
+export const VERSION = '1.1.29';
 
 export const CHANGES = [
+  {
+    v: '1.1.29', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.1.28', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the list, the article, the highlights) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (l’elenco, l’articolo, le evidenziazioni) al posto della rotellina'],

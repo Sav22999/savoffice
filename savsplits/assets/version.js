@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.3';
+export const VERSION = '1.5.4';
 
 export const CHANGES = [
+  {
+    v: '1.5.4', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.5.3', date: '2026-12-21', items: [
       ['Manage sharing: the line under Link of the group says what switching it off does, instead of reading as if it were already off', 'Gestisci la condivisione: la riga sotto Link del gruppo dice cosa succede se lo spegni, invece di sembrare già spento'],

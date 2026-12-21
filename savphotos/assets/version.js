@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.1';
+export const VERSION = '1.4.2';
 export const CHANGES = [
+  {
+    v: '1.4.2', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.4.1', date: '2026-12-21', items: [
       ['In Italian, places are said in Italian: the regions (Toscana, Lombardia…), the nations of the United Kingdom and the towns with a name of their own (Firenze, Milano, Londra…), in Places, the details of a photo, the memories and the map', 'In italiano i luoghi sono detti in italiano: le regioni (Toscana, Lombardia…), le nazioni del Regno Unito e le città con un nome proprio (Firenze, Milano, Londra…), in Luoghi, nei dettagli di una foto, nei ricordi e sulla mappa'],

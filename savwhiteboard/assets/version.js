@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.1';
+export const VERSION = '1.5.2';
 
 export const CHANGES = [
+  {
+    v: '1.5.2', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.5.1', date: '2026-12-21', items: [
       ['In Manage sharing, the name of a single-use link has its own line, so «For whom (optional)» is read in full', 'In Gestisci la condivisione, il nome di un link usa e getta ha una riga sua, così «Per chi (facoltativo)» si legge per intero'],

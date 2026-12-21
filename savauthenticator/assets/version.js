@@ -1,7 +1,12 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.16';
+export const VERSION = '1.0.17';
 
 export const CHANGES = [
+  {
+    v: '1.0.17', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.0.16', date: '2026-12-21', items: [
       ['The warning on the code of SavOffice no longer says it is your second step when two-step verification is not on yet: it says what happens if you make it so', 'L’avviso sul codice di SavOffice non dice più che è la tua seconda conferma quando la verifica in due passaggi non è ancora attiva: dice cosa succede se la attivi con quel codice'],

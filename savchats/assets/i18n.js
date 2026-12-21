@@ -706,7 +706,7 @@ const T = {
   st_read: ['Read', 'Letto'],
   st_sending: ['Sending', 'Invio in corso'],
   st_sent: ['Sent', 'Inviato'],
-  star: ['Star', 'Aggiungi ai preferiti'],
+  star: ['Add to favourites', 'Aggiungi ai preferiti'],
   star_add: ['Add to favourites', 'Aggiungi ai preferiti'],
   sys_added: ['{by} added {who}', '{by} ha aggiunto {who}'],
   sys_added_you: ['{by} added you', '{by} ti ha aggiunto'],

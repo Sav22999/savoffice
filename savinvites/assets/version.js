@@ -1,7 +1,12 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.2';
+export const VERSION = '1.1.3';
 
 export const CHANGES = [
+  {
+    v: '1.1.3', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.1.2', date: '2026-12-21', items: [
       ['Co-hosts: the list shows every person, without a box of its own to scroll; the permission of a single-use link is no longer cut short; when a link stops working is written in the language of the app', 'Co-organizzatori: l’elenco mostra tutte le persone, senza un riquadro da scorrere; il permesso di un link monouso non è più tagliato; quando un link smette di funzionare è scritto nella lingua dell’app'],

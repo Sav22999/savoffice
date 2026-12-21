@@ -158,7 +158,7 @@ const T = {
 
   // home
   new_board: ['New board', 'Nuova lavagna'], my_boards: ['My boards', 'Le mie lavagne'], my_boards_s: ['Boards', 'Lavagne'], search_boards: ['Search boards', 'Cerca lavagne'], trash: ['Trash', 'Cestino'], recent: ['Recent', 'Recenti'],
-  starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a board to find it here.', 'Premi la stella di una lavagna per ritrovarla qui.'],
+  starred: ['Favourites', 'Preferiti'], star: ['Add to favourites', 'Aggiungi ai preferiti'], unstar: ['Remove from favourites', 'Togli dai preferiti'], empty_starred: ['No favourites yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a board to find it here.', 'Premi la stella di una lavagna per ritrovarla qui.'],
   empty_recent: ['Nothing opened yet', 'Ancora niente aperto'], empty_recent_t: ['The boards you open, yours and the ones shared with you, are found here, the latest first.', 'Le lavagne che apri, tue e condivise con te, si ritrovano qui, dalla più recente.'],
   tools: ['Tools', 'Strumenti'], new_l: ['New', 'Nuova'], all_templates: ['All templates', 'Tutti i modelli'], paper_l: ['Paper', 'Carta'],
   start_with: ['Start a board', 'Inizia una lavagna'], open_file: ['Open a file', 'Apri un file'], opened_file: ['Board opened from the file', 'Lavagna aperta dal file'],
@@ -170,7 +170,7 @@ const T = {
   // «Recent actions» of the home (../../assets/savoffice/undo.js) and of sharing
   h_trashed: ['«{name}» moved to the trash', '«{name}» spostata nel cestino'], h_restored: ['«{name}» restored', '«{name}» ripristinata'], h_deleted: ['«{name}» deleted for ever', '«{name}» eliminata per sempre'],
   h_renamed: ['«{from}» renamed «{name}»', '«{from}» rinominata «{name}»'], h_copied: ['Copy made: «{name}»', 'Copia creata: «{name}»'], h_emptied: ['Trash emptied', 'Cestino svuotato'],
-  h_star: ['«{name}» added to Starred', '«{name}» aggiunta ai Preferiti'], h_unstar: ['«{name}» taken out of Starred', '«{name}» tolta dai Preferiti'],
+  h_star: ['«{name}» added to Favourites', '«{name}» aggiunta ai Preferiti'], h_unstar: ['«{name}» taken out of Favourites', '«{name}» tolta dai Preferiti'],
   h_share_off: ['{who} can no longer reach «{name}»', '{who} non può più raggiungere «{name}»'],
   copy_link: ['Copy the link', 'Copia il link'], link_copied: ['Link copied', 'Link copiato'], nav_templates: ['Templates', 'Modelli'], templates_t: ['Press one to start a new board on it.', 'Premine uno per iniziare una nuova lavagna su quella carta.'],
   title_l: ['Title', 'Titolo'], untitled: ['Untitled board', 'Lavagna senza titolo'], items_n: ['{n} items', '{n} elementi'], items_1: ['1 item', '1 elemento'], items_0: ['Empty', 'Vuota'], changed_w: ['changed {w}', 'modificata {w}'],

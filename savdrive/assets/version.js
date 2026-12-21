@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.1';
+export const VERSION = '1.3.2';
 
 export const CHANGES = [
+  {
+    v: '1.3.2', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.3.1', date: '2026-12-21', items: [
       ['The ⋮ menu and the right-click menu of a file are as tall as the window allows: with a video they no longer scroll inside while there is room', 'Il menu ⋮ e il menu del clic destro di un file sono alti quanto lo permette la finestra: con un video non scorrono più al loro interno quando c’è spazio'],

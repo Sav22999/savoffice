@@ -133,7 +133,7 @@ const T = {
   delete_account_text: ['The account is the same in every app of SavOffice: deleting it deletes it in all of them, for good, with everything it has there (documents, files, calendars, polls…), also for the people you shared them with.', 'L’account è lo stesso in tutte le app di SavOffice: eliminarlo lo elimina in tutte, per sempre, con tutto quello che contiene (documenti, file, calendari, sondaggi…), anche per le persone con cui li hai condivisi.'],
   shared_account: ['This is your SavOffice account: name, password and ways to sign in are the same in every SavOffice app.', 'Questo è il tuo account di SavOffice: nome, password e modi per entrare sono gli stessi in tutte le app di SavOffice.'],
   changelog_t: ['The versions of SavPdfs and what changed in each. This is version {v}.', 'Le versioni di SavPdfs e cosa è cambiato in ognuna. Questa è la versione {v}.'],
-  star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], new: ['New', 'Nuovo'], font: ['Font', 'Carattere'],
+  star: ['Add to favourites', 'Aggiungi ai preferiti'], unstar: ['Remove from favourites', 'Togli dai preferiti'], new: ['New', 'Nuovo'], font: ['Font', 'Carattere'],
   back: ['Back', 'Indietro'], ok: ['OK', 'OK'], go: ['Go', 'Vai'], clear: ['Clear', 'Cancella'], reset: ['Reset', 'Ripristina'], text: ['Text', 'Testo'], colour: ['Colour', 'Colore'], other_color: ['Another colour', 'Un altro colore'], thickness: ['Thickness', 'Spessore'], from: ['From', 'Dalle'], to: ['To', 'Alle'], on: ['On', 'Attiva'], off: ['Off', 'Spenta'], view: ['View', 'Visualizzazione'], untitled: ['Untitled', 'Senza titolo'],
   rename: ['Rename', 'Rinomina'], share: ['Share', 'Condividi'], print: ['Print', 'Stampa'], copy_all: ['Copy all', 'Copia tutto'], open_it: ['Open it', 'Aprilo'],
 
@@ -219,7 +219,7 @@ const T = {
   tl_wm_strength: ['Strength', 'Intensità'], tl_wm_light: ['Light', 'Leggera'], tl_wm_medium: ['Medium', 'Media'], tl_wm_strong: ['Strong', 'Forte'], tl_wm_name: ['{name} (watermark)', '{name} (filigrana)'],
   tl_totext: ['Extract the text', 'Estrai il testo'], tl_totext_t: ['All the text of the PDF in a .txt file', 'Tutto il testo del PDF in un file .txt'],
   // home
-  nav_mine: ['My PDFs', 'I miei PDF'], nav_recent: ['Recent', 'Recenti'], nav_trash: ['Trash', 'Cestino'], nav_starred: ['Starred', 'Preferiti'], nav_bookmarks: ['Bookmarks', 'Segnalibri'],
+  nav_mine: ['My PDFs', 'I miei PDF'], nav_recent: ['Recent', 'Recenti'], nav_trash: ['Trash', 'Cestino'], nav_starred: ['Favourites', 'Preferiti'], nav_bookmarks: ['Bookmarks', 'Segnalibri'],
   space: ['Space of SavOffice (shared with SavDrive)', 'Spazio di SavOffice (condiviso con SavDrive)'], space_used: ['{a} of {b}', '{a} di {b}'],
   search_ph: ['Search your PDFs', 'Cerca nei tuoi PDF'],
   open_device: ['Open from the device', 'Apri dal dispositivo'], open_drive: ['Open from SavDrive', 'Apri da SavDrive'],
@@ -236,7 +236,7 @@ const T = {
   sort: ['Order', 'Ordine'], sort_opened: ['Last opened', 'Ultima apertura'], sort_added: ['Date added', 'Data di aggiunta'],
 
 
-  no_starred: ['Nothing starred yet', 'Ancora nessun preferito'], no_starred_t: ['Press the star of a file to keep it here.', 'Premi la stella di un file per tenerlo qui.'],
+  no_starred: ['No favourites yet', 'Ancora nessun preferito'], no_starred_t: ['Press the star of a file to keep it here.', 'Premi la stella di un file per tenerlo qui.'],
   no_results: ['Nothing found', 'Nessun risultato'], no_results_t: ['No recent file or favourite has these words in its name.', 'Nessun file recente o preferito ha queste parole nel nome.'],
 
   no_bookmarks: ['No bookmarks', 'Nessun segnalibro'], no_bookmarks_t: ['While you read, press the bookmark in the bar to mark a page.', 'Mentre leggi, premi il segnalibro nella barra per segnare una pagina.'],
@@ -312,7 +312,7 @@ const T = {
   trash_note: ['A PDF moved to the trash goes to the trash of SavDrive too, which deletes it after 30 days.', 'Un PDF spostato nel cestino va anche nel cestino di SavDrive, che lo elimina dopo 30 giorni.'], trash_is_empty: ['The trash is empty', 'Il cestino è vuoto'],
   empty_pdfs: ['Nothing here yet', 'Ancora niente'], empty_pdfs_t: ['Open a PDF from your device or from SavDrive, or make a new one: it is kept in SavDrive and comes back here, with the page where you got to.', 'Apri un PDF dal dispositivo o da SavDrive, o creane uno nuovo: viene salvato in SavDrive e torna qui, con la pagina a cui eri arrivato.'],
   empty_search: ['No PDFs found', 'Nessun PDF trovato'], view_grid: ['Previews', 'Anteprime'], view_list: ['List', 'Elenco'], sort_name: ['Name', 'Nome'],
-  star_add: ['Star', 'Aggiungi ai preferiti'], show_drive: ['Show in SavDrive', 'Mostra in SavDrive'], drive_not_synced: ['Renamed here; SavDrive could not be reached to rename its file.', 'Rinominato qui; non è stato possibile raggiungere SavDrive per rinominare il file.'],
+  star_add: ['Add to favourites', 'Aggiungi ai preferiti'], show_drive: ['Show in SavDrive', 'Mostra in SavDrive'], drive_not_synced: ['Renamed here; SavDrive could not be reached to rename its file.', 'Rinominato qui; non è stato possibile raggiungere SavDrive per rinominare il file.'],
   trashed_on: ['Trashed {d}', 'Cestinato {d}'], one_page: ['1 page', '1 pagina'], n_pages: ['{n} pages', '{n} pagine'],
   err_cannot_open: ['This PDF cannot be opened now.', 'Questo PDF ora non si può aprire.'], cannot_open_title: ['“{name}” cannot be opened', '«{name}» non si può aprire'],
   cannot_open_t: ['Its file is not in SavDrive any more, or there is no connection. Try again in a moment.', 'Il suo file non è più in SavDrive, oppure manca la connessione. Riprova tra poco.'],

@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.24';
+export const VERSION = '1.3.25';
 
 export const CHANGES = [
+  {
+    v: '1.3.25', date: '2026-12-21', items: [
+      ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
+    ],
+  },
   {
     v: '1.3.24', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the list of contacts, the duplicates, the trash) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (l’elenco dei contatti, i duplicati, il cestino) al posto della rotellina'],
