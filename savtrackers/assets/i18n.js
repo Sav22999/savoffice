@@ -479,7 +479,7 @@ const T = {
   log_once: ["Once","Una volta"],
   log_times: ["{n} times","{n} volte"],
   row: ["Row","Riga"],
-  row_add: ["Add a {r}","Aggiungi: {r}"],
+  row_add: ["Add {r}","Aggiungi: {r}"],
   row_delete: ["Delete this row","Elimina questa riga"],
   row_delete_t: ["What it says is deleted (its photos too, when the item is saved).","Quello che contiene viene eliminato (anche le foto, quando l’elemento si salva)."],
   fields: ["Fields","Campi"],

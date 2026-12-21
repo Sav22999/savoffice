@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.2';
+export const VERSION = '1.0.3';
 
 export const CHANGES = [
+  {
+    v: '1.0.3', date: '2026-12-21', items: [
+      ['The button that adds a row to a section reads «Add exercise», «Add day», no longer «Add a exercise»', 'Il pulsante che aggiunge una riga a una sezione dice «Add exercise», «Add day» in inglese, non più «Add a exercise»'],
+    ],
+  },
   {
     v: '1.0.2', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the cards of the trackers, a tracker, an item) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede dei tracker, un tracker, un elemento) al posto della rotellina'],
