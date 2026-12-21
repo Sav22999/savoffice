@@ -33,7 +33,7 @@ Whoever has **Comment** or **Write** permission, with an account. Who reads only
 
 ## Email
 
-The owner and whoever started a thread get an email for each new comment (never for personal notes), with an **Open the comments** button that opens the comments panel at that thread and shows the words it is about in the text. It can be turned off in the [Settings](help:savdocuments/settings): **Email me about new comments**.
+The owner and whoever started a thread get an email for each new comment (never for personal notes). The email shows the comment in a box and says which words of the text it is on. It has an **Open the comments** button that opens the comments panel at that thread and shows the words it is about in the text. It can be turned off in the [Settings](help:savdocuments/settings): **Email me about new comments**.
 
 ## My notes
 

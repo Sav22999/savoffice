@@ -31,7 +31,7 @@ Se nel frattempo il passaggio è stato cancellato, il commento dice **Questo tes
 
 ## Avvisi via email
 
-Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento (mai per le note personali), con un pulsante **Apri i commenti** che apre il pannello dei commenti su quella discussione e mostra nel testo le parole commentate. Si può disattivare nelle [Impostazioni](help:savbooks/settings): **Avvisami via email dei nuovi commenti**.
+Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento (mai per le note personali). L’email mostra il commento in un riquadro e dice su quali parole del testo è. Ha un pulsante **Apri i commenti** che apre il pannello dei commenti su quella discussione e mostra nel testo le parole commentate. Si può disattivare nelle [Impostazioni](help:savbooks/settings): **Avvisami via email dei nuovi commenti**.
 
 ## Le mie note
 
