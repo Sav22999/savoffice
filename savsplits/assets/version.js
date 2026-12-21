@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.2';
+export const VERSION = '1.5.3';
 
 export const CHANGES = [
+  {
+    v: '1.5.3', date: '2026-12-21', items: [
+      ['Manage sharing: the line under Link of the group says what switching it off does, instead of reading as if it were already off', 'Gestisci la condivisione: la riga sotto Link del gruppo dice cosa succede se lo spegni, invece di sembrare già spento'],
+    ],
+  },
   {
     v: '1.5.2', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the cards of your groups, the expenses, what happened) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede dei tuoi gruppi, le spese, cosa è successo) al posto della rotellina'],
