@@ -4,7 +4,7 @@ export const VERSION = '1.5.1';
 export const CHANGES = [
   {
     v: '1.5.1', date: '2026-12-21', items: [
-      ['The window to pick a score from another app shows the shape of the scores while they load', 'La finestra per scegliere uno spartito da un’altra app mostra la forma degli spartiti mentre si caricano'],
+      ['The mark of the note being played covers its whole column, also the very high and very low notes on ledger lines', 'Il segno della nota che suona copre tutta la sua colonna, anche le note molto alte e molto basse sui tagli addizionali'],
     ],
   },
   {

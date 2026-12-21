@@ -372,6 +372,8 @@ export function engrave(score, opt = {}) {
 
   // ---------------------------------------------------------------- drawing
   const hits = [], boxes = [], at = new Map();
+  // how high and how low the notes of each system go (ledger lines, stems): the mark of the note being played covers them
+  const reach = new Map();
   let ops = null, pageIndex = 0;
   const glyph = (n, x, y2, s = 1) => { if (G[n]) ops.push({ k: 'g', n, x, y: y2, s }); };
   const line = (x1, y1, x2, y2, w, dash) => ops.push({ k: 'l', x1, y1, x2, y2, w, ...(dash ? { dash } : {}) });
@@ -579,6 +581,11 @@ export function engrave(score, opt = {}) {
     }
   }
 
+  for (const a of at.values()) {
+    const r = reach.get(a.sys);
+    if (r) { a.y0 = Math.min(a.y0, r.lo - .4); a.y1 = Math.max(a.y1, r.hi + .4); }
+    delete a.sys;
+  }
   return { pages: pages.map((p) => ({ w: p.w, h: p.h, ops: p.ops })), hits, boxes, at, systems: systems.map((s) => ({ page: s.page, y: s.y, h: s.height, list: s.list, x0: s._left, x1: s._right })), size: [pwm, phm], sp };
 
   // ================================================================ drawing helpers (hoisted)
@@ -663,7 +670,7 @@ export function engrave(score, opt = {}) {
             hits.push({ page: pageIndex, x: ex + b[0], y: ry + b[1], w: b[2] - b[0], h: b[3] - b[1], r: ref, n: -1, hid: e.hid ? 1 : 0 });
             if (e.hid) ops[ops.length - 1].ghost = 1;
           }
-          at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1 });
+          at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1, sys });
           placed.set(e.id, { x: ex, y: T, up: true, stemEnd: T, headW: 1.3, sys: systems.indexOf(sys), sk, topY: T, botY: T + 4, mi: mi2, dyn: e.dyn });
           drawMarks(x, ex, T, sk, sys, ref, 1.3, T, T + 4, true);
           ops.push({ k: 'c' });
@@ -705,7 +712,8 @@ export function engrave(score, opt = {}) {
           if (x.flags) glyph((x.up ? 'flags.u' : 'flags.d') + (x.flags + 2), stemX - STEM / 2, stemEnd);
         }
         const ys = x.pos.map(yOf), topY = Math.min(...ys, stemEnd ?? Infinity) , botY = Math.max(...ys, stemEnd ?? -Infinity);
-        at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1 });
+        at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1, sys });
+        { const r = reach.get(sys) || { lo: Infinity, hi: -Infinity }; r.lo = Math.min(r.lo, topY - .6); r.hi = Math.max(r.hi, botY + .6); reach.set(sys, r); }
         placed.set(e.id, { x: ex, y: T, up: x.up, stemEnd: stemEnd ?? (x.up ? Math.min(...ys) : Math.max(...ys)), headW: hw, sys: systems.indexOf(sys), sk, topY: Math.min(...ys), botY: Math.max(...ys), mi: mi2, ys, pos: x.pos, n: e.n, dyn: e.dyn });
         drawMarks(x, ex, T, sk, sys, ref, hw, topY, botY, false, stemEnd, stemX);
         ops.push({ k: 'c' });
