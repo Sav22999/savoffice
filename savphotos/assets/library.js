@@ -5,7 +5,7 @@
  * takes its place.
  */
 import { btn, bytes, confirm, dialog, drop, dropBtn, empty, errText, fail, h, icon, iconBtn, mobile, primary, put, segmented, toast } from './ui.js';
-import { getLang, learntText, t } from './i18n.js';
+import { getLang, learntText, placeLocal, t } from './i18n.js';
 import { LIVE_WAIT, S, api, driveUrl, fileUrl, liveBatch, openTab, thumbFor, whenQuiet } from './store.js';
 import { commands, frame, go, pageMenu, prefs, setPrefs, swap } from './account.js';
 import { makeGrid, monthLabel, typeKey, typeLabel } from './grid.js';
@@ -138,7 +138,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
   }
 
   // ---------------------------------------------------------------- the header: the title and the tools, or what is chosen
-  const title = () => (album ? album.name : person ? person.name || (person.me ? t('me') : t('add_name')) : where ? where.place || countryName(where.cc) : mode === 'search' ? t('results_for', { q }) : mode === 'animal' ? t('an_' + arg) : mode === 'cat' ? t('cat_' + arg) : together ? togetherName(together) : t(TITLES[mode] || 'photos'));
+  const title = () => (album ? album.name : person ? person.name || (person.me ? t('me') : t('add_name')) : where ? placeLocal(where.place) || countryName(where.cc) : mode === 'search' ? t('results_for', { q }) : mode === 'animal' ? t('an_' + arg) : mode === 'cat' ? t('cat_' + arg) : together ? togetherName(together) : t(TITLES[mode] || 'photos'));
   const chosen = () => grid.items.filter((x) => sel.has(x.id));
   function drawHead() {
     document.title = title() + ' – SavPhotos';
@@ -187,7 +187,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
     const crumbs = (label, list) => h('div.crumbwrap', h('sav-breadcrumb.crumbs', { label }, list.map(([l, href]) => h('sav-breadcrumb-item', href ? { href } : {}, l))));
     const heading = album ? crumbs(t('albums'), [[t('albums'), '#/albums'], [album.name]])
       : person ? h('div.phead', personHeadFor(person))
-        : where ? crumbs(t('locations'), [[t('locations'), '#/places'], [countryName(where.cc), where.place ? '#/place/' + where.cc : null], where.place ? [where.place] : null].filter(Boolean))
+        : where ? crumbs(t('locations'), [[t('locations'), '#/places'], [countryName(where.cc), where.place ? '#/place/' + where.cc : null], where.place ? [placeLocal(where.place)] : null].filter(Boolean))
           : mode === 'area' ? crumbs(t('locations'), [[t('locations'), '#/places'], [t('area_photos')]])
           : mode === 'animal' ? crumbs(t('animals'), [[t('animals'), '#/animals'], [t('an_' + arg)]])
           : mode === 'cat' ? crumbs(t('cats'), [[t('cats'), '#/cats'], [t('cat_' + arg)]])
@@ -209,7 +209,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
   /** «Make a video» of the photos of this page (./movie.js), with its name as the title. */
   async function film() {
     const { movieDialog } = await import('./movie.js'), years = [...new Set((summary?.months || []).map((m) => m.ym.slice(0, 4)))].sort(), span = years.length ? (years.length > 1 ? `${years[0]} – ${years.at(-1)}` : years[0]) : '';
-    const [a, b] = mem ? (mem.place ? [mem.place, memTitle(mem.from, mem.to, mem.place).split(' · ')[1]] : [daysTitle(mem.from, mem.to)]) : [together ? togetherName(together) : person.name || t('mem_you'), span];
+    const [a, b] = mem ? (mem.place ? [placeLocal(mem.place), memTitle(mem.from, mem.to, mem.place).split(' · ')[1]] : [daysTitle(mem.from, mem.to)]) : [together ? togetherName(together) : person.name || t('mem_you'), span];
     await movieDialog({ query: base(), kind: mem ? (mem.place ? 'trip' : 'day') : together ? 'group' : 'person', title: a, sub: b || '', dated: !!mem });
   }
 
@@ -267,7 +267,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
     await api('node.trash', { ids });
     grid.remove(ids);
     // back from the trash of SavDrive where they were (and in their albums again: they never left them)
-    did(t('deleted_n', { n: ids.length }), async () => { await api('node.restore', { ids }); again(); refreshSpace(); }, { icon: 'trash' });
+    did(t(ids.length === 1 ? 'deleted_1' : 'deleted_n', { n: ids.length }), async () => { await api('node.restore', { ids }); again(); refreshSpace(); }, { icon: 'trash' });
     drawEmpty(); loadSummary(); refreshSpace();
     return true;
   }

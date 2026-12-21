@@ -1,6 +1,12 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.0';
+export const VERSION = '1.4.1';
 export const CHANGES = [
+  {
+    v: '1.4.1', date: '2026-12-21', items: [
+      ['In Italian, places are said in Italian: the regions (Toscana, Lombardia…), the nations of the United Kingdom and the towns with a name of their own (Firenze, Milano, Londra…), in Places, the details of a photo, the memories and the map', 'In italiano i luoghi sono detti in italiano: le regioni (Toscana, Lombardia…), le nazioni del Regno Unito e le città con un nome proprio (Firenze, Milano, Londra…), in Luoghi, nei dettagli di una foto, nei ricordi e sulla mappa'],
+      ['One photo moved to the trash: «1 spostata», no longer «1 spostate»', 'Una foto spostata nel cestino: «1 spostata», non più «1 spostate»'],
+    ],
+  },
   {
     v: '1.4.0', date: '2026-12-21', items: [
       ['The link of a album that anybody with the link may open shows its own picture in chats and on social networks: the name, how many photos and the cover. A private link keeps the picture of the app, without even the name; the address to copy is now ?…= instead of #/…/ (the old links still work)', 'Il link di un album che chiunque con il link può aprire mostra un’immagine tutta sua nelle chat e sui social: il nome, quante foto e la copertina. Un link privato tiene l’immagine dell’app, senza nemmeno il nome; l’indirizzo da copiare ora è ?…= invece di #/…/ (i vecchi link funzionano ancora)'],

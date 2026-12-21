@@ -149,7 +149,7 @@ const T = {
   unfaved_n: ['{n} unstarred', '{n} tolte dai preferiti'],
   delete_q: ['Move {n} to the trash?', 'Spostare {n} nel cestino?'],
   delete_t: ['They go to the trash of SavDrive, where they stay 30 days before going for ever; you can put them back from there.', 'Vanno nel cestino di SavDrive, dove restano 30 giorni prima di sparire per sempre; da lì puoi rimetterle a posto.'],
-  deleted_n: ['{n} moved to the trash of SavDrive', '{n} spostate nel cestino di SavDrive'],
+  deleted_n: ['{n} moved to the trash of SavDrive', '{n} spostate nel cestino di SavDrive'], deleted_1: ['1 moved to the trash of SavDrive', '1 spostata nel cestino di SavDrive'],
 
   // the viewer
   previous: ['Previous', 'Precedente'],
@@ -562,6 +562,10 @@ const T = {
 
 let lang = (() => { try { return localStorage.getItem('savdrive-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
+/** The name of a place (town, region) as it is said in the language of the app: the places come from GeoNames with their
+ *  English name, so in Italian the regions and the towns that have a name of their own are said in Italian. */
+const PLACES_IT = {"Lombardy": "Lombardia", "Sicily": "Sicilia", "Apulia": "Puglia", "Piedmont": "Piemonte", "Tuscany": "Toscana", "Sardinia": "Sardegna", "The Marches": "Marche", "Trentino-Alto Adige": "Trentino-Alto Adige", "Basilicate": "Basilicata", "Aosta Valley": "Valle d'Aosta", "England": "Inghilterra", "Scotland": "Scozia", "Wales": "Galles", "Northern Ireland": "Irlanda del Nord", "Bavaria": "Baviera", "Catalonia": "Catalogna", "Andalusia": "Andalusia", "Brittany": "Bretagna", "Normandy": "Normandia", "Burgundy": "Borgogna", "Provence-Alpes-Côte d'Azur": "Provenza-Alpi-Costa Azzurra", "Rome": "Roma", "Milan": "Milano", "Naples": "Napoli", "Turin": "Torino", "Florence": "Firenze", "Venice": "Venezia", "Genoa": "Genova", "Padua": "Padova", "Mantua": "Mantova", "Syracuse": "Siracusa", "Leghorn": "Livorno", "Sienna": "Siena", "Reggio nell'Emilia": "Reggio Emilia", "London": "Londra", "Edinburgh": "Edimburgo", "Paris": "Parigi", "Marseille": "Marsiglia", "Lyon": "Lione", "Nice": "Nizza", "Strasbourg": "Strasburgo", "Munich": "Monaco di Baviera", "Cologne": "Colonia", "Berlin": "Berlino", "Hamburg": "Amburgo", "Vienna": "Vienna", "Zurich": "Zurigo", "Geneva": "Ginevra", "Basel": "Basilea", "Lucerne": "Lucerna", "Brussels": "Bruxelles", "Antwerp": "Anversa", "The Hague": "L'Aia", "Lisbon": "Lisbona", "Seville": "Siviglia", "Barcelona": "Barcellona", "Saragossa": "Saragozza", "Athens": "Atene", "Prague": "Praga", "Warsaw": "Varsavia", "Krakow": "Cracovia", "Moscow": "Mosca", "Saint Petersburg": "San Pietroburgo", "Copenhagen": "Copenaghen", "Stockholm": "Stoccolma", "Gothenburg": "Göteborg", "Dublin": "Dublino", "Belgrade": "Belgrado", "Bucharest": "Bucarest", "Istanbul": "Istanbul", "Cairo": "Il Cairo", "Jerusalem": "Gerusalemme", "Beijing": "Pechino", "Tokyo": "Tokyo", "New York City": "New York", "Philadelphia": "Filadelfia", "New Orleans": "New Orleans", "Mexico City": "Città del Messico", "Havana": "L'Avana", "Cape Town": "Città del Capo", "Dubrovnik": "Ragusa di Dalmazia", "Split": "Spalato", "Rijeka": "Fiume", "Ljubljana": "Lubiana", "Koper": "Capodistria"};
+export const placeLocal = (s) => (s && lang === 'it' ? PLACES_IT[s] || s : s);
 
 export function setLang(l) {
   lang = l === 'it' ? 'it' : 'en';

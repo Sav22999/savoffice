@@ -8,7 +8,7 @@
  * the new one marked, and the photos already said apart are kept (one never goes to the trash for the other).
  */
 import { btn, bytes, confirm, dialog, dropBtn, empty, errText, h, icon, iconBtn, put, select, toast } from './ui.js';
-import { getLang, t } from './i18n.js';
+import { getLang, placeLocal, t } from './i18n.js';
 import { api, openTab, thumbFor } from './store.js';
 import { commands, frame, go, pageMenu, prefs, setPrefs } from './account.js';
 import { takenLabel, typeLabel } from './grid.js';
@@ -147,7 +147,7 @@ export async function dupesPage(root) {
       const w = h('div.dutw', out, h('button.dutile' + (on ? '.keep' : stay ? '.stay' : ''), { type: 'button', 'aria-pressed': String(on), title: t(on ? 'kept' : 'keep_this'), onclick: () => { if (band.swallow) { band.swallow = false; return; } keep.set(g.items[0].id, x.id); draw(); } },
         im, h('span.dutag', icon(on ? 'check' : stay ? 'eye-off' : 'trash'), t(on ? 'kept' : stay ? 'stays_apart' : 'to_trash')),
         g.apart && !seen.has(x.id) ? h('span.dunew', t('dupe_new')) : null,
-        h('span.dutext', h('b', x.name), h('small', [typeLabel(x), bytes(x.size), x.w ? `${x.w} × ${x.h}` : ''].filter(Boolean).join(' · ')), h('small', [takenLabel(x.t), x.place].filter(Boolean).join(' · ')))));
+        h('span.dutext', h('b', x.name), h('small', [typeLabel(x), bytes(x.size), x.w ? `${x.w} × ${x.h}` : ''].filter(Boolean).join(' · ')), h('small', [takenLabel(x.t), placeLocal(x.place)].filter(Boolean).join(' · ')))));
       // the right click on a photo: keep it, take it out (3 or more), or look at it
       w.soMenu = () => [
         on ? null : ['check', t('keep_this'), () => { keep.set(g.items[0].id, x.id); draw(); }],

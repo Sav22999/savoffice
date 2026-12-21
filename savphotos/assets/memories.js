@@ -6,7 +6,7 @@
  * memory with one of its people, or of its place (photos.memories.hide), and each can become a short video (./movie.js).
  */
 import { btn, dialog, empty, errText, fail, h, icon, iconBtn, put, toast } from './ui.js';
-import { getLang, t } from './i18n.js';
+import { getLang, placeLocal, t } from './i18n.js';
 import { api, thumbFor } from './store.js';
 import { commands, frame, prefs } from './account.js';
 import { monthLabel } from './grid.js';
@@ -42,7 +42,7 @@ export function memText(m) {
   if (m.kind === 'day') return [t(m.years === 1 ? 'mem_year_ago' : 'mem_years_ago', { n: m.years }), longDate(m.from) + ' · ' + photos(m.count)];
   if (m.kind === 'trip') {
     const a = monthLabel(m.from.slice(0, 7)), b = monthLabel(m.to.slice(0, 7));
-    return [m.place, (a === b ? a : `${a} – ${b}`) + ' · ' + photos(m.count)];
+    return [placeLocal(m.place), (a === b ? a : `${a} – ${b}`) + ' · ' + photos(m.count)];
   }
   const who = m.person.name || (m.person.me ? t('me') : '');
   return [t(m.person.me && !m.person.name ? 'mem_you_years' : 'mem_person_years', { name: who }), `${m.span[0]} – ${m.span[1]} · ` + photos(m.count)];
@@ -50,7 +50,7 @@ export function memText(m) {
 
 /** The title of the photos of a memory opened from its address (#/memory/…): what the library shows on top. */
 export function memTitle(from, to, place) {
-  if (place) { const a = monthLabel(from.slice(0, 7)), b = monthLabel(to.slice(0, 7)); return `${place} · ${a === b ? a : a + ' – ' + b}`; }
+  if (place) { const a = monthLabel(from.slice(0, 7)), b = monthLabel(to.slice(0, 7)); return `${placeLocal(place)} · ${a === b ? a : a + ' – ' + b}`; }
   return from === to ? longDate(from) : `${longDate(from)} – ${longDate(to)}`;
 }
 

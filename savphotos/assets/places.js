@@ -5,7 +5,7 @@
  * #/places/<lat>,<lon>: the map starts there (the small map in the details of a photo).
  */
 import { empty, errText, h, icon, put } from './ui.js';
-import { getLang, t } from './i18n.js';
+import { getLang, placeLocal, t } from './i18n.js';
 import { api, thumbFor } from './store.js';
 import { commands, frame, go } from './account.js';
 import { merc, worldMap } from './map.js';
@@ -30,7 +30,7 @@ export async function placesPage(root, at = '') {
   const linkMenu = (el) => { el.soMenu = () => [['folder-open', t('open_place'), () => go(el.getAttribute('href'))], ['app-window', t('new_tab'), () => window.open(el.href, '_blank', 'noopener')]]; return el; };
   const card = (cc, p) => linkMenu(h('a.plcard', { href: '#/place/' + cc + '/' + encodeURIComponent(p.place) },
     (() => { const im = h('span.plimg'); thumbFor({ id: p.cover.id, v: p.cover.v }).then((u) => { im.style.backgroundImage = `url("${u}")`; }, () => im.append(icon('image'))); return im; })(),
-    h('span.pltext', h('b', p.place), h('small', [p.region, t('n_items_short', { n: p.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })].filter(Boolean).join(' · ')))));
+    h('span.pltext', h('b', placeLocal(p.place)), h('small', [placeLocal(p.region), t('n_items_short', { n: p.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })].filter(Boolean).join(' · ')))));
   put(box, map, h('div.plcountries', places.countries.map((c) => h('section.plc',
     linkMenu(h('a.plch', { href: '#/place/' + c.cc }, h('h2', c.name ? c.name[lang] : c.cc), h('small.muted', t('n_items_short', { n: c.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })), icon('chevron-right'))),
     h('div.plgrid', c.places.map((p) => card(c.cc, p)))))));

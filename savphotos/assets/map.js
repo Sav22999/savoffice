@@ -8,7 +8,7 @@
  * pictures of the map of OpenStreetMap (tile.openstreetmap.org, ODbL): then the browser asks its servers for them.
  */
 import { h, icon, iconBtn } from './ui.js';
-import { t } from './i18n.js';
+import { placeLocal, t } from './i18n.js';
 import { prefs } from './account.js';
 
 const BASE = '../assets/savoffice/geo/';
@@ -76,7 +76,7 @@ export function miniMap(lat, lon, o = {}) {
       placed.push([cx, cy]);
       g.append(svg('circle', { cx, cy, r: w * 0.008 }));
       const tx = svg('text', { x: cx + w * 0.014, y: cy + w * 0.011, 'font-size': w * 0.04 });
-      tx.textContent = name;
+      tx.textContent = placeLocal(name);
       g.append(tx);
       if (placed.length > 4) break;
     }
@@ -211,7 +211,7 @@ export function worldMap({ points = [], onArea, thumb, focus = null }) {
       taken.push([px, py, wpx]);
       labels.append(svg('circle', { cx: x, cy: y, r: 2.5 * s }));
       const tx = svg('text', { x: x + 6 * s, y: y + 4 * s, 'font-size': 12 * s });
-      tx.textContent = name;
+      tx.textContent = placeLocal(name);
       labels.append(tx);
       if (++n >= 60) break;
     }

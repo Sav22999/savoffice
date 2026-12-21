@@ -5,7 +5,7 @@
  * every field written in the file. And the summary of many chosen together.
  */
 import { btn, bytes, clock, dialog, empty, h, icon, toast } from './ui.js';
-import { getLang, learntText, t } from './i18n.js';
+import { getLang, learntText, placeLocal, t } from './i18n.js';
 import { api, driveUrl, faceUrl } from './store.js';
 import { fmtOf, takenLabel, typeLabel } from './grid.js';
 import { miniMap } from './map.js';
@@ -16,7 +16,7 @@ const num = (n, d = 1) => Number(n).toLocaleString((getLang() === 'it' ? 'it-IT'
 export function exposureLine(e = {}) {
   return [e.f ? `ƒ/${num(e.f)}` : '', e.exposure ? `${e.exposure} s` : '', e.iso ? `ISO ${e.iso}` : '', e.focal ? `${num(e.focal)} mm` + (e.focal35 && Math.abs(e.focal35 - e.focal) > 1 ? ` (${t('eq35', { n: e.focal35 })})` : '') : '', e.bias ? `${e.bias > 0 ? '+' : ''}${num(e.bias)} EV` : ''].filter(Boolean).join(' · ');
 }
-export const placeName = (it) => [it.place, it.region, it.countryName ? it.countryName[getLang() === 'it' ? 1 : 0] : it.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+export const placeName = (it) => [placeLocal(it.place), placeLocal(it.region), it.countryName ? it.countryName[getLang() === 'it' ? 1 : 0] : it.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
 
 /**
  * The facts of one photo (photos.item), each {ic, label, main, sub, node}: drawn by detailsList (icons, the viewer) or
