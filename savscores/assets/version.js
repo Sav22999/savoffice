@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.0';
+export const VERSION = '1.5.1';
 
 export const CHANGES = [
+  {
+    v: '1.5.1', date: '2026-12-21', items: [
+      ['The window to pick a score from another app shows the shape of the scores while they load', 'La finestra per scegliere uno spartito da un’altra app mostra la forma degli spartiti mentre si caricano'],
+    ],
+  },
   {
     v: '1.5.0', date: '2026-12-21', items: [
       ['The page of a score of the Catalogue plays as the editor does: click a note to play from there (double-click: at once), Shift+click chooses measures; Pause goes on from where it stopped, Stop goes back; the menu beside Play plays from the beginning, from the choice, its line, its section or the measures chosen, also in a loop', 'La pagina di uno spartito del Catalogo riproduce come l’editor: fai clic su una nota per riprodurre da lì (doppio clic: subito), Maiusc+clic sceglie le battute; Pausa riprende da dove si era fermata, Stop torna all’inizio; il menu accanto a Riproduci riproduce dall’inizio, dalla scelta, la riga, la sezione o le battute scelte, anche a ciclo'],
