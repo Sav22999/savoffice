@@ -452,3 +452,6 @@ sav-dialog[no-close]::part(close-button) { display: none; }
 .vask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; }
 .vask.vask > * { margin: 0; } .vask > sav-alert, .vask > sav-input, .vask > sav-button { justify-self: stretch; } .vask [hidden] { display: none; }
 .vways { display: grid; justify-items: start; gap: .35rem; } .vways sav-button[appearance="ghost"] { margin-inline-start: -.8rem; } /* their words in line with the rest */
+
+/* the ⋮ menu and the right-click menu of a file (a video has about 17 entries) are as tall as the window allows, not 36rem with a scroll inside it */
+sav-dropdown, sav-context-menu { --max-height: 60rem; }

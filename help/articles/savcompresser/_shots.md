@@ -8,7 +8,7 @@
 - history: The History page with the Total compressed at the top (Compressed in 128 files, Now they take since…, Space saved −74%) and compressions of today and yesterday, each with its sizes, level, percentage and where it went; side menu › History (asked by history)
 - settings: Settings › Compression, with Level of new files, Where the results go, Total compressed (Now: from … to …, Set to zero) and Back to the defaults; menu of the picture › Settings › Compression (asked by settings)
 - guest: The compressor used without an account, with two files in the list, the guest bar at the bottom (You are using SavCompresser as a guest…) and Sign in at the top; first page › Use it without an account, add two files (asked by without-account)
-- drive-compress: The ⋮ menu of a file in SavDrive, scrolled to Compress with SavCompresser… under Convert with SavConverter…, at its bottom; in SavDrive, right click a video or a PDF (asked by other-apps)
+- drive-compress: The whole ⋮ menu of a video in SavDrive, with Compress with SavCompresser… under Convert with SavConverter…; in SavDrive, right click a video or a PDF (asked by other-apps)
 - phone: SavCompresser on a phone with two files in the list, the bar with Quality for all and Compress, and the bar at the bottom with Compress and History (asked by phone-offline)
 - documents-done: Compressed documents: A DOCX, a PPTX and an ODT full of photos compressed at Medium quality (about 88% smaller each), with Download, Save in SavDrive and Open in…; add the three files and press Compress (asked by documents)
 - pdf-done: Compressed PDFs: A scanned PDF (91% smaller), a PDF guide with photos (94% smaller) and a text-only PDF (4% smaller) compressed at Medium quality (asked by pdf)

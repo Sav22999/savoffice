@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.0';
+export const VERSION = '1.3.1';
 
 export const CHANGES = [
+  {
+    v: '1.3.1', date: '2026-12-21', items: [
+      ['The ⋮ menu and the right-click menu of a file are as tall as the window allows: with a video they no longer scroll inside while there is room', 'Il menu ⋮ e il menu del clic destro di un file sono alti quanto lo permette la finestra: con un video non scorrono più al loro interno quando c’è spazio'],
+    ],
+  },
   {
     v: '1.3.0', date: '2026-12-21', items: [
       ['The link of a file or folder that anybody with the link may open shows its own picture in chats and on social networks: the name, the size and the picture (or what the folder holds). A private link keeps the picture of the app, without even the name; the address to copy is now ?…= instead of #/…/ (the old links still work)', 'Il link di un file o una cartella che chiunque con il link può aprire mostra un’immagine tutta sua nelle chat e sui social: il nome, la dimensione e l’immagine (o cosa contiene la cartella). Un link privato tiene l’immagine dell’app, senza nemmeno il nome; l’indirizzo da copiare ora è ?…= invece di #/…/ (i vecchi link funzionano ancora)'],
