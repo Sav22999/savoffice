@@ -31,6 +31,7 @@ async function send(r, body, query = {}) {
 function local(r, b) {
   const G = S.G;
   if (!G?.expenses) return null;
+  b._offline = 1; // kept with the change: a conflict met when it is sent later is parked, not lost (sendQ)
   if (r === 'splits.expense.delete') { G.expenses = G.expenses.filter((e) => e.id !== b.eid); return { ok: true }; }
   if (r === 'splits.expense.save') {
     const old = b.eid ? G.expenses.find((e) => e.id === b.eid) : null;
@@ -49,11 +50,30 @@ function local(r, b) {
   }
   return null;
 }
+/**
+ * A change of an expense made offline goes with the version it was made on. When it is sent later and somebody else
+ * changed (or deleted) the same expense meanwhile, the server refuses it: it is parked in this browser with theirs, and
+ * the group shows it to be reviewed (group.js offlineClash), instead of being dropped.
+ */
+const CLASH = 'savsplits-offline-clash';
+export const parked = () => { try { return JSON.parse(localStorage.getItem(CLASH) || '[]'); } catch { return []; } };
+export const setParked = (l) => { try { if (l.length) localStorage.setItem(CLASH, JSON.stringify(l.slice(-20))); else localStorage.removeItem(CLASH); } catch { /* private mode */ } };
+async function sendQ(r, b, q) {
+  try { return await send(r, b, q); } catch (e) {
+    if (r === 'splits.expense.save' && b?._offline && b.eid && (e.code === 'changed' || e.code === 'expense_gone') && e.data?.current) {
+      setParked([...parked(), { where: b.code || b.id, body: b, theirs: e.data.current, by: e.data.by || '', gone: e.code === 'expense_gone', at: Date.now() }]);
+      return { ok: true, parked: true };
+    }
+    throw e;
+  }
+}
 const Q = offlineQueue('savsplits', {
-  send, local, routes: ['splits.expense.save', 'splits.expense.delete'],
-  done: () => dispatchEvent(new CustomEvent('savoffice-synced')),
+  send: sendQ, local, routes: ['splits.expense.save', 'splits.expense.delete'],
+  done: () => { if (S.G) S.G.stale = true; dispatchEvent(new CustomEvent('savoffice-synced')); },
 });
 export const api = (r, body, query) => Q.api(r, body, query);
+/** The changes still waiting in this browser, done again on the group read now (after a poll brought it). */
+export const replay = () => Q.replay();
 if (window.SavOffice) window.SavOffice.offlineEdit = true;
 
 // ------------------------------------------------------------------ the group open now

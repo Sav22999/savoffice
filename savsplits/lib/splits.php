@@ -297,6 +297,55 @@ function log_event(array $a, array $src, string $action, ?string $ref, array $in
     }
 }
 
+// ------------------------------------------------------------------ changing the same thing at once
+
+/**
+ * Somebody else changed it after the version this change was made on: refused (409 changed) with what is there now, who
+ * changed it last and when (from the history), so the app can put both changes together or ask the person.
+ */
+function changed_meanwhile(array $a, ?string $ref, array $actions, array $current, string $error = 'changed'): void
+{
+    $in = implode(',', array_fill(0, count($actions), '?'));
+    $last = q('SELECT who, created_at FROM ' . t('split_log') . " WHERE group_id = ? AND action IN ($in)" . ($ref !== null ? ' AND ref = ?' : '') . ' ORDER BY id DESC LIMIT 1',
+        array_merge([$a['group']['id']], $actions, $ref !== null ? [$ref] : []))->fetch();
+    send_json(['ok' => false, 'error' => $error, 'current' => $current, 'by' => $last ? (string)$last['who'] : '', 'when' => $last ? iso($last['created_at']) : null], 409);
+}
+
+/** The fields of a group the app changes in Edit and Tables, as it keeps them (for changed_meanwhile). */
+function out_fields(array $g): array
+{
+    return ['name' => $g['name'], 'kind' => $g['kind'], 'icon' => $g['icon'], 'color' => $g['color'], 'currency' => $g['currency'],
+        'notes' => (string)$g['notes'], 'tables' => jdec($g['tables']), 'fv' => (int)($g['fv'] ?? 1)];
+}
+
+// ------------------------------------------------------------------ who is on a group now
+
+/**
+ * This window is on the group ($client: a random id of the page): an account, a guest as the person they chose, or a
+ * guest just looking; $on: the expense it is editing. Then who is on it in the last 20 seconds, one entry per person
+ * (key: u<account>, m<person> or c<window>) with the expenses they are editing, and how many windows.
+ */
+function here_touch(array $a, array $src, string $client, string $on): array
+{
+    $gid = (int)$a['group']['id'];
+    $u = $a['user'];
+    $mid = $a['member']['mid'] ?? valid_code($src['as'] ?? '');
+    if ($mid && !$a['member'] && !q('SELECT 1 FROM ' . t('split_members') . ' WHERE group_id = ? AND mid = ?', [$gid, $mid])->fetchColumn()) $mid = '';
+    $who = $u && $a['via'] === 'account' ? 'u' . $u['id'] : ($mid ? 'm' . $mid : ($u ? 'u' . $u['id'] : 'c' . $client));
+    q('INSERT INTO ' . t('split_here') . ' (group_id, client, who, user_id, name, on_eid, seen_at) VALUES (?,?,?,?,?,?,?)
+        ON DUPLICATE KEY UPDATE who = VALUES(who), user_id = VALUES(user_id), name = VALUES(name), on_eid = VALUES(on_eid), seen_at = VALUES(seen_at)',
+        [$gid, $client, $who, $u['id'] ?? null, mb_substr(who($a, $src) ?: (string)($u['name'] ?? ''), 0, 80), $on, now_utc()]);
+    if (random_int(1, 50) === 1) q('DELETE FROM ' . t('split_here') . ' WHERE seen_at < ?', [gmdate('Y-m-d H:i:s', time() - 3600)]);
+    $rows = q('SELECT who, name, on_eid, seen_at FROM ' . t('split_here') . ' WHERE group_id = ? AND seen_at > ? ORDER BY seen_at DESC', [$gid, gmdate('Y-m-d H:i:s', time() - 20)])->fetchAll();
+    $people = [];
+    foreach ($rows as $x) {
+        $k = $x['who'];
+        if (!isset($people[$k])) $people[$k] = ['key' => $k, 'name' => $x['name'], 'mid' => $k[0] === 'm' ? substr($k, 1) : null, 'on' => [], 'me' => $k === $who];
+        if ($x['on_eid'] !== '' && !in_array($x['on_eid'], $people[$k]['on'], true)) $people[$k]['on'][] = $x['on_eid'];
+    }
+    return ['here' => array_values($people), 'windows' => count($rows), 'me' => $who];
+}
+
 function clean_tables($v): array
 {
     $out = [];
@@ -527,10 +576,12 @@ function settle(array $balance): array
 
 // ------------------------------------------------------------------ what the app receives
 
-function out_member(array $m): array
+/** A person for the app; $ownerId: the account that owns the group (its person is marked, for the sharing window). */
+function out_member(array $m, int $ownerId = 0): array
 {
     return ['id' => $m['mid'], 'name' => $m['name'], 'linked' => $m['user_id'] !== null, 'role' => $m['role'], 'weight' => (float)$m['weight'],
-        'quotas' => (object)jdec($m['quotas']), 'pay' => $m['pay'], 'active' => (bool)$m['active']];
+        'quotas' => (object)jdec($m['quotas']), 'pay' => $m['pay'], 'active' => (bool)$m['active'], 'v' => (int)($m['v'] ?? 1),
+        'owner' => $ownerId && (int)$m['user_id'] === $ownerId];
 }
 
 /** An expense for the app; $photos: eid => its photos (photos_of()). */
@@ -542,7 +593,7 @@ function out_expense(array $e, array $photos = []): array
         'split' => ['mode' => $sp['mode'] ?? 'equal', 'parts' => (object)($sp['parts'] ?? []), 'table' => $sp['table'] ?? ''],
         'paid' => (object)jdec($e['paid']), 'alloc' => (object)jdec($e['alloc']), 'notes' => (string)$e['notes'], 'repeat' => $e['repeat_rule'],
         'repeatNext' => $e['repeat_next'], 'repeatOf' => $e['repeat_of'], 'by' => $e['created_by'], 'created' => iso($e['created_at']), 'updated' => iso($e['updated_at']),
-        'photos' => $photos[$e['eid']] ?? []];
+        'photos' => $photos[$e['eid']] ?? [], 'v' => (int)($e['v'] ?? 1)];
 }
 
 /** Everything about a group for the app: the group, its people, its expenses, the balances and who pays whom. */
@@ -559,7 +610,7 @@ function group_payload(array $a): array
     return [
         'group' => [
             'id' => $g['gid'], 'name' => $g['name'], 'kind' => $g['kind'], 'icon' => $g['icon'], 'color' => $g['color'], 'currency' => $g['currency'],
-            'notes' => (string)$g['notes'], 'tables' => jdec($g['tables']), 'rev' => (int)$g['rev'], 'created' => iso($g['created_at']), 'updated' => iso($g['updated_at']),
+            'notes' => (string)$g['notes'], 'tables' => jdec($g['tables']), 'rev' => (int)$g['rev'], 'fv' => (int)($g['fv'] ?? 1), 'created' => iso($g['created_at']), 'updated' => iso($g['updated_at']),
             // the link: only who may share it sees it (the owner and the editors with an account)
             'link' => ($owner || ($a['role'] === 'editor' && $a['via'] === 'account')) && $g['link_code'] ? $g['link_code'] : null, 'linkRole' => $g['link_role'],
             'owner' => (int)$g['owner_id'] === (int)($a['user']['id'] ?? 0), 'total' => $total,
@@ -567,7 +618,7 @@ function group_payload(array $a): array
             'suspended' => function_exists('mod_suspension') ? mod_suspension('group', (int)$g['id']) : null,
         ],
         'role' => $a['role'], 'via' => $a['via'], 'me' => $a['member']['mid'] ?? null, 'archived' => (bool)($a['member']['archived'] ?? false),
-        'members' => array_map('out_member', $members),
+        'members' => array_map(fn($m) => out_member($m, (int)$g['owner_id']), $members),
         'expenses' => array_map(fn($e) => out_expense($e, $photos), $expenses),
         'balance' => (object)$b['balance'], 'spent' => (object)$b['spent'], 'paid' => (object)$b['paid'],
         'settle' => settle($b['balance']),

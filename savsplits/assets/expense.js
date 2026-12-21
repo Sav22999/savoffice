@@ -2,19 +2,55 @@
  * An expense being written or read: what kind (an expense, a payback, money received), how much and in which currency
  * (with the rate of the European Central Bank), who paid (one or more people) and for whom (equal, shares, percent,
  * exact amounts or a table of thousandths). The parts are shown as they will be saved; the server checks them again.
+ *
+ * Two people on the same expense: the editor says who else has it open and when it changed meanwhile; a save goes with
+ * the version it was made on, and a change made in between is put together with mine or shown side by side (clash.js).
  */
-import { btn, dialog, face, fail, h, icon, put, select, segmented, toast } from './ui.js';
+import { btn, confirm, dialog, face, fail, h, icon, put, select, segmented, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, canWrite, groupCall, meId, memberName, photoUrl, uploadPhoto } from './store.js';
 import { CATS, catName, curOptions, dec, isSum, money, parseAmount, previewSplit, toInput } from './money.js';
 import { longDay, todayKey } from './time.js';
-import { redraw } from './group.js';
+import { redraw, reload } from './group.js';
+import { diff, liveNote, merge, reviewNote, sameAs, saveChecked } from './clash.js';
+
+/**
+ * The fields of an expense that change together (what was paid, by whom and for whom is one) and how they compare: the
+ * parts of an equal split or of a table are only who is in it.
+ */
+const normSplit = (x) => { const sp = x.split || {}, mode = sp.mode || 'equal', parts = { ...(sp.parts || {}) };
+  if (mode === 'equal' || mode === 'table') for (const k of Object.keys(parts)) parts[k] = 1;
+  return { mode, parts, table: mode === 'table' ? sp.table || '' : '' }; };
+export const EKEYS = {
+  money: (x) => ({ kind: x.kind, amount: +x.amount, currency: x.currency, rate: x.currency === S.G?.group.currency ? 1 : +x.rate, payers: x.payers, split: x.kind === 'transfer' ? { to: Object.keys(x.split?.parts || {}) } : normSplit(x) }),
+  title: (x) => x.title || '', category: (x) => x.category || '', day: (x) => x.day, notes: (x) => x.notes || '', repeat: (x) => x.repeat || '',
+  photos: (x) => (x.photos || []).map((p) => p.id),
+};
+const EFIELDS = { money: ['kind', 'amount', 'currency', 'rate', 'payers', 'split'] };
+const ELABEL = { money: 'clash_money', title: 'what', category: 'category', day: 'day', notes: 'notes', repeat: 'repeat', photos: 'photos' };
+function eshow(k, x) {
+  if (k === 'money') {
+    const who = Object.keys(x.payers || {}).map(memberName).join(', ');
+    return money(x.amount, x.currency) + ' · ' + (x.kind === 'transfer' ? who + ' → ' + Object.keys(x.split?.parts || {}).map(memberName).join(', ') : t(x.kind === 'income' ? 'received_by' : 'paid_by', { n: who }) + ' · ' + t('mode_' + (x.split?.mode || 'equal')).toLowerCase());
+  }
+  if (k === 'day') return x.day ? longDay(x.day) : '';
+  if (k === 'category') return x.category ? catName(x.category) : t('cat_none');
+  if (k === 'repeat') return t('rep_' + (x.repeat || 'none'));
+  if (k === 'photos') return t('n_photos', { n: (x.photos || []).length });
+  const v = String(x[k] || '');
+  return v.length > 140 ? v.slice(0, 140) + '…' : v;
+}
+/** What the server takes for an expense written as the app keeps it. */
+const toBody = (x) => ({ eid: x.id, kind: x.kind, title: x.title, category: x.category, day: x.day, amount: x.amount, currency: x.currency, rate: x.rate, notes: x.notes, repeat: x.repeat,
+  payers: x.payers, split: x.split, photos: (x.photos || []).map((p) => p.id) });
 
 const MODES = [['equal', 'equal'], ['shares', 'split'], ['percent', 'percent'], ['exact', 'hash'], ['table', 'building']];
 
 export function expenseDialog(e, preset = {}) {
   if (e && !canWrite()) return readOnly(e);
   const d = S.G, g = d.group, me = meId();
+  // the version this editor works on: the expense as opened (or, reviewing a change made meanwhile, theirs)
+  const was = preset.base || e;
   const active = d.members.filter((m) => m.active || (e && (e.payers[m.id] !== undefined || e.split.parts[m.id] !== undefined)));
   const tables = g.tables || [];
   // a personal group: only the account, so nobody to choose (who paid, for whom) and no paybacks
@@ -208,36 +244,105 @@ export function expenseDialog(e, preset = {}) {
   put(photos, h('div.mhead', h('span.flabel', t('photos')), h('small.muted', t('photos_t'))), zone, thumbs);
   paintPhotos();
 
+  /** The expense as this editor has it now, in the shape the server sends (photos as they are, with their ids). */
+  const mineNow = () => {
+    const a = amt() || 0;
+    const x = { ...(was || {}), id: was?.id, photos: st.photos.map((p) => ({ ...p })), kind: st.kind, title: title.value, category: st.kind === 'transfer' ? '' : cat.value, day: day.value || todayKey(), amount: a, currency: st.cur, rate: st.rate, notes: notes.value, repeat: st.kind === 'transfer' ? '' : repeat.value };
+    if (st.kind === 'transfer') { x.payers = { [st.payer]: a }; x.split = { mode: 'exact', parts: { [st.to]: a } }; }
+    else {
+      x.payers = st.multi ? { ...st.payers } : { [st.payer]: a };
+      x.split = { mode: st.mode, parts: Object.fromEntries(Object.entries(st.parts).filter(([k, v]) => k !== '_' && v > 0)), table: st.table };
+    }
+    return x;
+  };
+  const checked = (mine) => ({ was, mine, keys: EKEYS, fields: EFIELDS, label: (k) => t(ELABEL[k]), show: eshow, what: was?.title || mine.title || t('k_' + mine.kind),
+    send: (x, v) => groupCall('splits.expense.save', { ...toBody(x), v }) });
   const save = async () => {
     if (busy) throw Object.assign(new Error(), { code: 'photo_wait' });
     const a = amt();
     if (!a || a <= 0) throw Object.assign(new Error(), { code: 'amount_required' });
-    const body = { eid: e?.id, photos: st.photos.map((p) => p.id), kind: st.kind, title: title.value, category: st.kind === 'transfer' ? '' : cat.value, day: day.value || todayKey(), amount: a, currency: st.cur, rate: st.rate, notes: notes.value, repeat: st.kind === 'transfer' ? '' : repeat.value };
-    if (st.kind === 'transfer') { body.payers = { [st.payer]: a }; body.split = { mode: 'exact', parts: { [st.to]: a } }; }
+    const mx = mineNow();
+    let r;
+    if (!was) r = await groupCall('splits.expense.save', toBody(mx));
     else {
-      body.payers = st.multi ? st.payers : { [st.payer]: a };
-      const parts = Object.fromEntries(Object.entries(st.parts).filter(([k, v]) => k !== '_' && v > 0));
-      body.split = { mode: st.mode, parts, table: st.table };
+      let x;
+      try { x = await saveChecked(checked(mx)); } catch (err) {
+        // deleted meanwhile by somebody else: written again as a new expense, if wanted
+        if (err.code !== 'expense_gone') throw err;
+        if (!(await confirm(t('gone_title'), t('gone_text', { n: err.data?.by || t('someone') }), t('gone_add'), false))) return;
+        r = await groupCall('splits.expense.save', { ...toBody(mx), eid: undefined });
+        toast(t('expense_added'), 'success'); redraw();
+        return;
+      }
+      if (x.cancel) return false; // back to the editor
+      if (x.kept) { toast(t('kept_theirs', { n: x.by || t('someone') }), 'neutral'); reload(); return; }
+      if (x.review) { redraw(); setTimeout(() => expenseDialog(x.review.values, { base: x.review.base, review: x.review }), 50); return; }
+      r = x.saved;
+      if (x.merged) { toast(t('merged_with', { n: x.by || t('someone') }), 'success'); redraw(); return; }
     }
-    const r = await groupCall('splits.expense.save', body);
     toast(t(e ? 'expense_saved' : 'expense_added'), 'success');
     redraw();
     // a monthly cap of My spending passed with this expense: a note (assets/budget.js)
     const mine = S.user && r.eid && r.me ? S.G.expenses.find((x) => x.id === r.eid)?.alloc[r.me] : 0;
-    if (body.kind === 'expense' && body.category && mine > 0) import('./budget.js').then((m) => m.capCheck(body.category, body.day, mine, S.G.group.currency)).catch(() => {});
+    if (mx.kind === 'expense' && mx.category && mine > 0) import('./budget.js').then((m) => m.capCheck(mx.category, mx.day, mine, S.G.group.currency)).catch(() => {});
   };
   const actions = [{ label: t('cancel') }, { label: t(e ? 'save' : 'add'), primary: true, run: save }];
-  if (e) actions.unshift({ label: t('delete'), danger: true, icon: 'trash', run: async () => { await removeExpense(e); } });
+  if (e) actions.unshift({ label: t('delete'), danger: true, icon: 'trash', run: async () => { await removeExpense(was); } });
+
+  // who else has this expense open, and a change saved meanwhile (the poll of group.js tells every few seconds)
+  const live = liveNote();
+  const seen = new Set(); // who had it open while this editor was: the likely author of a change
+  const onPoll = () => {
+    if (!was) return;
+    const others = (S.here || []).filter((p) => !p.me && p.on.includes(was.id)).map((p) => p.name || t('guest'));
+    others.forEach((n) => seen.add(n));
+    const now = S.G?.expenses.find((x) => x.id === was.id);
+    if (!now) live.set('gone', [...seen]);
+    else if (now.v !== was.v) live.set('changed', [...seen], () => liveReview(now));
+    else live.set(others.length ? 'editing' : null, others);
+  };
+  // their change, seen before saving: the editor again on their version, with my changes that do not touch the same fields
+  function liveReview(theirs) {
+    const mine = mineNow(), dd = diff(EKEYS, was, mine, theirs);
+    const keep = dd.mine.filter((k) => !dd.clash.includes(k));
+    const rows = dd.clash.map((k) => ({ key: k, label: t(ELABEL[k]), theirs: eshow(k, theirs), mine: eshow(k, mine) }));
+    dlg.hide();
+    setTimeout(() => expenseDialog(merge(EFIELDS, theirs, mine, keep), { base: theirs, review: rows.length ? { rows, by: [...seen].join(', ') } : null }), 50);
+    if (!rows.length) toast(t('live_merged'), 'success');
+  }
   const dlg = dialog({ title: e ? t('edit_expense') : t(st.kind === 'transfer' ? 'add_transfer' : 'add_expense'), width: '40rem', cls: 'edlg',
-    body: h('div.form.eform', kind, title, h('div.amtrow', amount, curSel), rateRow, who, split, sumNote, h('div.grid2', day, cat), photos, repeat, h('sav-details.efold', { summary: t('notes'), appearance: 'plain', open: !!e?.notes || null }, notes),
+    body: h('div.form.eform', reviewNote(preset.review), live.el, kind, title, h('div.amtrow', amount, curSel), rateRow, who, split, sumNote, h('div.grid2', day, cat), photos, repeat, h('sav-details.efold', { summary: t('notes'), appearance: 'plain', open: !!e?.notes || null }, notes),
       e ? h('small.muted.emeta', t('created_by', { n: e.by || t('someone'), w: when(e.created) })) : null),
-    actions });
+    actions, onclose: () => { removeEventListener('savsplits-poll', onPoll); if (S.editing === was?.id) { S.editing = ''; dispatchEvent(new Event('savsplits-pollnow')); } } });
+  if (was) { S.editing = was.id; addEventListener('savsplits-poll', onPoll); dispatchEvent(new Event('savsplits-pollnow')); onPoll(); }
   dlg.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); dlg.primary?.click(); } });
   dlg.addEventListener('paste', (ev) => { const f = [...(ev.clipboardData?.files || [])]; if (f.length) { ev.preventDefault(); addFiles(f); } });
 }
 
+/**
+ * A change made offline that the server refused when it was sent (somebody else changed or deleted the same expense
+ * meanwhile, store.js sendQ): the editor opens with mine in the fields over their version, and what they had made it.
+ */
+export async function reviewOffline(x) {
+  // theirs as the server sent it with the refusal (the copy here may still hold mine, replayed while it waited)
+  const b = x.body, theirs = x.gone ? null : x.theirs;
+  const mine = { ...(theirs || x.theirs), kind: b.kind, title: b.title, category: b.category, day: b.day, amount: b.amount, currency: b.currency, rate: b.rate, notes: b.notes, repeat: b.repeat,
+    payers: b.payers, split: b.split, photos: (b.photos || []).map((id) => (x.theirs.photos || []).find((p) => p.id === id) || { id }) };
+  if (!theirs) {
+    if (!(await confirm(t('gone_title'), t('gone_text', { n: x.by || t('someone') }), t('gone_add'), false))) return;
+    await groupCall('splits.expense.save', { ...toBody(mine), eid: undefined });
+    toast(t('expense_added'), 'success'); redraw();
+    return;
+  }
+  const rows = Object.keys(EKEYS).filter((k) => !sameAs(EKEYS, k, mine, theirs)).map((k) => ({ key: k, label: t(ELABEL[k]), theirs: eshow(k, theirs), mine: eshow(k, mine) }));
+  expenseDialog(mine, { base: theirs, review: { rows, by: x.by, offline: true } });
+}
+
 /** Deleted, with the chance to bring it back at once. */
 export async function removeExpense(e) {
+  // changed by somebody else since it was opened: asked first (what is deleted is theirs)
+  const now = S.G?.expenses.find((x) => x.id === e.id);
+  if (now && e.v && now.v !== e.v && !(await confirm(t('delete_changed'), t('delete_changed_t'), t('delete')))) throw Object.assign(new Error(), { silent: true });
   await groupCall('splits.expense.delete', { eid: e.id });
   redraw();
   const note = toast(t('expense_deleted', { n: e.title || t('k_' + e.kind) }), 'neutral', { duration: 8000 });

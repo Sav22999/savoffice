@@ -6,9 +6,11 @@
  *            routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
  *            auth.reset, auth.profile, auth.export, auth.delete
  * Groups:    splits.init, splits.prefs, splits.groups, splits.group, splits.group.create, splits.group.save,
- *            splits.group.delete, splits.group.archive, splits.group.star, splits.group.link, splits.import
+ *            splits.group.delete, splits.group.archive, splits.group.star, splits.group.link, splits.import,
+ *            splits.poll (while a group is open: who is on it, and the group again when it changed; bye: the window left)
  * People:    splits.member.save, splits.member.delete, splits.member.claim (an account becomes one of the people),
- *            splits.member.leave
+ *            splits.member.leave, splits.share.add (the owner adds an account by its email, as editor or viewer),
+ *            splits.share.remove (the owner takes the account away from its person)
  * Expenses:  splits.expense.save, splits.expense.delete, splits.expense.restore, splits.log, splits.rate
  * Photos:    splits.photo.upload (the body is the image itself), splits.photo (the image, to whoever can open the group)
  * Budget:    splits.mine (the share of the account in the expenses of all its groups, its caps and keywords),
@@ -17,6 +19,10 @@
  * A group is reached by its id (gid, for an account that owns it or is one of its people) or by its link (code, for
  * anybody: without an account, to look or also to add, as the owner chose). Every POST of a signed-in person needs the
  * X-CSRF-Token header (given at sign-in); a guest of a link has no session to protect.
+ *
+ * Changing the same thing at once: an expense and a person carry v, the fields of a group fv. A change sent with the
+ * version it was made on (v / fv) is refused when somebody else changed it since: 409 changed with the current one, who
+ * and when (lib/splits.php changed_meanwhile); the app puts the two together or asks. Without v the change goes as before.
  *
  * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
  * for the masters (master_emails) only; Settings of /admin/ asks it.
@@ -444,9 +450,13 @@ switch ($r) {
         // a personal group stays personal, and a shared one never becomes personal (it has, or had, other people)
         $kind = pick($b, 'kind', GROUP_KINDS, $g['kind']);
         if ($g['kind'] === 'personal' || $kind === 'personal') $kind = $g['kind'];
-        q('UPDATE ' . t('split_groups') . ' SET name = ?, kind = ?, icon = ?, color = ?, currency = ?, notes = ?, tables = ? WHERE id = ?',
+        // fv: the version of these fields the change was made on; somebody else saved them since: refused with theirs
+        $fv = is_numeric($b['fv'] ?? null) ? (int)$b['fv'] : (int)$g['fv'];
+        if ($fv !== (int)$g['fv']) changed_meanwhile($a, null, ['group.edit'], out_fields($g));
+        $st = q('UPDATE ' . t('split_groups') . ' SET name = ?, kind = ?, icon = ?, color = ?, currency = ?, notes = ?, tables = ?, fv = fv + 1 WHERE id = ? AND fv = ?',
             [$name, $kind, pick($b, 'icon', GROUP_ICONS, $g['icon']),
-                valid_color($b['color'] ?? '', $g['color']), $cur, array_key_exists('notes', $b) ? multiline($b, 'notes', 2000) : (string)$g['notes'], json_out($tables), $g['id']]);
+                valid_color($b['color'] ?? '', $g['color']), $cur, array_key_exists('notes', $b) ? multiline($b, 'notes', 2000) : (string)$g['notes'], json_out($tables), $g['id'], $fv]);
+        if (!$st->rowCount()) changed_meanwhile($a, null, ['group.edit'], out_fields(group_by_gid($g['gid'])));
         log_event($a, $b, 'group.edit', null, ['name' => $name]);
         send_group($b);
 
@@ -494,6 +504,89 @@ switch ($r) {
         log_event($a, $b, 'group.link', null, ['on' => (bool)$code, 'role' => $role, 'renew' => !empty($b['renew'])]);
         send_group($b);
 
+    case 'splits.poll':
+        // {id | code, as, client, rev, on}: asked every few seconds while a group is open and on screen. This window is
+        // on the group (on: the expense it is editing); the answer says who is on it now, the role of the person (it may
+        // have changed), and, only when the group changed since rev, the whole group again. Guests of the link too; it
+        // counts nowhere (no space, no attempts): it writes only the row of this window.
+        only('POST');
+        $u = current_user();
+        if ($u) require_csrf($u);
+        $b = body();
+        $a = access($b);
+        $client = is_string($b['client'] ?? null) && preg_match('/^[A-Za-z0-9]{8,16}$/', $b['client']) ? $b['client'] : substr(bin2hex(random_bytes(8)), 0, 16);
+        if (!empty($b['bye'])) { // the window left the group: its face goes at once
+            q('DELETE FROM ' . t('split_here') . ' WHERE group_id = ? AND client = ?', [$a['group']['id'], $client]);
+            send_json(['ok' => true]);
+        }
+        $on = valid_code($b['on'] ?? '');
+        $h = here_touch($a, $b, $client, $on);
+        $rev = (int)q('SELECT rev FROM ' . t('split_groups') . ' WHERE id = ?', [$a['group']['id']])->fetchColumn();
+        $out = ['ok' => true, 'rev' => $rev, 'role' => $a['role'], 'via' => $a['via']] + $h;
+        if ((int)($b['rev'] ?? 0) !== $rev) $out['data'] = group_payload($a);
+        send_json($out);
+
+    case 'splits.share.add':
+        // {id, email, role, notify}: the owner adds an account by its email, as editor or viewer. It becomes the person of
+        // the group with its name (one without an account and with that name, or a new one), and finds the group among
+        // its own; an email tells it when asked. Who has no account yet gets the link instead.
+        $u = writer();
+        $b = body();
+        $a = access($b, true);
+        if ($a['role'] !== 'owner' || $a['via'] !== 'account') fail('forbidden', 403);
+        $g = $a['group'];
+        if ($g['kind'] === 'personal') fail('personal_group', 409);
+        if (too_many_attempts('split_share', 30, 60)) fail('rate_limited', 429);
+        record_attempt('split_share');
+        $email = mb_strtolower(s($b, 'email', 190));
+        valid_email($email);
+        $to = q('SELECT id, name, email, ui_lang, status, email_verified_at FROM ' . t('users') . ' WHERE email = ?', [$email])->fetch();
+        if (!$to || $to['status'] !== 'active' || empty($to['email_verified_at'])) fail('no_account', 404);
+        if ((int)$to['id'] === (int)$u['id']) fail('share_self', 409);
+        $members = members_of((int)$g['id']);
+        foreach ($members as $x) if ((int)$x['user_id'] === (int)$to['id']) fail('already_shared', 409);
+        $role = ($b['role'] ?? '') === 'viewer' ? 'viewer' : 'editor';
+        $name = mb_substr(trim((string)$to['name']) ?: explode('@', $email)[0], 0, 80);
+        $m = null;
+        foreach ($members as $x) if ($x['user_id'] === null && $x['active'] && mb_strtolower($x['name']) === mb_strtolower($name)) $m = $x;
+        if ($m) q('UPDATE ' . t('split_members') . ' SET user_id = ?, role = ?, archived = 0, v = v + 1 WHERE id = ?', [$to['id'], $role, $m['id']]);
+        else {
+            if (count($members) >= MAX_MEMBERS) fail('too_many_members', 409);
+            $taken = array_map(fn($x) => mb_strtolower($x['name']), $members);
+            $base = mb_substr($name, 0, 76);
+            for ($i = 2; in_array(mb_strtolower($name), $taken, true); $i++) $name = $base . ' ' . $i;
+            $mid = new_code('split_members', 'mid');
+            q('INSERT INTO ' . t('split_members') . ' (mid, group_id, name, user_id, role, position, created_at) VALUES (?,?,?,?,?,?,?)', [$mid, $g['id'], $name, $to['id'], $role, count($members), now_utc()]);
+            $m = q('SELECT * FROM ' . t('split_members') . ' WHERE mid = ?', [$mid])->fetch();
+        }
+        log_event($a, $b, 'member.invite', $m['mid'], ['name' => $m['name'], 'role' => $role]);
+        if (!empty($b['notify']) && mail_settings()) {
+            $it = ($to['ui_lang'] ?? '') === 'it';
+            $from = (string)$u['name'];
+            send_notice($to['email'], (string)$to['name'], $it ? 'it' : 'en',
+                $it ? "$from ti ha aggiunto a «{$g['name']}»" : "$from added you to “{$g['name']}”",
+                $it ? 'Un gruppo di spese condivise' : 'A group of shared expenses',
+                [$it ? "$from ti ha aggiunto al gruppo «{$g['name']}» di SavSplits, come «{$m['name']}»: " . ($role === 'viewer' ? 'puoi vedere spese e saldi.' : 'puoi vedere e aggiungere spese.')
+                    : "$from added you to the group “{$g['name']}” of SavSplits, as “{$m['name']}”: " . ($role === 'viewer' ? 'you can look at its expenses and balances.' : 'you can look at and add expenses.')],
+                app_url() . '#/g/' . $g['gid'], $it ? 'Apri il gruppo' : 'Open the group');
+        }
+        send_group($b);
+
+    case 'splits.share.remove':
+        // {id, mid}: the owner takes an account away from its person: the person and what they paid stay, the account no
+        // longer reaches the group (unless it has the link)
+        $u = writer();
+        $b = body();
+        $a = access($b, true);
+        if ($a['role'] !== 'owner' || $a['via'] !== 'account') fail('forbidden', 403);
+        $m = q('SELECT * FROM ' . t('split_members') . ' WHERE group_id = ? AND mid = ?', [$a['group']['id'], valid_code($b['mid'] ?? '')])->fetch();
+        if (!$m || $m['user_id'] === null) fail('not_found', 404);
+        if ((int)$m['user_id'] === (int)$a['group']['owner_id']) fail('owner_stays', 409);
+        q('UPDATE ' . t('split_members') . ' SET user_id = NULL, archived = 0, v = v + 1 WHERE id = ?', [$m['id']]);
+        q('DELETE FROM ' . t('split_stars') . ' WHERE user_id = ? AND group_id = ?', [$m['user_id'], $a['group']['id']]);
+        log_event($a, $b, 'member.unlink', $m['mid'], ['name' => $m['name']]);
+        send_group($b);
+
     case 'splits.import':
         // A .savspl file becomes a new group of the account, with its people and its expenses
         $u = writer();
@@ -514,22 +607,31 @@ switch ($r) {
         $a = access($b, true);
         $g = $a['group'];
         $members = members_of((int)$g['id']);
-        $name = s($b, 'name', 80);
-        if ($name === '') fail('name_required', 422);
         $mid = valid_code($b['mid'] ?? '');
         $m = null;
         foreach ($members as $x) if ($x['mid'] === $mid) $m = $x;
         if ($mid && !$m) fail('not_found', 404);
+        // a person already there keeps what is not sent (its name too): the table of shares sends one share (quota)
+        $name = $m && !array_key_exists('name', $b) ? (string)$m['name'] : s($b, 'name', 80);
+        if ($name === '') fail('name_required', 422);
+        // v: the version of the person the change was made on; somebody else changed it since: refused with theirs
+        if ($m && is_numeric($b['v'] ?? null) && (int)$b['v'] !== (int)$m['v']) changed_meanwhile($a, $mid, ['member.edit', 'member.add', 'member.join', 'member.invite', 'member.unlink', 'member.leave'], out_member($m, (int)$g['owner_id']));
         foreach ($members as $x) if ($x['mid'] !== $mid && mb_strtolower($x['name']) === mb_strtolower($name)) fail('name_taken', 409);
         $tables = jdec($g['tables']);
         $weight = is_numeric($b['weight'] ?? null) ? max(0, min(1e6, round((float)$b['weight'], 4))) : (float)($m['weight'] ?? 1);
         $quotas = array_key_exists('quotas', $b) ? clean_quotas($b['quotas'], $tables) : jdec($m['quotas'] ?? '');
+        if (is_array($b['quota'] ?? null) && is_string($b['quota']['table'] ?? null)) {
+            // one share of one table, over the shares there now (somebody may have written another one meanwhile)
+            $one = $b['quota']['table'];
+            unset($quotas[$one]);
+            $quotas = clean_quotas($quotas + [$one => $b['quota']['value'] ?? 0], $tables);
+        }
         $pay = array_key_exists('pay', $b) ? s($b, 'pay', 300) : (string)($m['pay'] ?? '');
         if ($m) {
             $role = $m['role'];
             if (in_array($b['role'] ?? '', ['editor', 'viewer'], true) && $a['role'] === 'owner') $role = $b['role'];
             $active = array_key_exists('active', $b) ? (!empty($b['active']) ? 1 : 0) : (int)$m['active'];
-            q('UPDATE ' . t('split_members') . ' SET name = ?, weight = ?, quotas = ?, pay = ?, role = ?, active = ? WHERE id = ?', [$name, $weight, json_out((object)$quotas), $pay, $role, $active, $m['id']]);
+            q('UPDATE ' . t('split_members') . ' SET name = ?, weight = ?, quotas = ?, pay = ?, role = ?, active = ?, v = v + 1 WHERE id = ?', [$name, $weight, json_out((object)$quotas), $pay, $role, $active, $m['id']]);
             log_event($a, $b, 'member.edit', $mid, ['name' => $name, 'was' => $m['name'] !== $name ? $m['name'] : null]);
         } else {
             if ($g['kind'] === 'personal') fail('personal_group', 409);
@@ -552,7 +654,7 @@ switch ($r) {
         if (!$m) fail('not_found', 404);
         if ($m['user_id'] !== null && (int)$m['user_id'] === (int)$g['owner_id']) fail('owner_stays', 409);
         $used = (bool)q('SELECT 1 FROM ' . t('split_expenses') . ' WHERE group_id = ? AND (payers LIKE ? OR alloc LIKE ?) LIMIT 1', [$g['id'], '%"' . $mid . '"%', '%"' . $mid . '"%'])->fetchColumn();
-        if ($used) q('UPDATE ' . t('split_members') . ' SET active = 0, user_id = NULL WHERE id = ?', [$m['id']]);
+        if ($used) q('UPDATE ' . t('split_members') . ' SET active = 0, user_id = NULL, v = v + 1 WHERE id = ?', [$m['id']]);
         else q('DELETE FROM ' . t('split_members') . ' WHERE id = ?', [$m['id']]);
         log_event($a, $b, 'member.remove', $mid, ['name' => $m['name'], 'kept' => $used]);
         send_json(['ok' => true, 'kept' => $used] + group_payload(access($b)));
@@ -581,7 +683,7 @@ switch ($r) {
             q('INSERT INTO ' . t('split_members') . ' (mid, group_id, name, position, created_at) VALUES (?,?,?,?,?)', [$mid, $g['id'], $name, count($members), now_utc()]);
             $m = q('SELECT * FROM ' . t('split_members') . ' WHERE mid = ?', [$mid])->fetch();
         }
-        q('UPDATE ' . t('split_members') . ' SET user_id = ?, role = ?, active = 1 WHERE id = ?', [$u['id'], $a['role'] === 'viewer' ? 'viewer' : 'editor', $m['id']]);
+        q('UPDATE ' . t('split_members') . ' SET user_id = ?, role = ?, active = 1, v = v + 1 WHERE id = ?', [$u['id'], $a['role'] === 'viewer' ? 'viewer' : 'editor', $m['id']]);
         $a['member'] = $m;
         log_event($a, $b, 'member.join', $mid, ['name' => $m['name']]);
         send_group(['id' => $g['gid']]);
@@ -593,7 +695,7 @@ switch ($r) {
         $a = access($b);
         if ($a['role'] === 'owner') fail('owner_stays', 409);
         if (!$a['member']) fail('no_member', 409);
-        q('UPDATE ' . t('split_members') . ' SET user_id = NULL, archived = 0 WHERE id = ?', [$a['member']['id']]);
+        q('UPDATE ' . t('split_members') . ' SET user_id = NULL, archived = 0, v = v + 1 WHERE id = ?', [$a['member']['id']]);
         log_event($a, $b, 'member.leave', $a['member']['mid'], ['name' => $a['member']['name']]);
         send_json(['ok' => true]);
 
@@ -650,12 +752,20 @@ switch ($r) {
         $eid = valid_code($b['eid'] ?? '');
         $who = mb_substr(who($a, $b), 0, 80);
         if ($eid) {
-            $old = q('SELECT * FROM ' . t('split_expenses') . ' WHERE group_id = ? AND eid = ? AND deleted_at IS NULL', [$g['id'], $eid])->fetch();
+            $old = q('SELECT * FROM ' . t('split_expenses') . ' WHERE group_id = ? AND eid = ?', [$g['id'], $eid])->fetch();
             if (!$old) fail('not_found', 404);
+            $edits = ['expense.edit', 'expense.add', 'expense.delete', 'expense.restore'];
+            // deleted meanwhile by somebody else: the app offers to add it again
+            if ($old['deleted_at'] !== null) changed_meanwhile($a, $eid, $edits, out_expense($old), 'expense_gone');
+            // v: the version the change was made on; somebody else saved it since: refused with theirs
+            $v = is_numeric($b['v'] ?? null) ? (int)$b['v'] : (int)$old['v'];
+            $current = fn() => out_expense(q('SELECT * FROM ' . t('split_expenses') . ' WHERE id = ?', [$old['id']])->fetch(), photos_of((int)$g['id']));
+            if ($v !== (int)$old['v']) changed_meanwhile($a, $eid, $edits, $current());
             $next = null;
             if ($c['repeat_rule'] !== '') $next = $old['repeat_rule'] === $c['repeat_rule'] && $old['day'] === $c['day'] && $old['repeat_next'] ? $old['repeat_next'] : next_day($c['day'], $c['repeat_rule']);
-            q('UPDATE ' . t('split_expenses') . ' SET kind = ?, title = ?, category = ?, day = ?, amount = ?, currency = ?, rate = ?, base = ?, payers = ?, split = ?, paid = ?, alloc = ?, notes = ?, repeat_rule = ?, repeat_next = ?, updated_at = ? WHERE id = ?',
-                [$c['kind'], $c['title'], $c['category'], $c['day'], $c['amount'], $c['currency'], $c['rate'], $c['base'], $c['payers'], $c['split'], $c['paid'], $c['alloc'], $c['notes'], $c['repeat_rule'], $next, now_utc(), $old['id']]);
+            $st = q('UPDATE ' . t('split_expenses') . ' SET kind = ?, title = ?, category = ?, day = ?, amount = ?, currency = ?, rate = ?, base = ?, payers = ?, split = ?, paid = ?, alloc = ?, notes = ?, repeat_rule = ?, repeat_next = ?, updated_at = ?, v = v + 1 WHERE id = ? AND v = ? AND deleted_at IS NULL',
+                [$c['kind'], $c['title'], $c['category'], $c['day'], $c['amount'], $c['currency'], $c['rate'], $c['base'], $c['payers'], $c['split'], $c['paid'], $c['alloc'], $c['notes'], $c['repeat_rule'], $next, now_utc(), $old['id'], $v]);
+            if (!$st->rowCount()) changed_meanwhile($a, $eid, $edits, $current()); // saved by somebody else between the two
             log_event($a, $b, 'expense.edit', $eid, ['kind' => $c['kind'], 'title' => $c['title'], 'base' => $c['base'], 'was' => (int)$old['base'] !== $c['base'] ? (int)$old['base'] : null]);
         } else {
             if ((int)q('SELECT COUNT(*) FROM ' . t('split_expenses') . ' WHERE group_id = ?', [$g['id']])->fetchColumn() >= MAX_EXPENSES) fail('too_many_expenses', 409);
@@ -679,7 +789,7 @@ switch ($r) {
         $del = $r === 'splits.expense.delete';
         $e = q('SELECT * FROM ' . t('split_expenses') . ' WHERE group_id = ? AND eid = ? AND deleted_at IS ' . ($del ? 'NULL' : 'NOT NULL'), [$g['id'], valid_code($b['eid'] ?? '')])->fetch();
         if (!$e) fail('not_found', 404);
-        q('UPDATE ' . t('split_expenses') . ' SET deleted_at = ? WHERE id = ?', [$del ? now_utc() : null, $e['id']]);
+        q('UPDATE ' . t('split_expenses') . ' SET deleted_at = ?, v = v + 1 WHERE id = ?', [$del ? now_utc() : null, $e['id']]);
         log_event($a, $b, $del ? 'expense.delete' : 'expense.restore', $e['eid'], ['kind' => $e['kind'], 'title' => $e['title'], 'base' => (int)$e['base']]);
         send_group($b);
 

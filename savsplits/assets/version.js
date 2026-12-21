@@ -1,7 +1,14 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.27';
+export const VERSION = '1.5.0';
 
 export const CHANGES = [
+  {
+    v: '1.5.0', date: '2026-12-21', items: [
+      ['Together on a group: the changes of the others come in by themselves while the group is open, the faces of who is on it show in the bar, and an expense being edited by someone else shows their name', 'Insieme su un gruppo: le modifiche degli altri arrivano da sole mentre il gruppo è aperto, nella barra si vedono i volti di chi c’è, e una spesa che qualcun altro sta modificando mostra il suo nome'],
+      ['Nobody overwrites anybody: an expense, a person or the name and notes of the group changed by someone else meanwhile are put together with your change when you touched other fields; when you both changed the same one, a window shows theirs and yours side by side (keep theirs, use mine or review). Also for guests of the link and for changes made offline', 'Nessuno sovrascrive nessuno: una spesa, una persona o il nome e le note del gruppo modificati nel frattempo da qualcun altro si uniscono alla tua modifica se hai toccato altri campi; se avete cambiato entrambi lo stesso, una finestra mostra la sua versione e la tua affiancate (tieni la loro, usa la mia o rivedi). Anche per gli ospiti del link e per le modifiche fatte offline'],
+      ['Share as in SavDocuments: add people with an account by their email, as Write or Read only, with an optional email; change their permission or take their access away; the link with the same permissions of SavOffice', 'Condividi come in SavDocuments: aggiungi persone con un account tramite la loro email, in Scrittura o Sola lettura, con un’email facoltativa; cambia il loro permesso o togli l’accesso; il link con gli stessi permessi di SavOffice'],
+    ],
+  },
   {
     v: '1.4.27', date: '2026-12-20', items: [
       ['Report: who opens a group from its link can report it to the administrators; a group they suspend no longer opens with its link, and its people read why', 'Segnala: chi apre un gruppo dal suo link può segnalarlo agli amministratori; un gruppo sospeso non si apre più con il suo link, e le sue persone leggono il motivo'],

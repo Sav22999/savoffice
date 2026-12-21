@@ -25,6 +25,12 @@
  * split_photos    the photos attached to an expense (a receipt, a bill): re-encoded as JPEG without their metadata, kept
  *                 as files in the storage folder (lib/photos.php) and served by their random id to whoever can open the
  *                 group. eid is NULL while the expense being written is not saved yet (forgotten ones go after a day)
+ * split_here      who has a group open now, window by window (client): an account, a guest of the link as the person
+ *                 they chose, or a guest just looking; on: the expense they are editing (the others see it). Kept for
+ *                 the last hour; who asked in the last 20 seconds is "on the group".
+ * Versions (5): every expense and every person has v, the group fv (its name, look, notes and tables): each grows at
+ *                 every change, and a change sent with the version it was made on is refused when it is old (409 changed,
+ *                 with what is there now): two people changing the same thing at once never overwrite each other unseen.
  * split_budget    the light personal budget of an account (lib/budget.php): the currency of "My spending", a monthly cap
  *                 for some categories (JSON {category: minor units}), the keywords that give a category to the rows of a
  *                 bank statement (JSON [{k, c}]) and how the last CSV of the bank was read (columns, separators, dates).
@@ -156,6 +162,19 @@ function split_schema_statements(string $p): array
             CONSTRAINT `fk_{$p}splits_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}splits_group` FOREIGN KEY (`group_id`) REFERENCES `{$p}split_groups` (`id`) ON DELETE CASCADE
         ) $e",
+        // version 5: who is on a group now (assets/group.js asks splits.poll every few seconds while it is open)
+        "CREATE TABLE IF NOT EXISTS `{$p}split_here` (
+            `group_id` INT UNSIGNED NOT NULL,
+            `client` CHAR(16) CHARACTER SET ascii NOT NULL,
+            `who` VARCHAR(24) CHARACTER SET ascii NOT NULL,
+            `user_id` INT UNSIGNED NULL,
+            `name` VARCHAR(80) NOT NULL DEFAULT '',
+            `on_eid` CHAR(10) CHARACTER SET ascii NOT NULL DEFAULT '',
+            `seen_at` DATETIME NOT NULL,
+            PRIMARY KEY (`group_id`, `client`),
+            KEY `ix_seen` (`group_id`, `seen_at`),
+            CONSTRAINT `fk_{$p}splith_group` FOREIGN KEY (`group_id`) REFERENCES `{$p}split_groups` (`id`) ON DELETE CASCADE
+        ) $e",
         "CREATE TABLE IF NOT EXISTS `{$p}split_rates` (
             `currency` CHAR(3) CHARACTER SET ascii NOT NULL PRIMARY KEY,
             `rate` DECIMAL(24,10) NOT NULL,
@@ -168,5 +187,10 @@ function split_schema_statements(string $p): array
 function install_split_schema(PDO $pdo, string $prefix): void
 {
     foreach (split_schema_statements($prefix) as $sql) $pdo->exec($sql);
+    // version 5: the versions of expenses, people and the fields of a group (added only when missing: MySQL 5.7 has no
+    // ADD COLUMN IF NOT EXISTS)
+    foreach ([['split_expenses', 'v'], ['split_members', 'v'], ['split_groups', 'fv']] as [$tb, $col]) {
+        if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}{$tb}` LIKE '{$col}'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}{$tb}` ADD COLUMN `{$col}` INT UNSIGNED NOT NULL DEFAULT 1");
+    }
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('split_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)SPLIT_SCHEMA_VERSION]);
 }

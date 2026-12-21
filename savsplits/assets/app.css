@@ -92,7 +92,6 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .otabs { margin-top: 1rem; --sav-tab-vertical-rail: transparent; } .otabs[placement="start"] { min-height: 60vh; }
 .osec { display: grid; gap: .5rem; max-width: 46rem; } .osec h2 { font-size: 1.25rem; letter-spacing: -.015em; margin: 0; } .osec > .muted { margin: 0 0 .4rem; }
 .ocard { --sav-card-padding: 0; margin: 0; } .orows { display: grid; }
-.orows > sav-alert { margin: .75rem 1rem; } /* a notice in a card of the settings (e.g. the shared SavOffice account): room from its edges */
 .orow { display: flex; align-items: center; gap: 1rem 1.6rem; padding: .95rem 1.2rem; border-bottom: 1px solid var(--sav-color-border); } .orow:last-child { border-bottom: 0; }
 .orow-t { flex: 1; min-width: 0; display: grid; gap: .15rem; } .orow-t small { color: var(--sav-color-text-muted); font-size: .84rem; } .orow-c { flex: none; max-width: 55%; display: flex; justify-content: flex-end; } .orow-c > sav-select, .orow-c > sav-input { width: 15rem; max-width: 100%; }
 @media (max-width: 700px) { .orow { flex-wrap: wrap; } .orow-c { max-width: 100%; width: 100%; justify-content: flex-start; } .orow-c > sav-select, .orow-c > sav-input { width: 100%; } }
@@ -235,6 +234,21 @@ sav-stat.pos::part(value) { color: var(--pos); } sav-stat.neg::part(value) { col
 .icgrid { display: flex; flex-wrap: wrap; gap: .25rem; }
 .cf { display: grid; } .cbtn { --c: transparent; } .cbtn::part(base) { background: var(--c); min-width: 3rem; } .cpop { display: grid; gap: .6rem; }
 .orow.flat { padding: .3rem 0; border: 0; } .share .linkrow { margin-bottom: .2rem; }
+/* sharing as in SavDocuments: people with their permission (../../assets/savoffice/levels.js), then the link */
+.share .person { display: flex; align-items: center; gap: .7rem; padding: .35rem 0; } .share .pinfo { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+.share .pinfo b, .share .pinfo small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .share .pinfo small { color: var(--sav-color-text-muted); font-weight: 400; }
+.share .plist { max-height: 16rem; overflow: auto; } .rolesel { width: 10.5rem; flex: 0 1 10.5rem; min-width: 7rem; } .share .prow.lr { justify-content: space-between; }
+/* live: the faces of who is on the group, who is editing an expense, a change made meanwhile (assets/clash.js) */
+.rhead .here { display: inline-flex; align-items: center; margin-right: .3rem; } .rhead .here:empty { display: none; } .rhead .here sav-avatar + sav-avatar { margin-left: -.45rem; }
+.rhead .here sav-avatar { box-shadow: 0 0 0 2px var(--sav-color-surface); border-radius: 50%; } .rhead .here sav-avatar.ed { box-shadow: 0 0 0 2px var(--sav-color-primary); } .rhead .here .more { margin-left: .3rem; color: var(--sav-color-text-muted); }
+.emid small.eedit { color: var(--sav-color-primary); font-weight: 600; } .emid small.eedit:empty { display: none; }
+.livenote[hidden] { display: none; } .livet { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; } .livet span { flex: 1 1 12rem; }
+.revlist { display: grid; gap: .1rem; margin-top: .25rem; } .revlist small { overflow-wrap: anywhere; }
+.clash { display: grid; border: 1px solid var(--sav-color-border); border-radius: 12px; overflow: hidden; }
+.clrow { display: grid; grid-template-columns: minmax(6rem, .8fr) 1fr 1fr; gap: .8rem; padding: .55rem .8rem; align-items: start; } .clrow + .clrow { border-top: 1px solid var(--sav-color-border); }
+.clhead { background: var(--sav-color-surface-2); font-size: .85rem; } .clhead b { display: flex; align-items: center; gap: .35rem; min-width: 0; } .cll { color: var(--sav-color-text-muted); font-size: .88rem; }
+.clv { overflow-wrap: anywhere; } .clv.mine { font-weight: 600; }
+@media (max-width: 560px) { .clrow { grid-template-columns: 1fr 1fr; } .cll { grid-column: 1 / -1; } .clhead > span { display: none; } }
 .keys { display: grid; gap: .5rem; } .krow { display: flex; align-items: center; gap: .8rem; } .krow kbd { min-width: 3.4rem; padding: .25rem .5rem; border-radius: 7px; background: var(--sav-color-surface-2); text-align: center; font-size: .82rem; color: var(--sav-color-text); }
 
 /* an expense */
