@@ -12,7 +12,7 @@
 import { btn, confirm, copyText, dialog, drop, empty, errText, fail, h, icon, iconBtn, put, select, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api } from './store.js';
-import { brand, commands, credit, nav, prefs, setPrefs, userMenu } from './account.js';
+import { brand, commands, credit, door, nav, prefs, setPrefs, userMenu } from './account.js';
 import { INSTRUMENTS, insName, keyName } from './model.js';
 import { reportDialog } from '../../assets/savoffice/report.js';
 
@@ -93,16 +93,14 @@ export async function catalogScreen(root) {
   search.addEventListener('sav-clear', () => { if (q.get('q')) nav(listUrl()); });
   const menu = h('sav-menu', { label: t('catalog'), selectable: true },
     [['list', 'globe', t('cat_all'), listUrl()], ['cols', 'library-big', t('cat_cols'), listUrl({ view: 'collections' })], ['composers', 'feather', t('cat_composers'), listUrl({ view: 'composers' })]]
-      .map(([v, ic, label]) => h('sav-menu-item', { value: v, current: (where === v || (v === 'list' && where === 'score') || (v === 'cols' && where === 'col')) || null }, icon(ic, { slot: 'prefix' }), label)),
-    member() ? [h('sav-divider'), h('sav-menu-item', { value: 'mine' }, icon('layout-grid', { slot: 'prefix' }), t('my_scores')), h('sav-menu-item', { value: 'published' }, icon('send', { slot: 'prefix' }), t('pubs_title'))] : []);
+      .map(([v, ic, label]) => h('sav-menu-item', { value: v, current: (where === v || (v === 'list' && where === 'score') || (v === 'cols' && where === 'col')) || null }, icon(ic, { slot: 'prefix' }), label)));
   menu.addEventListener('sav-select', (e) => {
     const v = e.detail.value;
-    if (v === 'mine') return toApp('#/');
-    if (v === 'published') return toApp('#/published');
     nav(v === 'cols' ? listUrl({ view: 'collections' }) : v === 'composers' ? listUrl({ view: 'composers' }) : listUrl());
   });
+  // the way back to the scores of the account: another place, as the door to the Catalogue in the home
   const side = h('nav.hside', { 'aria-label': t('catalog') }, menu,
-    member() ? null : h('sav-card.catcta', { appearance: 'outlined' }, h('b', t('cat_cta')), h('p.muted.small', t('cat_cta_t')), btn(t('sign_up'), { size: 'sm', variant: 'primary', appearance: 'solid', onclick: () => toAuth('signup') })));
+    member() ? door('layout-grid', t('my_scores'), t('mine_door_t'), './#/') : h('sav-card.catcta', { appearance: 'outlined' }, h('b', t('cat_cta')), h('p.muted.small', t('cat_cta_t')), btn(t('sign_up'), { size: 'sm', variant: 'primary', appearance: 'solid', onclick: () => toAuth('signup') })));
   put(root, h('div.home.catalog', h('header.htop', brand(member() ? './#/' : './'), h('div.hsearch', search), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit()));
   document.title = t('catalog') + ' · SavScores';
   commands([t('catalog'), [['globe', t('cat_all'), () => nav(listUrl())], ['library-big', t('cat_cols'), () => nav(listUrl({ view: 'collections' }))], ['feather', t('cat_composers'), () => nav(listUrl({ view: 'composers' }))],

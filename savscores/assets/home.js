@@ -2,7 +2,7 @@
 import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, select, tile, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, guestId, guests } from './store.js';
-import { brand, commands, credit, go, nav, prefs, setPrefs, userMenu } from './account.js';
+import { brand, commands, credit, door, go, nav, prefs, setPrefs, userMenu } from './account.js';
 import { EXAMPLES, KEY_NAMES, TEMPLATES, cleanItems, cleanSettings, exampleScore, insName, newScore } from './model.js';
 import { layout } from './engrave.js';
 import { pageSVG } from './render.js';
@@ -236,7 +236,9 @@ export function homeScreen(root, view = '') {
 
   // the sections of the home: which are pinned and in which order is chosen in Settings (SavOffice.home,
   // ../../assets/savoffice/savoffice.js); the others are under «More sections». Recent is not pinned at first.
-  const HOME = window.SavOffice?.home, defs = sections(), place = view || 'all';
+  // the Catalogue is another place of the app (catalog.js), not a section of the home: under the menu, as a door (the bar at
+  // the bottom of phones keeps it among the others)
+  const HOME = window.SavOffice?.home, defs = sections().filter((d) => d.id !== 'catalog'), place = view || 'all';
   const it = (v, ic, label) => { const x = item(v, ic, label); x.toggleAttribute('current', v === place); return x; };
   // how many are starred, beside "Starred" (as in SavDocuments)
   const count = (x, n) => { x.querySelector('sav-badge')?.remove(); if (n) x.append(h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'neutral', pill: true }, String(n))); };
@@ -244,7 +246,8 @@ export function homeScreen(root, view = '') {
   const menuItems = () => (HOME ? HOME.menu('savscores', defs, make, place) : defs.map(make));
   const menu = h('sav-menu', { label: t('my_scores'), selectable: true }, menuItems());
   menu.addEventListener('sav-select', (e) => { const d = defs.find((x) => x.id === e.detail.value); if (d) toSection(d); });
-  const nav = h('nav.hside', { 'aria-label': t('my_scores') }, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newScore_() }), menu);
+  const nav = h('nav.hside', { 'aria-label': t('my_scores') }, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newScore_() }), menu,
+    door('globe', t('catalog'), t('cat_door_t'), '?catalog'));
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
     h('div.hbody', nav, h('main.hmain', list)), credit(), bottomNav(place)));
   document.title = (trash ? t('trash') + ' – ' : tpls ? t('nav_templates') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : published ? t('pubs_title') + ' – ' : '') + 'SavScores';

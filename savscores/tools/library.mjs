@@ -4,7 +4,8 @@
  * transcriptions, released under CC0 like everything in the Catalogue), and published in the Catalogue by an
  * administrator from SavOffice Admin (SavScores › Catalogue › Library: master.library, lib/library.php).
  *
- *   node savscores/tools/library.mjs        writes savscores/lib/library.json (checks every measure first)
+ *   node savscores/tools/library.mjs        writes savscores/lib/library.json (checks every measure first) and a .savsco of
+ *                                            each piece in savscores/library/ (written again only when its score changed)
  *
  * A piece: {key, title, composer, era, genre, level, about, parts: [{ins, staves: [clef…], name}], key, ts, bpm, unit,
  * tempo, pickup (ticks), music: {'<part>.<staff>': 'measure | measure | …'}, bars: {measure index: {rs, re, volta, bl}}}.
@@ -16,9 +17,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STEPS, cleanItems, cleanSettings, INSTRUMENT, measureTicks, ticksOf } from '../assets/model.js';
+import { zip, unzip, text } from '../assets/zip.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, '../lib/library.json');
+const FILES = path.join(HERE, '../library');
+const SAVSCO = 'application/vnd.savscores.score+zip';
 const L = { w: 1, h: 2, q: 4, e: 8, s: 16, t: 32 };
 
 // ------------------------------------------------------------------ the pieces
@@ -185,4 +189,13 @@ function build(p) {
 const out = PIECES.map(build);
 fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
 console.log(`${out.length} pieces, ${out.reduce((a, x) => a + x.items.length, 0)} measures → ${path.relative(process.cwd(), OUT)}`);
-for (const x of out) console.log(`  ${x.key.padEnd(28)} ${x.items.length} measures`);
+// the .savsco of each piece (files.js, makeSavsco): the same file the app downloads, opened again exactly as it is
+fs.mkdirSync(FILES, { recursive: true });
+for (const x of out) {
+  const json = JSON.stringify({ format: 'savsco', version: 1, app: 'SavScores', exported: '2026-12-21T00:00:00.000Z', title: x.title, settings: x.settings, items: x.items });
+  const file = path.join(FILES, x.key + '.savsco');
+  let same = false;
+  if (fs.existsSync(file)) try { same = text(await (await unzip(fs.readFileSync(file))).get('score.json')()) === json; } catch { /* written again */ }
+  if (!same) fs.writeFileSync(file, Buffer.from(await (await zip([['mimetype', SAVSCO, { store: true }], ['score.json', json]], SAVSCO)).arrayBuffer()));
+  console.log(`  ${x.key.padEnd(28)} ${String(x.items.length).padStart(3)} measures  library/${x.key}.savsco${same ? '' : ' (written)'}`);
+}

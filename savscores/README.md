@@ -51,7 +51,8 @@ pictures, `api/?r=pub.thumb`).
   collections, what it likes).
 - **The SavOffice library** — scores of works in the public domain written out by hand for the Catalogue (our own
   transcriptions, CC0): `tools/library.mjs` holds them in a few letters, checks that every measure is full and writes
-  `lib/library.json`; a master publishes them from SavOffice Admin › SavScores › Catalogue (`master.library`,
+  `lib/library.json` and a `.savsco` of each piece in `library/` (to open in SavScores or share as they are); a master
+  publishes them from SavOffice Admin › SavScores › Catalogue (`master.library`,
   `lib/library.php`), as «SavOffice» in the name of their account. Each piece keeps its address, so publishing again
   updates them (plays, copies and likes stay) and adds the new ones.
 - **Moderation** — anybody can report a score or a public collection with the Report window of every app

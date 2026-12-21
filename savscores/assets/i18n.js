@@ -653,6 +653,8 @@ const T = {
   col_empty: ["This collection is empty", "Questa raccolta è vuota"],
   col_empty_t: ["Add scores from their page in the Catalogue.", "Aggiungi spartiti dalla loro pagina nel Catalogo."],
   col_by: ["Collection by {x}", "Raccolta di {x}"],
+  cat_door_t: ["Free scores by everyone: search, play, copy", "Spartiti liberi di tutti: cerca, ascolta, copia"],
+  mine_door_t: ["Your scores and your Catalogue", "I tuoi spartiti e il tuo Catalogo"],
   col_suspended_b: ["Suspended", "Sospesa"],
   col_suspended_t: ["The administrators of SavOffice took this collection out of the Catalogue: only you see it.", "Gli amministratori di SavOffice hanno tolto questa raccolta dal Catalogo: la vedi solo tu."],
   err_pub_not_found: ["This score is not in the Catalogue.", "Questo spartito non è nel Catalogo."],

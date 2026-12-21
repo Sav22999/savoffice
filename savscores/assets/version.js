@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 
 export const CHANGES = [
+  {
+    v: '1.1.2', date: '2026-12-21', items: [
+      ['The Catalogue is no longer among the sections of the home, as if it were one of them: it has a door of its own under the menu, and from the Catalogue another door leads back to your scores', 'Il Catalogo non è più tra le sezioni della home, come se fosse una di loro: ha un suo ingresso sotto il menu, e dal Catalogo un altro ingresso riporta ai tuoi spartiti'],
+    ],
+  },
   {
     v: '1.1.1', date: '2026-12-21', items: [
       ['The SavOffice library in the Catalogue: scores of great composers in the public domain, written out for SavScores (Bach’s Prelude in C, Für Elise, the Ode to Joy, the Minuet in G, Pachelbel’s Canon…)', 'La biblioteca di SavOffice nel Catalogo: spartiti dei grandi compositori, di pubblico dominio, trascritti per SavScores (il Preludio in Do di Bach, Per Elisa, l’Inno alla gioia, il Minuetto in Sol, il Canone di Pachelbel…)'],
