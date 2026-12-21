@@ -1325,7 +1325,7 @@ export async function editorScreen(root, id, opt = {}) {
     ro ? null : ['whiteboard', t('from_board'), async () => { const { pickBoard } = await import('./home.js'); const d = await pickBoard(); if (d) pasteItems(d.items); }], // (a guest: the window that says an account is needed)
     ro ? null : ['file-up', t('insert_file'), () => insertFile()],
     '-', ['map', t(showMap ? 'hide_map' : 'show_map'), () => toggleMap()], ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
-    '-', ['download', t('download'), () => downloadMenu()], guest || !S.user || D.review ? null : ['copy-plus', t('duplicate'), () => duplicateDiagram()], guest || D.review ? null : ['link', t('copy_link'), () => copyText(location.origin + location.pathname + '#/d/' + D.id, t('link_copied'))],
+    '-', ['download', t('download'), () => downloadMenu()], guest || !S.user || D.review ? null : ['copy-plus', t('duplicate'), () => duplicateDiagram()], guest || D.review ? null : ['link', t('copy_link'), () => copyText(location.origin + location.pathname + '?d=' + D.id, t('link_copied'))],
     '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
     ...(guest || D.review ? [] : own ? ['-', ['trash', t('to_trash'), () => trashDiagram(), { danger: true }]] : ['-', ['flag', t('report'), () => reportIt()]]),
   ];

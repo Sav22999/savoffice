@@ -1684,7 +1684,7 @@ export async function home(root, a, b, c) {
   }
 
   function shareDialog(x) {
-    const link = (tok) => new URL(`#/s/${tok}`, location.href.split('#')[0]).href;
+    const link = (tok) => new URL(`?s=${tok}`, location.href.split('#')[0]).href;
     const fo = x.kind === 'folder', tf = (k) => t(fo && has(k + '_f') ? k + '_f' : k); // a folder: its own words where they differ
     const pad = (n) => String(n).padStart(2, '0');
     const localInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;

@@ -16,7 +16,8 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavBooks</title>
-<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savbooks'); ?>
+<?php require_once dirname(__DIR__) . '/include/og-card.php'; // a shared link anybody may open: its own title, words and picture (lib/share-card.php)
+share_head('savbooks', ['d' => '#/d/'], static function (string $n, string $v, string $l): ?array { require_once __DIR__ . '/lib/share-card.php'; return share_card($n, $v, $l); }); ?>
     <meta name="description"
           content="Write books chapter by chapter, design the cover and publish them as EPUB. Free and open: start from SavDocuments, Word or an e-book.">
     <meta name="theme-color" content="#2d5084">

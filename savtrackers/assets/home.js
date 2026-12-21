@@ -99,7 +99,7 @@ export async function homeScreen(root, view = '') {
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
   const LS = window.SavOffice?.lists?.('savtrackers', () => { if (main.isConnected) draw(); });
   // the read-only link of a tracker, as the other addresses of the app
-  const linkOf = (tr) => `${location.origin}${location.pathname}#/s/${tr.share}`;
+  const linkOf = (tr) => `${location.origin}${location.pathname}?s=${tr.share}`;
   function menuOf(tr) {
     return [['folder-open', t('open'), () => go('#/t/' + tr.id)], ['sliders-horizontal', t('edit_fields'), () => go(`#/t/${tr.id}/fields`)],
       tr.share ? ['link', t('copy_link'), () => copyText(linkOf(tr), t('link_copied'))] : null,

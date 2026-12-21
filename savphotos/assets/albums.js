@@ -370,7 +370,7 @@ export async function addToAlbum(ids, after) {
 
 /** The link of an album: on or off, and to copy. done(album) gets the album as it is now. */
 export function shareAlbum(album, done) {
-  const url = () => new URL('#/a/' + album.token, location.href.split('#')[0]).href;
+  const url = () => new URL('?a=' + album.token, location.href.split('#')[0]).href;
   const body = h('div.form');
   const draw = () => {
     const sw = h('sav-switch', { checked: album.shared || null }, t('share_on'));
@@ -401,7 +401,7 @@ export function shareAlbum(album, done) {
  */
 export function shareAlbums(albums, done) {
   let list = albums.slice();
-  const urlOf = (a) => new URL('#/a/' + a.token, location.href.split('#')[0]).href;
+  const urlOf = (a) => new URL('?a=' + a.token, location.href.split('#')[0]).href;
   const body = h('div.form');
   const setOne = async (a, on) => {
     const r = (await api('photos.album.share', { id: a.id, on })).album;

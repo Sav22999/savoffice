@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.24';
+export const VERSION = '1.4.0';
 export const CHANGES = [
+  {
+    v: '1.4.0', date: '2026-12-21', items: [
+      ['The link of a album that anybody with the link may open shows its own picture in chats and on social networks: the name, how many photos and the cover. A private link keeps the picture of the app, without even the name; the address to copy is now ?…= instead of #/…/ (the old links still work)', 'Il link di un album che chiunque con il link può aprire mostra un’immagine tutta sua nelle chat e sui social: il nome, quante foto e la copertina. Un link privato tiene l’immagine dell’app, senza nemmeno il nome; l’indirizzo da copiare ora è ?…= invece di #/…/ (i vecchi link funzionano ancora)'],
+    ],
+  },
   {
     v: '1.3.24', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (your photos, a shared album) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le tue foto, un album condiviso) al posto della rotellina'],

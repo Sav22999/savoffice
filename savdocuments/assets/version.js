@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.40';
+export const VERSION = '1.3.0';
 
 export const CHANGES = [
+  {
+    v: '1.3.0', date: '2026-12-21', items: [
+      ['The link of a document that anybody with the link may open shows its own picture in chats and on social networks: the title and the first lines. A private link keeps the picture of the app, without even the name; the address to copy is now ?…= instead of #/…/ (the old links still work)', 'Il link di un documento che chiunque con il link può aprire mostra un’immagine tutta sua nelle chat e sui social: il titolo e le prime righe. Un link privato tiene l’immagine dell’app, senza nemmeno il nome; l’indirizzo da copiare ora è ?…= invece di #/…/ (i vecchi link funzionano ancora)'],
+    ],
+  },
   {
     v: '1.2.40', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (your documents, the page being opened) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (i tuoi documenti, la pagina che si apre) al posto della rotellina'],

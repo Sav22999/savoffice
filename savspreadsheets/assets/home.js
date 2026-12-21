@@ -301,7 +301,7 @@ export async function home(root, view = '', arg = '') {
       ['copy-plus', t('duplicate'), () => act('doc.duplicate', { title: `${t('copy_of')} ${d.title}`.slice(0, 160) }, (r) => did(t('u_copy', { title: r.doc.title }), async () => { await api('doc.trash', { doc: r.doc.id }); refresh(); }, { icon: 'copy-plus' }))], own ? ['folder-input', t('move_to'), () => moveDialog(d)] : null,
       ['star' + (d.starred ? '-off' : ''), t(d.starred ? 'unstar' : 'star'), () => setStar(d, !d.starred)],
       own ? ['layout-template', t(isT ? 'not_template' : 'as_template'), () => template().catch(fail)] : null,
-      ['download', t('download'), () => downloadDialog(d)], ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}#/d/${d.id}`, t('link_copied'))], own ? null : ['flag', t('report'), () => reportDialog(d.id)], '-',
+      ['download', t('download'), () => downloadDialog(d)], ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}?d=${d.id}`, t('link_copied'))], own ? null : ['flag', t('report'), () => reportDialog(d.id)], '-',
       own ? ['trash', t('to_trash'), () => act('doc.trash', {}, () => did(t('u_trashed', { title: d.title }), async () => { await api('doc.restore', { doc: d.id }); refresh(); }, { variant: 'neutral', icon: 'trash' })), { danger: true }]
         : ['log-out', t('leave'), () => act('doc.leave', {}, () => did(t('u_left', { title: d.title }), null, { variant: 'neutral', icon: 'log-out' })), { danger: true }]];
   }

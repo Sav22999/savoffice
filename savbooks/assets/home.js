@@ -283,7 +283,7 @@ export async function home(root, view = '', arg = '') {
       d.local ? null : ['star' + (d.starred ? '-off' : ''), t(d.starred ? 'unstar' : 'star'), () => setStar(d, !d.starred)],
       own ? ['layout-template', t(isT ? 'not_template' : 'as_template'), async () => { const l = new Set(prefs().templates || []); if (isT) l.delete(d.id); else l.add(d.id); await setPrefs({ templates: [...l].slice(-30) });
         undoable(t(isT ? 'u_tpl_off' : 'u_tpl_on', { name: d.title }), async () => { const m = new Set(prefs().templates || []); if (isT) m.add(d.id); else m.delete(d.id); await setPrefs({ templates: [...m].slice(-30) }); }, { icon: 'layout-template' }); draw(); }] : null,
-      ['download', t('download'), () => downloadDialog(d)], ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}#/d/${d.id}`, t('link_copied'))], own ? null : ['flag', t('report'), () => reportDialog(d.id)], '-',
+      ['download', t('download'), () => downloadDialog(d)], ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}?d=${d.id}`, t('link_copied'))], own ? null : ['flag', t('report'), () => reportDialog(d.id)], '-',
       own ? ['trash', t('to_trash'), () => act('doc.trash', {}, () => undoable(t('u_trash', { name: d.title }), () => api('doc.restore', { doc: d.id }), { variant: 'neutral', icon: 'trash' })), { danger: true }]
         : ['log-out', t('leave'), () => act('doc.leave', {}, () => undoable(t('u_left', { name: d.title }), null, { variant: 'neutral', icon: 'log-out' })), { danger: true }]];
   }

@@ -214,7 +214,7 @@ export function homeScreen(root, view = '') {
       // the star of the card, also from the menu (as in SavDocuments)
       ['star' + (b.starred ? '-off' : ''), t(b.starred ? 'unstar' : 'star'), () => setStar(b, !b.starred)],
       ['download', t('save_savdia'), async () => { const r = await api('dg.get', undefined, { id: b.id, quiet: 1 }); await saveSavdia({ title: r.diagram.title, settings: r.diagram.settings, items: r.diagram.list }); }],
-      ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}#/d/${b.id}`, t('link_copied'))],
+      ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}?d=${b.id}`, t('link_copied'))],
       '-', own(b) ? ['trash', t('to_trash'), async () => { await toTrash(b.id, false); did(t('h_trashed', { name: b.title }), async () => { await api('dg.restore', { ids: [b.id] }); const x = byId(b.id); if (x) x.trashed = null; repaint(); }, { variant: 'neutral', icon: 'trash' }); draw(); }, { danger: true }]
         // a diagram of someone else: Report (DSA, ../../assets/savoffice/report.js) and Remove from my list
         : ['flag', t('report'), () => reportDialog({ what: b.title, signedIn: true, send: (x) => api('report.add', { kind: 'diagram', id: b.id, ...x }) })],

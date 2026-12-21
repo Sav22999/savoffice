@@ -11,7 +11,7 @@ import { brand, credit, langButton, userMenu } from './account.js';
 import { tint } from './plan.js';
 import { byDay, dayLabel, LOCAL_TZ, longDay, span, zoneName } from './time.js';
 import { download, fileName, toIcs } from './files.js';
-import { publicUrl } from './share.js';
+import { answerUrl, publicUrl } from './share.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const keyFromUrl = (pid, k) => { if (/^[a-f0-9]{48}$/.test(k || '')) { keys.set(pid, k); history.replaceState(null, '', '#/s/' + pid); } return keys.get(pid); };
@@ -86,7 +86,7 @@ export async function answerPage(root, pid, urlKey) {
     if (!m || editing) return null;
     const chosen = s.options.filter((o) => m.choices[o.id]);
     const yes = chosen.filter((o) => m.choices[o.id] === 2);
-    const link = key ? publicUrl(s.id).replace('#/s/' + s.id, '#/s/' + s.id + '/' + key) : '';
+    const link = key ? answerUrl(s.id, key) : '';
     return h('sav-card.mine', h('div.mhead', icon('circle-check'), h('div.grow', h('strong', t('your_answer')), h('small.muted', t('saved_as', { n: m.name, w: when(m.at) })))),
       h('ul.mlist', chosen.length ? chosen.map((o) => h('li', h('span.mv.v' + m.choices[o.id], icon(m.choices[o.id] === 2 ? 'check' : 'circle-help')), h('b', (o.day ? longDay(o.day) : dayLabel(byDay([o], tz)[0][0], { weekday: 'long', day: 'numeric', month: 'long' })) + (o.day ? '' : ' · ' + span(o, tz, ''))), o.label ? h('span.muted', ' · ' + o.label) : null)) : h('li.muted', t('nothing_yet'))),
       m.note ? h('p.mnote', '“' + m.note + '”') : null,

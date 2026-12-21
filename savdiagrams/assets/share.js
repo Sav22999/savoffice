@@ -21,7 +21,7 @@ export async function shareDialog(W) {
   // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
   const dlg = dialog({ title: L.title(title), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });
   const count = (d) => d.people.length + (d.visibility === 'link' ? 1 : 0) + (d.links || []).filter((l) => !l.used && new Date(l.expires) > new Date()).length;
-  const link = `${location.origin}${location.pathname}#/d/${id}`, md = { size: 'md' };
+  const link = `${location.origin}${location.pathname}?d=${id}`, md = { size: 'md' };
   let fresh = null;
   const call = (r, b) => api(r, { id, ...b }).then((d) => { draw(d); return d; }).catch(fail);
 

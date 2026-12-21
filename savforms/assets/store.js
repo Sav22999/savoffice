@@ -39,4 +39,4 @@ export function keep(f) {
 }
 export const drop = (id) => { S.forms = S.forms.filter((x) => x.id !== id); S.bin = S.bin.filter((x) => x.id !== id); };
 /** The public address of a form (the link to share). */
-export const formLink = (id) => (S.appUrl || new URL('./', location.href.split('#')[0]).href) + '#/f/' + id;
+export const formLink = (id) => (S.appUrl || new URL('./', location.href.split('#')[0]).href) + '?f=' + id; // the server reads it: the picture of the link (lib/share-card.php)

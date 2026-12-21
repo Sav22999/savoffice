@@ -137,7 +137,7 @@ export async function itemScreen(root, src, iid, editing) {
   function shareBox() {
     let code = item.share;
     const box = h('div.share');
-    const link = () => `${location.origin}${location.pathname}#/si/${code}`;
+    const link = () => `${location.origin}${location.pathname}?si=${code}`;
     const fill = () => put(box, h('p.muted', t('share_item_t')), code ? h('div.linkrow', h('code', link()), btn(t('copy'), { size: 'sm', icon: 'copy', onclick: () => copyText(link(), t('link_copied')) })) : null,
       h('div.prow.wrap', code ? null : btn(t('share_make'), { variant: 'primary', appearance: 'solid', size: 'sm', icon: 'link', onclick: async () => { code = (await api('trk.item.share', { tracker: tracker.id, id: item.id, mode: 'on' })).share; item.share = code; fill(); } }),
         code ? btn(t('share_new'), { size: 'sm', icon: 'refresh-cw', onclick: async () => { code = (await api('trk.item.share', { tracker: tracker.id, id: item.id, mode: 'new' })).share; item.share = code; fill(); } }) : null,

@@ -16,7 +16,8 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavPhotos</title>
-<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savphotos'); ?>
+<?php require_once dirname(__DIR__) . '/include/og-card.php'; // a shared link anybody may open: its own title, words and picture (lib/share-card.php)
+share_head('savphotos', ['a' => '#/a/'], static function (string $n, string $v, string $l): ?array { require_once __DIR__ . '/lib/share-card.php'; return share_card($n, $v, $l); }); ?>
     <meta name="description" content="The photos and videos of your SavDrive, day by day: the backup of your phone, albums and links to share them.">
     <meta name="theme-color" content="#946c00">
     <meta name="referrer" content="strict-origin-when-cross-origin">

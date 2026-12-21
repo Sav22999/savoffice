@@ -21,7 +21,7 @@ export async function shareDialog(W) {
   const head = (n) => L.title(title, n); // the same words in every app
   // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
   const dlg = dialog({ title: head(W.shared || 0), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });
-  const link = `${location.origin}${location.pathname}#/d/${pid}`, md = { size: 'md' };
+  const link = `${location.origin}${location.pathname}?d=${pid}`, md = { size: 'md' };
   let fresh = null;
   const call = (r, b) => api(r, { doc: pid, ...b }).then((d) => { draw(d); return d; }).catch(fail);
 

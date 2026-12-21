@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.1';
+export const VERSION = '1.3.0';
 
 export const CHANGES = [
+  {
+    v: '1.3.0', date: '2026-12-21', items: [
+      ['The link of a form that anybody with the link may open shows its own picture in chats and on social networks: the title and the first questions. A private link keeps the picture of the app, without even the name; the address to copy is now ?…= instead of #/…/ (the old links still work)', 'Il link di un modulo che chiunque con il link può aprire mostra un’immagine tutta sua nelle chat e sui social: il titolo e le prime domande. Un link privato tiene l’immagine dell’app, senza nemmeno il nome; l’indirizzo da copiare ora è ?…= invece di #/…/ (i vecchi link funzionano ancora)'],
+    ],
+  },
   {
     v: '1.2.1', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the cards of your forms, the form to answer, the answers) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede dei tuoi moduli, il modulo da compilare, le risposte) al posto della rotellina'],

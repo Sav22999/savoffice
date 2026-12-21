@@ -16,7 +16,8 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavTrackers</title>
-<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savtrackers'); ?>
+<?php require_once dirname(__DIR__) . '/include/og-card.php'; // a shared link anybody may open: its own title, words and picture (lib/share-card.php)
+share_head('savtrackers', ['s' => '#/s/', 'si' => '#/si/'], static function (string $n, string $v, string $l): ?array { require_once __DIR__ . '/lib/share-card.php'; return share_card($n, $v, $l); }); ?>
     <meta name="description" content="Free, open trackers of your own: trips day by day with maps and GPS tracks, recipes with steps and timers, films and series, or anything you like. Part of SavOffice.">
     <meta name="theme-color" content="#a828a0">
     <meta name="referrer" content="strict-origin-when-cross-origin">

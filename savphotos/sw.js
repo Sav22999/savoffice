@@ -4,7 +4,7 @@
  *   pages, scripts and styles: network first, the kept copy when offline · icons: kept copy first
  */
 importScripts('../assets/savoffice/offline-sw.js'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savphotos-119';
+const CACHE = 'savphotos-120';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/decode.js', '../assets/savoffice/stuck.js', '../assets/savoffice/undo.js', '../assets/savoffice/slots.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/keepver.js', '../assets/savoffice/versions.js', '../assets/savoffice/eta.js', '../assets/savoffice/downloads.js', '../assets/savoffice/mp4.js', '../assets/savoffice/tunes.js',
     '../assets/savoffice/photoedit.js', '../assets/savoffice/videoedit.js', '../assets/savoffice/ffmpeg.js', ...['account.js', 'albums.js', 'app.css', 'app.js', 'band.js', 'details.js', 'down.js', 'dupes.js', 'faces.js', 'grid.js', 'i18n.js', 'icons.js', 'library.js', 'map.js', 'match.js', 'memories.js', 'movie.js', 'moviemaker.js', 'options.js', 'people.js', 'places.js', 'share.js', 'store.js', 'ui.js', 'upload.js', 'vault.js', 'version.js', 'viewer.js', 'animals.js', 'cats.js', 'edit.js', 'pubadd.js'].map((f) => 'assets/' + f)];
 

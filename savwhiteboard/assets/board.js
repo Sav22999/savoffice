@@ -1220,7 +1220,7 @@ export async function boardScreen(root, id) {
       })]))); };
     // General access: only the people added, or anyone with the link (without an account only to look at it, as in
     // SavDocuments: editing by link needs an account); then the single-use links, as many as needed, each with a name
-    const link = `${location.origin}${location.pathname}#/b/${B.id}`, md = { size: 'md' };
+    const link = `${location.origin}${location.pathname}?b=${B.id}`, md = { size: 'md' };
     const gen = h('section.wsh'), once = h('section.wsh');
     let fresh = null;
     const took = (r) => { people = r.people || people; access = { visibility: r.visibility, linkRole: r.linkRole, links: r.links || [] }; draw(); return r; };

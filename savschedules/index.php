@@ -15,7 +15,8 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavSchedules</title>
-<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savschedules'); ?>
+<?php require_once dirname(__DIR__) . '/include/og-card.php'; // a shared link anybody may open: its own title, words and picture (lib/share-card.php)
+share_head('savschedules', ['s' => '#/s/'], static function (string $n, string $v, string $l): ?array { require_once __DIR__ . '/lib/share-card.php'; return share_card($n, $v, $l); }); ?>
     <meta name="description" content="Free, open date polls and slot booking: find the date of a meeting, or let people book a time nobody else can take. No account needed to answer.">
     <meta name="theme-color" content="#c25000">
     <meta name="referrer" content="strict-origin-when-cross-origin">

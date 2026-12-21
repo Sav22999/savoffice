@@ -210,7 +210,7 @@ function share_state(array $c): array
     $links = array_map(fn($l) => ['id' => (int)$l['id'], 'role' => $l['role'], 'label' => $l['label'], 'expires' => iso($l['expires_at']), 'used' => iso($l['used_at']), 'by' => $l['used_name']],
         q('SELECT * FROM ' . t('cal_invites') . ' WHERE calendar_id = ? ORDER BY id DESC', [$c['id']])->fetchAll());
     $role = (string)($c['link_role'] ?? 'none');
-    return ['ok' => true, 'shares' => shares_of((int)$c['id']), 'link' => ['role' => $role, 'url' => $role !== 'none' && $c['link_token'] ? app_url() . '#/l/' . $c['link_token'] : null], 'links' => $links,
+    return ['ok' => true, 'shares' => shares_of((int)$c['id']), 'link' => ['role' => $role, 'url' => $role !== 'none' && $c['link_token'] ? app_url() . '?l=' . $c['link_token'] : null], 'links' => $links,
         'suspended' => cal_suspension('calendar', (int)$c['id'])];
 }
 

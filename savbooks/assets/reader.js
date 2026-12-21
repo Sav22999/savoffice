@@ -68,7 +68,7 @@ export async function ownBook(pid, got) {
     read: data.read, route: isLocal ? '' : 'doc.read', still: !!data.doc.review, edit: editor ? '#/d/' + pid : '',
     epub: editor || !s.noDownload ? epub : null,
     menu: () => [!editor && !isLocal && S.user ? ['file-text', t('rr_pages'), () => go(`#/d/${pid}/pages`)] : null,
-      isLocal ? null : ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}#/d/${pid}`, t('link_copied'))]],
+      isLocal ? null : ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}?d=${pid}`, t('link_copied'))]],
     report: data.doc.role === 'owner' || isLocal ? null : () => reportDialog(pid),
   };
 }

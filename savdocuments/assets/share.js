@@ -19,7 +19,7 @@ export async function shareDialog(W) {
   const dlg = dialog({ title: L.title(title), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });
   // «Share» or, once somebody (or a link) has it, «Manage sharing»
   const named = (d) => { const n = d.people.length + (d.visibility === 'link' ? 1 : 0) + (d.links || []).filter((l) => !l.used && new Date(l.expires) > new Date()).length; dlg.setAttribute('label', L.title(title, n)); };
-  const link = `${location.origin}${location.pathname}#/d/${pid}`, md = { size: 'md' };
+  const link = `${location.origin}${location.pathname}?d=${pid}`, md = { size: 'md' };
   let fresh = null;
   const call = (r, b) => api(r, { doc: pid, ...b }).then((d) => { draw(d); return d; }).catch(fail);
 

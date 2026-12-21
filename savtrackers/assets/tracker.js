@@ -49,7 +49,7 @@ async function importRecipe(tracker) {
 /** The read-only link of a tracker, for its panel. */
 function shareBox(tracker) {
   let code = tracker.share;
-  const box = h('div.share'), link = () => `${location.origin}${location.pathname}#/s/${code}`;
+  const box = h('div.share'), link = () => `${location.origin}${location.pathname}?s=${code}`;
   const call = async (mode) => { code = (await api('trk.tracker.share', { id: tracker.id, mode })).share; tracker.share = code; setTracker({ id: tracker.id, share: code }); fill(); };
   const fill = () => put(box, h('p.muted', t('share_tracker_t')), code ? h('div.linkrow', h('code', link()), btn(t('copy'), { size: 'sm', icon: 'copy', onclick: () => copyText(link(), t('link_copied')) })) : null,
     h('div.prow.wrap', code ? null : btn(t('share_make'), { variant: 'primary', appearance: 'solid', size: 'sm', icon: 'link', onclick: () => call('on') }), code ? btn(t('share_new'), { size: 'sm', icon: 'refresh-cw', onclick: () => call('new') }) : null, code ? btn(t('share_off'), { size: 'sm', variant: 'danger', appearance: 'ghost', icon: 'link-2-off', onclick: () => call('off') }) : null),

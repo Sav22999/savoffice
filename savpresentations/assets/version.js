@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.44';
+export const VERSION = '1.3.0';
 
 export const CHANGES = [
+  {
+    v: '1.3.0', date: '2026-12-21', items: [
+      ['The link of a presentation that anybody with the link may open shows its own picture in chats and on social networks: the title and the words of the first slide. A private link keeps the picture of the app, without even the name', 'Il link di una presentazione che chiunque con il link può aprire mostra un’immagine tutta sua nelle chat e sui social: il titolo e le parole della prima pagina. Un link privato tiene l’immagine dell’app, senza nemmeno il nome'],
+    ],
+  },
   {
     v: '1.2.44', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (your presentations, the one being opened) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le tue presentazioni, quella che si apre) al posto della rotellina'],

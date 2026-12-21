@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.26';
+export const VERSION = '1.6.0';
 
 export const CHANGES = [
+  {
+    v: '1.6.0', date: '2026-12-21', items: [
+      ['The link of a poll or sign-up sheet that anybody with the link may open shows its own picture in chats and on social networks: the title, the place and the first times. A private link keeps the picture of the app, without even the name; the address to copy is now ?…= instead of #/…/ (the old links still work)', 'Il link di un sondaggio o una lista di posti che chiunque con il link può aprire mostra un’immagine tutta sua nelle chat e sui social: il titolo, il luogo e le prime date. Un link privato tiene l’immagine dell’app, senza nemmeno il nome; l’indirizzo da copiare ora è ?…= invece di #/…/ (i vecchi link funzionano ancora)'],
+    ],
+  },
   {
     v: '1.5.26', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the cards of your schedules, the page to answer) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede delle tue pianificazioni, la pagina da compilare) al posto della rotellina'],

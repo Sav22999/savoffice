@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.47';
+export const VERSION = '1.2.0';
 
 export const CHANGES = [
+  {
+    v: '1.2.0', date: '2026-12-21', items: [
+      ['The link of a book that anybody with the link may open shows its own picture in chats and on social networks: the title, the author and the cover. A private link keeps the picture of the app, without even the name; the address to copy is now ?…= instead of #/…/ (the old links still work)', 'Il link di un libro che chiunque con il link può aprire mostra un’immagine tutta sua nelle chat e sui social: il titolo, l’autore e la copertina. Un link privato tiene l’immagine dell’app, senza nemmeno il nome; l’indirizzo da copiare ora è ?…= invece di #/…/ (i vecchi link funzionano ancora)'],
+    ],
+  },
   {
     v: '1.1.47', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the books, the book that opens, the sharing window, the versions) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (i libri, il libro che si apre, la finestra di condivisione, le versioni) al posto della rotellina'],

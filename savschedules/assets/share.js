@@ -4,7 +4,7 @@ import { t } from './i18n.js';
 import { qr } from './qr.js';
 import { download, fileName } from './files.js';
 
-export const publicUrl = (id) => new URL('#/s/' + id, location.href.split('#')[0]).href;
+// the link for everybody: the server reads it (?s=, the picture of the link: lib/share-card.php); the private one of an answer\n// keeps its key in the route (#/s/<id>/<key>), which never reaches the server\nexport const publicUrl = (id) => new URL('?s=' + id, location.href.split('#')[0]).href;\nexport const answerUrl = (id, key) => new URL('#/s/' + id + '/' + key, location.href.split('?')[0].split('#')[0]).href;
 
 function qrSvg(text, px = 6) {
   const m = qr(text), n = m.length, q = 4, size = (n + q * 2) * px;
