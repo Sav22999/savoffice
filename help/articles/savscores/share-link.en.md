@@ -14,7 +14,7 @@ With a link anybody opens one of your scores, also without an account: they look
 2. In **Who can open it** choose **Anyone with the link**.
 3. Press **Copy the link** and send it to whoever you like. **Open the link** shows the page as they see it.
 
-A shared score has a globe on its card, and in the bar of the editor [[icon:globe|Shared with a link]] instead of Share.
+A shared score has a globe on its card, and in the bar of the editor [[icon:globe|Shared with a link]] instead of Share. All the shared ones are in the home, in **More sections › Shared**.
 
 Whoever opens the link sees the score as it is now: your changes reach them as soon as they are saved. In messages and social networks the link shows the title, the composer and the top of the first page.
 

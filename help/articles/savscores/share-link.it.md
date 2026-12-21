@@ -14,7 +14,7 @@ Con un link chiunque apre uno dei tuoi spartiti, anche senza account: lo guarda,
 2. In **Chi può aprirlo** scegli **Chiunque abbia il link**.
 3. Premi **Copia il link** e mandalo a chi vuoi. **Apri il link** mostra la pagina come la vede chi lo riceve.
 
-Uno spartito condiviso ha un globo sulla sua scheda, e nella barra dell’editor [[icon:globe|Condiviso con un link]] al posto di Condividi.
+Uno spartito condiviso ha un globo sulla sua scheda, e nella barra dell’editor [[icon:globe|Condiviso con un link]] al posto di Condividi. Tutti quelli condivisi sono nella pagina iniziale, in **Altre sezioni › Condivisi**.
 
 Chi apre il link vede lo spartito com’è adesso: le tue modifiche arrivano appena sono salvate. Il link nei messaggi e nei social mostra il titolo, il compositore e l’inizio della prima pagina.
 

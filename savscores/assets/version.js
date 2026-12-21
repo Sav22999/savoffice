@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.9.0';
+export const VERSION = '1.9.1';
 
 export const CHANGES = [
+  {
+    v: '1.9.1', date: '2026-12-21', items: [
+      ['Shared, in the more sections of the home: the scores that anybody with the link can open', 'Condivisi, nelle altre sezioni della pagina iniziale: gli spartiti che chiunque abbia il link può aprire'],
+    ],
+  },
   {
     v: '1.9.0', date: '2026-12-21', items: [
       ['Share a score with a link: Share (in the title bar, in ⋮ and on the cards of the home) and «Anyone with the link». Who opens it looks at the score, plays it, downloads it and copies it into their scores, also without an account; only you change it, and back to «Only you» the link stops working', 'Condividi uno spartito con un link: Condividi (nella barra del titolo, in ⋮ e sulle schede della pagina iniziale) e «Chiunque abbia il link». Chi lo apre guarda lo spartito, lo ascolta, lo scarica e lo copia nei suoi spartiti, anche senza account; solo tu lo modifichi, e tornando a «Solo tu» il link smette di funzionare'],

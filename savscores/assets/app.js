@@ -105,7 +105,7 @@ async function route() {
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 's' && b) { if (!root.querySelector('.skel')) root.innerHTML = window.savSkel?.('editor') || ''; const { editorScreen } = await import('./editor.js'); const x = await editorScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     const { homeScreen } = await import('./home.js');
-    const x = homeScreen(root, a === 'trash' || a === 'templates' || a === 'starred' || a === 'recent' || a === 'published' ? a : '');
+    const x = homeScreen(root, a === 'trash' || a === 'templates' || a === 'starred' || a === 'shared' || a === 'recent' || a === 'published' ? a : '');
     if (n === turn) leave = x; else x?.();
   } catch (e) {
     if (n !== turn) return;

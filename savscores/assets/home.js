@@ -115,9 +115,9 @@ export { newScore_ as newScore };
 
 /** The sections of the home, in their own order (v: the address, #/<v>; short: the name in the bar at the bottom); Recent is
  *  not pinned at first (SavOffice.home). */
-export const sections = () => [['all', '', 'my_scores', 'layout-grid', 'nav_scores'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['templates', 'templates', 'nav_templates', 'library'],
+export const sections = () => [['all', '', 'my_scores', 'layout-grid', 'nav_scores'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['shared', 'shared', 'sh_section', 'link'], ['templates', 'templates', 'nav_templates', 'library'],
   ['catalog', '', 'catalog', 'globe'], ['published', 'published', 'pubs_title', 'send', 'nav_pubs'], ['trash', 'trash', 'trash', 'trash']]
-  .map(([id, v, k, icon, s]) => ({ id, v, icon, label: t(k), short: s ? t(s) : null, keep: id === 'all' || null, off: id === 'recent' || null, href: id === 'catalog' ? '?catalog' : '#/' + v }));
+  .map(([id, v, k, icon, s]) => ({ id, v, icon, label: t(k), short: s ? t(s) : null, keep: id === 'all' || null, off: id === 'recent' || id === 'shared' || null, href: id === 'catalog' ? '?catalog' : '#/' + v }));
 /** To a section of the home: the Catalogue has an address of its own (catalog.js). */
 const toSection = (d) => (d.id === 'catalog' ? nav('?catalog') : go('#/' + d.v));
 
@@ -156,9 +156,9 @@ function templatesView(pickFile) {
     h('div.grid.tpls', Object.keys(EXAMPLES).map((k) => tile(EXAMPLES[k].title[it() ? 1 : 0], () => fromExample(k).catch(fail), { class: 'tpl' }, preview(k, true), h('span.tname', EXAMPLES[k].title[it() ? 1 : 0]))))];
 }
 
-/** view: '' (every score) | 'recent' | 'starred' | 'templates' | 'published' | 'trash'. Returns what to do when it is left. */
+/** view: '' (every score) | 'recent' | 'starred' | 'shared' (its link is on: share.js) | 'templates' | 'published' | 'trash'. Returns what to do when it is left. */
 export function homeScreen(root, view = '') {
-  const p = prefs(), trash = view === 'trash', tpls = view === 'templates', starred = view === 'starred', recent = view === 'recent', published = view === 'published';
+  const p = prefs(), trash = view === 'trash', tpls = view === 'templates', starred = view === 'starred', shared = view === 'shared', recent = view === 'recent', published = view === 'published';
   // undo in the home (as in SavDocuments and SavNotebooks): «Undo» in the message, «Recent actions», ⌘/Ctrl+Z while the list is on screen
   undoSetup({ toast, fail });
   if (!window.__soUndoKeys) { window.__soUndoKeys = true; undoKeys(() => !!document.querySelector('.home .hhead')); }
@@ -215,14 +215,14 @@ export function homeScreen(root, view = '') {
     if (starIt) count(starIt, S.scores.filter((b) => b.starred && !b.trashed).length);
     if (tpls) return void put(list, templatesView(pickFile));
     if (published) return void import('./catalog.js').then((m) => m.publishedView(list)).catch(fail);
-    let ds = S.scores.filter((b) => !!b.trashed === trash && (!starred || b.starred) && (!q || b.title.toLowerCase().includes(q)));
+    let ds = S.scores.filter((b) => !!b.trashed === trash && (!starred || b.starred) && (!shared || b.shared) && (!q || b.title.toLowerCase().includes(q)));
     // Recent: the latest opened first (or changed, when never opened), up to 50; no sort of its own
     if (recent) ds = ds.sort((a, b) => String(b.opened || b.updated || '').localeCompare(String(a.opened || a.updated || ''))).slice(0, 50);
     else ds = ds.sort(sort === 'title' ? (a, b) => a.title.localeCompare(b.title, getLang()) : sort === 'opened' ? (a, b) => String(b.opened || '').localeCompare(String(a.opened || '')) : (a, b) => String(b.updated).localeCompare(String(a.updated)));
-    if (LS) ds = LS.pick(ds, !trash && !starred);
+    if (LS) ds = LS.pick(ds, !trash && !starred && !shared);
     // «Recent actions» (as in SavDrive), in the trash too; first in the row, as in SavDocuments
     const historyB = iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog());
-    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : starred ? t('starred') : recent ? t('recent') : t('my_scores')), h('span.spacer'),
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : starred ? t('starred') : shared ? t('sh_section') : recent ? t('recent') : t('my_scores')), h('span.spacer'),
       trash ? [historyB, ds.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t'), t('delete_forever')))) return; await api('sc.empty_trash', {}); S.scores = S.scores.filter((b) => !b.trashed); did(t('h_emptied'), null, { variant: 'neutral', icon: 'trash-2' }); draw(); } }) : null]
         : [historyB, LS?.button(), recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
           iconBtn(asList ? 'layout-grid' : 'list', t(asList ? 'as_grid' : 'as_list'), () => { asList = !asList; setPrefs({ list: asList }).catch(() => {}); draw(); }),
@@ -230,9 +230,9 @@ export function homeScreen(root, view = '') {
     commands([t('new_l'), [['plus', t('new_score'), () => newScore_()], ...TEMPLATES.map(([k, ic]) => [ic, t('t_' + k), () => fromTpl(k).catch(fail)]), ['file-up', t('open_file'), () => pickFile()]]],
       [t('home'), sections().map((d) => [d.icon, d.label, () => toSection(d)])],
       [t('recent'), (LS ? LS.out(S.scores) : S.scores).filter((b) => !b.trashed).slice(0, 80).map((b) => ['file-music', b.title, '#/s/' + b.id])]);
-    put(list, head, LS?.only() || trash || starred || recent || q ? null : starts, !LS?.only() && !trash && !starred && !recent && !q && ds.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
+    put(list, head, LS?.only() || trash || starred || shared || recent || q ? null : starts, !LS?.only() && !trash && !starred && !shared && !recent && !q && ds.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
       ds.length ? h('div.' + (asList ? 'rows' : 'grid'), ds.map(card))
-        : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : empty('file-music', t('none_yet'), t('none_yet_t')));
+        : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : shared ? empty('link', t('sh_empty'), t('sh_empty_t')) : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : empty('file-music', t('none_yet'), t('none_yet_t')));
   }
 
   // the sections of the home: which are pinned and in which order is chosen in Settings (SavOffice.home,
@@ -251,7 +251,7 @@ export function homeScreen(root, view = '') {
     door('globe', t('catalog'), t('cat_door_t'), '?catalog'));
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
     h('div.hbody', nav, h('main.hmain', list)), credit(), bottomNav(place)));
-  document.title = (trash ? t('trash') + ' – ' : tpls ? t('nav_templates') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : published ? t('pubs_title') + ' – ' : '') + 'SavScores';
+  document.title = (trash ? t('trash') + ' – ' : tpls ? t('nav_templates') + ' – ' : starred ? t('starred') + ' – ' : shared ? t('sh_section') + ' – ' : recent ? t('recent') + ' – ' : published ? t('pubs_title') + ' – ' : '') + 'SavScores';
   // the sections pinned, or their order, chosen again (here, in another tab, from the account): the side menu drawn again
   // (the bar at the bottom draws itself again: bottomNav)
   repaint = () => { if (list.isConnected) draw(); };

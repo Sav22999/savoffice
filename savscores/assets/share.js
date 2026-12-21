@@ -30,7 +30,7 @@ export async function shareDialog(o) {
       h('sav-radio', { value: 'link' }, h('span.acc', icon('globe'), h('span', h('b', t('sh_link')), h('small', t('sh_link_t'))))));
     access.addEventListener('change', () => set(access.value === 'link'));
     put(body,
-      d.suspended ? h('sav-alert', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('sh_suspended')), d.note ? h('div.small', d.note) : null) : null,
+      d.suspended ? h('sav-alert', { variant: 'danger', open: true }, h('b', t('sh_suspended')), d.note ? h('div.small', d.note) : null) : null,
       h('section', h('h3', t('sh_who')), access),
       d.shared ? h('div.linkrow', h('code', d.url), btn(t('copy_link'), { icon: 'link', size: 'sm', appearance: 'outline', onclick: () => shareLink(d.url, o.title) }),
         btn(t('sh_look'), { icon: 'external-link', size: 'sm', appearance: 'ghost', href: d.url, target: '_blank' })) : null,
