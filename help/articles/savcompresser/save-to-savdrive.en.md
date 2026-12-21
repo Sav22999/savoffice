@@ -33,7 +33,7 @@ Press **Continue**. **Cancel** uploads nothing.
 
 ## The uploads panel
 
-![The uploads panel](img:savcompresser/upload-panel "The panel at the bottom right with Uploading 3…, the time, the bar and the files one per row")
+![The uploads panel](img:savcompresser/upload-panel "The panel at the bottom right with Uploading 2…, the time, the bar and the files one per row")
 
 The files travel in the panel at the bottom right, the same as in SavDrive:
 

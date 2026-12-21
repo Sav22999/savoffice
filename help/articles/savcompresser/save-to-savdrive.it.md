@@ -33,7 +33,7 @@ Premi **Continua**. **Annulla** non carica nulla.
 
 ## Il pannello dei caricamenti
 
-![Il pannello dei caricamenti](img:savcompresser/upload-panel "Il pannello in basso a destra con Caricamento di 3…, il tempo, la barra e i file uno per riga")
+![Il pannello dei caricamenti](img:savcompresser/upload-panel "Il pannello in basso a destra con Caricamento di 2…, il tempo, la barra e i file uno per riga")
 
 I file viaggiano nel pannello in basso a destra, lo stesso di SavDrive:
 
