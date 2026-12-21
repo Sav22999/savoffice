@@ -5,7 +5,7 @@ import { svg } from './icons.js';
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
 /** Ctrl or Cmd, as people read it. */
-export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
+export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/(?<=[^+])\+(?=.)/g, MAC ? '' : '+'); // only the + between keys: a key that is + itself stays
 
 /** h('div.row', {onclick}, children…) */
 export function h(sel, ...kids) {

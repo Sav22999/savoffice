@@ -1,7 +1,12 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.27';
+export const VERSION = '1.3.28';
 
 export const CHANGES = [
+  {
+    v: '1.3.28', date: '2026-12-21', items: [
+      ['On a Mac, Zoom in shows its key + again, in the keyboard shortcuts and on its button', 'Su Mac, Ingrandisci mostra di nuovo il suo tasto +, nelle scorciatoie da tastiera e sul suo pulsante'],
+    ],
+  },
   {
     v: '1.3.27', date: '2026-12-21', items: [
       ['While a screen loads you now see its shape in soft grey (the notebooks, the notebook that opens) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (i quaderni, il quaderno che si apre) al posto della rotellina'],
