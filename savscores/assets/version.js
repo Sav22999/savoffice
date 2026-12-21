@@ -1,7 +1,15 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.0';
+export const VERSION = '1.3.1';
 
 export const CHANGES = [
+  {
+    v: '1.3.1', date: '2026-12-21', items: [
+      ['«Open in SavScores» on every score of the Catalogue: with an account a copy goes into your scores, without one the score opens at once in the editor; and without an account the Catalogue says what a free SavOffice account gives', '«Apri in SavScores» su ogni spartito del Catalogo: con un account una copia va nei tuoi spartiti, senza si apre subito nell’editor; e senza account il Catalogo dice che cosa dà un account SavOffice gratuito'],
+      ['The level on the cards of the Catalogue is easier to read', 'Il livello sulle schede del Catalogo si legge meglio'],
+      ['While the Catalogue loads, the shape of the page instead of a list of plain links', 'Mentre il Catalogo si carica, la forma della pagina invece di un elenco di link senza stile'],
+      ['The Catalogue for search engines and AI assistants: each page in Italian and English (hreflang), and a list of every score at savoffice.eu/savscores/llms.txt', 'Il Catalogo per i motori di ricerca e gli assistenti AI: ogni pagina in italiano e in inglese (hreflang), e l’elenco di tutti gli spartiti in savoffice.eu/savscores/llms.txt'],
+    ],
+  },
   {
     v: '1.3.0', date: '2026-12-21', items: [
       ['Every score can have a description of the piece (its story, what it means, how to play it): in Page › Title and credits; when the score is published, the Catalogue shows it on its page, under «About the piece»', 'Ogni spartito può avere una descrizione del brano (la sua storia, che cosa significa, come suonarlo): in Pagina › Titolo e crediti; quando lo spartito è pubblicato, il Catalogo la mostra nella sua pagina, sotto «Il brano»'],

@@ -61,6 +61,10 @@ pictures, `api/?r=pub.thumb`).
   Page › Title and credits (never printed); publishing a score starts its description in the Catalogue (`sc_pubs.about`,
   a TEXT since schema 3) from it, and the page of a score shows it under «About the piece». Each piece of the library has
   one (`desc` in tools/library.mjs, then what the transcription holds).
+- **For search engines and AI assistants** — `sitemap.php` (named in robots.txt), the title, description, JSON-LD and
+  `hreflang` alternates (`&lang=it|en`, which the app honours) of every page of the Catalogue (index.php, catalog_page),
+  and `llms.php` at `/savscores/llms.txt` (.htaccess): every published score with its composer and description, linked
+  from the `llms.txt` of SavOffice.
 - **External sources** — the Catalogue also searches the two collections of OpenScore (CC0 MusicXML on GitHub: Lieder
   and String Quartets), in a section of their own marked «External». `tools/openscore.mjs` writes their index
   (`lib/openscore.json`: titles, composers, paths, pinned to a commit; only composers who died more than 70 years ago);

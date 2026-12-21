@@ -16,7 +16,7 @@ Puoi usare SavScores senza entrare: scrivi uno spartito, anche da un modello, op
 
 L’editor si apre come sempre. Sotto il titolo c’è scritto **Ospite: non salvato**.
 
-Dal [Catalogo](help:savscores/catalog), che si sfoglia anche senza account, **Copia nei miei spartiti** propone **Modificalo senza account**: lo spartito si apre nell’editor come ospite.
+Dal [Catalogo](help:savscores/catalog), che si sfoglia anche senza account, **Apri in SavScores** apre lo spartito nell’editor come ospite.
 
 ## Tieni quello che hai scritto
 

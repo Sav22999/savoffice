@@ -32,12 +32,25 @@ const listUrl = ({ view, ...o } = {}) => '?catalog' + (view ? '=' + view : '') +
 const toApp = (hash) => nav('./' + hash);
 /** To sign in or create an account, and back here afterwards (account.js, signedIn). */
 const toAuth = (m) => { sessionStorage.setItem('savscores-back', location.search); toApp('#/' + m); };
+/** For somebody without an account: what a free SavOffice account gives, and the way to it. */
+const invite = (cls = '') => h('sav-card.inv' + cls, { appearance: 'outlined' }, h('div.invb', icon('cloud-check'), h('div', h('b', t('inv_t')), h('p.muted.small', t('inv_d')))),
+  h('div.inva', btn(t('inv_up'), { size: 'sm', variant: 'primary', appearance: 'solid', onclick: () => toAuth('signup') }), btn(t('sign_in'), { size: 'sm', appearance: 'outline', onclick: () => toAuth('signin') })));
+/**
+ * «Open in SavScores»: with an account, a copy into the scores of the account (copy: on the server, it returns the id of
+ * the new score); without one, the score opened at once in the editor, as a score of this visit (nothing is saved).
+ */
+async function openIn(d, copy) {
+  if (!member()) { const { create } = await import('./home.js'); history.replaceState(null, '', './'); return create({ title: d.title, settings: d.settings, items: d.items }); }
+  const id = await copy();
+  toast(t('pub_copied'), 'success');
+  toApp('#/s/' + id);
+}
 function needAccount(text) {
   dialog({ title: t('need_account'), width: '28rem', body: h('p', text), actions: [{ label: t('cancel') }, { label: t('sign_up'), run: () => toAuth('signup') }, { label: t('sign_in'), primary: true, run: () => toAuth('signin') }] });
 }
 
 const nOf = (n, one, many) => t(n === 1 ? one : many, { n: (n || 0).toLocaleString(it() ? 'it-IT' : 'en-GB') });
-const levelBadge = (l) => (l ? h('sav-badge', { size: 'sm', appearance: 'soft', variant: l === 1 ? 'success' : l === 2 ? 'warning' : 'danger', pill: true }, t('lvl_' + l)) : null);
+const levelBadge = (l) => (l ? h('sav-badge.lvlb', { size: 'sm', variant: l === 1 ? 'success' : l === 2 ? 'warning' : 'danger', pill: true }, t('lvl_' + l)) : null);
 const insList = (ins) => ins.map((k) => insName(k, it())).join(', ');
 /** What SavScores publishes itself (its library: kind «sys», lib/library.php), not a user of the Catalogue. */
 const sysBadge = () => h('sav-badge.sysb', { size: 'sm', variant: 'primary', pill: true, title: t('kind_sys') }, icon('check'), 'SavScores');
@@ -180,7 +193,7 @@ async function listView(main, q) {
     outside = h('section.cext', h('div.chead', h('h2', icon('external-link'), ' ', t('ext_head')), plain ? null : h('small.muted', nOf(ext.total, 'ext_n1', 'ext_n'))),
       h('p.muted.small.extnote', plain ? t('ext_featured_t', { n: ext.total.toLocaleString(it() ? 'it-IT' : 'en-GB') }) : t('ext_note')), eGrid, eMore);
   }
-  put(main, h('div.hhead', f.composer ? link('a.cback', listUrl({ view: 'composers' }), icon('arrow-left'), t('cat_composers')) : null, h('h1', title)),
+  put(main, member() ? null : invite('.invtop'), h('div.hhead', f.composer ? link('a.cback', listUrl({ view: 'composers' }), icon('arrow-left'), t('cat_composers')) : null, h('h1', title)),
     plain ? h('p.muted.tnote', t('cat_intro')) : null, filters, extra,
     first ? [grid, more] : plain ? empty('globe', t('cat_none'), t('cat_none_t')) : outside ? h('p.muted.small', t('ext_none_here')) : empty('search', t('cat_nothing'), t('cat_nothing_t')),
     outside);
@@ -278,16 +291,11 @@ async function scorePage(main, id) {
   const exp = async (name) => { const f = await import('./files.js'); await f[name](doc()); };
   const dlB = drop(h('sav-button', { variant: 'neutral', appearance: 'outline', caret: true }, icon('download', { slot: 'prefix' }), t('download')),
     [['download', t('save_savsco'), () => exp('saveSavsco')], '-', ['file-text', t('save_pdf'), () => exp('savePdf')], ['file-music', t('save_musicxml'), () => exp('saveMusicXML')], ['audio-lines', t('save_midi'), () => exp('saveMidi')], ['image', t('save_png'), () => exp('savePng')], '-', ['printer', t('print'), () => exp('printScore')]], { label: t('download_as') });
-  const copyB = btn(t('pub_copy'), { icon: 'copy-plus', onclick: async () => {
-    if (!member()) {
-      return dialog({ title: t('need_account'), width: '30rem', body: h('p', t('need_copy')), actions: [{ label: t('pub_edit_guest'), run: async () => { const { create } = await import('./home.js'); history.replaceState(null, '', './'); await create({ title: p.title, settings: p.settings, items: p.list }); } },
-        { label: t('sign_up'), run: () => toAuth('signup') }, { label: t('sign_in'), primary: true, run: () => toAuth('signin') }] });
-    }
+  const copyB = btn(t('open_in'), { icon: 'file-pen-line', title: t(member() ? 'open_in_m' : 'open_in_g'), onclick: () => openIn(d, async () => {
     const x = await api('pub.copy', { id: p.id });
     S.scores?.unshift(x.score);
-    toast(t('pub_copied'), 'success');
-    toApp('#/s/' + x.score.id);
-  } });
+    return x.score.id;
+  }).catch(fail) });
   const likeN = h('span.lcount', p.likes ? String(p.likes) : '');
   const likeB = h('sav-favourite-button', { icon: 'heart', appearance: 'outline', label: t('like'), pressed: !!p.liked, title: t('like') });
   likeB.addEventListener('change', async (e) => {
@@ -315,6 +323,8 @@ async function scorePage(main, id) {
     p.status === 'suspended' ? h('sav-alert', { variant: 'danger', open: true }, t('pub_suspended_t'), p.note ? h('div.small', p.note) : null) : null,
     h('div.pplay', playB, speedSel),
     h('div.pacts', copyB, dlB, h('span.plike', likeB, likeN), colB, shareB, reportB),
+    h('p.muted.small.openhint', t(member() ? 'open_in_m' : 'open_in_g')),
+    member() ? null : invite(),
     own,
     h('dl.pdl', row('info_ins', insList(p.ins)), row('info_key', keyName(p.key, it())), row('info_time', p.time), row('info_measures', String(p.measures)), row('info_genre', p.genre ? t('g_' + p.genre) : ''), row('info_level', p.level ? t('lvl_' + p.level) : '')),
     p.about ? h('section.pdesc', h('h2', t('pub_desc_h')), p.about.split(/\n\s*\n/).map((x) => h('p.pabout', x.trim()))) : null,
@@ -323,7 +333,7 @@ async function scorePage(main, id) {
       h('p.muted.small', t('cc0_t'))),
     h('p.muted.small', t('published_by', { x: p.by }), ' · ', when(p.published), ' · ', [nOf(p.plays, 'plays_1', 'plays_n'), nOf(p.copies, 'copies_1', 'copies_n')].join(' · ')));
   put(main, h('div.pscore', info, pagesBox));
-  commands([p.title, [['play', t('play'), () => play()], ['copy-plus', t('pub_copy'), () => copyB.click()], ['file-text', t('save_pdf'), () => exp('savePdf')], ['share-2', t('share'), () => share(location.href, p.title)]]]);
+  commands([p.title, [['play', t('play'), () => play()], ['file-pen-line', t('open_in'), () => copyB.click()], ['file-text', t('save_pdf'), () => exp('savePdf')], ['share-2', t('share'), () => share(location.href, p.title)]]]);
   return V.stop;
 }
 
@@ -360,7 +370,11 @@ async function extPage(main, id) {
     [['download', t('save_savsco'), () => exp('saveSavsco')], '-', ['file-text', t('save_pdf'), () => exp('savePdf')], ['file-music', t('save_musicxml'), () => exp('saveMusicXML')], ['audio-lines', t('save_midi'), () => exp('saveMidi')], ['image', t('save_png'), () => exp('savePng')],
       '-', ['file-down', t('ext_mxl'), () => { const a = h('a', { href: fileUrl, download: x.id + '.mxl' }); a.click(); }], '-', ['printer', t('print'), () => exp('printScore')]], { label: t('download_as') });
   // into my scores: a new score of the account (or of this visit, without one), as a file opened in SavScores
-  const copyB = btn(t('pub_copy'), { icon: 'copy-plus', onclick: async () => { const { create } = await import('./home.js'); history.replaceState(null, '', './'); await create({ title: d.title, settings: d.settings, items: d.items }); } });
+  const copyB = btn(t('open_in'), { icon: 'file-pen-line', title: t(member() ? 'open_in_m' : 'open_in_g'), onclick: () => openIn(d, async () => {
+    const x = await api('sc.create', { title: d.title, settings: d.settings, items: d.items, lang: getLang() });
+    S.scores?.unshift({ ...x.score, list: undefined, settings: undefined });
+    return x.score.id;
+  }).catch(fail) });
   const shareB = iconBtn('share-2', t('share'), () => share(location.href, x.title));
   const row = (k, v) => (v ? h('div.irow', h('dt', t(k)), h('dd', v)) : null);
   const measures = d.items.filter((m) => m.t === 'm').length;
@@ -372,13 +386,15 @@ async function extPage(main, id) {
     h('sav-alert.extwarn', { variant: 'warning', open: true }, icon('info', { slot: 'icon' }), h('b', t('ext_warn_h')), h('div.small', t('ext_warn', { x: x.source.name }))),
     h('div.pplay', playB, speedSel),
     h('div.pacts', copyB, dlB, shareB),
+    h('p.muted.small.openhint', t(member() ? 'open_in_m' : 'open_in_g')),
+    member() ? null : invite(),
     h('dl.pdl', row('info_set', x.set), row('info_words', x.lyricist ? x.lyricist + (x.lang ? ' (' + x.lang + ')' : '') : ''), row('info_ins', insList(x.ins)),
       row('info_movements', x.movements ? String(x.movements) : ''), row('info_measures', String(measures)), row('info_source', x.source.name)),
     h('div.plic', h('sav-badge', { appearance: 'soft', variant: 'primary', pill: true }, t('kind_pd')), h('a', { href: 'https://creativecommons.org/publicdomain/zero/1.0/' + (it() ? 'deed.it' : ''), target: '_blank', rel: 'license noopener' }, 'CC0'),
       h('p.muted.small', t('ext_credit', { x: x.source.name }), ' ', h('a', { href: x.source.site, target: '_blank', rel: 'noopener' }, x.source.site.replace(/^https?:\/\//, '').replace(/\/$/, '')))),
     orig);
   put(main, h('div.pscore', info, pagesBox));
-  commands([x.title, [['play', t('play'), () => play()], ['copy-plus', t('pub_copy'), () => copyB.click()], ['file-text', t('save_pdf'), () => exp('savePdf')]]]);
+  commands([x.title, [['play', t('play'), () => play()], ['file-pen-line', t('open_in'), () => copyB.click()], ['file-text', t('save_pdf'), () => exp('savePdf')]]]);
   return V.stop;
 }
 

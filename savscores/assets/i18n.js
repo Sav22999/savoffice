@@ -658,7 +658,13 @@ const T = {
   col_empty_t: ["Add scores from their page in the Catalogue.", "Aggiungi spartiti dalla loro pagina nel Catalogo."],
   col_by: ["Collection by {x}", "Raccolta di {x}"],
   kind_sys: ["From SavScores itself", "Dal sistema SavScores"],
-  kind_sys_t: ["Written out and checked by SavScores, not by a user of the Catalogue.", "Trascritto e controllato da SavScores, non da un utente del Catalogo."],
+  kind_sys_t: ["Edited and checked by SavScores, not by a user of the Catalogue.", "Curato e controllato da SavScores, non da un utente del Catalogo."],
+  open_in: ["Open in SavScores", "Apri in SavScores"],
+  open_in_m: ["A copy goes into your scores, to change as you like.", "Una copia va nei tuoi spartiti, da modificare come vuoi."],
+  open_in_g: ["It opens in the editor: change it, play it, download it. Without an account it is not saved.", "Si apre nell’editor: modificalo, ascoltalo, scaricalo. Senza account non viene salvato."],
+  inv_t: ["Keep your music with a free SavOffice account", "Tieni la tua musica con un account SavOffice gratuito"],
+  inv_d: ["Save the scores you open and the ones you write, your melodies and songs; find them on every device, gather them in collections and publish them in the Catalogue. One account for every app of SavOffice.", "Salva gli spartiti che apri e quelli che scrivi, le tue melodie e canzoni; ritrovali su ogni dispositivo, raccoglili in raccolte e pubblicali nel Catalogo. Un solo account per tutte le app di SavOffice."],
+  inv_up: ["Create a free account", "Crea un account gratuito"],
   ext_b: ["External", "Esterno"],
   ext_head: ["From external sources", "Da fonti esterne"],
   ext_n1: ["{n} score", "{n} spartito"],
@@ -700,7 +706,9 @@ const T = {
   err_not_saved: ["The score could not be saved: try again.", "Non è stato possibile salvare lo spartito: riprova."],
 };
 
-let lang = (() => { try { return localStorage.getItem('savscores-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
+// ?lang=it or ?lang=en in the address first (the pages of the Catalogue in each language, for search engines: hreflang)
+const asked = new URLSearchParams(location.search).get('lang');
+let lang = (asked === 'it' || asked === 'en' ? asked : null) || (() => { try { return localStorage.getItem('savscores-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
 export function setLang(l) {
   lang = l === 'it' ? 'it' : 'en';

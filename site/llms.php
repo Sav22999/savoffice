@@ -72,6 +72,7 @@ if (!$full) {
 echo "## Optional\n\n";
 echo $full ? "- [Short version]($u/llms.txt): one line per app\n" : "- [Full version]($u/llms-full.txt): every app with its features and facts\n";
 echo "- [Sitemap]($u/sitemap.xml)\n";
+echo "- [SavScores Catalogue]($u/savscores/llms.txt): free sheet music in the public domain (CC0), every score with its composer and description\n";
 echo "- [Source code]({$site['repo']}): on GitHub\n";
 echo "- [Saverio Morelli]({$site['personal']}): the author, and his other projects\n";
 echo "- [Contact]({$site['contact']})\n";

@@ -40,7 +40,7 @@ These scores are not in SavScores: they are read from the source when you open t
 You see every page, as printed, and beside it:
 
 - [[icon:play|Play]] (or [[key:Space]]), with the speed from 50% to 150%: the note being played lights up on the page;
-- **Copy to my scores**: it becomes a score of yours to change;
+- **Open in SavScores**: it becomes a score of yours to change;
 - [[download]]: .savsco, PDF, MusicXML, MIDI, PNG, or **Print**;
 - [[icon:heart|Like]], **Add to a collection** (see [My Catalogue and collections](help:savscores/collections));
 - [[icon:share-2|Share]]: on a phone it opens the sharing of the device, elsewhere it copies the link;
@@ -48,9 +48,9 @@ You see every page, as printed, and beside it:
 
 Below: the description, instruments, key, time signature, measures, genre and level; whether it is an **Original work** or a **Public domain work**; who published it and when, how many times it was played and copied. A score born from a copy of another says **Based on…**, with a link to the original.
 
-## Copy it among your scores
+## Open it in SavScores
 
-Press **Copy to my scores**: the copy opens in the editor and is yours, to change as you like. Without an account, the **You need an account** window also offers **Change it without an account**: you change it at once, but it is not saved ([Use SavScores without an account](help:savscores/without-account)).
+Press **Open in SavScores**: with an account the copy goes into your scores and opens in the editor, to change as you like. Without an account the score opens at once in the editor as a guest: you change it, play it and download it, but it is not saved ([Use SavScores without an account](help:savscores/without-account)). With a free SavOffice account, instead, you save the scores you open and the ones you write, and find them on every device.
 
 ## Publish yours
 

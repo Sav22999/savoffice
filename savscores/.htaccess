@@ -29,4 +29,6 @@ RedirectMatch 404 ^/savscores/(lib|tools|tests|storage)(/|$)
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # the Catalogue for language models (llms.php)
+  RewriteRule ^llms\.txt$ llms.php [L]
 </IfModule>

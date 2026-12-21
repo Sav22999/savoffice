@@ -16,7 +16,7 @@ You can use SavScores without signing in: write a score, from a template too, or
 
 The editor opens as usual. Under the title it says **Guest: not saved**.
 
-From the [Catalogue](help:savscores/catalog), which you can browse without an account too, **Copy to my scores** offers **Change it without an account**: the score opens in the editor as a guest.
+From the [Catalogue](help:savscores/catalog), which you can browse without an account too, **Open in SavScores** opens the score in the editor as a guest.
 
 ## Keep what you wrote
 

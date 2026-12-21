@@ -269,7 +269,18 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .wtop > i.bgap, .tools > i.bgap { width: .8rem; flex: none; } .tools > .spacer { flex: 1; min-width: .8rem; }
 
 /* ---------------------------------------------------------------- the Catalogue (catalog.js): like the home, its own side menu */
-.seo { max-width: 52rem; margin: 2rem auto; padding: 0 1.2rem; line-height: 1.55; } .seo ul { padding-left: 1.2rem; }
+.seo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; max-width: 52rem; line-height: 1.55; } .seo ul { padding-left: 1.2rem; }
+/* the skeleton of the Catalogue while the app loads (index.php): the shape of the page, no words */
+.skel { padding: .9rem 1.5rem; }
+.sk { display: block; border-radius: .6rem; background: linear-gradient(90deg, var(--sav-color-surface-2, #ececec) 0%, color-mix(in srgb, var(--sav-color-surface-2, #ececec) 55%, var(--sav-color-bg, #fff)) 50%, var(--sav-color-surface-2, #ececec) 100%) 0 0 / 200% 100%; animation: sk 1.4s ease-in-out infinite; }
+@keyframes sk { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+.sk-top { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.6rem; } .sk-logo { width: 9rem; height: 2.2rem; } .sk-search { flex: 0 1 30rem; height: 2.6rem; border-radius: 99px; } .sk-dot { margin-left: auto; width: 2.2rem; height: 2.2rem; border-radius: 50%; }
+.sk-body { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 2rem; }
+.sk-side { display: flex; flex-direction: column; gap: .6rem; } .sk-item { height: 2.2rem; } .sk-door { height: 4.5rem; margin-top: 1rem; }
+.sk-main { display: flex; flex-direction: column; gap: .7rem; } .sk-h1 { width: 12rem; height: 2.2rem; } .sk-line { height: 1rem; width: 70%; } .sk-line.short { width: 45%; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.2rem; margin-top: 1.2rem; } .sk-card { height: 17rem; border-radius: 16px; }
+@media (max-width: 900px) { .sk-body { grid-template-columns: minmax(0, 1fr); } .sk-side { flex-direction: row; } .sk-item { flex: 1; } .sk-door { display: none; } .skel { padding: .8rem 1rem; } }
 .sload { display: grid; place-items: center; min-height: 12rem; }
 .catcta { margin-top: 1rem; --sav-card-padding: .9rem; } .catcta b { display: block; margin-bottom: .2rem; } .catcta p { margin: 0 0 .7rem; }
 .cfilters { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: 0 0 1.2rem; } .cfilters sav-select { width: 13rem; } .cfilters .spacer { flex: 1; }
@@ -356,3 +367,14 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .ecard .cthumb { aspect-ratio: auto; height: 6.5rem; }
 .grid.egrid { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
 .pdesc { margin: 1.2rem 0 .4rem; } .pdesc h2 { font-size: 1rem; margin: 0 0 .5rem; } .pdesc .pabout + .pabout { margin-top: .7rem; }
+/* the level on the cards: solid, to be read over the picture of the score */
+.lvlb { box-shadow: 0 1px 3px rgb(0 0 0 / .18); font-weight: 600; }
+/* «Open in SavScores» and the invitation to an account (catalog.js) */
+.openhint { margin: -.3rem 0 .8rem; }
+.inv { display: block; margin: 0 0 1rem; --sav-card-padding: .9rem 1rem; }
+.invb { display: flex; gap: .7rem; align-items: flex-start; } .invb > sav-icon { font-size: 1.4rem; color: var(--sav-color-primary); flex: none; margin-top: .1rem; }
+.invb b { display: block; margin-bottom: .15rem; } .invb p { margin: 0; }
+.inva { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; padding-left: 2.1rem; }
+.invtop { display: none; }
+@media (max-width: 900px) { .invtop { display: block; } }
+

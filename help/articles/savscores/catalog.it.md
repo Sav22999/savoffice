@@ -40,7 +40,7 @@ Questi spartiti non sono in SavScores: vengono letti dalla fonte quando li apri 
 Vedi tutte le pagine, come sono stampate, e a fianco:
 
 - [[icon:play|Riproduci]] (o [[key:Space]]), con la velocità dal 50% al 150%: la nota che suona si colora sulla pagina;
-- **Copia nei miei spartiti**: diventa un tuo spartito da modificare;
+- **Apri in SavScores**: diventa un tuo spartito da modificare;
 - [[download]]: .savsco, PDF, MusicXML, MIDI, PNG, o **Stampa**;
 - [[icon:heart|Mi piace]], **Aggiungi a una raccolta** (vedi [Il mio Catalogo e le raccolte](help:savscores/collections));
 - [[icon:share-2|Condividi]]: sul telefono apre la condivisione del dispositivo, altrove copia il link;
@@ -48,9 +48,9 @@ Vedi tutte le pagine, come sono stampate, e a fianco:
 
 Sotto: la descrizione, strumenti, tonalità, metro, battute, genere e difficoltà; se è un’**Opera originale** o un’**Opera di pubblico dominio**; chi l’ha pubblicato e quando, quante volte è stato ascoltato e copiato. Uno spartito nato dalla copia di un altro dice **Basato su…**, con il link all’originale.
 
-## Copiarlo tra i tuoi spartiti
+## Aprirlo in SavScores
 
-Premi **Copia nei miei spartiti**: la copia si apre nell’editor ed è tua, da cambiare come vuoi. Senza account, la finestra **Serve un account** propone anche **Modificalo senza account**: lo modifichi subito, ma non si salva ([Usare SavScores senza account](help:savscores/without-account)).
+Premi **Apri in SavScores**: con un account la copia va nei tuoi spartiti e si apre nell’editor, da cambiare come vuoi. Senza account lo spartito si apre subito nell’editor come ospite: lo modifichi, lo ascolti e lo scarichi, ma non si salva ([Usare SavScores senza account](help:savscores/without-account)). Con un account SavOffice gratuito, invece, salvi gli spartiti che apri e quelli che scrivi e li ritrovi su ogni dispositivo.
 
 ## Pubblicare i tuoi
 

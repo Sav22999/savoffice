@@ -36,6 +36,10 @@ $x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5
     <title><?= $x($cat['title']) ?></title>
     <meta name="description" content="<?= $x($cat['desc']) ?>">
     <link rel="canonical" href="<?= $x($cat['url']) ?>">
+    <link rel="alternate" hreflang="en" href="<?= $x($cat['url'] . (str_contains($cat['url'], '?') ? '&' : '?') . 'lang=en') ?>">
+    <link rel="alternate" hreflang="it" href="<?= $x($cat['url'] . (str_contains($cat['url'], '?') ? '&' : '?') . 'lang=it') ?>">
+    <link rel="alternate" hreflang="x-default" href="<?= $x($cat['url']) ?>">
+    <link rel="alternate" type="text/plain" title="llms.txt" href="https://www.savoffice.eu/savscores/llms.txt">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SavOffice">
     <meta property="og:title" content="<?= $x($cat['title']) ?>">
@@ -64,7 +68,17 @@ $x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5
 <body>
 <div id="app">
 <?php if ($cat): ?>
+    <!-- the words and links of the page for search engines and assistants (never seen: the skeleton below is, until the app draws the page) -->
     <main class="seo"><?= $cat['html'] ?></main>
+    <noscript><style>.seo { position: static; width: auto; height: auto; clip: auto; overflow: visible; } .skel { display: none; }</style></noscript>
+    <div class="skel" aria-hidden="true">
+        <div class="sk-top"><span class="sk sk-logo"></span><span class="sk sk-search"></span><span class="sk sk-dot"></span></div>
+        <div class="sk-body">
+            <div class="sk-side"><span class="sk sk-item"></span><span class="sk sk-item"></span><span class="sk sk-item"></span><span class="sk sk-door"></span></div>
+            <div class="sk-main"><span class="sk sk-h1"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span>
+                <div class="sk-grid"><?= str_repeat('<span class="sk sk-card"></span>', 6) ?></div></div>
+        </div>
+    </div>
 <?php endif; ?>
     <noscript>SavScores needs JavaScript.</noscript>
 </div>
