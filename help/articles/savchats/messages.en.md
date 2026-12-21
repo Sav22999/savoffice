@@ -28,7 +28,7 @@ To make it, the address is read by the server of SavChats, which keeps nothing; 
 
 Point at a message: [[icon:heart-plus|React]], [[reply]] and [[icon:ellipsis|More]] appear. A right click, or a long press on a phone, opens the same menu.
 
-![The menu of a message](img:savchats/message-menu "The menu of a message: the six reactions, Reply, Copy, Edit, Message info, Delete for me and Delete for everyone")
+![The menu of a message](img:savchats/message-menu "The menu of a message: the six reactions and any emoji, Reply, Copy, Edit, Message info, Delete for me and Delete for everyone")
 
 | Item | What it does |
 | --- | --- |

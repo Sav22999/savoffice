@@ -14,7 +14,7 @@ Con i **Messaggi a scomparsa** i nuovi messaggi di una chat se ne vanno da soli,
 2. In **Messaggi a scomparsa** scegli dopo quanto spariscono: **30 secondi**, **Dopo 5 minuti**, **1 ora**, **8 ore**, **1 giorno**, **1 settimana** o **30 giorni**.
 3. Per spegnerli scegli **No**.
 
-![Il pannello Dettagli](img:savchats/info-panel "Il pannello Dettagli di una chat: Silenzia, Fissa in alto, Messaggi a scomparsa e le altre azioni")
+![Il pannello Dettagli](img:savchats/info-panel "Il pannello Dettagli di una chat: Messaggi a scomparsa, le regole della chat e le azioni in fondo")
 
 In una chat a due può cambiarlo ciascuno dei due; in un gruppo **solo gli amministratori** (gli altri leggono **Solo gli amministratori del gruppo possono cambiarlo.**).
 

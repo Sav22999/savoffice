@@ -12,7 +12,7 @@ In SavChats nobody finds you by your phone number or your address book: to write
 
 Press [[new]] › **My ID** (or **My ID** in the account menu, at the top right, or at the top of the **Contacts** page).
 
-![My ID](img:savchats/my-id "The My ID window: the ID, the QR code, Share the link, Invite by email, the fingerprint of the key and the nickname")
+![My ID](img:savchats/my-id "The My ID window: the ID, the QR code, Share the link, Invite by email, Invitation links, the fingerprint of the key and your name")
 
 - [[copy]] next to the ID copies it: read it out or write it wherever you like.
 - **The QR code**: let whoever is with you frame it. Scanned in person, it also verifies your key ([Verify contacts](help:savchats/verify-contacts)).

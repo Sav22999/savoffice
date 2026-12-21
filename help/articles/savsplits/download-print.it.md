@@ -17,7 +17,7 @@ Nel gruppo premi [[more]] e scegli:
 | **Scarica (.savspl)** | Il file di SavSplits: il gruppo con le sue persone e spese, da riaprire in SavSplits |
 | **Scarica per fogli di calcolo (.csv)** | Una riga per spesa, con cosa ha voluto dire per ogni persona, e i saldi; si apre in SavSpreadsheets, Excel o simili |
 
-![Il menu di un gruppo](img:savsplits/group-menu "Il menu ⋮ di un gruppo, con Scarica (.savspl), Scarica per fogli di calcolo (.csv) e Stampa")
+![Il menu di un gruppo](img:savsplits/group-menu "Il menu ⋮ di un gruppo, con Scarica (.savspl), Scarica per fogli di calcolo (.csv), Salva una copia in SavDrive e Stampa")
 
 Il `.savspl` si scarica anche dalla home: [[more]] sul gruppo › **Scarica (.savspl)**.
 

@@ -12,7 +12,7 @@ In SavChats nessuno ti trova dal numero di telefono o dalla rubrica: per scriver
 
 Premi [[new]] › **Il mio ID** (o **Il mio ID** nel menu dell’account, in alto a destra, o in cima alla pagina **Contatti**).
 
-![Il mio ID](img:savchats/my-id "La finestra Il mio ID: l’ID, il codice QR, Condividi il link, Invita per email, l’impronta della chiave e il soprannome")
+![Il mio ID](img:savchats/my-id "La finestra Il mio ID: l’ID, il codice QR, Condividi il link, Invita per email, Link di invito, l’impronta della chiave e il tuo nome")
 
 - [[copy]] accanto all’ID lo copia: dettalo o scrivilo dove vuoi.
 - **Il codice QR**: fallo inquadrare a chi è con te. Inquadrato di persona, verifica anche la tua chiave ([Verificare i contatti](help:savchats/verify-contacts)).

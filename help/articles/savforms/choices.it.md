@@ -39,7 +39,7 @@ Per **Scelta singola** e **Caselle di controllo**, premi **aggiungi «Altro»** 
 - [[icon:git-branch|Vai a una sezione in base alla risposta]] (Scelta singola ed Elenco a discesa): vedi
   [Percorsi](help:savforms/branching).
 
-![Il menu di una domanda a scelta](img:savforms/question-more-menu "⋮ di una domanda a scelta: mescola, Altro, quante, percorsi")
+![Il menu di una domanda a scelta](img:savforms/question-more-menu "⋮ di una domanda a scelta: Sposta su e Sposta giù, poi mescola, Altro e percorsi")
 
 ## Classifica
 

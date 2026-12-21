@@ -8,7 +8,7 @@ keywords: rename, duplicate, copy, starred, star, search, sort, trash, delete, r
 
 All the diagrams of your account are on the home, in **My diagrams**. Each card has the star [[star]] and the [[more]] menu.
 
-![The menu of a diagram on the home](img:savdiagrams/diagram-menu "The ⋮ menu of a card: open, rename, duplicate, download, take out of the list or move to the trash")
+![The menu of a diagram on the home](img:savdiagrams/diagram-menu "The ⋮ menu of a card: open, share, rename, duplicate, download, copy the link, take out of the list or move to the trash")
 
 ## Rename
 

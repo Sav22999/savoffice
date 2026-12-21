@@ -14,7 +14,7 @@ With **Disappearing messages** the new messages of a chat go by themselves, for 
 2. In **Disappearing messages** choose after how long they go: **30 seconds**, **After 5 minutes**, **1 hour**, **8 hours**, **1 day**, **1 week** or **30 days**.
 3. To turn them off choose **Off**.
 
-![The Details panel](img:savchats/info-panel "The Details panel of a chat: Mute, Pin, Disappearing messages and the other actions")
+![The Details panel](img:savchats/info-panel "The Details panel of a chat: Disappearing messages, the rules of the chat and the actions at the bottom")
 
 In a chat between two people either of you can change it; in a group **only the admins** (the others read **Only the admins of the group can change it.**).
 

@@ -4,7 +4,7 @@
 - book-details: The Details section of the Book panel, with Title, Author, ISBN and Description: open a book, press Book in the column of panels and scroll to Details (asked by book-details)
 - book-cover: The Cover section of the Book panel with the cover, Colour, the designs and the typeface: open a book, press Book in the column of panels (asked by cover)
 - book-pages: The Pages of the book section of the Book panel, with the switches, Dedication and Over each chapter: Book panel, scroll to the bottom (asked by book-pages)
-- book-publish: The Publish section at the top of the Book panel: Download the e-book (EPUB), Preview as an e-book, Check the book (asked by publish-epub)
+- book-publish: The Publish section at the top of the Book panel: Preview as an e-book, Check the book and the line saying the e-book and the PDF to print are in Download (asked by publish-epub)
 - images-panel: The Images panel with From this device, Search free images and My pictures: open a book, press Images in the column of panels (asked by pictures)
 - find-panel: The Find and replace panel with a word found and the count "3 of 12": open a book, press Ctrl+F and type a word (asked by find-replace)
 - counts: The Count and readability window with the goal of words: press the words in the status bar of an open book (asked by view-and-counts)

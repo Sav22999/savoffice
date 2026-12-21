@@ -15,7 +15,7 @@ The people you add see the board and, if they may edit it, write and draw on it 
 3. Next to it choose **Read only** or **Write**.
 4. Press [[share]]: **Shared with…** shows, and the person joins the list.
 
-![The Share the board window](img:savwhiteboard/share-dialog "The people of the board, with their permission")
+![The Share the board window](img:savwhiteboard/share-dialog "The people of the board with their permission, the General access and the single-use links")
 
 If the address has no account, **No SavOffice account with this email** shows. Only the owner of the board can share it.
 

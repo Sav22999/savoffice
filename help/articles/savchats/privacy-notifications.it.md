@@ -10,7 +10,7 @@ keywords: privacy, conferme di lettura, spunte blu, consegna, sta scrivendo, sop
 
 In [[menu:Impostazioni > Privacy]]:
 
-![Impostazioni › Privacy](img:savchats/settings-privacy "Impostazioni › Privacy: il soprannome, le conferme di consegna e di lettura, sta scrivendo e i contatti bloccati")
+![Impostazioni › Privacy](img:savchats/settings-privacy "Impostazioni › Privacy: il tuo nome e il tuo stato, le conferme di consegna e di lettura, sta scrivendo e i contatti bloccati")
 
 - **Condividi il tuo nome** e **Il tuo nome**: il nome che i tuoi contatti vedono accanto al tuo ID. Arriva, cifrato, quando li aggiungi e con i tuoi messaggi; se è vuoto, si usa il nome del tuo account. Spento, vedono solo il tuo ID e il nome che ti danno loro.
 - **Mostra il tuo stato** e **Il tuo stato**: se i tuoi contatti vedono che sei online, occupato o offline. Vedi [Lo stato online](help:savchats/online-status).

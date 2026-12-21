@@ -20,7 +20,7 @@ one: [Who can answer](help:savforms/who-can-answer)).
 4. Under **Who can answer**, check **Takes answers** (it must be on) and read who can answer ("Anybody with the link"
    or "Signed-in people only") and the deadline. **More settings** opens the Settings tab. [[done]] closes the window.
 
-![The window Share](img:savforms/send-dialog "Share “title”: the link, Copy the link, Open, By email, Other apps and Who can answer")
+![The window Share](img:savforms/send-dialog "Share “title”: Link to answer (the link, Copy the link, Open, By email, Other apps, Takes answers) and People who work on the form")
 
 ## Copy the link from the home
 

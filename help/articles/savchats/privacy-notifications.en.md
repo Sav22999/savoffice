@@ -10,7 +10,7 @@ keywords: privacy, read receipts, blue ticks, delivery, is writing, typing, nick
 
 In [[menu:Settings > Privacy]]:
 
-![Settings › Privacy](img:savchats/settings-privacy "Settings › Privacy: the nickname, the delivery and read receipts, is writing and the blocked contacts")
+![Settings › Privacy](img:savchats/settings-privacy "Settings › Privacy: your name and status, the delivery and read receipts, is writing and the blocked contacts")
 
 - **Share your name** and **Your name**: the name your contacts see beside your ID. It reaches them, encrypted, when you add them and with your messages; if it is empty, the name of your account is used. Off, they see only your ID and the name they give you.
 - **Show your status** and **Your status**: whether your contacts see that you are online, busy or offline. See [Online status](help:savchats/online-status).

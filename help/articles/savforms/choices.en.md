@@ -36,7 +36,7 @@ To take it away, press [[remove]] beside **Other…**.
 - [[icon:git-branch|Go to a section by the answer]] (One choice and Dropdown): see
   [Branching](help:savforms/branching).
 
-![The menu of a choice question](img:savforms/question-more-menu "⋮ of a choice question: shuffle, Other, how many, branches")
+![The menu of a choice question](img:savforms/question-more-menu "⋮ of a choice question: Move up and Move down, then shuffle, Other and branches")
 
 ## Ranking
 

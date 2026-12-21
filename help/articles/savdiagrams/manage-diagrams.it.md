@@ -8,7 +8,7 @@ keywords: rinominare, duplicare, copia, preferiti, stella, cercare, ordinare, ce
 
 Tutti i diagrammi del tuo account sono nella home, in **I miei diagrammi**. Ogni scheda ha la stella [[star]] e il menu [[more]].
 
-![Il menu di un diagramma nella home](img:savdiagrams/diagram-menu "Il menu ⋮ di una scheda: apri, rinomina, duplica, scarica, togli dalla lista o sposta nel cestino")
+![Il menu di un diagramma nella home](img:savdiagrams/diagram-menu "Il menu ⋮ di una scheda: apri, condividi, rinomina, duplica, scarica, copia il link, togli dalla lista o sposta nel cestino")
 
 ## Rinominare
 

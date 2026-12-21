@@ -28,7 +28,7 @@ Per prepararla l’indirizzo è letto dal server di SavChats, che non conserva n
 
 Passa sopra un messaggio: compaiono [[icon:heart-plus|Reagisci]], [[reply]] e [[icon:ellipsis|Altro]]. Il clic destro, o la pressione lunga sul telefono, apre lo stesso menu.
 
-![Il menu di un messaggio](img:savchats/message-menu "Il menu di un messaggio: le sei reazioni, Rispondi, Copia, Modifica, Info messaggio, Elimina per me ed Elimina per tutti")
+![Il menu di un messaggio](img:savchats/message-menu "Il menu di un messaggio: le sei reazioni e qualsiasi emoji, Rispondi, Copia, Modifica, Info messaggio, Elimina per me ed Elimina per tutti")
 
 | Voce | Cosa fa |
 | --- | --- |

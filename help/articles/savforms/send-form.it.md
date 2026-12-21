@@ -22,7 +22,7 @@ meno che tu non lo chieda: [Chi può rispondere](help:savforms/who-can-answer)).
    («Chiunque abbia il link» o «Solo chi ha un account») e la scadenza. **Altre impostazioni** apre la scheda
    Impostazioni. [[done]] chiude la finestra.
 
-![La finestra Condividi](img:savforms/send-dialog "Condividi “titolo”: il link, Copia il link, Apri, Via email, Altre app e Chi può rispondere")
+![La finestra Condividi](img:savforms/send-dialog "Condividi “titolo”: Link per rispondere (il link, Copia il link, Apri, Via email, Altre app, Accetta risposte) e Persone che lavorano sul modulo")
 
 ## Copiare il link dalla home
 

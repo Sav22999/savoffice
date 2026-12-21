@@ -8,7 +8,7 @@
 - share-release: The availability of a link: Availability: At a time, with what is shown before (asked by scheduled-release)
 - search: Search results: The results of a search (asked by search)
 - selection-bar: The bar of the chosen files: Three files chosen, and the bar at the top (asked by select)
-- share-link: Share with a link: The link, with the QR code and the availability (asked by share-link)
+- share-link: Share with a link: The link switched on, Show QR code pressed: the link, the QR code and the availability (asked by share-link)
 - share-people: Share with people: The window Share with people (asked by share-people)
 - shared-with-me: Shared with me: Shared with me, with the owner of each item (asked by shared-with-me)
 - temp-dialog: Send a temporary file: The window that makes a temporary link (asked by temporary-links)

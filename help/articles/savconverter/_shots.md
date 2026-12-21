@@ -8,7 +8,7 @@
 - guest: The converter used without an account, with the guest bar at the bottom (You are using SavConverter as a guest…) and Sign in at the top; first page › Use it without an account, add one file (asked by without-account)
 - result-row: A converted file with its size and time, with Download and its ⋮ open (Save in SavDrive, Open in SavDocuments; Preview is there only for pictures, videos and audio); convert a PDF into DOCX with Where the results go on Download (asked by results)
 - history: The History page with conversions of today and yesterday, each with its formats, time and where it went; side menu › History (asked by history)
-- drive-convert: The ⋮ menu of a file in SavDrive, with Convert with SavConverter; in SavDrive, right click a PDF or a photo (asked by other-apps)
+- drive-convert: The menu of a file in SavDrive, from Preview down to Convert with SavConverter… and Compress with SavCompresser… (the group of the other apps); in SavDrive, right click a PDF or a photo (asked by other-apps)
 - settings: Settings › Conversions, with Where the results go, the qualities and Back to the defaults; menu of the picture › Settings › Conversions (asked by settings)
 - not-in-browser: The menu of the formats of a PNG in a browser that cannot write AVIF, with AVIF · not in this browser greyed (for example Safari) (asked by browsers)
 - phone: SavConverter on a phone with two files in the list and the bar at the bottom with Convert and History (asked by phone-offline)

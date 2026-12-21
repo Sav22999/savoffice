@@ -7,7 +7,7 @@
 - bank-import: The Import from the bank (CSV) window with a file read: Into the group, the columns and formats, and the preview; My spending › Import CSV (asked by bank-import)
 - home: The home of SavSplits: the sections on the left, Start a group and the groups; open SavSplits signed in (asked by manage-groups)
 - group-settings: The Group settings window: name, kind, colour, icon, currency and notes; in a group press Edit (asked by group-settings)
-- share-dialog: The Share window of a group: the Link of the group switch, the link with Copy the link, Whoever has the link and Make a new link; in a group press Share (asked by share-link)
+- share-dialog: The Manage sharing window of a group: People (email, permission, Share), the people added, then the Link of the group switch with the link and Copy the link; in a group press Share (asked by share-link)
 - settings: SavSplits settings, with the sections Account, New groups, Look and Your data; picture menu › Settings (asked by settings)
 - people-tab: The People tab: The people of a trip group with you, Write, a share of 2 and how to pay them; open a group › People (asked by people)
 - split-shares: An expense split by shares: The Add an expense window with By shares chosen, a share of 2 and the part of each person; in a group press Add an expense (asked by split-modes)

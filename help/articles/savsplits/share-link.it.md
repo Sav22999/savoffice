@@ -14,7 +14,7 @@ Chi ha il link apre il gruppo **senza account**. Con un account può anche tener
 2. Accendi **Link del gruppo**.
 3. Premi [[icon:link|Copia il link]] accanto all’indirizzo: compare **Link copiato**. Oppure, dove c’è, **Invia…** apre la condivisione del dispositivo (messaggi, chat, email).
 
-![La finestra Condividi](img:savsplits/share-dialog "Il link del gruppo, con chi lo ha e Crea un nuovo link")
+![La finestra Condividi](img:savsplits/share-dialog "La finestra Gestisci la condivisione di un gruppo: le persone con il loro permesso, poi il link del gruppo con Copia il link")
 
 Il link di un gruppo si copia anche dalla home: [[more]] sul gruppo › **Copia il link**.
 

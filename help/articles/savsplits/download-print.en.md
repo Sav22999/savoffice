@@ -17,7 +17,7 @@ In the group press [[more]] and choose:
 | **Download (.savspl)** | The SavSplits file: the group with its people and expenses, to open again in SavSplits |
 | **Download for spreadsheets (.csv)** | One row per expense, with what it meant for each person, and the balances; it opens in SavSpreadsheets, Excel and the like |
 
-![The menu of a group](img:savsplits/group-menu "The ⋮ menu of a group, with Download (.savspl), Download for spreadsheets (.csv) and Print")
+![The menu of a group](img:savsplits/group-menu "The ⋮ menu of a group, with Download (.savspl), Download for spreadsheets (.csv), Save a copy in SavDrive and Print")
 
 The `.savspl` can also be downloaded from the home: [[more]] on the group › **Download (.savspl)**.
 

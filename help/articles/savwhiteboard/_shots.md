@@ -1,5 +1,5 @@
 - new-board: The New board window: the Title field and the grid of papers; press New in the home (asked by new-board)
-- share-dialog: The Share the board window: the list of people with their permission, the email field and They can; open a board you own and press Share (asked by share-board)
+- share-dialog: The Manage sharing window of a board: People (email, permission, Share), the people with their permission, General access (Only people added / Anyone with the link, Copy the link) and Single-use links; open a board you own and press Share (asked by share-board)
 - settings: SavWhiteboard settings: the Boards section, with background and watermark of new boards, stylus, pressure, smoothing and mouse wheel; picture menu › Settings › Boards (asked by settings)
 - customise-bars: The Customise the bars window: the Title bar and Toolbar tabs with the preview; on a board ⋮ › Customise the bars (asked by customise-bars)
 - shapes-tool: The Shapes tool: On a board press Shapes in the bar at the bottom and choose Arrow: the options bar with the six shapes, the colours and the sizes, over a flow chart of rectangles, a diamond, an ellipse and arrows (asked by shapes-arrows)

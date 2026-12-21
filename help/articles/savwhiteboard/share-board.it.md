@@ -15,7 +15,7 @@ Le persone che aggiungi vedono la lavagna e, se possono modificarla, scrivono e 
 3. Lì accanto scegli **Sola lettura** o **Scrittura**.
 4. Premi [[share]]: compare **Condiviso con…**, e la persona entra nell’elenco.
 
-![La finestra Condividi la lavagna](img:savwhiteboard/share-dialog "Le persone della lavagna, con il loro permesso")
+![La finestra Condividi la lavagna](img:savwhiteboard/share-dialog "Le persone della lavagna con il loro permesso, l’accesso generale e i link monouso")
 
 Se l’indirizzo non ha un account compare **Nessun account SavOffice con questa email**. Solo il proprietario della lavagna può condividerla.
 
