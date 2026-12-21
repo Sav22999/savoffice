@@ -8,7 +8,7 @@ keywords: catalogue, catalog, free sheet music, free, public domain, CC0, search
 
 ## What it is
 
-The **Catalogue** gathers the scores that the people of SavOffice have published for everyone, and the library of the system itself, marked **SavScores**: public-domain works by Bach, Beethoven, Mozart, Pachelbel, Grieg and others, written out and checked for the Catalogue, not by a user.
+The **Catalogue** gathers the scores that the people of SavOffice have published for everyone, and the library of the system itself, marked **SavScores**: whole public-domain works by Bach, Beethoven, Mozart, Schubert, Haydn, Brahms and others, from songs to string quartets, prepared and checked for the Catalogue, not by a user.
 
 Every score can have a **description of the piece**: its story, what it means, how to play it. You write it in **Page › Title and credits** (it is not printed) and, when you publish the score, it shows on its page in the Catalogue, under **About the piece**. The scores of SavScores all have one.
 

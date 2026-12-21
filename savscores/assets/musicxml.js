@@ -1,6 +1,7 @@
 /**
  * MusicXML (score-partwise, 4.0): the format MuseScore, Finale, Sibelius, Dorico and the others read and write.
- * toMusicXML(score) writes everything SavScores has; fromMusicXML(text) reads parts, staves, two voices a staff, notes,
+ * toMusicXML(score) writes everything SavScores has; fromMusicXML(text) reads parts, staves, two voices a staff (the notes of
+ * a third or fourth join a chord that sounds with them, or the second voice where it is free), notes,
  * rests, chords, ties, slurs, tuplets, articulations, dynamics, hairpins, ottavas, pedals, lyrics, chord symbols, words,
  * tempos, rehearsal marks, clefs, keys, time signatures, barlines, repeats, endings, jumps and breaks. A .mxl (compressed)
  * is opened by files.js.
@@ -182,14 +183,20 @@ const kid = (el, name) => (el ? [...el.children].find((c) => c.localName === nam
 const txt = (el, name) => (kid(el, name)?.textContent ?? '').trim();
 const KIND_TXT = { major: '', minor: 'm', augmented: 'aug', diminished: 'dim', dominant: '7', 'major-seventh': 'maj7', 'minor-seventh': 'm7', 'diminished-seventh': 'dim7', 'augmented-seventh': 'aug7', 'half-diminished': 'm7b5', 'major-minor': 'm(maj7)', 'major-sixth': '6', 'minor-sixth': 'm6', 'dominant-ninth': '9', 'major-ninth': 'maj9', 'minor-ninth': 'm9', 'dominant-11th': '11', 'dominant-13th': '13', 'suspended-second': 'sus2', 'suspended-fourth': 'sus4', power: '5' };
 
-/** Guess the instrument of a part from its name and its MIDI program. */
-function guessIns(name, program, staves, unpitched) {
+/**
+ * Guess the instrument of a part from its name (English, Italian, German, French), then from its MIDI program. MIDI
+ * channel 10 (drumCh) makes drums only of a part whose name says nothing: some files put a violin there.
+ */
+function guessIns(name, program, staves, unpitched, drumCh = false) {
   if (unpitched) return 'drums';
   const n = (name || '').toLowerCase();
   const byName = INSTRUMENTS.find((x) => n && (n.includes(x[1].toLowerCase()) || n.includes(x[2].toLowerCase())));
   if (byName) return byName[0];
-  if (/sopran/.test(n)) return 'soprano'; if (/alt|contralt/.test(n)) return 'alto'; if (/tenor|tenore/.test(n)) return 'tenor'; if (/bass|basso/.test(n)) return staves > 1 ? 'piano' : 'bass';
-  if (/voice|voce|vocal|canto|melod/.test(n)) return 'voice';
+  if (/klavier|clavier|flügel/.test(n)) return 'piano';
+  if (/bratsche|alto viola/.test(n)) return 'viola';
+  if (/sopran/.test(n)) return 'soprano'; if (/^alt|contralt|\balt\b/.test(n)) return 'alto'; if (/tenor|tenore/.test(n)) return 'tenor'; if (/bass|basso/.test(n)) return staves > 1 ? 'piano' : 'bass';
+  if (/voice|voce|vocal|canto|melod|singstimme|stimme|gesang|voix|chant/.test(n)) return 'voice';
+  if (drumCh) return 'drums';
   if (program !== null) { const byProg = INSTRUMENTS.find((x) => x[6] === program && x[0] !== 'drums'); if (byProg) return byProg[0]; }
   return staves > 1 ? 'piano' : 'voice';
 }
@@ -214,7 +221,7 @@ export function fromMusicXML(text, fallbackTitle = '') {
   for (const pe of kids(root, 'part')) {
     const pinfo = partInfo.get(pe.getAttribute('id')) || { name: '', abbr: '', program: null };
     const r = readPart(pe, lines);
-    const ins = guessIns(pinfo.name, pinfo.program, r.staves, r.unpitched || pinfo.drumCh);
+    const ins = guessIns(pinfo.name, pinfo.program, r.staves, r.unpitched, pinfo.drumCh);
     const p = { id: 'p' + (parts.length + 1) + uid().slice(1, 4), name: pinfo.name, abbr: pinfo.abbr, ins, staves: r.clefs.map((c) => ({ clef: c })), tr: r.tr, vol: .8 };
     parts.push(p);
     perPart.push(r);
@@ -358,8 +365,23 @@ function readPart(pe, lines) {
         const chord = !!kid(el, 'chord'), st = Math.min(staves, +txt(el, 'staff') || 1) - 1, xv = txt(el, 'voice') || '1';
         const vm = (voiceMap[st] = voiceMap[st] || {});
         if (vm[xv] === undefined) vm[xv] = Object.keys(vm).length;
-        const v = vm[xv];
-        if (v > 1) { if (!chord) { const dd = +txt(el, 'duration'); pos += Math.round((dd * 480) / div); maxPos = Math.max(maxPos, pos); } continue; }
+        let v = vm[xv];
+        if (v > 1) {
+          // a third or fourth voice on the staff (SavScores has two): its notes join an event of the first two that sounds
+          // with them, as a chord, or they go to the second voice where it is free; only otherwise are they lost
+          const dd = Math.round((+txt(el, 'duration') * 480) / div), at0 = chord ? lastStart : pos, p = kid(el, 'pitch');
+          const sv = (streams[st] = streams[st] || [[], []]);
+          if (p && !kid(el, 'rest')) {
+            const host = [0, 1].map((i) => sv[i].find((x) => x.at === at0 && x.e.n && ticksOf(x.e) === dd)).find(Boolean);
+            if (host) {
+              const note = { s: (+txt(p, 'octave')) * 7 + STEPS.indexOf(txt(p, 'step')), a: Math.max(-2, Math.min(2, Math.round(+txt(p, 'alter') || 0))) };
+              if (!note.a) delete note.a;
+              if (kids(el, 'tie').some((t) => t.getAttribute('type') === 'start')) note.ti = 1;
+              if (note.s >= 0 && !host.e.n.some((x) => x.s === note.s)) host.e.n.push(note);
+            } else if (!sv[1].some((x) => x.at < at0 + dd && at0 < x.at + (x.e.d ? ticksOf(x.e) : WHOLE * 4))) v = 1;
+          }
+          if (v > 1) { if (!chord) { lastStart = pos; pos += dd; maxPos = Math.max(maxPos, pos); } continue; }
+        }
         const dur = Math.round((+txt(el, 'duration') * 480) / div);
         const start = chord ? lastStart : pos;
         const typ = txt(el, 'type'), dots = kids(el, 'dot').length, tm = kid(el, 'time-modification');

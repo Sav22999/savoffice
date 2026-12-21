@@ -68,7 +68,7 @@ function thumb(p) {
     if (!es.some((e) => e.isIntersecting)) return;
     io.disconnect();
     try {
-      const r = await api('pub.get', undefined, { id: p.id });
+      const r = await api('pub.get', undefined, { id: p.id, peek: 1 }); // the first measures: enough for the picture
       const { scorePreview } = await import('./home.js');
       const svg = scorePreview({ title: r.score.title, settings: r.score.settings, items: r.score.list }, .62, 1.25);
       if (svg) put(box, h('div.paper', { html: svg }));

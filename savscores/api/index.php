@@ -511,6 +511,13 @@ switch ($r) {
         $out = pub_card($p, $u ? (bool)liked_set($u, [(int)$p['id']]) : false, $own || ($u && is_master($u))) + ['about' => $p['about'], 'settings' => clean_settings(json_decode((string)$p['settings'], true)), 'list' => json_decode((string)$p['items'], true) ?: [],
             'origin' => $origin ? ['id' => $origin['pid'], 'title' => $origin['title'], 'by' => $origin['byname']] : null, 'mine' => $own];
         $out['score'] = $score ?: null; // the score it was published from, for its owner (to change it and publish it again)
+        if (!empty($_GET['peek'])) {
+            // the picture of a card: its first measures only (a quartet is more than a megabyte)
+            $first = [];
+            foreach ($out['list'] as $it) { if (($it['t'] ?? '') !== 'm') continue; $first[] = $it; if (count($first) >= 24) break; }
+            $out['list'] = $first;
+            send_json(['ok' => true, 'score' => $out, 'cols' => []]);
+        }
         // the collections of the account, and which hold this score: for «Add to a collection»
         $cols = $u ? array_map(fn($c) => ['id' => $c['cid'], 'title' => $c['title'], 'has' => (bool)(int)$c['has']], q('SELECT c.cid, c.title, EXISTS(SELECT 1 FROM ' . t('sc_col_items') . ' i WHERE i.col_id = c.id AND i.pub_id = ?) AS has FROM ' . t('sc_cols') . ' c WHERE c.user_id = ? ORDER BY c.updated_at DESC', [$p['id'], $u['id']])->fetchAll()) : [];
         send_json(['ok' => true, 'score' => $out, 'cols' => $cols]);

@@ -49,14 +49,16 @@ pictures, `api/?r=pub.thumb`).
   collections (private or public, ordered with `sav-sortable`), share, report.
 - **In the home** — Catalogue (the list) and My Catalogue (`#/published`: what the account published, its
   collections, what it likes).
-- **The SavScores library** — scores of works in the public domain written out by hand for the Catalogue (our own
-  transcriptions, CC0): `tools/library.mjs` holds them in a few letters, checks that every measure is full and writes
-  `lib/library.json` and a `.savsco` of each piece in `library/` (to open in SavScores or share as they are); a master
+- **The SavScores library** — whole works in the public domain for the Catalogue (CC0): short ones written out by hand
+  in `tools/library.mjs` (in a few letters), longer ones read from public-domain MusicXML editions with the app's own
+  import and kept in `tools/library-src/<key>.json`, their explanations and parts named in `tools/library.mjs`. It checks
+  that every voice of every measure is full and writes each piece to `lib/library/<key>.json`, their keys and hashes to
+  `lib/library.json`, and a `.savsco` of each piece in `library/` (to open in SavScores or share as they are); a master
   publishes them from SavOffice Admin › SavScores › Catalogue (`master.library`,
   `lib/library.php`), as «SavScores», of the kind `sys` (users cannot choose it: the Catalogue marks it as coming from
   the system), in the account of that master. Each piece keeps its address, so publishing again updates them (plays,
   copies and likes stay) and adds the new ones. Nobody has to: the list of the Catalogue publishes them by itself
-  (`library_ensure`, in the account of the first master) when one is missing or `library.json` changed.
+  (`library_ensure`, in the account of the first master) when one is missing or changed (its hash), one piece at a time (a whole quartet is more than a megabyte).
 - **The description of a piece** — `settings.desc` (up to 4000 letters, model.js and clean_settings), written in
   Page › Title and credits (never printed); publishing a score starts its description in the Catalogue (`sc_pubs.about`,
   a TEXT since schema 3) from it, and the page of a score shows it under «About the piece». Each piece of the library has
@@ -104,7 +106,7 @@ Same structure as SavDiagrams, whose account, session, saving and offline model 
 | `lib/bootstrap.php` | database, session (cookie shared with SavSchedules, SavCalendar, SavWhiteboard…), helpers |
 | `lib/scores.php` | what a score may contain (the same rules as `assets/model.js`), saving by changes |
 | `lib/schema.php` | tables `sch_sc_profiles`, `sch_sc_scores`, `sch_sc_stars` and, for the Catalogue, `sch_sc_pubs`, `sch_sc_likes`, `sch_sc_cols`, `sch_sc_col_items`, `sch_sc_reports`, created by the API the first time |
-| `lib/library.php`, `lib/library.json`, `tools/library.mjs` | the library of SavOffice: the scores in the public domain written out for the Catalogue |
+| `lib/library.php`, `lib/library.json`, `lib/library/`, `tools/library.mjs`, `tools/library-src/` | the library of SavOffice: the scores in the public domain written out for the Catalogue |
 | `lib/catalog.php`, `assets/catalog.js`, `sitemap.php` | the Catalogue: its rules and lists, its pages in the app, its pages for search engines |
 | `assets/editor.js`, `assets/edit.js`, `assets/panels.js` | the editor, the changes to the music, the palettes and windows |
 | `assets/model.js` | measures, events, instruments, templates, cleaning |

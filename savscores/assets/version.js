@@ -1,7 +1,15 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.1';
+export const VERSION = '1.4.0';
 
 export const CHANGES = [
+  {
+    v: '1.4.0', date: '2026-12-21', items: [
+      ['The SavScores library has fifteen new pieces, all complete: Schubert’s Erlkönig, Die Forelle, Heidenröslein, An die Musik, Gretchen am Spinnrade, Ständchen, Ave Maria, Der Lindenbaum and Auf dem Wasser zu singen; Brahms’s Lullaby; Beethoven’s Die Ehre Gottes aus der Natur; Fauré’s Après un rêve; and three whole string quartets: Haydn’s «Emperor», Mozart’s «Dissonance», Schubert’s «Death and the Maiden». Each explains its story and meaning', 'La biblioteca di SavScores ha quindici nuovi brani, tutti completi: di Schubert Erlkönig, Die Forelle, Heidenröslein, An die Musik, Gretchen am Spinnrade, Ständchen, Ave Maria, Der Lindenbaum e Auf dem Wasser zu singen; la Ninna nanna di Brahms; Die Ehre Gottes aus der Natur di Beethoven; Après un rêve di Fauré; e tre quartetti d’archi interi: «L’Imperatore» di Haydn, «Delle dissonanze» di Mozart, «La morte e la fanciulla» di Schubert. Ognuno ne spiega la storia e il significato'],
+      ['The library no longer has openings of longer works: only whole pieces', 'La biblioteca non ha più gli inizi di opere più lunghe: solo brani interi'],
+      ['Playing many parts together no longer crackles: the synthesizer uses far fewer sounds at once, and a limiter keeps the sum under the top', 'Suonare molte parti insieme non gracchia più: il sintetizzatore usa molti meno suoni alla volta, e un limitatore tiene la somma sotto il massimo'],
+      ['MusicXML files are read better: the notes of a third or fourth voice on a staff are kept (in a chord, or in the second voice), and the instrument of a part is recognised also from German and French names', 'I file MusicXML si leggono meglio: le note di una terza o quarta voce su un rigo restano (in un accordo, o nella seconda voce), e lo strumento di una parte si riconosce anche dai nomi in tedesco e in francese'],
+    ],
+  },
   {
     v: '1.3.1', date: '2026-12-21', items: [
       ['«Open in SavScores» on every score of the Catalogue: with an account a copy goes into your scores, without one the score opens at once in the editor; and without an account the Catalogue says what a free SavOffice account gives', '«Apri in SavScores» su ogni spartito del Catalogo: con un account una copia va nei tuoi spartiti, senza si apre subito nell’editor; e senza account il Catalogo dice che cosa dà un account SavOffice gratuito'],

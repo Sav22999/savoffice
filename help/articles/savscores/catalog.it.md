@@ -8,7 +8,7 @@ keywords: catalogo, spartiti gratuiti, gratis, pubblico dominio, CC0, cerca, com
 
 ## Che cos’è
 
-Il **Catalogo** raccoglie gli spartiti che le persone di SavOffice hanno pubblicato per tutti, e la biblioteca del sistema stesso, con il segno **SavScores**: opere di pubblico dominio di Bach, Beethoven, Mozart, Pachelbel, Grieg e altri, trascritte e controllate per il Catalogo, non da un utente.
+Il **Catalogo** raccoglie gli spartiti che le persone di SavOffice hanno pubblicato per tutti, e la biblioteca del sistema stesso, con il segno **SavScores**: opere intere di pubblico dominio di Bach, Beethoven, Mozart, Schubert, Haydn, Brahms e altri, dai Lieder ai quartetti d’archi, preparate e controllate per il Catalogo, non da un utente.
 
 Ogni spartito può avere una **descrizione del brano**: la sua storia, che cosa significa, come suonarlo. La scrivi in **Pagina › Titolo e crediti** (non si stampa) e, quando pubblichi lo spartito, si vede nella sua pagina del Catalogo, sotto **Il brano**. Gli spartiti di SavScores ne hanno tutti una.
 

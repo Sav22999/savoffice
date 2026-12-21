@@ -124,7 +124,8 @@ function audio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     ac = new AC();
     const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.ratio.value = 4;
+    // a limiter more than a compressor: many parts and chords together never go over the top, where the sound breaks
+    comp.threshold.value = -12; comp.knee.value = 6; comp.ratio.value = 12; comp.attack.value = .002; comp.release.value = .2;
     master = ac.createGain();
     master.gain.value = .55;
     master.connect(comp).connect(ac.destination);
@@ -149,9 +150,13 @@ function voice(sound, midi, vel, t, dur, out) {
   const end = t + Math.max(.05, dur);
   const osc = (type, fr, gain = 1, det = 0) => { const o = c.createOscillator(); o.type = type; o.frequency.value = fr; o.detune.value = det; const og = c.createGain(); og.gain.value = gain; o.connect(og); nodes.push(o); return [o, og]; };
   const lp = (fr, q = .7) => { const x = c.createBiquadFilter(); x.type = 'lowpass'; x.frequency.value = fr; x.Q.value = q; return x; };
-  const vib = (o, depth, rate = 5.2, delay = .25) => { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = rate; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(depth, t + delay + .2); l.connect(lg).connect(o.detune); l.start(t); l.stop(end + 1); nodes.push(l); };
+  // the vibrato: one slow oscillator a note, for all its oscillators (one each made a quartet hundreds of them at once)
+  const vib = (os, depth, rate = 5.2, delay = .25) => { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = rate; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(depth, t + delay + .2); l.connect(lg); for (const o of [].concat(os)) lg.connect(o.detune); l.start(t); nodes.push(l); };
   const v = Math.max(.05, vel);
-  let stopAt = end + 1.2;
+  // a note stops when its release has died away (five times its time: under 1%), not later: in a fast passage with many
+  // parts the notes that still rang silently were hundreds, too many for the browser, which crackled
+  let stopAt = end + .6;
+  const rel = (r) => { stopAt = end + r * 5 + .02; };
   switch (sound) {
     case 'piano': case 'epiano': {
       const decay = Math.max(.35, 2.6 - (midi - 40) * .03), filt = lp(Math.min(9000, f * (sound === 'epiano' ? 4 : 7) * (.6 + v)));
@@ -166,14 +171,14 @@ function voice(sound, midi, vel, t, dur, out) {
     }
     case 'organ': {
       for (const [m2, a] of [[1, .5], [2, .3], [3, .15], [4, .12], [.5, .2]]) { const [o, og] = osc('sine', f * m2, a); og.connect(g); o.start(t); }
-      env(g, t, .02, v * .32, 0, 1, end, .05); stopAt = end + .4; break;
+      env(g, t, .02, v * .32, 0, 1, end, .05); rel(.05); break;
     }
     case 'strings': case 'synth': {
       const filt = lp(sound === 'synth' ? 3500 : Math.min(5000, f * 5));
       const [o1, g1] = osc(sound === 'synth' ? 'square' : 'sawtooth', f, .4, -6), [o2, g2] = osc('sawtooth', f, .4, 6);
       g1.connect(filt); g2.connect(filt); filt.connect(g);
-      if (sound === 'strings') { vib(o1, 12); vib(o2, 12); }
-      env(g, t, sound === 'synth' ? .01 : .09, v * .3, .3, .85, end, .18);
+      if (sound === 'strings') vib([o1, o2], 12);
+      env(g, t, sound === 'synth' ? .01 : .09, v * .3, .3, .85, end, .18); rel(.18);
       o1.start(t); o2.start(t); break;
     }
     case 'voice': {
@@ -181,26 +186,26 @@ function voice(sound, midi, vel, t, dur, out) {
       const mix = c.createGain(); mix.gain.value = .6;
       for (const [fr, q, a] of [[700, 6, 1], [1150, 8, .6], [2600, 10, .25]]) { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = q; const bg = c.createGain(); bg.gain.value = a; og.connect(b).connect(bg).connect(mix); }
       mix.connect(g); vib(o, 18, 5.4, .3);
-      env(g, t, .08, v * .9, .2, .8, end, .15); o.start(t); break;
+      env(g, t, .08, v * .9, .2, .8, end, .15); rel(.15); o.start(t); break;
     }
     case 'flute': {
       const [o, og] = osc('sine', f, .8), [o2, og2] = osc('triangle', f, .15);
-      og.connect(g); og2.connect(g); vib(o, 10); vib(o2, 10);
+      og.connect(g); og2.connect(g); vib([o, o2], 10);
       const n = c.createBufferSource(); n.buffer = noiseBuf; n.loop = true; const nb = c.createBiquadFilter(); nb.type = 'bandpass'; nb.frequency.value = f * 2; nb.Q.value = 2; const ng = c.createGain(); ng.gain.value = .04; n.connect(nb).connect(ng).connect(g); n.start(t); nodes.push(n);
-      env(g, t, .06, v * .45, .2, .85, end, .08); o.start(t); o2.start(t); break;
+      env(g, t, .06, v * .45, .2, .85, end, .08); rel(.08); o.start(t); o2.start(t); break;
     }
     case 'reed': {
       const filt = lp(Math.min(4000, f * 6), 1.2);
       const [o, og] = osc('square', f, .35), [o2, og2] = osc('sawtooth', f, .15, 4);
       og.connect(filt); og2.connect(filt); filt.connect(g); vib(o, 8, 5, .4);
-      env(g, t, .04, v * .4, .2, .85, end, .07); o.start(t); o2.start(t); break;
+      env(g, t, .04, v * .4, .2, .85, end, .07); rel(.07); o.start(t); o2.start(t); break;
     }
     case 'brass': {
       const filt = lp(400, 1.5);
       const [o, og] = osc('sawtooth', f, .5), [o2, og2] = osc('sawtooth', f, .3, 7);
       og.connect(filt); og2.connect(filt); filt.connect(g);
       filt.frequency.setValueAtTime(400, t); filt.frequency.linearRampToValueAtTime(Math.min(6000, f * (4 + v * 6)), t + .06); filt.frequency.setTargetAtTime(Math.min(4000, f * 4), t + .06, .3);
-      env(g, t, .04, v * .42, .2, .8, end, .08); o.start(t); o2.start(t); break;
+      env(g, t, .04, v * .42, .2, .8, end, .08); rel(.08); o.start(t); o2.start(t); break;
     }
     case 'pluck': {
       const filt = lp(Math.min(8000, f * 8));
@@ -219,9 +224,11 @@ function voice(sound, midi, vel, t, dur, out) {
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .5, t + .003); g.gain.setTargetAtTime(0, t + .003, dec);
       stopAt = t + dec * 6; break;
     }
-    default: { const [o, og] = osc('triangle', f, .5); og.connect(g); env(g, t, .01, v * .4, .2, .7, end, .1); o.start(t); }
+    default: { const [o, og] = osc('triangle', f, .5); og.connect(g); env(g, t, .01, v * .4, .2, .7, end, .1); rel(.1); o.start(t); }
   }
   for (const n of nodes) { n.stop(stopAt); n._end = stopAt; }
+  // the gain of the note leaves the mix when it is over (else every note of the piece stayed connected to it)
+  nodes[0]?.addEventListener('ended', () => { try { g.disconnect(); } catch { /* gone */ } });
   return nodes;
 }
 
@@ -255,7 +262,7 @@ export function createPlayer() {
   let timer = 0, raf = 0, sched = null, playing = false, nodes = [], out = null, onPos = null, onEnd = null, opts = {};
   // the stretch: t0…t1 in the score's time, start where the first lap begins (t0, or the place of a pause), base the audio
   // clock at start; the first lap is start…t1, the next ones t0…t1
-  let t0 = 0, t1 = 0, start = 0, base = 0, loop = false, cut = Infinity;
+  let t0 = 0, t1 = 0, start = 0, base = 0, loop = false, cut = Infinity, crowd = 1;
   // what is still to give to the audio clock (the lap and the next note, the next beat) and the cursor (its lap, next mark)
   const N = { lap: 0, i: 0 }, B = { lap: 0, i: 0 };
   let mLap = 0, mk = 0;
@@ -272,7 +279,7 @@ export function createPlayer() {
   const stopAll = () => { for (const n of nodes) { try { n.stop(); } catch { /* already stopped */ } } nodes = []; if (out) { try { out.disconnect(); } catch { /* gone */ } } out = null; };
   /** One note into the synthesizer at the time of the audio clock it falls on (late: what is left of it, from now). */
   function sound(x, at, dur) {
-    const vol = opts.volumes?.[x.part] ?? .8;
+    const vol = (opts.volumes?.[x.part] ?? .8) * crowd;
     if (x.sound === 'drums') drum(x.midi, x.vel * vol * 1.2, at, out);
     else nodes.push(...voice(x.sound, x.midi, x.vel * vol * 1.15, at, dur, out));
   }
@@ -342,6 +349,8 @@ export function createPlayer() {
       audio();
       opts = o;
       sched = schedule(score, { scale: o.scale, chords: o.chords });
+      // many parts together are quieter each (a quartet by 3 dB, an orchestra more): their sum stays under the limiter
+      crowd = 1 / Math.sqrt(Math.max(1, new Set(sched.notes.map((x) => x.part)).size / 2));
       // the stretch: the first time measure `from` (or the note) is played, to the end of the first `to` after it
       t0 = 0; t1 = sched.total;
       if (o.from != null) { const b = sched.bars.find((x) => x.mi === o.from); if (b) t0 = b.t; }
