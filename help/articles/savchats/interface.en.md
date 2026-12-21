@@ -1,17 +1,17 @@
 ---
 title: The screens of SavChats
-summary: The home with the side menu, a chat open with the chats on the left and the panels on the right, and the keyboard shortcuts.
+summary: The home with the side menu, a chat open with the chats on the left and the panels on the right, and the foot of the page.
 category: interface
 order: 10
-keywords: interface, screen, home, side menu, panels, chat details, members, media, photos and files, find, look, trash, shortcuts, keyboard
+keywords: interface, screen, home, side menu, panels, chat details, members, media, photos and files, find, look, trash, what’s new, version, footer
 ---
 
 SavChats is laid out like the other apps of SavOffice: a home with the side menu, and a chat open like a document in SavDocuments.
 
 ## The home
 
-- **At the top**: the **Search the chats** box, which filters the list as you type (by name, ID and last message; [[key:Mod+F]] takes you there), the button of the SavOffice apps and the account menu, with **My ID**, [[settings]], [[shortcuts]] and [[sign-out]].
-- **On the left**: the [[new]] button (**New chat**, **New group**, **Add a contact**, **My ID**), then **Chats**, **Archived**, **Contacts** and **Trash** with the number of unread messages, and at the bottom the state of the Vault.
+- **At the top**: the **Search the chats** box, which filters the list as you type (by name, ID and last message; [[key:Mod+F]] takes you there), the button of the SavOffice apps and the account menu, with **My ID**, [[settings]], [[shortcuts]], [[lock-vault]] (for the Vault) and [[sign-out]].
+- **On the left**: the [[new]] button (**New chat**, **New group**, **Add a contact**, **My ID**), then **Chats**, **Archived**, **Contacts**, **Trash** and [[settings]], with the number of unread messages, and at the bottom the state of the Vault.
 - **The page**: the list of chats, with **New group** and **New chat** at the top. Each chat shows the name, the last message with its ticks, the time, who is writing, and the icons for muted [[icon:bell-off]] and pinned [[icon:pin]]. A right click on a chat opens its menu ([Organise your chats](help:savchats/organise-chats)).
 
 Which sections to keep in the side menu, and in what order, is chosen in [[menu:Settings > Look]]: see [The sections of the home](help:savoffice/home-sections).
@@ -27,30 +27,20 @@ Which sections to keep in the side menu, and in what order, is chosen in [[menu:
 
 | Panel | What is in it |
 |---|---|
-| [[icon:info|Details]] | who it is, **Mute**, **Pin**, **Disappearing messages**, exporting, **Block** or **Leave the group**, **Clear the chat**, **Move to the trash** |
-| [[icon:users|Members]] | only in groups: the people and the admins ([Group chats](help:savchats/groups)) |
+| [[icon:info|Details]] | who it is, **Mute**, **Pin**, **Disappearing messages**, the [rules of the chat](help:savchats/chat-rules), exporting, **Block** or **Leave the group**, **Report**, **Clear the chat**, **Move to the trash** |
+| [[icon:users|Members]] | only in groups: the people and their roles ([Roles in groups](help:savchats/group-roles)) |
 | [[icon:images|Media]] | **Photos and files**: what was sent in the chat ([Photos, videos and files](help:savchats/files)) |
-| [[icon:search|Find]] | words in the messages of the chat |
+| [[icon:search|Find]] | words in the messages of the chat ([Search chats and messages](help:savchats/search)) |
 | [[icon:palette|Look]] | the colour of your messages and the background of this chat ([The look of the messages](help:savchats/look)) |
 
 ## On a phone
 
-One thing at a time: the list, the chat, a panel. **Chats**, **Archived**, **Contacts** and **Trash** are in the bar at the bottom; in a chat, the arrow [[icon:arrow-left|Chats]] at the top left goes back to the list, [[icon:info|Chat details]] opens the details and the other panels are in the [[more]] menu. See [On the phone and offline](help:savchats/phone-offline).
+One thing at a time: the list, the chat, a panel. **Chats**, **Archived**, **Contacts**, **Trash** and **Settings** are in the bar at the bottom; in a chat, the arrow [[icon:arrow-left|Chats]] at the top left goes back to the list, [[icon:info|Chat details]] opens the details and the other panels are in the [[more]] menu. See [On the phone and offline](help:savchats/phone-offline).
+
+## At the foot of the page
+
+The foot of the page has the links to the **Privacy** notice and the **Terms**, to SavOffice, the choice of language and the version number: press it for the [[whats-new]] page, with what changed in each version.
 
 ## Keyboard shortcuts
 
-You also find them in the account menu › [[shortcuts]], or with [[key:Mod+?]].
-
-| Keys | What they do |
-|---|---|
-| [[key:Alt+N]] | a new chat |
-| [[key:Alt+K]] | the contacts |
-| [[key:Alt+L]] | lock or unlock the Vault |
-| [[key:Enter]] | send the message |
-| [[key:Shift+Enter]] | a new line |
-| [[key:Up]] | with the box empty, edit your last message |
-| [[key:Esc]] | close a window, or cancel the reply or the edit |
-| [[key:Mod+F]] | search the chats |
-| [[key:Mod+J]] | search the actions ([Search a command](help:savoffice/command-search)) |
-
-If in [[menu:Settings > Chats]] you turn off **Enter sends**, [[key:Enter]] makes a new line and [[key:Mod+Enter]] sends.
+The keys of SavChats (a new chat, the contacts, the Vault, the formats…) are in [Keyboard shortcuts](help:savchats/keyboard-shortcuts); you also find them in the account menu › [[shortcuts]], or with [[key:Mod+?]].

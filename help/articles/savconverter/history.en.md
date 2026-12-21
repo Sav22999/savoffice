@@ -1,9 +1,9 @@
 ---
 title: The history of your conversions
-summary: What you converted, day by day and on every device: search, open again a result saved in SavDrive, remove an entry or clear everything.
+summary: What you converted, day by day and on every device, and the latest conversions in Recent: search, open again a result saved in SavDrive, remove an entry or clear everything.
 category: organise
 order: 10
-keywords: history, past conversions, log, search, clear, delete, remove, documents, pictures, videos, audio
+keywords: history, recent, latest conversions, past conversions, log, search, clear, delete, remove, documents, pictures, videos, audio
 ---
 
 The [[icon:history|History]] section lists the conversions of your account, newest first, split by day (**Today**, **Yesterday**, then the dates). You see it the same on every device.
@@ -16,6 +16,12 @@ The [[icon:history|History]] section lists the conversions of your account, newe
 ## The sections
 
 In the side menu, **History** shows everything; **Documents**, **Pictures**, **Videos** and **Audio** only the conversions of that kind. Next to each section is how many there are.
+
+## Recent
+
+[[recent]] shows the last 30 conversions, the newest first, each with its day: the rows are the same as in the history, with the same menu. At the end, **All the history** takes you to the full list. A result in SavDrive opens from here; a downloaded one is on the device that downloaded it.
+
+At first **Recent** is under **More sections**, at the end of the side menu: pin it in [[menu:Settings > Look > Sections of the home]] if you want it always in view ([The sections of the home](help:savoffice/home-sections)). The latest conversions also show on the [[convert]] page when the list is empty, with **All the recent ones**.
 
 ## A conversion
 

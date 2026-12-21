@@ -7,6 +7,7 @@ keywords: pubblica, condividi, link, WhatsApp, Telegram, email, invia, anteprima
 ---
 
 Un invito si condivide con il suo link: chi lo ha vede l’invito e può rispondere, da qualsiasi dispositivo, **senza account**.
+Per chi lo organizza con te c’è un’altra strada: [Organizzare con altri](help:savinvites/cohosts).
 
 ## Pubblicare
 
@@ -46,9 +47,9 @@ conta come le altre: se era una prova, eliminala dagli ospiti.
 |---|---|
 | **Bozza** | Non ancora pubblicato: il link non funziona |
 | **Inviato** | Pubblicato, si può rispondere |
-| **Completo** | Tutti i posti sono presi |
+| **Completo** | Tutti i posti sono presi e non c’è la lista d’attesa ([Posti limitati e lista d’attesa](help:savinvites/places-waiting-list)) |
 | **Risposte chiuse** | È passato il momento di **Rispondere entro** |
-| **Concluso** | L’evento è passato |
+| **Concluso** | L’evento è passato: dopo la fine o, senza una fine, sei ore dopo l’inizio |
 | **Annullato** | Hai annullato l’evento |
 
 ## Dal menu Altro
@@ -57,5 +58,5 @@ conta come le altre: se era una prova, eliminala dagli ospiti.
 
 - **Torna bozza**: il link smette di funzionare finché non lo pubblichi di nuovo; le risposte restano.
 - **Annulla l’evento**: l’invito dirà che è annullato e nessuno potrà rispondere. Gli ospiti che hanno lasciato l’email ricevono un avviso. **Si fa di nuovo** lo riapre.
-- [[icon:copy-plus|Duplica]], [[icon:download|Scarica .savinv]] e [[to-trash]].
+- [[icon:copy-plus|Duplica]], [[icon:download|Scarica .savinv]], [[icon:users-round|Co-organizzatori]] e [[to-trash]] (su un invito condiviso con te: [[icon:log-out|Lascia]]).
 - **Stampa o salva come PDF**: apre l’invito in una nuova scheda; da lì usa la stampa del browser.

@@ -1,9 +1,9 @@
 ---
-title: Order, starred codes and search
-summary: Put the codes in the order you want, by hand too by dragging them, keep the codes you use most at hand with a star and find a code with the search.
+title: Order and starred codes
+summary: Put the codes in the order you want, by hand too by dragging them, and keep the codes you use most at hand with a star.
 category: organise
 order: 10
-keywords: order, sort, by hand, drag, move, rearrange, name, newest, used most, starred, favourites, star, unstar, search, find
+keywords: order, sort, by hand, drag, move, rearrange, name, newest, used most, starred, favourites, star, unstar
 ---
 
 ## The order of the codes
@@ -41,7 +41,4 @@ If **Starred** is empty you read **Nothing starred yet**. In Starred too you can
 
 ## Search a code
 
-Type in the search **Search the codes**, at the top: the cards are filtered while you type, by the name of the site, the account and the note, regardless of capitals and accents. If nothing matches you read **Nothing matches the search.** The search starts empty again when you change section.
-
-> [!tip]
-> A **Note** like “work” or “bank” on several codes becomes a way to find them together ([Edit, move and delete a code](help:savauthenticator/edit-delete)).
+To find a code by name, account or note use the search **Search the codes**, at the top: see [Find a code](help:savauthenticator/search).

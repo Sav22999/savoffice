@@ -1,27 +1,31 @@
 ---
 title: The Catalogue
-summary: Free scores for everyone: search them, listen to them, download and copy them, publish yours, gather them in collections.
+summary: Free scores for everyone: search them by title, composer, instrument, genre and level, listen to them, download them, copy them among yours and report what breaks the rules.
 category: share
 order: 10
-keywords: catalogue, catalog, publish, public domain, CC0, share, collection, like, composer, report, free, free sheet music
+keywords: catalogue, catalog, free sheet music, free, public domain, CC0, search, composer, composers, collections, listen, download, copy, report, library, external, OpenScore, Lieder, string quartets, Bach, Beethoven, Mozart
 ---
 
 ## What it is
 
-The **Catalogue** gathers the scores that the people of SavOffice have published for everyone. It opens from the menu of the home (**Catalogue**) or at [savoffice.eu/savscores/?catalog](https://www.savoffice.eu/savscores/?catalog), also without an account.
+The **Catalogue** gathers the scores that the people of SavOffice have published for everyone, and the library of the system itself, marked **SavScores**: public-domain works by Bach, Beethoven, Mozart, Pachelbel, Grieg and others, written out and checked for the Catalogue, not by a user.
 
-Search by title, composer or the name of who published it, and narrow by **instrument**, **genre** and **level**; sort by **Newest**, **Most popular** or **By title**. Every composer has a page of their own, and **Collections** bring together scores chosen by someone.
+Every score in the Catalogue is free under **CC0**: anybody can use it, change it and share it, also for money, without asking.
 
-## A score of the Catalogue
+## Open it
 
-On its page you see it as it is printed and you can:
+- In the home, the **Catalogue** door under the side menu; on phones, **Catalogue** in the bar at the bottom.
+- Without an account: **Browse the Catalogue** on the first page of SavScores, or [savoffice.eu/savscores/?catalog](https://www.savoffice.eu/savscores/?catalog).
 
-- **Play it**, also slower or faster: the note being played lights up on the page;
-- **Download it** as .savsco, PDF, MusicXML, MIDI or PNG, or print it;
-- **Copy it to your scores** to change it: the copy remembers where it comes from. Without an account you can change it at once, but it is not saved;
-- **Like** it, **add it to a collection**, **share** it or **report** it.
+On the left: **Explore** (every score), **Collections** and **Composers**; below, the **My scores** door takes you back to yours.
 
-The scores marked **SavScores** come from the system itself: they are its library, works in the public domain by Bach, Beethoven, Mozart and other great composers, written out and checked for the Catalogue, not by a user.
+## Search
+
+- **Search the Catalogue**, at the top: type a title, a composer or the name of who published it and press [[key:Enter]].
+- Narrow with **Every instrument**, **Every genre** (classical, folk and traditional, sacred, for children, Christmas, jazz, pop and rock, studies and exercises…) and **Every level** (easy, intermediate, advanced); **Clear the filters** removes them.
+- Sort by **Newest**, **Most popular** or **By title**. **Show more** loads the next ones.
+
+**Composers** lists every composer in alphabetical order, with how many scores they have: press one to see theirs. **Collections** shows the public collections, scores chosen by someone for a lesson, a concert or an instrument.
 
 ## External sources
 
@@ -29,26 +33,27 @@ When you search for a title or a composer, below the scores of SavScores the Cat
 
 These scores are not in SavScores: they are read from the source when you open them and converted from their format, MusicXML. So **something may be missing or differ** from the original, for example more than two voices on a staff, ornaments or the words. You can play them, download them (the original file too) and copy them into your scores; to compare, every page links to the original.
 
-Every score in the Catalogue is free under **CC0**: anybody can use it, change it and share it, also for money, without asking.
+## The page of a score
 
-## Publishing a score
+You see every page, as printed, and beside it:
 
-1. Open the score and choose **⋮ › Publish to the Catalogue**.
-2. Check the title and the composer; add, if you like, the year or period, the genre, the level and a description.
-3. Choose the **name shown**: it appears next to what you publish and need not be the name of your account.
-4. Say whether it is **composed or arranged by you** or **a work already in the public domain** written out by you.
-5. Confirm that you have the right to publish it and press **Publish**: you get the address of its page.
+- [[icon:play|Play]] (or [[key:Space]]), with the speed from 50% to 150%: the note being played lights up on the page;
+- **Copy to my scores**: it becomes a score of yours to change;
+- [[download]]: .savsco, PDF, MusicXML, MIDI, PNG, or **Print**;
+- [[icon:heart|Like]], **Add to a collection** (see [My Catalogue and collections](help:savscores/collections));
+- [[icon:share-2|Share]]: on a phone it opens the sharing of the device, elsewhere it copies the link;
+- [[icon:flag|Report]].
 
-A **copy** of the score as it is now goes into the Catalogue. What you change afterwards reaches it only when you open the window again and press **Update the publication**. From there you can also **take it out of the Catalogue**: the copies others have already made stay theirs, because CC0 cannot be revoked.
+Below: the description, instruments, key, time signature, measures, genre and level; whether it is an **Original work** or a **Public domain work**; who published it and when, how many times it was played and copied. A score born from a copy of another says **Based on…**, with a link to the original.
 
-Do not publish music, lyrics or arrangements by others that are still protected by copyright: as a rule, a work is in the public domain when its author died more than 70 years ago. The full rules are in the [terms of use](https://www.savoffice.eu/savscores/terms.html#catalog-en).
+## Copy it among your scores
 
-## My Catalogue
+Press **Copy to my scores**: the copy opens in the editor and is yours, to change as you like. Without an account, the **You need an account** window also offers **Change it without an account**: you change it at once, but it is not saved ([Use SavScores without an account](help:savscores/without-account)).
 
-In the home, **My Catalogue** shows what you published (with how many times it was played and copied), your collections and the scores you like.
+## Publish yours
 
-A **collection** can be **private** (only you see it) or **public** (everybody finds it in the Catalogue). On its page you change it, take scores out or reorder them by dragging the handle.
+Any score is published from the editor: see [Publish to the Catalogue](help:savscores/publish).
 
-## Reports
+## Report
 
-If a score or a collection breaks the rules, for example because it is protected by copyright, press **Report** and say what is wrong. The administrators of SavOffice read the report; who published the content does not see who sent it. If the administrators take it out of the Catalogue, whoever published it still sees it, with their note.
+If a score or a collection breaks the rules, for example because it is protected by copyright, press [[icon:flag|Report]], choose **What is wrong** and add a note. Without an account it also asks for an email. The administrators of SavOffice read the report; who published it does not see who sent it.

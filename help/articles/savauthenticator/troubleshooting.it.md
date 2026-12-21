@@ -11,7 +11,7 @@ keywords: problemi, errore, codice sbagliato, codice non valido, rifiutato, orol
 1. **Copia il codice appena cambiato**: se l’anello è rosso, aspetta il codice nuovo. Con [[menu:Impostazioni > Codici > Mostra il codice successivo]] vedi anche quello che segue.
 2. **Controlla l’orologio**: in [[menu:Impostazioni > Sicurezza > Orologio]] SavAuthenticator dice se l’orologio del dispositivo è giusto. Una differenza di secondi o minuti viene corretta da sola quando sei online; una differenza di più di un giorno no. Imposta data, ora e fuso orario in automatico nelle impostazioni del dispositivo, poi riapri SavAuthenticator con la connessione.
 3. **Controlla le opzioni del codice**: in [[more]] › [[edit]] › **Avanzate** il tipo, le cifre, il periodo e l’algoritmo devono essere quelli che dice il sito. Se l’hai aggiunto a mano, ricontrolla anche la chiave.
-4. **Codici a contatore (HOTP)**: se hai premuto [[next-code]] più volte senza usare il codice, o il sito è avanti, premi [[next-code]] ancora qualche volta.
+4. **Codici a contatore (HOTP)**: se hai premuto [[next-code]] più volte senza usare il codice, o il sito è avanti, premi [[next-code]] ancora qualche volta ([Codici a tempo, a contatore e di Steam](help:savauthenticator/code-types#a-contatore-hotp)).
 5. **Codici di Steam**: il tipo deve essere **Steam Guard** (cinque caratteri).
 
 Se nulla funziona, entra nel sito con un codice di riserva, disattiva e riattiva la verifica in due passaggi e aggiungi il codice nuovo ([Aggiungere un codice](help:savauthenticator/add-code)).
@@ -70,6 +70,12 @@ Per i PDF vedi [Importare da un PDF](help:savauthenticator/import-pdf).
 
 **Perché non posso usarla senza account?** I codici vivono nell’account, cifrati con il Vault di SavOffice, che ha bisogno di un account.
 
-**Un codice che ho eliminato?** Resta nel **Cestino** per 30 giorni ([Modificare, spostare ed eliminare un codice](help:savauthenticator/edit-delete#il-cestino)).
+**Un codice che ho eliminato?** Resta nel **Cestino** per 30 giorni ([Il cestino](help:savauthenticator/trash)).
+
+**Ho aggiunto un codice sul telefono, ma sul computer non c’è.** Ricarica la pagina sul computer: i codici vengono riletti anche quando torni sulla pagina ([Gli stessi codici su ogni dispositivo](help:savauthenticator/sync-devices)).
+
+**Posso aprire i codici senza digitare il PIN?** Sì, con l’impronta, il volto, una passkey o Touch ID ([Aprire il Vault con impronta, volto, Touch ID o passkey](help:savauthenticator/unlock-fingerprint)).
+
+**Posso tenere qui il codice per entrare in SavOffice?** Sì, ma tieni anche un altro modo per entrare fuori da SavOffice ([Il codice per entrare in SavOffice o in SavAccount](help:savauthenticator/savoffice-code)).
 
 Non hai trovato la risposta? Vedi [Stato del servizio e assistenza](help:status-and-support).

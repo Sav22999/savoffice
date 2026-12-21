@@ -42,6 +42,9 @@ Come partono i nuovi inviti (ogni invito può poi cambiare le sue scelte):
 - [[open-file]]: un file .savinv diventa un nuovo invito, con i suoi ospiti se vuoi.
 - [[delete-account]]: l’account è lo stesso in tutte le app di SavOffice, quindi sparisce da tutte, con tutto quello che contiene ([Eliminare l’account](help:savoffice/delete-account)).
 
+Le scorciatoie, il menu della tua foto e le novità di ogni versione: [Scorciatoie e ricerca delle azioni](help:savinvites/keyboard-shortcuts).
+Cosa resta dei dati degli ospiti: [La privacy tua e degli ospiti](help:savinvites/privacy).
+
 > [!note]
 > La lingua di un invito per gli ospiti è quella di chi invita, finché l’ospite non ne sceglie un’altra con il pulsante
 > della lingua in alto.

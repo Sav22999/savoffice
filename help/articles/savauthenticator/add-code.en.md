@@ -61,14 +61,12 @@ Most sites use the starting choices: **Time (TOTP), the most common**, 6 digits,
 Further down there are the **Note**, for you only and encrypted with the code (for example where you keep the backup codes), and **Starred**.
 
 > [!note]
-> Steam Guard codes usually come from another app that already knows them (Aegis, 2FAS…): imported, they already have the right kind ([Import from another app](help:savauthenticator/import)).
+> Steam Guard codes usually come from another app that already knows them (Aegis, 2FAS…): imported, they already have the right kind. What each kind is for: [Time, counter and Steam codes](help:savauthenticator/code-types).
 
 ## The code of SavAccount or of SavOffice
 
 > [!warning]
-> If you sign in to SavOffice with SavAccount and keep the code of its two-step verification here, you can lock yourself out: SavAuthenticator opens with SavAccount, and SavAccount asks for a code that is in SavAuthenticator. A warning says so when you add it. You can keep it here, but keep another way in outside SavOffice too: the **recovery codes** of SavAccount, a passkey, or the same code in another app.
->
-> The same goes for the code of the [two-step verification of SavOffice](help:savoffice/two-step), if you sign in with email and password and have neither a linked SavAccount nor a passkey.
+> If you keep here the code that signs you in to SavOffice (the one of SavAccount, or of the [two-step verification of SavOffice](help:savoffice/two-step)), you can lock yourself out: to open SavAuthenticator you would need a code that is inside it. When you add it the warning **Careful: this code could lock you out** shows. You can keep it here, but keep another way in outside SavOffice too: the **recovery codes**, a passkey, or the same code in another app. See [The code to sign in to SavOffice or SavAccount](help:savauthenticator/savoffice-code).
 
 ## When something is wrong
 

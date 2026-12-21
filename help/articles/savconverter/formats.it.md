@@ -1,9 +1,9 @@
 ---
 title: Cosa diventa ogni formato
-summary: Tutti i formati che SavConverter legge e quelli in cui ognuno può diventare: documenti, PDF, immagini, video, audio, sottotitoli, contatti, calendari e file di SavOffice.
+summary: Tutti i formati che SavConverter legge e quelli in cui ognuno può diventare: documenti, PDF, immagini, video, audio, sottotitoli, contatti, calendari, spartiti e file di SavOffice.
 category: create
 order: 20
-keywords: formati, estensioni, tipi di file, docx, pdf, jpg, heic, mp4, mp3, gif, csv, vcf, ics, srt, epub, word, excel, powerpoint
+keywords: formati, estensioni, tipi di file, docx, pdf, jpg, heic, mp4, mp3, gif, csv, vcf, ics, srt, epub, word, excel, powerpoint, musicxml, midi, formato già scelto
 ---
 
 Nel menu accanto a un file ci sono solo i formati che quel file può diventare, divisi in gruppi. Ogni formato è scritto con la sua estensione e, se serve, il suo nome: **DOCX · Word**, **JPG · JPEG**, **MP4**.
@@ -30,8 +30,13 @@ Nel menu accanto a un file ci sono solo i formati che quel file può diventare, 
 | **SavDiagrams** (`.savdia`) e **draw.io** | PNG, JPG, WebP, SVG, PDF; un file draw.io anche `.savdia` |
 | **SavNotebooks** (`.savnot`) | PDF; PNG, JPG, WebP (ogni foglio) |
 | **SavTasks** (`.savtas`) | CSV, Markdown, TXT |
+| **Spartiti**: SavScores (`.savsco`), MusicXML (`.musicxml`, `.mxl`) | PDF, MIDI, PNG, JPG, WebP, SVG; l’uno nell’altro |
 
-Un file non diventa il suo stesso formato: per esempio un MP4 non si converte in MP4. L’unica eccezione è il **PDF con testo ricercabile**, che aggiunge il testo letto con l’OCR alle stesse pagine.
+Un file non diventa il suo stesso formato: per esempio un MP4 non si converte in MP4. L’unica eccezione è il **PDF con testo ricercabile**, che aggiunge il testo letto con l’OCR alle stesse pagine. Il MIDI si scrive soltanto; quali formati si leggono soltanto è in [Limiti e cose che non fa](help:savconverter/limits).
+
+## Il formato già scelto
+
+Un file entra nell’elenco con il formato che di solito serve: un PDF diventa DOCX, un documento PDF, una foto HEIC JPG, un video MP4 (e un MP4 MP3), un audio MP3, un XLSX CSV. Quando scegli un altro formato e converti, SavConverter lo ricorda: la volta dopo un file dello stesso tipo arriva già con quello. **Torna alle impostazioni iniziali**, nelle [impostazioni](help:savconverter/settings), lo dimentica.
 
 ## I nomi nel menu
 
@@ -52,8 +57,11 @@ Sotto il file una riga dice cosa resta del file di partenza. Per esempio:
 
 ## Più nel dettaglio
 
-- [Documenti, PDF, presentazioni e fogli di calcolo](help:savconverter/documents-pdf)
-- [Convertire le immagini](help:savconverter/pictures)
-- [Video e audio](help:savconverter/videos-audio)
+- [Documenti e presentazioni](help:savconverter/documents-pdf)
+- [Convertire un PDF](help:savconverter/convert-pdf)
+- [Fogli di calcolo, CSV e JSON](help:savconverter/spreadsheets-data)
+- [Convertire le immagini](help:savconverter/pictures) e [Unire più immagini in un solo file](help:savconverter/join-pictures)
+- [Video e audio](help:savconverter/videos-audio), [Fare una GIF da un video](help:savconverter/video-to-gif), [Prendere le immagini da un video](help:savconverter/video-frames), [Trasformare un audio in un video](help:savconverter/audio-to-video)
 - [Scansioni e foto: leggere il testo (OCR)](help:savconverter/scans-ocr)
-- [Sottotitoli, contatti, calendari, disegni e attività](help:savconverter/other-formats)
+- [Convertire i sottotitoli](help:savconverter/subtitles), [Contatti e calendari](help:savconverter/contacts-calendars)
+- [Lavagne, diagrammi, quaderni e attività](help:savconverter/other-formats), [Spartiti: SavScores e MusicXML](help:savconverter/scores)

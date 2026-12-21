@@ -1,9 +1,9 @@
 ---
 title: The history and the total compressed
-summary: What you compressed, day by day and on every device, the total of the space saved at the top, and how to search, remove an entry, clear the history or set the total to zero.
+summary: What you compressed, day by day and on every device, the recent ones, the total of the space saved at the top, and how to search, remove an entry, clear the history or set the total to zero.
 category: organise
 order: 10
-keywords: history, past compressions, log, total compressed, space saved, statistics, how much saved, search, clear, delete, remove, set to zero, reset
+keywords: history, recent, latest compressions, past compressions, log, total compressed, space saved, statistics, how much saved, search, clear, delete, remove, set to zero, reset
 ---
 
 The [[icon:history|History]] section lists the compressions of your account, newest first, split by day (**Today**, **Yesterday**, then the dates). You see it the same on every device.
@@ -29,6 +29,14 @@ The total **stays when you clear the history** or remove an entry. To start coun
 
 In the side menu, **History** shows everything, with the total; **PDFs**, **Pictures**, **Videos**, **Audio** and **Documents** only the compressions of that kind. Next to each section is how many there are.
 
+## Recent
+
+The [[recent]] section shows the last 30 compressions, the newest first, each with its day and without the total. Every row has the same menu as in the history. With 30 compressions or more, **All the history**, at the bottom, takes you to the whole list.
+
+At the start **Recent** is under **More sections**, at the end of the side menu: to keep it always in view, pin it in [[menu:Settings > Look > Sections of the home]] ([The sections of the home](help:savoffice/home-sections)).
+
+The [[compress]] page too, when the list is empty, shows the last five compressions under **Recent** (three on a phone), with **All the recent ones** to open this section.
+
 ## A compression
 
 Each row shows:
@@ -38,7 +46,7 @@ Each row shows:
 - the time and how long it took;
 - where the result went: downloaded, in SavDrive or both.
 
-[[more]] at the end of the row, or the right click on it (a long press on phones), opens its menu. For a result saved in SavDrive there are [[icon:folder-open|Show in SavDrive]] and [[icon:external-link|Open in SavPdfs]] (or in the app that reads it); [[icon:shrink|Compress again]] takes you back to the Compress page; [[icon:trash|Remove from the history]] takes the row away: the file stays where it is.
+[[more]] at the end of the row, or the right click on it (a long press on phones, [[key:Shift+F10]] from the keyboard), opens its menu. For a result saved in SavDrive there are [[icon:folder-open|Show in SavDrive]] and [[icon:external-link|Open in SavPdfs]] (or in the app that reads it); [[icon:shrink|Compress again]] takes you back to the Compress page; [[icon:trash|Remove from the history]] takes the row away: the file stays where it is.
 
 ## Search
 

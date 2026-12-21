@@ -3,7 +3,7 @@ title: Give an assignment
 summary: Create an assignment, a written test, an exercise, an oral test or a project, with instructions, attachments, due date, points and topic.
 category: create
 order: 20
-keywords: assignment, homework, assign, new assignment, test, exercise, oral test, project, instructions, due date, points, highest grade, topic, attachments, form, quiz, reminder
+keywords: class comments, hide, assignment, homework, assign, new assignment, test, exercise, oral test, project, instructions, due date, points, highest grade, topic, attachments, form, quiz, reminder
 ---
 
 ## The kinds of work
@@ -24,7 +24,11 @@ Besides the **Assignment** there are **Written test**, **Exercise**, **Oral test
 
 ![New assignment](img:savclasses/assignment-dialog "The New assignment window: title, kind, instructions, due date, time, points, topic and attachments")
 
-The assignment shows in the classwork, on the stream, in the students' **To do** and in their calendars.
+You read **Assigned** (or **Scheduled: the students see it when it opens**, if it opens later). The assignment shows in the classwork, on the stream, in the students' **To do** and in their calendars.
+
+## The page of the assignment
+
+Press an assignment to open it in the space of the class. On the left the title, the kind, who posted it, the due date and the points, the instructions and the attachments; under them, the **Class comments**, which the whole class sees. For a teacher, on the right, the **Student work** ([Grade and return work](help:savclasses/grade-return)); for a student, **Your work** ([Hand in an assignment](help:savclasses/hand-in)). An assignment changed after posting shows **edited**.
 
 ## Attachments
 
@@ -36,13 +40,16 @@ The assignment shows in the classwork, on the stream, in the students' **To do**
 
 Each file can be given as **A copy for each student**: each one gets their own to change. See [Opening, closing and copies](help:savclasses/schedule-copies), where you also choose when the assignment appears and when it closes.
 
-## Edit, delete, remind
+## Edit, hide, delete, remind
 
 From the [[more]] menu of the assignment (in the classwork, on the stream or on its page):
 
 - [[edit]] changes everything, the due date too. If you change the due date, the reminder of the day before starts again.
 - **Open now**, **Close now** and **Back to its times** open or close the assignment by hand ([Opening, closing and copies](help:savclasses/schedule-copies)).
-- [[icon:trash-2|Delete]]: the assignment goes with the work handed in, the grades, the comments and the files, for everybody. It cannot be undone.
+- [[icon:eye-off|Hide from students]]: the students no longer see it, not even in **To do**, until you press **Show to students** ([Hide from students](help:savclasses/hide-from-students)).
+- [[delete]]: the assignment goes with the work handed in, the grades, the comments and the files, for everybody. It cannot be undone.
+
+If another teacher changed the assignment meanwhile, the window says so and the button becomes **Save anyway**: see [Teach together in a class](help:savclasses/teach-together).
 
 On the page of the assignment, **Remind the N who have not handed in** sends an email at once to the students who have not handed in yet (at most once every 6 hours). The day before the due date a reminder leaves by itself anyway.
 

@@ -12,13 +12,13 @@ Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni so
 
 ## Account
 
-Il tuo nome, la password, i modi per entrare ed [[sign-out]]. L’account è lo stesso in tutte le app di SavOffice ([Il tuo account](help:savoffice/account)).
+Il tuo nome, la password, i modi per entrare, la **Verifica in due passaggi** per entrare in SavOffice ([Verifica in due passaggi](help:savoffice/two-step)) ed [[sign-out]]. L’account è lo stesso in tutte le app di SavOffice ([Il tuo account](help:savoffice/account)).
 
 ## Codici
 
 Come vengono mostrati i codici, su ogni dispositivo.
 
-- **Ordine**: **A mano**, **Nome, A–Z**, **Nome, Z–A**, **Più recenti prima**, **Meno recenti prima** o **Più usati** ([Ordine, preferiti e ricerca](help:savauthenticator/order-favourites)).
+- **Ordine**: **A mano**, **Nome, A–Z**, **Nome, Z–A**, **Più recenti prima**, **Meno recenti prima** o **Più usati** ([Ordine e preferiti](help:savauthenticator/order-favourites)).
 - **Nascondi i codici**: puntini finché non premi un codice, che resta visibile per 15 secondi.
 - **Mostra il codice successivo**: negli ultimi secondi di un codice, quello che segue (attivo all’inizio).
 - **Dimentica i più usati** › **Ripristina**: azzera il conto dell’ordine **Più usati**, che è tenuto solo in questo browser.
@@ -30,8 +30,8 @@ Il Vault che custodisce i tuoi codici, e cosa fare se va perso ([Il Vault e il P
 
 - **Blocco automatico**: dopo quanto tempo senza fare nulla nella pagina il Vault si blocca: 1, 5, 10, 30 o 60 minuti.
 - **Vault aperto** con [[lock-vault]], o **Vault bloccato** con [[unlock]].
-- **PIN e password di ripristino**: **Cambia il PIN** e **Nuova password** valgono per il Vault di SavOffice, in tutte le app.
-- **Impronta, volto e passkey**: **Configura** ciò che apre il Vault al posto del PIN ([come funziona](help:savdrive/vault)).
+- **PIN e password di ripristino**: **Cambia il PIN** e **Nuova password** valgono per il Vault di SavOffice, in tutte le app ([Cambiare il PIN o la password di ripristino](help:savauthenticator/change-pin)).
+- **Impronta, volto e passkey**: **Configura** ciò che apre il Vault al posto del PIN ([Aprire il Vault con impronta, volto, Touch ID o passkey](help:savauthenticator/unlock-fingerprint)).
 - **Orologio**: **L’orologio di questo dispositivo è giusto.**, oppure di quanti secondi è avanti o indietro (i codici sono giusti lo stesso).
 - **Elimina i codici che non si aprono** › **Eliminali**: solo se il Vault è stato creato di nuovo o reimpostato in SavDrive. Vedi l’avviso qui sotto.
 

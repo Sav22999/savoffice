@@ -27,16 +27,16 @@ When you open the app, the **Open the Vault** window asks for the PIN: the last 
 ![Open the Vault](img:savdiary/vault-unlock "The Open the Vault window, with the PIN, Remember for 30 minutes, Open without typing the PIN… and I forgot the PIN")
 
 - Turn on **Remember for 30 minutes in every app** not to be asked again meanwhile, here and in the other apps that use the Vault, also after a reload. The PIN is never saved ([how it works](help:savdrive/vault)).
-- To open it without typing the PIN, with your fingerprint, your face or a passkey, press **Set up** in [[menu:Settings > Security > Fingerprint, face and passkeys]].
-- If you forgot the PIN, press **I forgot the PIN** and type the **Recovery password**. Then choose a new PIN in [[menu:Settings > Security > PIN and recovery password]].
+- To open it without typing the PIN (with a passkey, with the fingerprint or the face in the app for Android, with Touch ID in SavOffice for Mac) press **Open without typing the PIN…**, or **Set up** in [[menu:Settings > Security > Fingerprint, face and passkeys]]. See [Open the diary with fingerprint, face or Touch ID](help:savdiary/unlock-without-pin).
+- If you forgot the PIN, press **I forgot the PIN** and type the **Recovery password**. Then choose a new PIN in [[menu:Settings > Security > PIN and recovery password]] ([how](help:savdiary/change-pin)).
 - If you close the window, the page says **Your diary is locked in the Vault**: press [[unlock]] whenever you want.
 
 ## When it locks
 
 Locked, the Vault takes the pages and photos off the page: only encrypted blocks stay. It locks:
 
-- when you press [[lock-vault]]: in the side menu next to **Vault open** (on phones and tablets next to the title of each page), or with [[key:Alt+L]];
-- by itself, when you do nothing in the page for a few minutes: choose how many in [[menu:Settings > Security > Lock by itself]] (5, 10, 15, 30 or 60; 15 at the start);
+- when you press [[lock-vault]]: next to the title of Diary, Calendar, Statistics, Starred and Trash, in the side menu next to **Vault open**, or with [[key:Alt+L]];
+- by itself, when you do nothing in the page for a few minutes: choose how many in [[menu:Settings > Security > Lock by itself]] (5, 10, 15, 30 or 60; 15 at the start). You read **The Vault locked itself: nothing was done for a while.**
 - when you reload or close the page, and when you sign out.
 
 A page you were writing is saved before the Vault locks.

@@ -20,7 +20,7 @@ handy to write while you are out: a place with **Where I am**, a photo just take
 
 ## Photos and location
 
-- [[icon:image-plus|Add photos]] opens **Insert media**: on the phone you can take a photo or choose it from the gallery, from SavDrive or from SavPhotos. Photos are made smaller and saved without their hidden data (location, phone model).
+- **Drop photos here or choose them**, in a Photos field: on the phone you can take a photo there and then, or choose it from the gallery; [[icon:image-plus|From SavDrive or SavPhotos]] opens **Insert media**. Photos are made smaller and saved without their hidden data (location, phone model): see [Photos of an item](help:savtrackers/photos).
 - **Where I am** in a Places field uses the location of the phone: the browser asks for permission the first time.
 - In the kitchen, **Cooking mode** keeps the screen on.
 

@@ -18,7 +18,8 @@ cambiare niente. SavTrackers non ha la modifica condivisa: i tuoi tracker li scr
 ![La finestra Condividi](img:savtrackers/share-panel "Condividi: il link, Copia, Nuovo link e Disattiva il link")
 
 Chi apre il link vede il tracker con le sue viste (copertine, elenco, mappa, statistiche…), la ricerca e i filtri, e può
-aprire ogni elemento. In alto legge **Condiviso da** con il tuo nome · **sola lettura**.
+aprire ogni elemento. In alto legge **Condiviso da** con il tuo nome · **sola lettura**. Cosa può fare è in
+[Aprire un tracker condiviso, e segnalarlo](help:savtrackers/shared-link).
 
 ## Un solo elemento
 
@@ -39,3 +40,14 @@ Il link di un tracker e quelli dei suoi elementi sono indipendenti: spegnere l�
 
 > [!tip]
 > Dal link, chi ha un account SavOffice può premere **Accedi** in alto; dopo l’accesso torna allo stesso tracker.
+
+## Copiare di nuovo il link
+
+Il link di un tracker è anche nella home: [[more]] sulla sua scheda → **Copia il link** (solo finché ne ha uno). Il link di
+un elemento è nella sua finestra **Condividi**.
+
+## Le segnalazioni
+
+Chi apre un link può segnalarlo agli amministratori di SavOffice ([[icon:flag|Segnala]], in Dettagli). Se dopo una
+segnalazione sospendono il tuo tracker, lo conservi, ma i suoi link non si aprono più per nessuno: vedi
+[Aprire un tracker condiviso, e segnalarlo](help:savtrackers/shared-link).

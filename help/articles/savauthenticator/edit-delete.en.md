@@ -22,7 +22,7 @@ If the same code was changed on another device meanwhile you read **This code wa
 
 ## The note
 
-The **Note** is for you only, encrypted together with the code: for example where you keep the backup codes of the site, or which phone number you gave. The search reads it too.
+The **Note** is for you only, encrypted together with the code: for example where you keep the backup codes of the site, or which phone number you gave. The search reads it too: the same word in the note of several codes finds them together ([Find a code](help:savauthenticator/search#the-note-as-a-label)).
 
 ## Show the QR code
 
@@ -38,13 +38,7 @@ The **Note** is for you only, encrypted together with the code: for example wher
 
 ## The trash
 
-**Trash** keeps the deleted codes for 30 days, then deletes them for good by itself. Each card says since when it has been there (**In the trash since 3 Dec**), and the codes are not shown.
-
-- [[more]] › [[restore]]: the code goes back to **Codes** (**Restored.**).
-- [[more]] › [[delete-forever]]: after a confirmation (**Delete forever?**) the code is gone. It cannot be undone.
-- [[empty-trash]], at the top: deletes every code in the trash for good, after a confirmation.
-
-An account keeps up to 1000 codes, the trash included.
+**Trash** keeps the deleted codes for 30 days, then deletes them for good by itself. From there a code comes back with [[more]] › [[restore]]. How to restore, delete for good and empty the trash: [The trash](help:savauthenticator/trash).
 
 ## A code that cannot be read
 

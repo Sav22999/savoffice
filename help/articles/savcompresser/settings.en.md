@@ -3,7 +3,7 @@ title: SavCompresser settings
 summary: The account, the level of new files, where the results go, the total compressed, the engine kept in the browser, the folder in SavDrive, the look and your data.
 category: customise
 order: 10
-keywords: settings, preferences, default level, level of new files, results, total compressed, set to zero, engine, ffmpeg, remove, theme, language, download my data
+keywords: settings, preferences, password, two-step verification, default level, level of new files, results, total compressed, set to zero, engine, ffmpeg, remove, theme, language, download my data
 ---
 
 Open the settings from the menu of your picture › [[settings]]. The sections are on the left (at the top on a phone). The settings apply to your account on every device; the logo, at the top left, takes you back to the list.
@@ -12,7 +12,13 @@ Open the settings from the menu of your picture › [[settings]]. The sections a
 
 ## Account
 
-Your name, the password, the ways to sign in and **Sign out**. The account is the same in every SavOffice app ([Your account](help:savoffice/account)).
+The account is the same in every SavOffice app: what you change here holds everywhere ([Your account](help:savoffice/account)).
+
+- **Your name**: type it and press [[key:Enter]], or leave the field.
+- **Password**: **Change the password**, or **Set a password** if you sign in with SavAccount. It needs at least 8 characters.
+- **Ways to sign in** › **Sign-in methods**: SavAccount and password, joined to this account ([SavAccount](help:savoffice/savaccount)).
+- **Two-step verification** › **Set up**: a second confirmation when you sign in with email and password, with a passkey or the code of an app ([Two-step verification](help:savoffice/two-step)).
+- **Sign out**: on this device only.
 
 ## Compression
 

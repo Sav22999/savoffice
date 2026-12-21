@@ -11,7 +11,7 @@ keywords: problems, error, wrong code, invalid code, refused, clock, time, camer
 1. **Copy the code just after it changes**: if the ring is red, wait for the new code. With [[menu:Settings > Codes > Show the next code]] you also see the one that follows.
 2. **Check the clock**: in [[menu:Settings > Security > Clock]] SavAuthenticator says whether the clock of the device is right. A difference of seconds or minutes is corrected by itself when you are online; a difference of more than a day is not. Set the date, time and time zone to automatic in the settings of the device, then open SavAuthenticator again with the connection.
 3. **Check the options of the code**: in [[more]] › [[edit]] › **Advanced** the kind, digits, period and algorithm must be the ones the site says. If you added it by hand, check the key too.
-4. **Counter codes (HOTP)**: if you pressed [[next-code]] several times without using the code, or the site is ahead, press [[next-code]] a few more times.
+4. **Counter codes (HOTP)**: if you pressed [[next-code]] several times without using the code, or the site is ahead, press [[next-code]] a few more times ([Time, counter and Steam codes](help:savauthenticator/code-types#counter-hotp)).
 5. **Steam codes**: the kind must be **Steam Guard** (five characters).
 
 If nothing works, sign in to the site with a backup code, turn two-step verification off and on again and add the new code ([Add a code](help:savauthenticator/add-code)).
@@ -70,6 +70,12 @@ For PDFs see [Import from a PDF](help:savauthenticator/import-pdf).
 
 **Why can’t I use it without an account?** The codes live in the account, encrypted with the SavDrive Vault, which needs an account.
 
-**A code I deleted?** It stays in the **Trash** for 30 days ([Edit, move and delete a code](help:savauthenticator/edit-delete#the-trash)).
+**A code I deleted?** It stays in the **Trash** for 30 days ([The trash](help:savauthenticator/trash)).
+
+**I added a code on the phone, but it is not on the computer.** Reload the page on the computer: the codes are read again also when you come back to the page ([The same codes on every device](help:savauthenticator/sync-devices)).
+
+**Can I open the codes without typing the PIN?** Yes, with the fingerprint, the face, a passkey or Touch ID ([Open the Vault with fingerprint, face, Touch ID or a passkey](help:savauthenticator/unlock-fingerprint)).
+
+**Can I keep here the code to sign in to SavOffice?** Yes, but keep another way in outside SavOffice too ([The code to sign in to SavOffice or SavAccount](help:savauthenticator/savoffice-code)).
 
 Didn’t find the answer? See [Service status and support](help:status-and-support).

@@ -24,7 +24,7 @@ Quando il risultato è un video:
 - **Massima compatibilità**: lo codifica di nuovo in H.264 e AAC, che si aprono ovunque (più lento).
 - **Qualità dell’audio**: da 128 a 320 kbps.
 
-Per le animazioni, i fotogrammi e un audio che diventa video vedi [Video e audio](help:savconverter/videos-audio): **Dal secondo**, **Durata (secondi)**, **Fotogrammi al secondo**, **Quali immagini**, **Cosa si vede** e le altre.
+Per le animazioni, i fotogrammi e un audio che diventa video ci sono **Dal secondo**, **Durata (secondi)**, **Fotogrammi al secondo**, **Quali immagini**, **Cosa si vede** e le altre: vedi [Fare una GIF da un video](help:savconverter/video-to-gif), [Prendere le immagini da un video](help:savconverter/video-frames) e [Trasformare un audio in un video](help:savconverter/audio-to-video).
 
 ## Audio
 
@@ -37,7 +37,7 @@ Per le animazioni, i fotogrammi e un audio che diventa video vedi [Video e audio
 - **Sfondo**, per JPG e BMP: il colore dove l’immagine è trasparente.
 - **Dimensioni dell’icona**, per ICO: le dimensioni contenute nel file `.ico`, da 16 a 256.
 
-Per un’immagine che diventa un video, o più immagini unite in un video o in un’animazione: **Secondi per ogni immagine**, **Dimensione** e **Colore intorno**, dove un’immagine non riempie il riquadro ([Convertire le immagini](help:savconverter/pictures)).
+Per un’immagine che diventa un video, o più immagini unite in un video o in un’animazione: **Secondi per ogni immagine**, **Dimensione** e **Colore intorno**, dove un’immagine non riempie il riquadro ([Unire più immagini in un solo file](help:savconverter/join-pictures)).
 
 ## Pagine come immagini
 
@@ -66,3 +66,9 @@ Vedi [Scansioni e foto: leggere il testo (OCR)](help:savconverter/scans-ocr).
 
 - **CSV per**: **Google** o **Outlook**, le colonne dell’app che aprirà il file.
 - **Versione vCard**: **vCard 3.0** si apre ovunque; **vCard 4.0** è più recente.
+
+Vedi [Contatti e calendari](help:savconverter/contacts-calendars).
+
+## Le conversioni senza opzioni
+
+Non hanno [[options]] i documenti e le presentazioni da un formato all’altro, i fogli di calcolo e i JSON, i sottotitoli, i calendari, le liste di attività, gli spartiti, un PDF in slide, in tabelle, in un quaderno o in una lavagna, e un’animazione che diventa video: si convertono come li farebbe la loro app.

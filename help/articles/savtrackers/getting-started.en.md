@@ -1,6 +1,6 @@
 ---
 title: Get started with SavTrackers
-summary: What SavTrackers is for, how to create your first tracker and first item, and what the home holds.
+summary: What SavTrackers is for, what you need, and how to create your first tracker and your first item.
 category: start
 order: 10
 keywords: tracker, journal, collection, trips, recipes, films, TV series, workouts, books, log, catalogue, Notion, get started
@@ -33,16 +33,11 @@ statistics, or share it with a link.
 
 There is nothing to save: every change saves itself a moment later (next to the name you read **Saved**).
 
-## The home
+## Find it again
 
-- **On the left**: [[icon:plus|New tracker]], the sections (**All the trackers**, **Starred**, **Trash**, and **Recent** among the other sections) and how many trackers and items you have.
-- **At the top**: **Search the trackers**, the order (**Last changed**, **Most items**, **Name**), **As a list** or **As a grid** and **Open a file**.
-- **Start a tracker**: the first templates; **All templates** opens the New tracker window.
-- **The cards**: the icon and colour of the tracker, how many items it has, the template and when you changed it. The star puts it in **Starred**; [[more]] has **Open**, **Fields and settings**, **Copy the link** (if it has one), **Star**, **Download (.savtra)** and **Move to the trash**. From the same menu you can take it out of the lists without deleting it ([Hide from the lists](help:savoffice/hidden-items)).
+Your trackers are cards in the home, with the star for the ones you use most and [[more]] for the rest: see
+[The home and your trackers](help:savtrackers/home). What you delete goes to the trash for 30 days
+([The trash](help:savtrackers/trash)).
 
-> [!note]
-> **Move to the trash** has **Undo** in the message. In **Trash** a tracker stays for 30 days: a click on it offers
-> **Restore**; its [[more]] has **Restore** and **Delete forever**, and **Empty the trash** is at the top. After 30 days it
-> is deleted with its items and photos.
-
-Next: [Templates and a tracker of your own](help:savtrackers/templates) and [The page of a tracker](help:savtrackers/tracker-page).
+Next: [Templates and a tracker of your own](help:savtrackers/templates), [The page of a tracker](help:savtrackers/tracker-page)
+and [Write and read an item](help:savtrackers/items).

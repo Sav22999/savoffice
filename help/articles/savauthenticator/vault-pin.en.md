@@ -25,7 +25,7 @@ When you open the app, the **Open the Vault** window asks for the PIN, with the 
 ![Open the Vault](img:savauthenticator/vault-unlock "The Open the Vault window, with the PIN and I forgot the PIN")
 
 - Turn on **Remember for 30 minutes in every app** not to be asked again meanwhile, here and in the other apps that use the Vault, also after a reload. The PIN is never saved; [[lock-vault]] ends it everywhere ([how it works](help:savdrive/vault)).
-- To open it without typing the PIN, with your fingerprint, your face or a passkey, press **Set up** in [[menu:Settings > Security > Fingerprint, face and passkeys]]: it holds in every app that uses the Vault ([how it works](help:savdrive/vault)). The PIN always works too.
+- To open it without typing the PIN, with your fingerprint, your face, a passkey or Touch ID, press **Set up** in [[menu:Settings > Security > Fingerprint, face and passkeys]]. The PIN always works too. See [Open the Vault with fingerprint, face, Touch ID or a passkey](help:savauthenticator/unlock-fingerprint).
 - With a wrong PIN you read **Wrong PIN.**: try again.
 - If you close the window, the page says **Your codes are locked in the Vault**, with how many codes there are: press [[unlock]] whenever you want.
 - If you forgot the PIN, press **I forgot the PIN** and type the **Recovery password**: the 32 letters and digits shown when you made the Vault. Then choose a new PIN in [[menu:Settings > Security > PIN and recovery password]] › **Change the PIN** › **I forgot the PIN**.
@@ -45,7 +45,7 @@ When the Vault is remembered it stays open for the 30 minutes even if you do not
 
 ## Change the PIN or the recovery password
 
-In [[menu:Settings > Security > PIN and recovery password]] press **Change the PIN** or **New password**. They hold for the Vault in every app, and the codes follow by themselves: next time, open SavAuthenticator with the new PIN.
+In [[menu:Settings > Security > PIN and recovery password]] press **Change the PIN** or **New password**. They hold for the Vault in every app, and the codes follow by themselves: next time, open SavAuthenticator with the new PIN. The steps are in [Change the PIN or the recovery password](help:savauthenticator/change-pin).
 
 ## If the Vault is deleted or reset
 

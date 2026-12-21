@@ -18,7 +18,8 @@ change anything. SavTrackers has no shared editing: only you write in your track
 ![The Share window](img:savtrackers/share-panel "Share: the link, Copy, New link and Switch the link off")
 
 Whoever opens the link sees the tracker with its views (covers, list, map, statistics…), the search and the filters, and
-can open each item. At the top they read **Shared by** with your name · **read only**.
+can open each item. At the top they read **Shared by** with your name · **read only**. What they can do is in
+[Open a shared tracker, and report it](help:savtrackers/shared-link).
 
 ## A single item
 
@@ -40,3 +41,14 @@ The link of a tracker and those of its items are separate: switching one off doe
 > [!tip]
 > From the link, whoever has a SavOffice account can press **Sign in** at the top; after signing in they come back to the
 > same tracker.
+
+## Copy the link again
+
+The link of a tracker is also in the home: [[more]] on its card → **Copy the link** (only while it has one). The link of an
+item is in its **Share** window.
+
+## Reports
+
+Whoever opens a link can report it to the administrators of SavOffice ([[icon:flag|Report]], in Details). If they suspend
+your tracker after a report, you keep it, but its links no longer open for anybody: see
+[Open a shared tracker, and report it](help:savtrackers/shared-link).

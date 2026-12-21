@@ -28,7 +28,7 @@ You find it in [[new]] › **My ID**, in the account menu at the top right or in
 3. Press [[add]]: the chat with that person opens.
 4. Write in the **Write a message** box and press [[key:Enter]] or [[send]].
 
-Under each of your messages the ticks tell how it is going: one when the server got it, two when it reached a device of the other person, two coloured ones when they read it. See [Write messages](help:savchats/messages).
+Under each of your messages the ticks tell how it is going: one when the server got it, two when it reached a device of the other person, two in a coloured badge when they read it. See [Ticks and message info](help:savchats/ticks); to reply, react and the rest, [Write messages](help:savchats/messages).
 
 > [!tip]
 > If the other person does not have SavChats yet, send them your link: with [[new]] › **My ID** › **Invite by email** choose somebody of SavContacts or type an address. See [Add contacts](help:savchats/add-contacts).

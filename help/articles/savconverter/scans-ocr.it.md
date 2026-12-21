@@ -33,7 +33,7 @@ Nel menu di un PDF, **PDF con testo ricercabile** (gruppo **Testo letto dalle im
 
 ## Le foto in un documento
 
-Un’immagine diventa DOCX, ODT, TXT o Markdown con il suo testo (gruppo **Testo letto dalle immagini (OCR)**). Con più immagini e **Unisci le immagini in un solo file** acceso, il testo di tutte finisce in un solo documento, nell’ordine dell’elenco ([Convertire le immagini](help:savconverter/pictures)).
+Un’immagine diventa DOCX, ODT, TXT o Markdown con il suo testo (gruppo **Testo letto dalle immagini (OCR)**). Con più immagini e **Unisci le immagini in un solo file** acceso, il testo di tutte finisce in un solo documento, nell’ordine dell’elenco ([Unire più immagini in un solo file](help:savconverter/join-pictures)). Lo strumento **Testo da una foto** mette JPG, PNG, HEIC e WebP nell’elenco già in DOCX ([Usare gli strumenti](help:savconverter/tools)).
 
 ## Le foto in un PDF ricercabile
 

@@ -42,7 +42,7 @@ Cosa fa ogni livello a un PDF, a una foto o a un video è in [I livelli di quali
 
 ## Dove vanno i risultati
 
-Sopra l’elenco, **Dove vanno i risultati** dice cosa succede quando un file è pronto: **Scarica** sul dispositivo, **SavDrive** (nella cartella **SavCompresser**) oppure **Entrambi**. Accanto a ogni risultato trovi anche [[download]], e nel suo [[more]] **Salva in SavDrive** e **Apri in…** l’app di SavOffice che lo legge.
+Sopra l’elenco, **Dove vanno i risultati** dice cosa succede quando un file è pronto: **Scarica** sul dispositivo, **SavDrive** (nella cartella **SavCompresser**, vedi [Salvare i risultati in SavDrive](help:savcompresser/save-to-savdrive)) oppure **Entrambi**. Accanto a ogni risultato trovi anche [[download]], e nel suo [[more]] **Salva in SavDrive** e **Apri in…** l’app di SavOffice che lo legge.
 
 ## Le parti dell’app
 
@@ -52,6 +52,9 @@ Sopra l’elenco, **Dove vanno i risultati** dice cosa succede quando un file è
 
 ## Da leggere dopo
 
+- [Gli strumenti: scegliere i file per tipo o per scopo](help:savcompresser/tools)
+- [Quali file si possono comprimere](help:savcompresser/formats)
+- [Ridurre un file per l’email o sotto un limite](help:savcompresser/email-size)
 - [I PDF](help:savcompresser/pdf)
 - [Immagini e foto](help:savcompresser/pictures)
 - [Video e audio](help:savcompresser/videos-audio)

@@ -33,8 +33,9 @@ device.
 ## Offline
 
 Offline you see the invitations as you last opened them. Changes, instead, need the network: if the connection drops
-while you work, under the title you read **Not saved**. Keep the page open: at the next change, with the connection back,
-the one left behind is saved too. If you try to close the page with unsaved changes, the browser asks you.
+while you work, under the title you read **Offline: it saves when back**. Keep the page open: when the connection is
+back, the changes leave by themselves. If you try to close the page with unsaved changes, the browser asks you
+([Edit together and saving](help:savinvites/edit-together)).
 
 Guests need a connection to answer too: answers, places and things to bring are on the server, so a place taken is taken
 for everyone at the same moment ([Use the apps offline](help:savoffice/offline)).

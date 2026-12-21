@@ -26,7 +26,7 @@ With an account, SavCompresser keeps only:
 No ads, no profiling, no third-party analytics. Without an account the server receives nothing but the pages of the app, and there is no history.
 
 > [!tip]
-> Compressing also removes from JPEG, PNG and WebP pictures the information inside them, such as the place where a photo was taken ([Pictures and photos](help:savcompresser/pictures)).
+> Compressing also removes from JPEG, PNG and WebP pictures the information inside them, such as the place where a photo was taken ([Remove the location and hidden data from files](help:savcompresser/remove-metadata)).
 
 ## Your data
 

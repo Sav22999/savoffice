@@ -24,7 +24,7 @@ With the [installed app](help:savcompresser/phone-offline), a file opened from t
 
 - Every kind of file and every level: PDFs, pictures, videos, audio and documents, from **Original quality** to **Low quality**.
 - The files come from the device, from a folder or dragged onto the page.
-- The results are downloaded: **Results** stays on **Download**.
+- The results are downloaded: **Where the results go** stays on **Download**.
 - [[preview]], with the original and the result side by side.
 
 The engine for videos and audio is downloaded the first time it is needed and stays in the browser, for a guest too ([Videos and audio](help:savcompresser/videos-audio)).

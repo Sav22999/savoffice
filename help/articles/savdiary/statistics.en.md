@@ -6,7 +6,7 @@ order: 20
 keywords: statistics, charts, mood over time, average, emotions, body, sleep, energy, people, places, streak, days in a row, year, pixels
 ---
 
-The **Statistics** tell your diary with numbers and charts, worked out in your browser on the decrypted pages: the server sees nothing. At the top choose the period: **30 days**, **3 months**, **Year** or **All**.
+The **Statistics** tell your diary with numbers and charts, worked out in your browser on the decrypted pages: the server sees nothing. At the top choose the period: **30 days**, **3 months** (at the start), **Year** or **All**. The pages up to today count, not those in the trash.
 
 ![The statistics](img:savdiary/statistics "The statistics of 3 months: the numbers, Mood over time and Emotions that came back")
 
@@ -39,7 +39,7 @@ The people, places, tags and weather that come back most often, each with the av
 
 ## The year in little squares
 
-Every day of the year is a little square, in the colours chosen for its pages, as in the [calendar](help:savdiary/calendar). If the diary spans several years, choose the year from the list.
+Every day of the year is a little square: one column per month, one row per day. A day with pages has the colours chosen for them, as in the [calendar](help:savdiary/calendar); with pages but no colour it is lightly marked. Hovering over a square shows the day and its mood; pressing it opens the calendar of that month. If the diary spans several years, choose the year from the list. The year does not depend on the period chosen at the top.
 
 > [!tip]
 > The statistics start when there are a few pages with mood and emotions: if a period is empty, choose a longer one.

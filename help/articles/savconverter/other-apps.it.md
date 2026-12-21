@@ -18,9 +18,11 @@ SavConverter usa lo stesso account delle altre app di SavOffice: i file arrivano
 
 La voce compare per i file che SavConverter sa leggere.
 
+Mentre i file arrivano, in cima alla pagina una scheda mostra il nome di ognuno e una barra con quanto è stato caricato: un video grande richiede un po’. Se qualcuno non arriva leggi, per esempio, **2 file di SavDrive non si sono aperti: accedi a SavDrive e riprova**.
+
 ## Da SavPhotos
 
-Con una foto o un video aperti nel visualizzatore, [[more]] › [[convert-savconverter]] li porta in SavConverter: una foto HEIC diventa JPG, un video una GIF animata o solo l’audio ([Guardare foto e video](help:savphotos/viewer)).
+Con una foto o un video aperti nel visualizzatore, [[more]] › [[convert-savconverter]] li porta in SavConverter; con più foto scelte, [[convert-savconverter]] è nella barra della selezione: una foto HEIC diventa JPG, un video una GIF animata o solo l’audio ([Guardare foto e video](help:savphotos/viewer)).
 
 ## Da SavPdfs
 
@@ -34,7 +36,7 @@ I risultati che salvi in SavDrive vanno nella cartella **SavConverter**: da lì 
 
 ## Gli stessi convertitori delle app
 
-SavConverter legge e scrive i file come le app che li fanno: SavDocuments e SavBooks per i documenti, SavPresentations per le presentazioni, SavSpreadsheets per i fogli di calcolo, SavContacts e SavCalendar per contatti e calendari, SavWhiteboard, SavDiagrams, SavNotebooks e SavTasks per i loro file. Così un risultato si apre nella sua app come se l’avesse fatto lei.
+SavConverter legge e scrive i file come le app che li fanno: SavDocuments e SavBooks per i documenti, SavPresentations per le presentazioni, SavSpreadsheets per i fogli di calcolo, SavContacts e SavCalendar per contatti e calendari, SavWhiteboard, SavDiagrams, SavNotebooks, SavTasks e SavScores per i loro file. Così un risultato si apre nella sua app come se l’avesse fatto lei.
 
 > [!note]
 > Senza account SavDrive non si raggiunge da qui: i file arrivano dal dispositivo e i risultati si scaricano ([Usare SavConverter senza account](help:savconverter/without-account)).

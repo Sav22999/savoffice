@@ -17,7 +17,7 @@ SavConverter uses the SavOffice account, the same as every other app ([Sign in t
 ## Convert your first file
 
 1. Open [SavConverter](app:savconverter).
-2. Drag a file onto the page, or press [[new]] › **Choose from the device**.
+2. Drag a file onto the page, or press [[new]] › **Choose from the device**. For the most usual conversions you can press one of the **Tools** at the top, such as **HEIC to JPG** or **Word to PDF**.
 3. The file goes into the list with a format already chosen: the most common one for that kind of file, or the last one you chose for that format. To change it, open the menu next to the file.
 4. Press [[convert]].
 5. When the bar reaches the end, the result downloads by itself.
@@ -37,6 +37,7 @@ Above the list, **Where the results go** says what happens when a conversion end
 
 ## Read next
 
+- [Use the tools](help:savconverter/tools): HEIC to JPG, Word to PDF, Video to GIF and the other most usual conversions
 - [What each format becomes](help:savconverter/formats)
 - [The options of a conversion](help:savconverter/options)
 - [Scans and photos: read the text (OCR)](help:savconverter/scans-ocr)

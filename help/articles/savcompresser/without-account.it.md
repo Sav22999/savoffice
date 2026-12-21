@@ -24,7 +24,7 @@ Con l’[app installata](help:savcompresser/phone-offline), anche un file aperto
 
 - Ogni tipo di file e ogni livello: PDF, immagini, video, audio e documenti, da **Qualità originale** a **Bassa qualità**.
 - I file arrivano dal dispositivo, da una cartella o trascinati sulla pagina.
-- I risultati si scaricano: **Risultati** resta su **Scarica**.
+- I risultati si scaricano: **Dove vanno i risultati** resta su **Scarica**.
 - [[preview]], con l’originale e il risultato affiancati.
 
 Il motore di video e audio si scarica la prima volta che serve e resta nel browser, anche per un ospite ([Video e audio](help:savcompresser/videos-audio)).

@@ -1,9 +1,9 @@
 ---
 title: La cronologia delle conversioni
-summary: Ciò che hai convertito, giorno per giorno e su ogni dispositivo: cercare, riaprire un risultato salvato in SavDrive, togliere una voce o svuotare tutto.
+summary: Ciò che hai convertito, giorno per giorno e su ogni dispositivo, e le ultime conversioni in Recenti: cercare, riaprire un risultato salvato in SavDrive, togliere una voce o svuotare tutto.
 category: organise
 order: 10
-keywords: cronologia, storico, conversioni passate, cercare, svuotare, eliminare, rimuovere, documenti, immagini, video, audio
+keywords: cronologia, storico, recenti, ultime conversioni, conversioni passate, cercare, svuotare, eliminare, rimuovere, documenti, immagini, video, audio
 ---
 
 La sezione [[icon:history|Cronologia]] elenca le conversioni del tuo account, dalla più recente, divise per giorno (**Oggi**, **Ieri**, poi le date). La vedi uguale su ogni dispositivo.
@@ -16,6 +16,12 @@ La sezione [[icon:history|Cronologia]] elenca le conversioni del tuo account, da
 ## Le sezioni
 
 Nel menu laterale, **Cronologia** mostra tutto; **Documenti**, **Immagini**, **Video** e **Audio** solo le conversioni di quel tipo. Accanto a ogni sezione c’è quante sono.
+
+## Recenti
+
+[[recent]] mostra le ultime 30 conversioni, dalla più recente, ognuna con il suo giorno: le righe sono le stesse della cronologia, con lo stesso menu. In fondo, **Tutta la cronologia** porta all’elenco completo. Un risultato in SavDrive si apre da qui; uno scaricato è sul dispositivo che l’ha scaricato.
+
+All’inizio **Recenti** è in **Altre sezioni**, in fondo al menu laterale: fissala in [[menu:Impostazioni > Aspetto > Sezioni della home]] se la vuoi sempre in vista ([Le sezioni della home](help:savoffice/home-sections)). Le ultime conversioni compaiono anche nella pagina [[convert]] quando l’elenco è vuoto, con **Tutti i recenti**.
 
 ## Una conversione
 

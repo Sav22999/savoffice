@@ -9,8 +9,8 @@ keywords: SavCalendar, calendar, SavSchedules, poll, SavContacts, birthday, SavC
 ## SavCalendar
 
 Invitations show in SavCalendar, in a layer of their own (**SavInvites**), in the colour of the invitation: the ones you
-send (not drafts, nor those you took out of the calendar) and the ones you answered yes, maybe or from the waiting list
-with your account. There they can only be read, with a link to the guests or to the invitation.
+send (not drafts, nor those you took out of the calendar), the ones of which you are a co-host and the ones you answered yes,
+maybe or from the waiting list with your account. There they can only be read, with a link to the guests or to the invitation.
 
 - For one invitation: [[icon:user-check|Answers]] → **In SavCalendar** puts it in or takes it out; **See in SavCalendar** opens that day.
 - For new invitations: [[menu:Settings > Invitations > Events in SavCalendar]].

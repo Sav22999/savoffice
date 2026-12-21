@@ -42,6 +42,6 @@ Gli strumenti che prendono il testo dicono **Questo PDF non ha testo da prendere
 
 ## Altri formati con SavConverter
 
-Negli strumenti c’è anche [[convert-savconverter]]: il PDF si apre in SavConverter, che lo trasforma in Word, OpenDocument, EPUB, Markdown o testo (anche una scansione, leggendo il testo con l’OCR), in un **PDF con testo ricercabile**, in immagini delle pagine, in un fumetto CBZ o, in via sperimentale, in un foglio di calcolo. Vedi [Documenti, PDF, presentazioni e fogli di calcolo](help:savconverter/documents-pdf) e [Scansioni e foto: leggere il testo (OCR)](help:savconverter/scans-ocr).
+Negli strumenti c’è anche [[convert-savconverter]]: il PDF si apre in SavConverter, che lo trasforma in Word, OpenDocument, EPUB, Markdown o testo (anche una scansione, leggendo il testo con l’OCR), in un **PDF con testo ricercabile**, in immagini delle pagine, in un fumetto CBZ o, in via sperimentale, in un foglio di calcolo. Vedi [Convertire un PDF](help:savconverter/convert-pdf) e [Scansioni e foto: leggere il testo (OCR)](help:savconverter/scans-ocr).
 
 Per salvare il PDF così com’è vedi [Salvare, scaricare e stampare](help:savpdfs/save-and-print).

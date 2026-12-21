@@ -24,7 +24,7 @@ When the result is a video:
 - **Most compatible**: encodes it again in H.264 and AAC, which open everywhere (slower).
 - **Audio quality**: from 128 to 320 kbps.
 
-For animations, frames and an audio that becomes a video see [Videos and audio](help:savconverter/videos-audio): **From second**, **How long (seconds)**, **Frames per second**, **Which pictures**, **What is seen** and the others.
+For animations, frames and an audio that becomes a video there are **From second**, **How long (seconds)**, **Frames per second**, **Which pictures**, **What is seen** and the others: see [Make a GIF from a video](help:savconverter/video-to-gif), [Take pictures from a video](help:savconverter/video-frames) and [Turn an audio into a video](help:savconverter/audio-to-video).
 
 ## Audio
 
@@ -37,7 +37,7 @@ For animations, frames and an audio that becomes a video see [Videos and audio](
 - **Background**, for JPG and BMP: the colour where the picture is transparent.
 - **Sizes of the icon**, for ICO: the sizes kept inside the `.ico` file, from 16 to 256.
 
-For a picture that becomes a video, or several pictures joined into a video or an animation: **Seconds for each picture**, **Size** and **Colour around**, where a picture does not fill the frame ([Convert pictures](help:savconverter/pictures)).
+For a picture that becomes a video, or several pictures joined into a video or an animation: **Seconds for each picture**, **Size** and **Colour around**, where a picture does not fill the frame ([Join several pictures into one file](help:savconverter/join-pictures)).
 
 ## Pages as pictures
 
@@ -66,3 +66,9 @@ See [Scans and photos: read the text (OCR)](help:savconverter/scans-ocr).
 
 - **CSV for**: **Google** or **Outlook**, the columns of the app that will open the file.
 - **vCard version**: **vCard 3.0** opens everywhere; **vCard 4.0** is newer.
+
+See [Contacts and calendars](help:savconverter/contacts-calendars).
+
+## Conversions without options
+
+There are no [[options]] for documents and presentations from one format to another, spreadsheets and JSON, subtitles, calendars, task lists, scores, a PDF into slides, tables, a notebook or a board, and an animation that becomes a video: they are converted as their app would do it.

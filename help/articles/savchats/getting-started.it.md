@@ -28,7 +28,7 @@ Lo trovi in [[new]] › **Il mio ID**, nel menu dell’account in alto a destra 
 3. Premi [[add]]: la chat con quella persona si apre.
 4. Scrivi nel riquadro **Scrivi un messaggio** e premi [[key:Enter]] o [[send]].
 
-Sotto ogni tuo messaggio le spunte dicono come va: una quando il server l’ha ricevuto, due quando è arrivato a un dispositivo dell’altra persona, due colorate quando l’ha letto. Vedi [Scrivere i messaggi](help:savchats/messages).
+Sotto ogni tuo messaggio le spunte dicono come va: una quando il server l’ha ricevuto, due quando è arrivato a un dispositivo dell’altra persona, due in un bollino colorato quando l’ha letto. Vedi [Le spunte e Info messaggio](help:savchats/ticks); per rispondere, reagire e il resto, [Scrivere i messaggi](help:savchats/messages).
 
 > [!tip]
 > Se l’altra persona non ha ancora SavChats, mandale il tuo link: con [[new]] › **Il mio ID** › **Invita per email** scegli qualcuno di SavContacts o scrivi un indirizzo. Vedi [Aggiungere i contatti](help:savchats/add-contacts).

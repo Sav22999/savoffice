@@ -36,12 +36,14 @@ I codici di Google Authenticator, Aegis, 2FAS, Bitwarden, andOTP e altre app ent
 ## Le parti dell’app
 
 - **Codici**: tutti i tuoi codici, ognuno sulla sua scheda. Vedi [Usare e copiare i codici](help:savauthenticator/use-codes).
-- **Preferiti**: quelli che usi di più. Vedi [Ordine, preferiti e ricerca](help:savauthenticator/order-favourites).
-- **Cestino**: i codici eliminati, per 30 giorni. Vedi [Modificare, spostare ed eliminare un codice](help:savauthenticator/edit-delete).
+- **Preferiti**: quelli che usi di più. Vedi [Ordine e preferiti](help:savauthenticator/order-favourites).
+- **Cestino**: i codici eliminati, per 30 giorni. Vedi [Il cestino](help:savauthenticator/trash).
 - **Impostazioni**: come si mostrano i codici, il blocco del Vault, il backup. Vedi [Impostazioni di SavAuthenticator](help:savauthenticator/settings).
 
 ## Da leggere dopo
 
 - [Backup e ripristino](help:savauthenticator/backup)
 - [Passare a un nuovo telefono o a un’altra app](help:savauthenticator/new-phone)
+- [Aprire il Vault con impronta, volto, Touch ID o passkey](help:savauthenticator/unlock-fingerprint)
+- [Gli stessi codici su ogni dispositivo](help:savauthenticator/sync-devices)
 - [Privacy e sicurezza](help:savauthenticator/privacy)

@@ -1,9 +1,9 @@
 ---
 title: Get started with SavClasses
-summary: What SavClasses is for, how to join a class with its code or link, and the page of your classes: sections, templates, stars and the menu of each class.
+summary: What SavClasses is for, what you need, how to join a class with its code, a link or an email, and what to read next.
 category: start
 order: 10
-keywords: class, classes, school, course, Google Classroom, Classroom, student, teacher, class code, join, enrol, invite link, assignments, get started, starred, sections, list view, sort
+keywords: class, classes, school, course, Google Classroom, Classroom, student, teacher, class code, join, enrol, invite link, assignments, get started
 ---
 
 SavClasses is for running the **classes** of a school, a course or a group, like Google Classroom. Teachers write announcements, give assignments with instructions, files, links, a due date and points, and share materials by topic; students join with a code, hand in their work and get a grade and a comment when the work is returned.
@@ -21,35 +21,21 @@ Your teacher gives you a **class code** of 7 letters and numbers, or a link.
 
 - **With the code**: press [[new]] › **Join a class**, or **Join a class** under the side menu (or [[key:Alt+J]]), write the code and press **Join**.
 - **With the link**: open it, check which account you join with and press **Join**.
-- **By email**: the teacher can add you directly with the email of your account; you get an email and the class is already among yours.
+- **By email**: the teacher can add you directly with the email of your account, even from a set day and time. When you join, the class is already among yours, and usually you get an email.
 
 ![Join a class](img:savclasses/join-dialog "The Join a class window, with the class code")
 
-When you join, the teachers see your name and your email; your classmates see only your name. If you read **No class has this code**, check it with your teacher; **This class is not taking new people now** means the teacher switched the code off.
+When you join, the teachers see your name and your email; your classmates see only your name ([Your data and privacy](help:savclasses/data-privacy)). You read **You joined the class**, or **You joined the class as a teacher** if you used the link for teachers.
 
-## The page of the classes
+If you read **No class has this code**, check it with your teacher; **This class is not taking new people now** means the teacher switched the code off or the link has expired. More cases in [Problems and questions](help:savclasses/troubleshooting).
 
-![Your classes](img:savclasses/home-cards "All classes: the sections on the left, Start a class and the cards of the classes")
+## Then
 
-- **At the top**: **Search your classes**, by name, section, subject or teacher.
-- **On the left**: the [[new]] button (**Create a class**, if you can, **Join a class**, [[open-file]]), then the sections: **All classes**, [[starred]] (with how many), **To do**, **Teaching**, **Enrolled** and **Archived** (with how many). [[recent]] is under **More sections** at first. Below the menu, **Join a class**.
-- **Above the classes**: the order (**Name**, **Last opened** or **Newest first**), [[icon:list|As a list]] or [[icon:layout-grid|As a grid]], and [[open-file]] for a [.savcla file](help:savclasses/savcla-files).
-- **Start a class**: the templates **Blank**, **Maths**, **Science**, **Languages**, **History**, **Art**… and **All templates** ([Create a class and invite people](help:savclasses/create-class)).
-- **The cards**: one per class, in its colour, with name, section and subject, and **You teach it** or the name of the teacher. For a student they show the next assignments to hand in; for a teacher how many pieces of work are **to review**. At the bottom, the number of students, the star and [[more]], whose menu also opens the classwork.
+![Your classes](shot:savclasses/d1.jpg "The page of the classes on a computer, with the cards of the classes")
 
-You choose which sections stay in the menu and in which order: see [The sections of the home](help:savoffice/home-sections).
-
-### Stars and the menu of a class
-
-The star of a card ([[star]]) puts the class in **Starred**; pressing it again ([[unfavourite]]) takes it away. The [[more]] menu of a card, also with a right click on the card (a long press on phones), has [[open]], [[new-tab]], **Classwork**, **People** and **Grades**, **Star** or **Unstar**; for teachers also **Copy the code**, **Copy the invite link**, **Edit the class** and **Save as a .savcla file**; then **Archive** (or **Restore**) and **Delete the class** for the owner, **Leave the class** for the others.
-
-![The menu of a class](img:savclasses/home-card-menu "The menu of a card: open the class or one of its sections, star it, the code, the link, edit, save, archive or delete")
-
-**Archived** gathers the classes the owner closed, which stay readable.
-
-Press a card to go into the class: see [The space of a class](help:savclasses/class-space).
+Your classes show as cards on the page of the classes: see [The page of the classes](help:savclasses/home-screen). Press a card to go in: see [The space of a class](help:savclasses/class-space).
 
 ## Read next
 
-- If you teach: [Create a class and invite people](help:savclasses/create-class), then [Give an assignment](help:savclasses/assignments).
+- If you teach: [Create and edit a class](help:savclasses/create-class), [Invite students and teachers](help:savclasses/invite), then [Give an assignment](help:savclasses/assignments) and [Grade and return work](help:savclasses/grade-return).
 - If you study: [Hand in an assignment](help:savclasses/hand-in) and [To do](help:savclasses/todo).

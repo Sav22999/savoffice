@@ -19,7 +19,7 @@ Whoever finds the phone does not see the codes without the PIN of the Vault, whi
 
 1. In the **Open the Vault** window press **I forgot the PIN**.
 2. Type the **Recovery password**, the 32 letters and digits shown when you made the Vault, and press [[unlock]].
-3. Then choose a new PIN: [[menu:Settings > Security > PIN and recovery password]] › **Change the PIN** › **I forgot the PIN**.
+3. Then choose a new PIN: [[menu:Settings > Security > PIN and recovery password]] › **Change the PIN** › **I forgot the PIN** ([Change the PIN or the recovery password](help:savauthenticator/change-pin#if-you-do-not-remember-the-current-pin)).
 
 ![The recovery password](img:savauthenticator/recovery-password "The Open the Vault window after I forgot the PIN: the Recovery password field in place of the PIN")
 

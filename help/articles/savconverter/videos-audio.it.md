@@ -1,9 +1,9 @@
 ---
 title: Video e audio
-summary: Il motore che si scarica la prima volta, un video in un altro formato o solo l’audio, una GIF da un pezzo di video, i fotogrammi, i sottotitoli e un audio come video.
+summary: Il motore che si scarica la prima volta, un video in un altro formato o più leggero, solo l’audio di un video, un audio in un altro formato, e il tempo che serve ai file grandi.
 category: create
 order: 50
-keywords: video, audio, mp4, mov, mkv, avi, webm, mp3, wav, flac, m4a, gif da video, gif animata, estrarre audio, fotogrammi, sottotitoli, onda sonora, ffmpeg, comprimere video
+keywords: video, audio, mp4, mov, mkv, avi, webm, mp3, wav, flac, m4a, estrarre audio, audio da video, mov in mp4, ffmpeg, video più leggero, comprimere video, risoluzione, 720p
 ---
 
 Video e audio vengono convertiti da **FFmpeg**, un motore libero che funziona nel browser: il file non lascia mai il dispositivo.
@@ -16,58 +16,40 @@ In [[menu:Impostazioni > Motore]] vedi se è già sul dispositivo, puoi scaricar
 
 ## Un video in un altro formato
 
-Un video diventa MP4, WebM, MOV, MKV, AVI, WMV, FLV o MPEG. Quando il nuovo formato può tenere l’audio e il video così come sono, vengono copiati e la conversione è veloce; altrimenti vengono codificati di nuovo.
+Un video (MP4, WebM, MOV, MKV, AVI, WMV, FLV, MPEG, 3GP, MPEG-TS, OGV) diventa MP4, WebM, MOV, MKV, AVI, WMV, FLV o MPEG. Quando il nuovo formato può tenere l’audio e il video così come sono, vengono copiati e la conversione è veloce; altrimenti vengono codificati di nuovo.
 
-Nelle [[options]]: **Qualità del video** (**Veloce**, **Bilanciata**, **File più leggero**), **Dimensione** (per un file più leggero scegli un’altezza più bassa, per esempio 720p), **Massima compatibilità** per un video che si apre ovunque, e **Qualità dell’audio**.
+Nelle [[options]]:
+
+- **Qualità del video**: **Veloce**, **Bilanciata** (all’inizio) o **File più leggero**;
+- **Dimensione**: l’altezza del video, da **Come l’originale** a 360p; la larghezza si adegua;
+- **Massima compatibilità**: lo codifica di nuovo in H.264 e AAC, che si aprono ovunque (più lento);
+- **Qualità dell’audio**: da 128 a 320 kbps.
+
+Lo strumento **Video in MP4** mette MOV, AVI, MKV e gli altri video nell’elenco già in MP4 ([Usare gli strumenti](help:savconverter/tools)).
+
+### Un video più leggero
+
+Scegli **File più leggero** e una **Dimensione** più bassa, per esempio 720p: il video pesa molto meno, e si vede ancora bene su un telefono. Un video non diventa il suo stesso formato: per alleggerire un MP4 restando in MP4 usa [SavCompresser](help:savcompresser/videos-audio).
 
 ## Solo l’audio
 
-Un video diventa MP3, M4A, WAV, FLAC, OGG, Opus, AAC, AIFF o WMA: **Solo l’audio**. Se il video non ha audio leggi **In questo file non c’è audio.**
-
-## Una GIF da un video
-
-1. Aggiungi il video e nel menu del formato scegli **Animazione GIF** (o **Animazione WebP**), nel gruppo **Animazioni**.
-2. Premi [[options]] e scegli:
-   - **Dal secondo**: dove inizia l’animazione nel video;
-   - **Durata (secondi)**: quanto dura; `0` arriva fino alla fine;
-   - **Fotogrammi al secondo**: 8, 12, 15 o 24; di più è più fluido e pesa di più;
-   - **Dimensione**: l’altezza dell’animazione, oppure **Fino a 640 px di larghezza**.
-3. Premi **Applica**, poi [[convert]].
-
-L’animazione è senza audio. Se il secondo d’inizio è dopo la fine del video compare **Il video finisce prima di quel secondo.**
-
-> [!tip]
-> Le animazioni lunghe diventano file pesanti: pochi secondi, 12 fotogrammi al secondo e una dimensione piccola bastano quasi sempre.
-
-![Le opzioni di una GIF](img:savconverter/options-gif "Opzioni: MP4 → GIF, con Dal secondo, Durata, Fotogrammi al secondo e Dimensione")
-
-## Le immagini di un video
-
-**Immagini in JPG** e **Immagini in PNG**, nel gruppo **Fotogrammi del video**. Nelle [[options]], **Quali immagini**:
-
-- **Ogni tot secondi**: **Una ogni** 1, 2, 5, 10, 30 secondi o 1 minuto, in uno ZIP. Al massimo 500 immagini: con un video lungo l’intervallo cresce da solo.
-- **Una sola**: l’immagine **Al secondo** che scegli.
-
-## I sottotitoli di un video
-
-Un video che contiene dei sottotitoli scritti come testo li dà in SRT, VTT o ASS: SavConverter prende **I primi sottotitoli contenuti nel video**. Se sono immagini compare **I sottotitoli di questo video sono immagini, non testo: non si possono convertire.**; se non ce ne sono, **Nessun sottotitolo trovato.** Per convertire file di sottotitoli vedi [Sottotitoli, contatti, calendari, disegni e attività](help:savconverter/other-formats).
+Un video diventa MP3, M4A, WAV, FLAC, OGG, Opus, AAC, AIFF o WMA: **Solo l’audio**. All’inizio un MP4 diventa proprio MP3; lo strumento **Audio di un video** fa lo stesso con ogni video. Se il video non ha audio leggi **In questo file non c’è audio.**
 
 ## Un audio in un altro formato
 
-Un audio (MP3, WAV, M4A, AAC, OGG, Opus, FLAC, AIFF, WMA, AMR, WebM audio, CAF) diventa MP3, M4A, WAV, FLAC, OGG, Opus, AAC, AIFF o WMA, con la **Qualità dell’audio** che scegli. WAV, FLAC e AIFF tengono tutto il suono.
+Un audio (MP3, WAV, M4A, AAC, OGG, Opus, FLAC, AIFF, WMA, AMR, WebM audio, CAF) diventa MP3, M4A, WAV, FLAC, OGG, Opus, AAC, AIFF o WMA, con la **Qualità dell’audio** che scegli: più alta suona meglio e pesa di più. WAV, FLAC e AIFF non ce l’hanno: tengono tutto il suono. Lo strumento **Audio in MP3** mette gli audio nell’elenco già in MP3.
 
-## Un audio come video
+## Altro che puoi fare
 
-Un audio diventa un video MP4, WebM o MOV, per esempio da pubblicare dove si caricano solo video. Nelle [[options]], **Cosa si vede**:
-
-- **Onda sonora**: l’onda che si muove con il suono;
-- **Immagine**: premi **Scegli un’immagine**, per esempio una copertina;
-- **Colore**: un colore pieno.
-
-Con **Colore di sfondo** scegli il colore dietro l’onda o l’immagine, con **Dimensione** l’altezza del video (480p, 720p o 1080p).
+- [Fare una GIF da un video](help:savconverter/video-to-gif): un pezzo di video in una GIF o in un WebP animato.
+- [Prendere le immagini da un video](help:savconverter/video-frames): un fotogramma ogni tot secondi, o uno solo.
+- [Convertire i sottotitoli](help:savconverter/subtitles#i-sottotitoli-di-un-video): i sottotitoli contenuti in un video.
+- [Trasformare un audio in un video](help:savconverter/audio-to-video): con l’onda sonora, un’immagine o un colore.
 
 ## Tempi e file grandi
 
 La conversione usa il processore del dispositivo: un video lungo può richiedere minuti, di più su un telefono. Il file non viene copiato nella memoria del motore e il risultato si scrive sul disco, nello spazio del sito, così anche i video di diversi GB ci stanno: serve solo spazio libero sul dispositivo, circa quanto il video. Passare da MOV a MP4 (o a MKV) senza cambiare **Dimensione** copia i flussi così come sono: anche un video da 4–5 GB è pronto in un minuto circa. Tieni aperta la pagina finché finisce; [[icon:square|Interrompi]] la ferma.
+
+I risultati tenuti sul disco se ne vanno quando escono dall’elenco o chiudi la pagina: scaricali o salvali in SavDrive prima.
 
 Nell’app per Android anche i risultati di diversi GB si salvano sul telefono: dopo che hai scelto dove, l’app ci copia il file, il che per un video grande richiede un momento in più e, mentre lo fa, spazio libero per un’altra copia. Le versioni dell’app precedenti salvano solo risultati fino a 250 MB: aggiorna l’app, oppure salvali in SavDrive.

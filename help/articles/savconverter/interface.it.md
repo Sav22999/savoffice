@@ -1,9 +1,9 @@
 ---
 title: L’interfaccia di SavConverter
-summary: Il menu laterale con Nuovo e le sezioni, la pagina Converti, la ricerca, il menu del tuo account e le scorciatoie da tastiera.
+summary: Il menu laterale con Nuovo e le sezioni, la pagina Converti con gli strumenti, la ricerca, il menu del tuo account, le scorciatoie da tastiera e le novità.
 category: interface
 order: 10
-keywords: interfaccia, menu laterale, nuovo, sezioni, barra in basso, scorciatoie, tastiera, ricerca, schede, trascinare
+keywords: interfaccia, menu laterale, nuovo, sezioni, altre sezioni, barra in basso, scorciatoie, tastiera, ricerca, trascinare, novità, versione, changelog
 ---
 
 Con il tuo account SavConverter ha la stessa forma delle altre app di SavOffice: la barra in alto, il menu laterale a sinistra e la pagina al centro.
@@ -19,14 +19,14 @@ Con il tuo account SavConverter ha la stessa forma delle altre app di SavOffice:
 ## Il menu laterale
 
 - [[new]], in cima: **Scegli dal dispositivo**, **Scegli una cartella** (entra tutto ciò che contiene e che SavConverter sa convertire) e **Scegli da SavDrive**.
-- Le sezioni: [[convert]] è l’elenco dei file da convertire; [[recent]] le ultime conversioni, dalla più recente; [[icon:history|Cronologia]] tutte le conversioni passate; **Documenti**, **Immagini**, **Video** e **Audio** la cronologia di un solo tipo. Accanto, quante conversioni ci sono.
+- Le sezioni: [[convert]] è l’elenco dei file da convertire; [[icon:history|Cronologia]] tutte le conversioni passate; **Documenti**, **Immagini**, **Video** e **Audio** la cronologia di un solo tipo. Accanto, quante conversioni ci sono. [[recent]], le ultime conversioni, all’inizio è in **Altre sezioni**, in fondo al menu ([La cronologia delle conversioni](help:savconverter/history#recenti)).
 - In fondo, lo spazio di SavOffice, condiviso con SavDrive: lì contano i risultati che salvi in SavDrive ([Lo spazio di SavOffice](help:savoffice/storage-space)).
 
 Quali sezioni restano fisse e in che ordine lo scegli in [[menu:Impostazioni > Aspetto > Sezioni della home]] ([Le sezioni della home](help:savoffice/home-sections)).
 
 ## La pagina Converti
 
-In alto, come in SavPdfs, ci sono gli **Strumenti**, le conversioni più comuni: **HEIC in JPG**, **Immagini in PDF** (unite in un solo PDF), **Word in PDF**, **PDF in Word**, **Slide in PDF**, **Video in GIF**, **Audio di un video** e **Audio in MP3**. Premine uno: scegli i file, che entrano nell’elenco già con quel formato. Su un telefono gli strumenti stanno su una riga che scorre di lato. **Tutti gli strumenti**, in alto a destra, apre una finestra con tutti, ognuno con cosa fa: lì ci sono anche **PDF in immagini**, **Testo da una foto**, **Fogli di calcolo in PDF**, **CSV in Excel**, **Video in MP4**, **Sottotitoli in VTT**, **Contatti in CSV** e **Calendario in CSV**.
+In alto, come in SavPdfs, ci sono gli **Strumenti**, le conversioni più comuni (**HEIC in JPG**, **Word in PDF**, **Video in GIF**…), con **Tutti gli strumenti** per vederli tutti e sedici. Premine uno: scegli i file, che entrano nell’elenco già con quel formato. Vedi [Usare gli strumenti](help:savconverter/tools).
 
 Sotto gli strumenti, quando l’elenco è vuoto, la pagina mostra:
 
@@ -51,7 +51,11 @@ Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**
 | [[key:Mod+Enter]] | Converti l’elenco |
 | [[key:Esc]] | Chiudi una finestra |
 | [[key:Mod+?]] | Scorciatoie da tastiera |
-| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina; premuto di nuovo apre quella del browser |
 | [[key:Mod+J]] | Cerca tra le azioni ([Cercare un comando](help:savoffice/command-search)) |
 
-La finestra delle scorciatoie si apre anche dal menu della tua immagine › [[shortcuts]].
+La finestra delle scorciatoie si apre anche dal menu della tua immagine › [[shortcuts]]. In **Cerca tra le azioni** ci sono anche gli strumenti, le pagine dell’app e, sulla pagina Converti, **Apri un file**, **Scegli da SavDrive** e [[convert]].
+
+## In fondo alla pagina
+
+In fondo a ogni pagina ci sono i link a **Privacy**, ai **Termini** e a SavOffice, e la lingua. Il numero della versione apre [[whats-new]]: le versioni di SavConverter e cosa è cambiato in ognuna. La trovi anche in **Cerca tra le azioni**.

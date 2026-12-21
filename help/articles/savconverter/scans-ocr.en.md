@@ -33,7 +33,7 @@ In the menu of a PDF, **PDF with searchable text** (group **Text read from the p
 
 ## Photos into a document
 
-A picture becomes DOCX, ODT, TXT or Markdown with its text (group **Text read from the pictures (OCR)**). With several pictures and **Join the pictures into one file** on, the text of all of them goes into one document, in the order of the list ([Convert pictures](help:savconverter/pictures)).
+A picture becomes DOCX, ODT, TXT or Markdown with its text (group **Text read from the pictures (OCR)**). With several pictures and **Join the pictures into one file** on, the text of all of them goes into one document, in the order of the list ([Join several pictures into one file](help:savconverter/join-pictures)). The **Text from a photo** tool puts JPG, PNG, HEIC and WebP into the list already as DOCX ([Use the tools](help:savconverter/tools)).
 
 ## Photos into a searchable PDF
 

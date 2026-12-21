@@ -24,9 +24,9 @@ choices start from those of the occasion; change them whenever you like, also af
 | **Email of the guests** | **Asked, optional**, **Required** or **Not asked** |
 | **A note with the answer** | A free line for the guests |
 
-With the waiting list, when someone frees a place (changes the answer or brings fewer people) whoever has waited longest
-comes in, and gets an email if they left their address. Without a waiting list, once the invitation is full nobody else
-can say yes.
+With the waiting list, when a place frees up (a guest who had said yes changes the answer, you raise the places…)
+whoever has waited longest comes in, and gets an email if they left their address. Without a waiting list, once the
+invitation is full nobody else can say yes. All the details: [Limited places and the waiting list](help:savinvites/places-waiting-list).
 
 > [!tip]
 > Ask for the email if you want to send the news of the board and reminders: the guests who leave it receive their answer
@@ -41,7 +41,7 @@ can say yes.
 
 ## For you
 
-- **An email at every answer**, to your address, at most 50 a day per invitation.
+- **An email at every answer**, to the address of the person who created the invitation, at most 50 a day per invitation ([The emails of SavInvites](help:savinvites/emails)).
 - **In SavCalendar**: the event shows in your calendar; **See in SavCalendar** opens that day.
 
 ## Questions for the guests

@@ -9,8 +9,8 @@ keywords: SavCalendar, calendario, SavSchedules, sondaggio, SavContacts, complea
 ## SavCalendar
 
 Gli inviti compaiono in SavCalendar, in un livello tutto loro (**SavInvites**), nel colore dell’invito: quelli che mandi
-(non le bozze, né quelli che hai tolto dal calendario) e quelli a cui hai risposto sì, forse o dalla lista d’attesa con il
-tuo account. Lì si leggono soltanto, con un link agli ospiti o all’invito.
+(non le bozze, né quelli che hai tolto dal calendario), quelli di cui sei co-organizzatore e quelli a cui hai risposto sì,
+forse o dalla lista d’attesa con il tuo account. Lì si leggono soltanto, con un link agli ospiti o all’invito.
 
 - Per un invito: [[icon:user-check|Risposte]] → **In SavCalendar** lo mette o lo toglie; **Vedi in SavCalendar** apre quel giorno.
 - Per i nuovi inviti: [[menu:Impostazioni > Inviti > Eventi in SavCalendar]].

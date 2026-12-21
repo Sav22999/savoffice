@@ -19,7 +19,7 @@ Chi trova il telefono non vede i codici senza il PIN del Vault, che si blocca da
 
 1. Nella finestra **Apri il Vault** premi **Ho dimenticato il PIN**.
 2. Scrivi la **Password di ripristino**, le 32 lettere e cifre mostrate quando hai creato il Vault, e premi [[unlock]].
-3. Poi scegli un nuovo PIN: [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] › **Cambia il PIN** › **Ho dimenticato il PIN**.
+3. Poi scegli un nuovo PIN: [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] › **Cambia il PIN** › **Ho dimenticato il PIN** ([Cambiare il PIN o la password di ripristino](help:savauthenticator/change-pin#se-non-ricordi-il-pin-di-adesso)).
 
 ![La password di ripristino](img:savauthenticator/recovery-password "La finestra Apri il Vault dopo Ho dimenticato il PIN: il campo Password di ripristino al posto del PIN")
 

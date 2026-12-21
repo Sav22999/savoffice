@@ -27,16 +27,16 @@ Quando apri l’app, la finestra **Apri il Vault** chiede il PIN: l’ultima cif
 ![Apri il Vault](img:savdiary/vault-unlock "La finestra Apri il Vault, con il PIN, Ricorda per 30 minuti, Apri senza digitare il PIN… e Ho dimenticato il PIN")
 
 - Attiva **Ricorda per 30 minuti in tutte le app** per non doverlo ridigitare nel frattempo, qui e nelle altre app che usano il Vault, anche dopo aver ricaricato la pagina. Il PIN non viene mai salvato ([come funziona](help:savdrive/vault)).
-- Per aprirlo senza digitare il PIN, con l’impronta, il volto o una passkey, premi **Configura** in [[menu:Impostazioni > Sicurezza > Impronta, volto e passkey]].
-- Se hai dimenticato il PIN, premi **Ho dimenticato il PIN** e digita la **Password di ripristino**. Poi scegli un nuovo PIN in [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]].
+- Per aprirlo senza digitare il PIN (con una passkey, con l’impronta o il volto nell’app per Android, con Touch ID in SavOffice per Mac) premi **Apri senza digitare il PIN…**, o **Configura** in [[menu:Impostazioni > Sicurezza > Impronta, volto e passkey]]. Vedi [Aprire il diario con impronta, volto o Touch ID](help:savdiary/unlock-without-pin).
+- Se hai dimenticato il PIN, premi **Ho dimenticato il PIN** e digita la **Password di ripristino**. Poi scegli un nuovo PIN in [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] ([come](help:savdiary/change-pin)).
 - Se chiudi la finestra, la pagina dice **Il tuo diario è chiuso nel Vault**: premi [[unlock]] quando vuoi.
 
 ## Quando si blocca
 
 Bloccato, il Vault toglie dalla pagina le pagine del diario e le foto: restano solo blocchi cifrati. Si blocca:
 
-- quando premi [[lock-vault]]: nel menu laterale accanto a **Vault aperto** (su telefoni e tablet accanto al titolo di ogni pagina), o con [[key:Alt+L]];
-- da solo, quando non fai nulla nella pagina per qualche minuto: scegli quanti in [[menu:Impostazioni > Sicurezza > Blocco automatico]] (5, 10, 15, 30 o 60; all’inizio 15);
+- quando premi [[lock-vault]]: accanto al titolo di Diario, Calendario, Statistiche, Preferiti e Cestino, nel menu laterale accanto a **Vault aperto**, o con [[key:Alt+L]];
+- da solo, quando non fai nulla nella pagina per qualche minuto: scegli quanti in [[menu:Impostazioni > Sicurezza > Blocco automatico]] (5, 10, 15, 30 o 60; all’inizio 15). Leggi **Il Vault si è bloccato da solo: per un po’ non è stato fatto nulla.**
 - quando ricarichi o chiudi la pagina, e quando esci dall’account.
 
 Una pagina che stavi scrivendo viene salvata prima che il Vault si blocchi.

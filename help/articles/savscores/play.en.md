@@ -29,7 +29,7 @@ The [[icon:chevron-down|More ways to play]] button next to Play opens the choice
 
 The choices that need a selection are greyed out until you select a note or a measure. Repeats inside the stretch are played as written.
 
-Repeats, endings, D.C., D.S. and codas are played as written. After a D.C. or a D.S. the repeats are not taken again and only the last ending is played. An end repeat with no start repeat goes back to the beginning, or to just after the repeat before it. Ties hold the note, dynamics change the loudness.
+Repeats, endings, D.C., D.S. and codas are played as written. After a D.C. or a D.S. the repeats are not taken again and only the last ending is played. An end repeat with no start repeat goes back to the beginning, or to just after the repeat before it. Ties hold the note, dynamics change the loudness, tempo changes change the speed. See [Repeats, endings and jumps](help:savscores/repeats-jumps).
 
 ## Sound
 
@@ -41,7 +41,9 @@ Open the [[icon:audio-lines|Sound]] panel on the right:
 - **Sound while writing**: each note sounds when you put it or select it.
 - One slider for each instrument, and a switch to silence it.
 
-Speed, metronome and the two switches are yours and hold for every score; you set them also in [[menu:Settings > Scores]]. Volume and silence are kept in the score.
+Speed, metronome and the two switches are yours and hold for every score; metronome and switches are also in [[menu:Settings > Scores]]. Volume and silence are kept in the score.
+
+Each instrument plays with its own sound: piano, organ, strings, voices, winds, guitars, percussion and drum set. To hear the score in another program, download it as MIDI ([Open, download and print](help:savscores/files)).
 
 > [!note]
 > The sound is made by the browser, on your device: nothing is sent anywhere. On an iPhone or iPad with the silent switch on, a page may not play: turn the switch off.

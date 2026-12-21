@@ -2,7 +2,7 @@
 title: SavTrackers and the other apps
 summary: Items in SavCalendar, the expenses of a trip in SavSplits, an invitation with SavInvites, an item as a SavDocuments document, the shopping list in SavTasks, photos from SavDrive and SavPhotos.
 category: features
-order: 30
+order: 40
 keywords: SavCalendar, calendar, ics, SavSplits, expenses, SavInvites, invitation, SavDocuments, document, SavTasks, shopping list, SavDrive, SavPhotos, photos
 ---
 
@@ -43,7 +43,7 @@ The **Shopping list** of a recipes tracker has **To SavTasks**: a new list of Sa
 ## SavDrive and SavPhotos
 
 - The photos of an item can also be chosen from SavDrive and SavPhotos, in the **Insert media** window ([Insert pictures, videos and more](help:savoffice/insert-media)).
-- A .savtra backup can be kept in SavDrive (**Backup into SavDrive**) and opens from there with a click ([Backups and export](help:savtrackers/backups)).
+- A .savtra backup can be kept in SavDrive (**Save a copy in SavDrive**, in [[icon:download|Download]]) and opens from there with a click ([Backups and export](help:savtrackers/backups)).
 
 > [!note]
 > The other apps use the same account. If an app says **That app does not answer now: open it once, then try again.**,

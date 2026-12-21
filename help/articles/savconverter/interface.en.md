@@ -1,9 +1,9 @@
 ---
 title: The SavConverter interface
-summary: The side menu with New and the sections, the Convert page, the search, the menu of your account and the keyboard shortcuts.
+summary: The side menu with New and the sections, the Convert page with the tools, the search, the menu of your account, the keyboard shortcuts and what is new.
 category: interface
 order: 10
-keywords: interface, side menu, new, sections, bottom bar, shortcuts, keyboard, search, cards, drag
+keywords: interface, side menu, new, sections, more sections, bottom bar, shortcuts, keyboard, search, drag, what's new, version, changelog
 ---
 
 With your account SavConverter has the same shape as the other SavOffice apps: the bar at the top, the side menu on the left and the page in the middle.
@@ -19,14 +19,14 @@ With your account SavConverter has the same shape as the other SavOffice apps: t
 ## The side menu
 
 - [[new]], at the top: **Choose from the device**, **Choose a folder** (everything in it that SavConverter can convert goes in) and **Choose from SavDrive**.
-- The sections: [[convert]] is the list of the files to convert; [[recent]] the latest conversions, the newest first; [[icon:history|History]] every past conversion; **Documents**, **Pictures**, **Videos** and **Audio** the history of one kind only. Next to them, how many conversions there are.
+- The sections: [[convert]] is the list of the files to convert; [[icon:history|History]] every past conversion; **Documents**, **Pictures**, **Videos** and **Audio** the history of one kind only. Next to them, how many conversions there are. [[recent]], the latest conversions, is under **More sections** at first, at the end of the menu ([The history of your conversions](help:savconverter/history#recent)).
 - At the bottom, the space of SavOffice, shared with SavDrive: the results you save in SavDrive count there ([Your SavOffice space](help:savoffice/storage-space)).
 
 Which sections stay pinned and in which order is chosen in [[menu:Settings > Look > Sections of the home]] ([The sections of the home](help:savoffice/home-sections)).
 
 ## The Convert page
 
-At the top, as in SavPdfs, there are the **Tools**, the most usual conversions: **HEIC to JPG**, **Pictures to PDF** (joined into one PDF), **Word to PDF**, **PDF to Word**, **Slides to PDF**, **Video to GIF**, **Audio of a video** and **Audio to MP3**. Press one: choose the files, which go into the list already with that format. On a phone the tools are on one row that scrolls sideways. **All tools**, at the top right, opens a window with all of them, each with what it does: **PDF to pictures**, **Text from a photo**, **Spreadsheets to PDF**, **CSV to Excel**, **Video to MP4**, **Subtitles to VTT**, **Contacts to CSV** and **Calendar to CSV** are there too.
+At the top, as in SavPdfs, there are the **Tools**, the most usual conversions (**HEIC to JPG**, **Word to PDF**, **Video to GIF**…), with **All tools** to see all sixteen. Press one: choose the files, which go into the list already with that format. See [Use the tools](help:savconverter/tools).
 
 Under the tools, when the list is empty, the page shows:
 
@@ -51,7 +51,11 @@ The sections move to the bar at the bottom; the ones not pinned are under **More
 | [[key:Mod+Enter]] | Convert the list |
 | [[key:Esc]] | Close a window |
 | [[key:Mod+?]] | Keyboard shortcuts |
-| [[key:Mod+F]] | Search: goes to the search field of the page |
+| [[key:Mod+F]] | Search: goes to the search field of the page; pressed again, it opens the one of the browser |
 | [[key:Mod+J]] | Search the actions ([Search a command](help:savoffice/command-search)) |
 
-The shortcuts window also opens from the menu of your picture › [[shortcuts]].
+The shortcuts window also opens from the menu of your picture › [[shortcuts]]. **Search the actions** also has the tools, the pages of the app and, on the Convert page, **Open a file**, **Choose from SavDrive** and [[convert]].
+
+## At the bottom of the page
+
+At the bottom of every page there are the links to **Privacy**, the **Terms** and SavOffice, and the language. The number of the version opens [[whats-new]]: the versions of SavConverter and what changed in each. You also find it in **Search the actions**.

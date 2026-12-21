@@ -3,7 +3,7 @@ title: Problemi e domande
 summary: Cosa fare quando un file non diventa più piccolo, non si legge, il motore non si scarica o non parte, un video molto grande si ferma, o un formato resta fuori.
 category: problems
 order: 10
-keywords: problemi, errore, non più piccolo, originale mantenuto, non si legge, danneggiato, password, motore, non scaricato, video grande, memoria, doc, xls, ppt, svg, raw, savdrive, spazio, dimensione obiettivo, domande
+keywords: problemi, errore, non più piccolo, originale mantenuto, non si legge, danneggiato, password, motore, non scaricato, video grande, memoria, doc, xls, ppt, svg, raw, savdrive, spazio, dimensione obiettivo, finestra privata, conferma email, domande
 ---
 
 ## Il file non è più piccolo
@@ -36,7 +36,7 @@ Una foto già passata da un’app di chat, o un video già ridotto, ha spesso po
 | **Il motore dei PDF non si è potuto caricare.** | controlla la connessione e ricarica la pagina |
 | **Questo file è danneggiato, oppure il suo formato non è riconosciuto.** | il video o l’audio non si legge: prova con un altro file |
 | **In questo file non c’è video.** / **In questo file non c’è audio.** | il file non ha quella parte: controlla che sia il file giusto |
-| **Questo browser non sa scrivere quel formato.** | prova un altro browser: un Chrome, Edge, Firefox o Safari recente |
+| **Questo browser non sa scrivere quel formato.** | prova un altro browser: un Chrome, Edge, Firefox o Safari recente ([I browser e cosa serve a ogni tipo di file](help:savcompresser/browsers)) |
 | **La compressione non è riuscita.** | premi **Riprova**; se succede ancora, prova un altro livello |
 
 ## Il motore di video e audio
@@ -45,6 +45,8 @@ Una foto già passata da un’app di chat, o un video già ridotto, ha spesso po
 |---|---|
 | **Il motore non si è potuto scaricare: controlla la connessione e riprova.** | il motore (32 MB) si scarica la prima volta: serve la connessione. Scaricalo prima in [[menu:Impostazioni > Motore]] |
 | **Il motore non si è potuto avviare in questo browser.** | il motore usa WebAssembly, che alcune estensioni o impostazioni di sicurezza bloccano: prova una finestra senza estensioni, o un altro browser |
+
+Se il motore si scarica di nuovo ogni volta, forse usi una finestra privata, o il browser cancella i dati del sito quando lo chiudi ([I browser e cosa serve a ogni tipo di file](help:savcompresser/browsers)).
 
 ## I video molto grandi
 
@@ -73,11 +75,20 @@ Vedi [Video e audio](help:savcompresser/videos-audio).
 - **SVG**, **ICO** e le foto **RAW** delle fotocamere.
 - Dentro i PDF, le immagini a colori CMYK, con una tavolozza o in bianco e nero, e le scansioni in bianco e nero (CCITT, JBIG2): restano come sono ([I PDF](help:savcompresser/pdf)).
 - Dentro documenti e presentazioni, i video e gli audio, e le immagini che non sono JPEG o PNG.
-- Una **dimensione obiettivo**, come «sotto i 2 MB», non si può ancora chiedere: scegli un livello più basso e guarda il risultato.
+- Una **dimensione obiettivo**, come «sotto i 2 MB», non si può ancora chiedere: scegli un livello più basso e guarda il risultato ([Ridurre un file per l’email o sotto un limite](help:savcompresser/email-size)).
+
+## Entrare
+
+| Messaggio | Cosa fare |
+|---|---|
+| **Conferma la tua email per continuare** | apri il link che ti abbiamo mandato per email; se non lo vedi, guarda nello spam o premi **Invia di nuovo il link** ([Accedere a SavOffice](help:savoffice/sign-in)) |
+| **SavCompresser non è ancora aperta** | per un po’ SavCompresser è aperta solo agli amministratori di SavOffice, e tornerà a tutti quando sarà pronta: premi **Torna a SavOffice** |
 
 ## Domande
 
 **I miei file vengono caricati da qualche parte?** No: si comprimono nel browser. Escono dal dispositivo solo se salvi il risultato in SavDrive ([Privacy](help:savcompresser/privacy)).
+
+**La foto dice ancora dove è stata scattata?** Con **Qualità originale** le foto HEIC e AVIF restano come sono, e un risultato quasi uguale all’originale lascia l’originale: vedi [Togliere la posizione e i dati nascosti dai file](help:savcompresser/remove-metadata).
 
 **L’originale viene cambiato?** No: SavCompresser crea sempre un file nuovo, con **(compresso)** nel nome. L’originale resta sul tuo dispositivo o in SavDrive.
 

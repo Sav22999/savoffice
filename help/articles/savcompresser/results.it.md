@@ -18,8 +18,10 @@ Sopra l’elenco, **Dove vanno i risultati** ha tre scelte:
 
 La scelta resta con il tuo account; la trovi anche in [[menu:Impostazioni > Compressione > Dove vanno i risultati]]. Senza account i risultati si scaricano soltanto ([Usare SavCompresser senza account](help:savcompresser/without-account)).
 
+Con **Scarica** ed **Entrambi** ogni risultato si scarica appena è pronto. Con **SavDrive** ed **Entrambi** i risultati vanno in SavDrive tutti insieme, quando l’intero elenco è compresso: vedi [Salvare i risultati in SavDrive](help:savcompresser/save-to-savdrive).
+
 > [!tip]
-> Con molti file da scaricare il browser può chiedere se consentire i download multipli: consentili per SavCompresser.
+> Con molti file da scaricare il browser può chiedere se consentire i download multipli: consentili per SavCompresser. Se il browser chiede dove salvare ogni file, i risultati arrivano uno alla volta: il successivo aspetta la tua risposta.
 
 ## Un file compresso
 
@@ -35,17 +37,9 @@ La riga di un file finito mostra la dimensione prima e dopo, per esempio **24,6 
 
 Se il risultato non è più piccolo del file di almeno l’1%, SavCompresser tiene l’originale: la riga dice **Originale mantenuto**, con il motivo ([I livelli di qualità](help:savcompresser/levels)). Niente viene scaricato o salvato in SavDrive, perché quel file ce l’hai già. Per riprovare, scegli un livello più basso e premi [[compress]].
 
-## La cartella SavCompresser
+## In SavDrive
 
-La prima volta SavCompresser crea la cartella **SavCompresser** in SavDrive. I file viaggiano nel pannello dei caricamenti, lo stesso di SavDrive, con il tempo che manca; alla fine un messaggio dice, per esempio, **3 salvati in SavDrive**.
-
-Se nella cartella c’è già un file con lo stesso nome, una finestra chiede cosa fare prima di caricarlo:
-
-- **Mantieni entrambi**: il nuovo riceve un numero, per esempio «relazione (2).pdf»;
-- **Sostituisci**: il nuovo contenuto prende il posto del vecchio; nome, stella e link restano;
-- **Saltali** (con un solo file **Non conservarlo in SavDrive**): resta fuori da SavDrive, e puoi comunque scaricarlo dall’elenco.
-
-I risultati salvati contano nello spazio di SavOffice, uno solo per tutte le app ([Lo spazio di SavOffice](help:savoffice/storage-space)). Se è pieno leggi **Non c’è abbastanza spazio in SavDrive**.
+I risultati salvati vanno nella cartella **SavCompresser** di SavDrive. Viaggiano nel pannello dei caricamenti, e se un nome c’è già una finestra chiede se mantenere entrambi, sostituire o saltare. Tutti i passi sono in [Salvare i risultati in SavDrive](help:savcompresser/save-to-savdrive).
 
 ## Aprire il risultato nella sua app
 

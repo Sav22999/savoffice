@@ -12,7 +12,7 @@ How the messages look is up to you, in [[menu:Settings > Messages]]. At the top 
 
 ## Ticks
 
-**Sent**, **Delivered to the device** and **Read** are turned on and off one by one: you decide which ticks to see under your messages. Turning them off here changes only what you see; what you let others know is chosen in [[menu:Settings > Privacy]] ([Privacy and notifications](help:savchats/privacy-notifications)).
+**Sent**, **Delivered to the device** and **Read** are turned on and off one by one: you decide which ticks to see under your messages ([Ticks and message info](help:savchats/ticks)). Turning them off here changes only what you see; what you let others know is chosen in [[menu:Settings > Privacy]] ([Privacy and notifications](help:savchats/privacy-notifications)).
 
 ## Time
 
@@ -38,6 +38,8 @@ How the messages look is up to you, in [[menu:Settings > Messages]]. At the top 
 - **Emojis**: how the emojis are drawn: Twemoji (the first choice), SavEmojis Color (in 3D), Noto Color Emoji or those of your system. It is only yours: the others see them with their own choice.
 - **Large emoji**: a message of emoji only is shown large.
 - **Links**: web addresses can be clicked.
+- **Link previews**: the card with the title, description and picture of the page under a message with a link ([Write messages](help:savchats/messages)).
+- **More detailed maps with OpenStreetMap** and **Open the map with**: how positions look and where they open ([Send your position](help:savchats/location)).
 
 **As it was**, at the bottom, with **Reset**, puts every setting of this page back as it was at the start.
 

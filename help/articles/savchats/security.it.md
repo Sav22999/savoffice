@@ -3,7 +3,7 @@ title: Privacy e sicurezza, spiegate
 summary: Cosa viene cifrato e come, cosa vede il server, cosa resta sul dispositivo, e cosa succede ai tuoi dati quando elimini l’account.
 category: account
 order: 10
-keywords: sicurezza, privacy, cifratura, crittografia, end to end, server, chiave, AES, ECDH, metadati, cosa vede il server, eliminare account, scaricare i dati
+keywords: sicurezza, privacy, cifratura, crittografia, end to end, server, chiave, AES, ECDH, metadati, cosa vede il server, franking, segnalazioni, eliminare account, scaricare i dati
 ---
 
 SavChats è fatta perché nessuno, nemmeno SavOffice, possa leggere quello che scrivi. Ecco come, senza tecnicismi inutili.
@@ -20,12 +20,17 @@ Il server passa i messaggi senza poterli aprire. Per consegnarli deve sapere:
 
 - il tuo ID SavChats e la tua chiave pubblica (quella che serve agli altri per scriverti);
 - da quale ID a quale ID va ogni messaggio, quando e quanto è grande;
-- quanto spazio occupano le tue chat e i tuoi file.
+- quanto spazio occupano le tue chat e i tuoi file;
+- per i [link di invito](help:savchats/invitation-links), solo un’impronta del link, quante volte è stato usato e fino a quando vale: il link stesso è conservato nel tuo Vault.
 
 Non sa chi sei nella vita: l’ID non contiene il tuo nome, il numero di telefono o l’email, e nessuno ti trova dalla rubrica. I messaggi aspettano sul server finché un tuo dispositivo li prende, al massimo 30 giorni.
 
 > [!tip]
 > Il server dà la chiave di chi aggiungi dal suo ID. Per essere sicuro che sia davvero la sua, e che nessuno stia in mezzo, verificala di persona: vedi [Verificare i contatti](help:savchats/verify-contacts).
+
+## Le segnalazioni e il franking
+
+Ogni messaggio porta, per chi lo riceve, una prova crittografica (il *message franking*): il server firma un impegno sul messaggio cifrato senza poterlo leggere, e solo chi lo riceve conserva ciò che serve per aprirlo. Se segnali un messaggio, SavChats può così dimostrare agli amministratori che il mittente ha inviato proprio quello, senza che nessun altro messaggio venga letto. Vedi [Segnalare una persona o un gruppo](help:savchats/report).
 
 ## Se qualcuno entra nel tuo account
 
@@ -41,6 +46,9 @@ Per leggere le chat senza connessione, il browser conserva una copia **cifrata**
 - **Salva in SavContacts** e **Collega un contatto** mettono il nome e l’ID di un contatto nella tua rubrica, che non è nel Vault. Il nome e la foto presi da lì restano in questo browser e non vanno a nessuno.
 - **Salva in SavDrive** e **Apri in …** mettono un file in chiaro nel tuo drive o in un’altra app: da lì vale la sicurezza di quell’app.
 - **L’invito per email** contiene solo il tuo ID e il link per aggiungerti.
+- **L’anteprima dei link**: per prepararla, l’indirizzo che scrivi è letto dal server di SavChats, che non conserva niente; si spegne in [[menu:Impostazioni > Messaggi > Anteprima dei link]].
+- **Le mappe di OpenStreetMap** e **Apri la mappa**: il servizio di mappe vede la zona, o le coordinate, e il tuo indirizzo IP, non i messaggi ([Inviare la posizione](help:savchats/location)).
+- **Una segnalazione**: i messaggi che spunti vengono aperti nel tuo browser e inviati in chiaro agli amministratori, che li leggono. Nient’altro della chat esce ([Segnalare una persona o un gruppo](help:savchats/report)).
 
 ## I tuoi dati e l’account
 

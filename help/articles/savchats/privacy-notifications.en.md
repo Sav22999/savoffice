@@ -1,6 +1,6 @@
 ---
 title: Privacy and notifications
-summary: What others learn about you (delivery, reading, is writing, nickname), blocked contacts, notifications and sound.
+summary: What others learn about you (your name, your status, delivery, reading, is writing), notifications, sound and the preview in the list.
 category: customise
 order: 20
 keywords: privacy, read receipts, blue ticks, delivery, is writing, typing, nickname, blocked, notifications, sound, preview, mute, recording, sending, choosing
@@ -13,12 +13,14 @@ In [[menu:Settings > Privacy]]:
 ![Settings › Privacy](img:savchats/settings-privacy "Settings › Privacy: the nickname, the delivery and read receipts, is writing and the blocked contacts")
 
 - **Share your name** and **Your name**: the name your contacts see beside your ID. It reaches them, encrypted, when you add them and with your messages; if it is empty, the name of your account is used. Off, they see only your ID and the name they give you.
-- **Show your status** and **Your status**: your contacts see whether you are **Online** (green dot, while SavChats is open), **Busy** (red dot with a bar) or **Offline** (empty circle). **Automatic** goes from online to offline by itself; you can also choose **Busy** or **Offline (always)**. Off, the others see **Not available** (dashed circle) and you no longer see theirs: the [[icon:circle-help|i]] beside it explains the signs.
+- **Show your status** and **Your status**: whether your contacts see that you are online, busy or offline. See [Online status](help:savchats/online-status).
 - **Say when a message arrived**: the two ticks for whoever writes to you. Off, you no longer see them from the others either.
 - **Say when you read**: the read ticks for whoever writes to you. Off, you no longer see when the others read yours either.
 - **Say when you are writing**: “is writing…” in their chat. With the same setting they also see what you are doing: “is recording a voice message…” or “a video message…”, “is choosing photos or videos…” (with the send window or SavPhotos open) and “is sending photos…”, “a video…”, “a voice message…”, “an audio…” or “a file…” while it uploads.
 - **Show who is writing**: if you turn it off, you no longer see “is writing…” of the others, neither in the list nor in the chat.
-- **Blocked contacts**: how many there are. Their messages do not reach you; unblock them from the **Contacts** page ([Add contacts](help:savchats/add-contacts)).
+- **Blocked contacts**: how many there are. Their messages do not reach you; unblock them from the chat or the **Contacts** page ([Block somebody](help:savchats/block)).
+
+In a group with the rules **Receipts for everybody** or **«Is writing» for everybody**, these hold in the place of your settings ([The rules of the chat](help:savchats/chat-rules)). What the ticks mean: [Ticks and message info](help:savchats/ticks).
 
 ## Notifications
 
@@ -33,13 +35,10 @@ In [[menu:Settings > Notifications]] choose what happens when a message arrives 
 
 A **muted** chat gives neither notifications nor sound: see [Organise your chats](help:savchats/organise-chats).
 
-## The other settings of the chats
+## Somebody looking at your screen
 
-In [[menu:Settings > Chats]]:
+- In [[menu:Settings > Chats]], turn off **Preview in the list**: “New message” shows under the name of each chat in place of the last message.
+- Keep **Text of the message** off in notifications.
+- Lock the Vault when you step away ([[key:Alt+L]]), or choose a shorter **Lock by itself** ([The Vault and the key of your ID](help:savchats/vault)).
 
-- **Enter sends**: when it is off, [[key:Enter]] makes a new line and [[key:Mod+Enter]] sends;
-- **Button next to the box**: what takes the place of [[icon:send-horizontal|Send]] while nothing is written: **Voice message**, **Video message** or **None (Send only)**. It is only a shortcut: voice and video messages are always in the [[icon:plus|Attach]] menu too;
-- **Items of the + menu**: drag the items of the [[icon:plus|Attach]] menu by their handle [[icon:grip-vertical|Handle]] into the order you like (or select one, press [[key:Space]] and move it with the arrows); its switch shows or hides an item. If you hide them all, [[icon:plus|Attach]] goes away (pasting and dropping files still work). **Reset** puts the first order back and shows every item again;
-- **Preview in the list**: the last message under the name of each chat; off, “New message” shows in its place, handy if others look at your screen;
-- **Photos sent**: **Lighter** or **Original**;
-- **Space for files**: how much the files you sent take.
+All the other settings are in [The settings of SavChats](help:savchats/settings).

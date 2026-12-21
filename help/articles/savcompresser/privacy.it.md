@@ -26,7 +26,7 @@ Con un account, SavCompresser conserva soltanto:
 Niente pubblicità, niente profilazione, niente statistiche di terze parti. Senza account il server non riceve nulla oltre alle pagine dell’app, e non c’è cronologia.
 
 > [!tip]
-> Comprimere toglie anche dalle immagini JPEG, PNG e WebP le informazioni che contengono, come il luogo dove è stata scattata una foto ([Immagini e foto](help:savcompresser/pictures)).
+> Comprimere toglie anche dalle immagini JPEG, PNG e WebP le informazioni che contengono, come il luogo dove è stata scattata una foto ([Togliere la posizione e i dati nascosti dai file](help:savcompresser/remove-metadata)).
 
 ## I tuoi dati
 

@@ -14,7 +14,7 @@ keywords: problems, error, does not convert, damaged, password, engine, too big,
 | **Not in this browser** / **not in this browser** | the browser cannot make that conversion: see [Browsers and what they can do](help:savconverter/browsers) |
 | **The list holds at most 300 files** | convert these, then press **Clear the list** and add the others |
 | **This file cannot become that format.** | choose another format in the menu of the file |
-| **This file is too big to be converted here.** | split the file, or convert a part at a time |
+| **This file is too big to be converted here.** | split the file, or convert a part at a time: the limits are in [Limits and what it does not do](help:savconverter/limits) |
 
 ## The conversion does not succeed
 
@@ -29,7 +29,7 @@ keywords: problems, error, does not convert, damaged, password, engine, too big,
 | **This browser cannot write that format.** | choose another format |
 | **The conversion did not succeed.** | press **Try again**; if it happens again, try another format or other [options](help:savconverter/options) |
 
-More messages, about SavOffice files, contacts, calendars and subtitles, are in [Subtitles, contacts, calendars, drawings and tasks](help:savconverter/other-formats).
+More messages are in the articles of each kind of file: [Convert subtitles](help:savconverter/subtitles), [Contacts and calendars](help:savconverter/contacts-calendars), [Spreadsheets, CSV and JSON](help:savconverter/spreadsheets-data), [Boards, diagrams, notebooks and tasks](help:savconverter/other-formats), [Scores](help:savconverter/scores), [Make a GIF from a video](help:savconverter/video-to-gif).
 
 ## The engine for video and audio
 
@@ -48,6 +48,7 @@ More messages, about SavOffice files, contacts, calendars and subtitles, are in 
 | **SavDrive cannot be reached now: sign in to SavDrive and try again.** | open [SavDrive](app:savdrive), check that you are signed in, then press **Save in SavDrive** again |
 | **There is not enough space in SavDrive** | free some space: it is one for every app ([Your SavOffice space](help:savoffice/storage-space)) |
 | **This needs an account** | SavDrive works with an account: [Use SavConverter without an account](help:savconverter/without-account) |
+| **2 files of SavDrive did not open: sign in to SavDrive and try again** | the files sent from SavDrive did not arrive: check you are signed in to SavDrive, then press [[convert-savconverter]] again |
 
 ## Questions
 
@@ -57,7 +58,9 @@ More messages, about SavOffice files, contacts, calendars and subtitles, are in 
 
 **Why is the first conversion of a video slow?** The engine is downloaded the first time (32 MB); after that it stays on the device ([Videos and audio](help:savconverter/videos-audio)).
 
-**The PDF converted into Word does not look like the original.** From a PDF the text is taken with its paragraphs, not the exact layout. To keep the pages as they are, choose a format of **Pages as pictures**, or **PDF with searchable text** if you only need to search the text.
+**The PDF converted into Word does not look like the original.** From a PDF the text is taken with its paragraphs, not the exact layout. To keep the pages as they are, choose a format of **Pages as pictures**, or **PDF with searchable text** if you only need to search the text ([Convert a PDF](help:savconverter/convert-pdf)).
+
+**Can I convert an MP4 into MP4, or a PDF into PDF?** No: a file does not become its own format, except the **PDF with searchable text**. For a lighter file in the same format there is SavCompresser ([Limits and what it does not do](help:savconverter/limits)).
 
 **The list is gone.** The list lives while the app is open: reloading the page starts it empty. The results already downloaded or saved in SavDrive stay.
 

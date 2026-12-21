@@ -3,7 +3,7 @@ title: SavConverter settings
 summary: The account, the choices conversions start with, the engines kept on the device, the folder in SavDrive, the look and your data.
 category: customise
 order: 10
-keywords: settings, preferences, default quality, where the results go, engine, ffmpeg, ocr, remove, theme, language, download my data
+keywords: settings, preferences, default quality, where the results go, engine, ffmpeg, ocr, remove, theme, language, download my data, two-step verification, password, reset
 ---
 
 Open the settings from the menu of your picture › [[settings]]. The sections are on the left (at the top on a phone). The settings apply to your account on every device; the logo, at the top left, takes you back to the list.
@@ -12,7 +12,7 @@ Open the settings from the menu of your picture › [[settings]]. The sections a
 
 ## Account
 
-Your name, the password, the ways to sign in and **Sign out**. The account is the same in every SavOffice app ([Your account](help:savoffice/account)).
+Your name, the password, the **Ways to sign in** (the **Sign-in methods** button), **Two-step verification** (**Set up**) and **Sign out**, which applies to this device. The account is the same in every SavOffice app ([Your account](help:savoffice/account), [Two-step verification](help:savoffice/two-step)).
 
 ## Conversions
 
@@ -26,7 +26,9 @@ The choices a new conversion starts with; each one can then be changed from its 
 - **Size of the pictures**, for pages that become pictures.
 - **Language of the text**, for the OCR.
 
-**Back to the defaults** › **Reset** puts these choices back as they were at the start.
+**Back to the defaults** › **Reset** puts these choices back as they were at the start, and forgets the formats you chose for each kind of file ([What each format becomes](help:savconverter/formats#the-format-already-chosen)).
+
+You can also change them from the [[options]] window of a conversion: **Use these choices for the next conversions too** ([The options of a conversion](help:savconverter/options)).
 
 ## Engine
 

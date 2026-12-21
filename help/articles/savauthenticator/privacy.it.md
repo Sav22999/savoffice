@@ -27,6 +27,8 @@ SavAuthenticator è fatta perché nessuno tranne te possa leggere i tuoi codici:
 
 Con il tuo account conserva soltanto i codici cifrati (con quando sono stati creati, modificati o messi nel cestino), l’impronta della prova del Vault e le impostazioni: l’ordine, se nascondere i codici, dopo quanto si blocca il Vault, l’aspetto. I codici nel cestino vengono eliminati dopo 30 giorni.
 
+Gli amministratori di SavOffice vedono solo dei numeri, come quanti account usano SavAuthenticator e quanto conserva in tutto: mai i nomi, le chiavi o i codici.
+
 Niente pubblicità, niente profilazione, niente statistiche di terze parti.
 
 ## Come proteggerti meglio

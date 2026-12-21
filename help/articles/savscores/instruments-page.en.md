@@ -1,29 +1,37 @@
 ---
-title: Instruments, page and transposing
-summary: Add and order the instruments, choose paper and staff size, and transpose all or part of the score.
+title: Instruments and page
+summary: Add, order and change the instruments and their staves, the drum set, the paper, the staff size, the title and the credits.
 category: create
 order: 40
-keywords: instruments, parts, add instrument, staves, paper, A4, Letter, landscape, staff size, transpose, change key, title, composer
+keywords: instruments, parts, players, add instrument, staves, short name, clef, drums, drum set, percussion, paper, A4, Letter, landscape, staff size, title, subtitle, composer, lyricist, copyright
 ---
 
 ## Instruments
 
-Open the **Instruments** panel with [[icon:users|Players]] in the rail on the right, or press [[key:I]]. You see the instruments of the score, top to bottom; every change goes into the score at once:
+Open the **Instruments** panel with [[icon:users|Players]] in the rail on the right, or press [[key:I]]. You see the instruments of the score, top to bottom; every change goes into the score at once.
 
-- **Add an instrument**: piano, organ, voices, strings, winds, brass, guitar, bass, drums and percussion, about forty in all, in their families.
-- Move them up and down, rename them, change the short name written before the staves, their clefs and their transposition, or remove them.
+**Add**: choose the instrument in **Add an instrument** and press [[add]]. There are about forty, by family: keyboards (piano, electric piano, organ, harpsichord, accordion, synthesizer), voices, strings (guitar, bass guitar, harp, ukulele and mandolin too), woodwinds, brass, percussion (timpani, xylophone, glockenspiel, marimba, vibraphone, drum set).
 
-A transposing instrument (clarinet in B♭, horn in F, alto saxophone…) is written at its own pitch and sounds right when the score plays.
+**Change**, on the card of each instrument:
+
+- [[move-up]] and [[move-down]] move it; [[icon:trash-2|Remove]] takes it away, with all its notes (a score needs at least one instrument);
+- **Name** and **Short name**: the name before the first system and the abbreviated one before the others;
+- **Instrument**: swaps it for another, for example a violin that becomes a flute; sound, transposition and clefs follow the new instrument, and so does the name, if you had not changed it;
+- **Staves**: from 1 to 4, with the **Clef** of each;
+- **Transposition**, in semitones, for transposing instruments ([Transpose](help:savscores/transpose)).
+
+The volume of each instrument, and the switch to silence it, are in the [[icon:audio-lines|Sound]] panel ([Listen to the score](help:savscores/play)).
+
+## The drum set
+
+The drum set is written in percussion clef: each line and space is a piece, from the bass drum at the bottom to the snare and the toms, up to hi-hat, ride, crash and china at the top, with a cross head. Write as with other notes, with the mouse at the height of the piece or with the letters; the [[icon:sliders-horizontal|Format]] panel shows the name of the piece (bass drum, snare, closed hi-hat…). Accidentals are not needed, and transposing leaves it alone. The **Drums** and **Jazz band** templates already have it.
 
 ## Page
 
-Open the [[icon:panel-top|Page]] panel on the right: the **Paper** (A4 or Letter, upright or **Landscape**), the **Size of the staff**, and the names under the notes ([The names of the notes in your language](help:savscores/note-names)). The paper of new scores is in [[menu:Settings > Scores > Paper of new scores]].
+Open the [[icon:panel-top|Page]] panel on the right:
 
-The title, subtitle, composer, lyricist and copyright line are written on the first page: change them in the same panel, under **Title and credits**.
+- **Paper and staves**: the **Paper**, A4 (210 × 297 mm) or Letter (8.5 × 11 in), the **Landscape** switch and the **Size of the staff**, from 5.6 to 10 mm. Bigger staves are easier to read, but fewer measures fit on a page.
+- **Names of the notes**: **Write the names under the notes** and the **Language of the names** ([The names of the notes in your language](help:savscores/note-names)).
+- **Title and credits**: **Title**, **Subtitle**, **Composer**, **Lyricist** and **Copyright**, written on the first page.
 
-## Transpose
-
-1. Select the measures to transpose, or nothing for the whole score.
-2. [[icon:ellipsis-vertical|More]] › **Transpose**.
-3. Choose the interval and the direction, up or down; leave **Change the key signatures too** on to move the key with the notes.
-4. Press **Apply**.
+The paper and the staff size of new scores are chosen in [[menu:Settings > Scores]] ([SavScores settings](help:savscores/settings)). Where the music breaks: [Measures](help:savscores/measures).

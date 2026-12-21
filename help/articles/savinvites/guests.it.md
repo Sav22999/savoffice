@@ -40,8 +40,8 @@ Una risposta nel cestino non conta più: i suoi posti e quello che portava torna
 eliminata da sola. **Cestino (n)**, accanto alla ricerca degli ospiti, lo apre in una pagina sua:
 
 - [[restore]] riporta la risposta com’era;
-- [[delete-forever]] la cancella subito;
-- [[empty-trash]], in alto a destra, cancella per sempre tutte le risposte del cestino, dopo una conferma;
+- [[delete-forever]] la cancella subito (solo chi ha creato l’invito);
+- [[empty-trash]], in alto a destra, cancella per sempre tutte le risposte del cestino, dopo una conferma (solo chi ha creato l’invito);
 - **Torna agli ospiti**, in alto a sinistra, chiude il cestino.
 
 ## Aggiungere un ospite a mano
@@ -76,4 +76,6 @@ Sotto ci sono le tue novità (con **Chi invita**) e i messaggi degli ospiti, se 
 
 Con **Un’email a ogni risposta** acceso (pannello Risposte, o in [[settings]] per i nuovi inviti) ricevi un’email a ogni
 nuova risposta e ogni volta che un ospite passa a un’altra risposta (da sì a forse, da forse a no…). Nella home, le
-schede mostrano le nuove risposte («3 nuove») e il riquadro a sinistra il loro totale.
+schede mostrano le nuove risposte («3 nuove») e il riquadro a sinistra il loro totale. Le email arrivano a chi ha creato
+l’invito; i co-organizzatori vedono le nuove risposte sulle schede. Tutte le email, anche quelle agli ospiti: [Le email
+di SavInvites](help:savinvites/emails).

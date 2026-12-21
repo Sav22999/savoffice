@@ -1,6 +1,6 @@
 ---
 title: The SavAuthenticator interface
-summary: The bar at the top with the search, the side menu with New, the sections and the state of the Vault, the page of the codes and the keyboard shortcuts.
+summary: The bar at the top with the search, the side menu with New, the sections and the state of the Vault, the page of the codes, the keyboard shortcuts and what is at the bottom of the page.
 category: interface
 order: 10
 keywords: interface, side menu, new, sections, codes, starred, favourites, trash, search, bottom bar, shortcuts, keyboard, vault state, what's new
@@ -12,7 +12,8 @@ SavAuthenticator has the same shape as the other SavOffice apps: the bar at the 
 
 ## The bar at the top
 
-- The search **Search the codes**: while you type it filters the cards by the name of the site, the account and the note ([Order, starred codes and search](help:savauthenticator/order-favourites)).
+- The search **Search the codes**: while you type it filters the cards by the name of the site, the account and the note ([Find a code](help:savauthenticator/search)).
+- [[commands]] opens the search of actions ([Search a command](help:savoffice/command-search)).
 - [[apps]] opens the other SavOffice apps ([The apps grid](help:savoffice/apps-grid)).
 - Your picture opens [[settings]], [[shortcuts]], [[lock-vault]] (while the Vault is open) and [[sign-out]].
 
@@ -26,7 +27,7 @@ Which sections stay pinned and in which order is chosen in [[menu:Settings > Loo
 
 ## The page of the codes
 
-At the top there is the title of the section and, on the right, the order button (for example **Name, A–Z**). In the trash, instead of the order, there is [[empty-trash]].
+At the top there is the title of the section and, on the right, the order button (for example **Name, A–Z**: [Order and starred codes](help:savauthenticator/order-favourites)). In the trash, instead of the order, there is [[empty-trash]].
 
 Above the cards two notes may show:
 
@@ -41,15 +42,10 @@ The sections move to the bar at the bottom: **Codes**, **Starred** and **Trash**
 
 ## Keyboard shortcuts
 
-| Keys | What it does |
-|---|---|
-| [[key:Alt+N]] | A new code: opens the New menu |
-| [[key:Alt+L]] | Lock or unlock the Vault |
-| [[key:Esc]] | Close a window |
-| [[key:Mod+?]] | Keyboard shortcuts |
-| [[key:Mod+F]] | Search: goes to the search field of the page |
-| [[key:Mod+J]] | Search the actions ([Search a command](help:savoffice/command-search)) |
+[[key:Alt+N]] opens the [[new]] menu, [[key:Alt+L]] locks or unlocks the Vault, [[key:Mod+F]] goes to the search. With [[key:Tab]] you move from one card to the next, and [[key:Enter]] copies its code. All the others are in [Keyboard shortcuts](help:savauthenticator/keyboard-shortcuts), and in the app with [[key:Mod+?]] or in the menu of your picture › [[shortcuts]].
 
-With a card selected from the keyboard ([[key:Tab]]), [[key:Enter]] or [[key:Space]] copy its code. The shortcuts window also opens from the menu of your picture › [[shortcuts]].
+## At the bottom of the page
 
-The version number, at the bottom of the page, opens **What’s new**: the versions of SavAuthenticator and what changed in each.
+- **Privacy** and **Terms**: the privacy notice and the terms of SavAuthenticator.
+- The version number opens [[whats-new]]: the versions of SavAuthenticator and what changed in each.
+- On the right, the language: Italian or English ([Theme and language](help:savoffice/theme-language)).

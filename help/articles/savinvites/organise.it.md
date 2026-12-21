@@ -8,6 +8,8 @@ keywords: home, sezioni, in arrivo, bozze, passati, preferiti, archiviati, archi
 
 ## Le sezioni
 
+![La home di SavInvites](shot:savinvites/t1.jpg "La home: le sezioni a sinistra, Inizia un invito e le schede degli inviti")
+
 Ogni sezione della home ha il suo indirizzo: [[back]] del browser torna a quella in cui eri, e puoi salvarla tra i
 preferiti del browser.
 
@@ -18,6 +20,7 @@ preferiti del browser.
 | **In arrivo** | Gli inviti pubblicati di eventi ancora da fare |
 | **Bozze** | Gli inviti non ancora pubblicati |
 | **Passati** | Gli eventi finiti o annullati |
+| **Condivisi con me** | Gli inviti di altri di cui sei co-organizzatore ([Gli inviti condivisi con te](help:savinvites/shared-with-you)) |
 | **Preferiti** | Gli inviti con la stella |
 | **Archiviati** | Gli inviti messi da parte senza eliminarli |
 | **Cestino** | Gli inviti spostati nel cestino, per 30 giorni (è l’ultima sezione, con il loro numero) |
@@ -42,7 +45,10 @@ Una scheda si apre con un clic: una bozza apre l’editor, un invito pubblicato 
 - [[icon:download|Scarica .savinv]] salva l’invito in un file ([SavInvites e le altre app](help:savinvites/with-other-apps)).
 - [[star]] lo mette nei **Preferiti** ([[icon:star-off|Togli dai preferiti]] lo toglie).
 - [[archive]] lo mette in **Archiviati**; dal suo menu, **Togli dall’archivio** lo riporta tra gli altri.
+- [[icon:users-round|Co-organizzatori]] sceglie chi lo prepara con te ([Organizzare con altri](help:savinvites/cohosts)).
 - [[to-trash]] lo sposta nel cestino, senza chiedere conferma: **Annulla** nel messaggio lo riporta subito indietro.
+
+Su un invito condiviso con te mancano **Co-organizzatori** e **Sposta nel cestino**: al loro posto c’è [[icon:log-out|Lascia]]. La stella e l’archivio valgono solo per te.
 
 La stella sulla scheda ([[star]]) lo mette nei **Preferiti**. Dal menu puoi anche toglierlo dagli elenchi senza
 eliminarlo: vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).

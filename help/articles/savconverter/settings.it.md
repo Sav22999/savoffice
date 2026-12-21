@@ -3,7 +3,7 @@ title: Impostazioni di SavConverter
 summary: L’account, le scelte con cui partono le conversioni, i motori conservati sul dispositivo, la cartella in SavDrive, l’aspetto e i tuoi dati.
 category: customise
 order: 10
-keywords: impostazioni, preferenze, qualità predefinita, dove vanno i risultati, motore, ffmpeg, ocr, rimuovere, tema, lingua, scarica i miei dati
+keywords: impostazioni, preferenze, qualità predefinita, dove vanno i risultati, motore, ffmpeg, ocr, rimuovere, tema, lingua, scarica i miei dati, verifica in due passaggi, password, ripristina
 ---
 
 Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Le impostazioni valgono per il tuo account su ogni dispositivo; il logo, in alto a sinistra, riporta all’elenco.
@@ -12,7 +12,7 @@ Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni so
 
 ## Account
 
-Il tuo nome, la password, i modi per entrare ed **Esci**. L’account è lo stesso in tutte le app di SavOffice ([Il tuo account](help:savoffice/account)).
+Il tuo nome, la password, i **Modi per entrare** (il pulsante **Metodi di accesso**), la **Verifica in due passaggi** (**Configura**) ed **Esci**, che vale su questo dispositivo. L’account è lo stesso in tutte le app di SavOffice ([Il tuo account](help:savoffice/account), [Verifica in due passaggi](help:savoffice/two-step)).
 
 ## Conversioni
 
@@ -26,7 +26,9 @@ Le scelte con cui parte una nuova conversione; ognuna si può poi cambiare dalle
 - **Dimensione delle immagini**, per le pagine che diventano immagini.
 - **Lingua del testo**, per l’OCR.
 
-**Torna alle impostazioni iniziali** › **Ripristina** rimette queste scelte come all’inizio.
+**Torna alle impostazioni iniziali** › **Ripristina** rimette queste scelte come all’inizio, e dimentica i formati che hai scelto per ogni tipo di file ([Cosa diventa ogni formato](help:savconverter/formats#il-formato-gia-scelto)).
+
+Anche dalla finestra [[options]] di una conversione puoi cambiarle: **Usa queste scelte anche per le prossime conversioni** ([Le opzioni di una conversione](help:savconverter/options)).
 
 ## Motore
 

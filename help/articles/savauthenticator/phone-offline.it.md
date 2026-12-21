@@ -1,9 +1,9 @@
 ---
 title: SavAuthenticator sul telefono, installata e offline
-summary: Cosa cambia su un telefono o un tablet, come installare l’app, e perché i codici funzionano anche senza connessione.
+summary: Cosa cambia su un telefono o un tablet, come installare l’app, l’app per Android e SavOffice per il computer, e perché i codici funzionano anche senza connessione.
 category: devices
 order: 10
-keywords: telefono, smartphone, tablet, iphone, android, installare, app, pwa, offline, senza connessione, senza internet, aereo, estero, barra in basso
+keywords: telefono, smartphone, tablet, iphone, android, app per android, savoffice per mac, windows, linux, installare, app, pwa, offline, senza connessione, senza internet, aereo, estero, barra in basso
 ---
 
 SavAuthenticator funziona nel browser di un telefono o di un tablet, con lo stesso account e gli stessi codici del computer.
@@ -24,6 +24,13 @@ Puoi installare SavAuthenticator dal browser: si apre nella sua finestra, come u
 
 Una pressione prolungata sull’icona (o il clic destro) porta dritto a **Codici** o **Preferiti**, le scorciatoie dell’app.
 
+## L’app per Android e SavOffice per il computer
+
+- **Nell’app per Android** SavAuthenticator funziona come nel browser, con lo stesso account e gli stessi codici. La prima volta che inquadri un codice QR, Android chiede di consentire la fotocamera. L’impronta o il volto possono aprire il Vault al posto del PIN.
+- **In SavOffice per Mac** il Vault si può aprire con Touch ID. **In SavOffice per Windows e Linux** le passkey non funzionano: apri il Vault con il PIN.
+
+Vedi [Aprire il Vault con impronta, volto, Touch ID o passkey](help:savauthenticator/unlock-fingerprint).
+
 ## Senza connessione
 
 I codici vengono generati sul dispositivo: in aereo o all’estero continuano a funzionare.
@@ -32,6 +39,6 @@ I codici vengono generati sul dispositivo: in aereo o all’estero continuano a 
 - Dopo, SavAuthenticator si apre anche offline: digiti il PIN e vedi i codici della tua ultima visita.
 - Offline i codici non si possono aggiungere né modificare: in cima leggi **Nessuna connessione: i codici funzionano, ma non si possono modificare finché non torna.**
 - L’ultima differenza tra l’orologio del dispositivo e quello del server viene ricordata, e corretta anche offline.
-- Un codice aggiunto su un altro dispositivo compare qui quando torna la connessione: tornando sulla pagina, i codici vengono riletti.
+- Un codice aggiunto su un altro dispositivo compare qui quando torna la connessione: tornando sulla pagina, i codici vengono riletti ([Gli stessi codici su ogni dispositivo](help:savauthenticator/sync-devices)).
 
 Non uscire dall’account prima di andare offline: dopo, per rientrare serve la connessione. Vedi anche [Usare le app senza connessione](help:savoffice/offline).

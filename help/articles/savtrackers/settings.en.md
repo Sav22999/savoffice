@@ -37,5 +37,8 @@ in every app ([Your account](help:savoffice/account)).
 - **Open a file**: a .savtra file becomes a new tracker, with its photos.
 - [[delete-account]]: the SavOffice account is deleted with everything it keeps in every app, SavTrackers included. It cannot be undone ([Delete the account](help:savoffice/delete-account)).
 
+What SavTrackers keeps, and what never leaves your device: [Your data and privacy](help:savtrackers/your-data).
+
 The settings of a single tracker (fields, colour, icon, the view it opens on) are in the panels of its page: see
-[The page of a tracker](help:savtrackers/tracker-page).
+[The page of a tracker](help:savtrackers/tracker-page). The buttons of the title bars are chosen with **Customise the
+bars**, in [[more]] of a tracker or an item ([Customise the bars](help:savtrackers/customise-bars)).

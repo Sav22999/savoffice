@@ -1,29 +1,37 @@
 ---
-title: Strumenti, pagina e trasporto
-summary: Aggiungi e ordina gli strumenti, scegli carta e grandezza del pentagramma, trasporta tutto lo spartito o una parte.
+title: Strumenti e pagina
+summary: Aggiungi, ordina e cambia gli strumenti e i loro pentagrammi, la batteria, la carta, la grandezza del pentagramma, il titolo e i crediti.
 category: create
 order: 40
-keywords: strumenti, parti, aggiungi strumento, pentagrammi, carta, A4, Letter, orizzontale, grandezza pentagramma, trasporta, cambiare tonalità, titolo, compositore
+keywords: strumenti, parti, aggiungi strumento, pentagrammi, nome breve, chiave, batteria, percussioni, carta, A4, Letter, orizzontale, grandezza pentagramma, titolo, sottotitolo, compositore, paroliere, copyright
 ---
 
 ## Strumenti
 
-Apri il pannello [[icon:users|Strumenti]] a destra, o premi [[key:I]]. Vedi gli strumenti dello spartito, dall’alto in basso; ogni modifica entra subito nello spartito:
+Apri il pannello [[icon:users|Strumenti]] a destra, o premi [[key:I]]. Vedi gli strumenti dello spartito, dall’alto in basso; ogni modifica entra subito nello spartito.
 
-- **Aggiungi uno strumento**: pianoforte, organo, voci, archi, legni, ottoni, chitarra, basso, batteria e percussioni, una quarantina in tutto, divisi per famiglia.
-- Spostali su e giù, rinominali, cambia il nome breve scritto davanti ai pentagrammi, le chiavi e la trasposizione, o rimuovili.
+**Aggiungere**: scegli lo strumento in **Aggiungi uno strumento** e premi [[add]]. Sono una quarantina, per famiglia: tastiere (pianoforte, piano elettrico, organo, clavicembalo, fisarmonica, sintetizzatore), voci, archi e corde (anche chitarra, basso elettrico, arpa, ukulele, mandolino), legni, ottoni, percussioni (timpani, xilofono, glockenspiel, marimba, vibrafono, batteria).
 
-Uno strumento traspositore (clarinetto in Si♭, corno in Fa, sassofono contralto…) si scrive alla sua altezza e suona giusto quando lo spartito suona.
+**Cambiare**, nella scheda di ogni strumento:
+
+- [[move-up]] e [[move-down]] lo spostano; [[icon:trash-2|Rimuovi]] lo toglie, con tutte le sue note (uno spartito ha bisogno di almeno uno strumento);
+- **Nome** e **Nome breve**: il nome davanti al primo sistema e quello abbreviato davanti agli altri;
+- **Strumento**: lo cambia con un altro, per esempio un violino che diventa flauto; suono, trasposizione e chiavi seguono il nuovo strumento, e così il nome, se non l’avevi cambiato;
+- **Pentagrammi**: da 1 a 4, con la **Chiave** di ognuno;
+- **Trasposizione**, in semitoni, per gli strumenti traspositori ([Trasportare](help:savscores/transpose)).
+
+Il volume di ogni strumento, e l’interruttore per zittirlo, sono nel pannello [[icon:audio-lines|Suono]] ([Ascoltare lo spartito](help:savscores/play)).
+
+## La batteria
+
+La batteria si scrive in chiave di percussioni: ogni riga e ogni spazio è un pezzo, dalla cassa in basso al rullante e ai tom, fino a hi-hat, ride, crash e china in alto, con la testa a croce. Scrivi come le altre note, con il mouse all’altezza del pezzo o con le lettere; nel pannello [[icon:sliders-horizontal|Formato]] vedi il nome del pezzo (cassa, rullante, hi-hat chiuso…). Le alterazioni non servono, e il trasporto non la tocca. Il modello **Batteria** e il **Gruppo jazz** la hanno già.
 
 ## Pagina
 
-Apri il pannello [[icon:panel-top|Pagina]] a destra: la **Carta** (A4 o Letter, verticale o **Orizzontale**), la **Grandezza del pentagramma** e i nomi sotto le note ([I nomi delle note nella tua lingua](help:savscores/note-names)). La carta dei nuovi spartiti è in [[menu:Impostazioni > Spartiti > Carta dei nuovi spartiti]].
+Apri il pannello [[icon:panel-top|Pagina]] a destra:
 
-Titolo, sottotitolo, compositore, paroliere e riga del copyright si scrivono sulla prima pagina: li cambi nello stesso pannello, sotto **Titolo e crediti**.
+- **Carta e pentagrammi**: la **Carta**, A4 (210 × 297 mm) o Letter (8,5 × 11 in), l’interruttore **Orizzontale** e la **Grandezza del pentagramma**, da 5,6 a 10 mm. Pentagrammi più grandi si leggono meglio, ma ci stanno meno battute per pagina.
+- **Nomi delle note**: **Scrivi i nomi sotto le note** e la **Lingua dei nomi** ([I nomi delle note nella tua lingua](help:savscores/note-names)).
+- **Titolo e crediti**: **Titolo**, **Sottotitolo**, **Compositore**, **Paroliere** e **Diritti (copyright)**, scritti sulla prima pagina.
 
-## Trasportare
-
-1. Seleziona le battute da trasportare, o niente per tutto lo spartito.
-2. [[icon:ellipsis-vertical|Altro]] › **Trasporta**.
-3. Scegli l’intervallo e la direzione, su o giù; lascia attivo **Cambia anche le armature di chiave** per spostare la tonalità con le note.
-4. Premi **Applica**.
+La carta e la grandezza dei pentagrammi dei nuovi spartiti si scelgono in [[menu:Impostazioni > Spartiti]] ([Le impostazioni di SavScores](help:savscores/settings)). Dove va a capo la musica: [Battute](help:savscores/measures).

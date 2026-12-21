@@ -14,7 +14,7 @@ keywords: problemi, errore, non si converte, danneggiato, password, motore, trop
 | **Non in questo browser** / **non in questo browser** | il browser non sa fare quella conversione: vedi [I browser e cosa sanno fare](help:savconverter/browsers) |
 | **L’elenco contiene al massimo 300 file** | converti questi, poi premi **Svuota l’elenco** e aggiungi gli altri |
 | **Questo file non può diventare quel formato.** | scegli un altro formato nel menu del file |
-| **Questo file è troppo grande per essere convertito qui.** | dividi il file, o convertine una parte alla volta |
+| **Questo file è troppo grande per essere convertito qui.** | dividi il file, o convertine una parte alla volta: i limiti sono in [Limiti e cose che non fa](help:savconverter/limits) |
 
 ## La conversione non riesce
 
@@ -29,7 +29,7 @@ keywords: problemi, errore, non si converte, danneggiato, password, motore, trop
 | **Questo browser non sa scrivere quel formato.** | scegli un altro formato |
 | **La conversione non è riuscita.** | premi **Riprova**; se succede ancora, prova un altro formato o altre [opzioni](help:savconverter/options) |
 
-Altri messaggi, sui file di SavOffice, i contatti, i calendari e i sottotitoli, sono in [Sottotitoli, contatti, calendari, disegni e attività](help:savconverter/other-formats).
+Altri messaggi sono negli articoli di ogni tipo di file: [Convertire i sottotitoli](help:savconverter/subtitles), [Contatti e calendari](help:savconverter/contacts-calendars), [Fogli di calcolo, CSV e JSON](help:savconverter/spreadsheets-data), [Lavagne, diagrammi, quaderni e attività](help:savconverter/other-formats), [Spartiti](help:savconverter/scores), [Fare una GIF da un video](help:savconverter/video-to-gif).
 
 ## Il motore di video e audio
 
@@ -48,6 +48,7 @@ Altri messaggi, sui file di SavOffice, i contatti, i calendari e i sottotitoli, 
 | **SavDrive ora non è raggiungibile: accedi a SavDrive e riprova.** | apri [SavDrive](app:savdrive), controlla di essere dentro, poi premi di nuovo **Salva in SavDrive** |
 | **Non c’è abbastanza spazio in SavDrive** | libera spazio: è uno solo per tutte le app ([Lo spazio di SavOffice](help:savoffice/storage-space)) |
 | **Per questo serve un account** | SavDrive funziona con un account: [Usare SavConverter senza account](help:savconverter/without-account) |
+| **2 file di SavDrive non si sono aperti: accedi a SavDrive e riprova** | i file mandati da SavDrive non sono arrivati: controlla di essere dentro SavDrive, poi premi di nuovo [[convert-savconverter]] |
 
 ## Domande
 
@@ -57,7 +58,9 @@ Altri messaggi, sui file di SavOffice, i contatti, i calendari e i sottotitoli, 
 
 **Perché la prima conversione di un video è lenta?** Il motore si scarica la prima volta (32 MB); dopo resta sul dispositivo ([Video e audio](help:savconverter/videos-audio)).
 
-**Il PDF convertito in Word non è uguale all’originale.** Da un PDF si prende il testo con i paragrafi, non l’impaginazione esatta. Per tenere le pagine come sono, scegli un formato di **Pagine come immagini**, o **PDF con testo ricercabile** se ti serve solo cercare il testo.
+**Il PDF convertito in Word non è uguale all’originale.** Da un PDF si prende il testo con i paragrafi, non l’impaginazione esatta. Per tenere le pagine come sono, scegli un formato di **Pagine come immagini**, o **PDF con testo ricercabile** se ti serve solo cercare il testo ([Convertire un PDF](help:savconverter/convert-pdf)).
+
+**Posso convertire un MP4 in MP4, o un PDF in PDF?** No: un file non diventa il suo stesso formato, tranne il **PDF con testo ricercabile**. Per un file più leggero nello stesso formato c’è SavCompresser ([Limiti e cose che non fa](help:savconverter/limits)).
 
 **L’elenco è sparito.** L’elenco vive finché l’app è aperta: ricaricando la pagina riparte vuoto. I risultati già scaricati o salvati in SavDrive restano.
 

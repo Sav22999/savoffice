@@ -30,11 +30,11 @@ Con [[menu:Impostazioni > Codici > Nascondi i codici]] le schede mostrano puntin
 
 ## Codici a contatore (HOTP)
 
-Alcuni siti e chiavette usano un contatore invece del tempo: il codice cambia solo quando lo chiedi. Al posto dell’anello la scheda ha [[next-code]]: premilo per avere il codice successivo (**Ecco il codice successivo.**). Il contatore viene salvato nell’account, uguale su ogni dispositivo.
+Alcuni siti e chiavette usano un contatore invece del tempo: il codice cambia solo quando lo chiedi. Al posto dell’anello la scheda ha [[next-code]]: premilo per avere il codice successivo (**Ecco il codice successivo.**). Il contatore viene salvato nell’account, uguale su ogni dispositivo. Come usarlo, e cosa fare se il sito rifiuta il codice: [Codici a tempo, a contatore e di Steam](help:savauthenticator/code-types#a-contatore-hotp).
 
 ## Codici di Steam
 
-I codici di Steam Guard sono di cinque caratteri, lettere e cifre, e cambiano ogni 30 secondi come gli altri.
+I codici di Steam Guard sono di cinque caratteri, lettere e cifre, e cambiano ogni 30 secondi come gli altri. Come portarli qui: [Codici a tempo, a contatore e di Steam](help:savauthenticator/code-types#steam-guard).
 
 ## L’orologio
 
@@ -44,4 +44,4 @@ Se un sito rifiuta i codici, vedi [Problemi e domande](help:savauthenticator/tro
 
 ## Il menu di una scheda
 
-Il menu [[more]] (o il clic destro sulla scheda; sul telefono si apre dal basso) ha [[copy-code]], [[edit]], [[favourite]], [[show-qr]] e [[to-trash]]. Vedi [Modificare, spostare ed eliminare un codice](help:savauthenticator/edit-delete).
+Il menu [[more]] (o il clic destro sulla scheda, che lo apre dove fai clic; sul telefono una pressione prolungata, e si apre dal basso) ha [[copy-code]], per un codice a contatore [[next-code]], poi [[edit]], [[favourite]], [[show-qr]] e [[to-trash]]. Vedi [Modificare, spostare ed eliminare un codice](help:savauthenticator/edit-delete).

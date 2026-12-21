@@ -19,7 +19,7 @@ Above the list, **Where the results go** has three choices:
 The choice stays with your account; you also find it in [[menu:Settings > Conversions]]. Without an account the results are only downloaded ([Use SavConverter without an account](help:savconverter/without-account)).
 
 > [!tip]
-> With many files to download the browser may ask whether to allow multiple downloads: allow them for SavConverter.
+> With many files to download the browser may ask whether to allow multiple downloads: allow them for SavConverter. If the browser asks where to save each file, the results come one at a time: the next one only after your answer.
 
 ## The buttons of a converted file
 
@@ -33,7 +33,7 @@ Next to the result you read its size and how long the conversion took. Then [[do
 
 ## The SavConverter folder
 
-The first time, SavConverter makes the **SavConverter** folder in SavDrive. The files travel in the uploads panel, the same as in SavDrive, with the time left; at the end a message says, for example, **3 saved in SavDrive**.
+The first time, SavConverter makes the **SavConverter** folder in SavDrive. The files travel in the uploads panel, the same as in SavDrive, which says how long it has been going and the time left (for example “Going for 3 min · about 2 min left”); at the end a message says, for example, **3 saved in SavDrive**.
 
 If a file with the same name is already in the folder, a window asks what to do before uploading it:
 
@@ -54,6 +54,7 @@ The saved results count in your SavOffice space, one for every app ([Your SavOff
 | XLSX, XLS, ODS, CSV, TSV, `.savspr` | SavSpreadsheets |
 | `.savnot`, `.savwhi`, `.savdia`, `.savtas` | SavNotebooks, SavWhiteboard, SavDiagrams, SavTasks |
 | vCard, `.savcon` · iCalendar, `.savcal` | SavContacts · SavCalendar |
+| `.savsco`, MusicXML | SavScores |
 
 If the result is in SavDrive, the app opens that file; otherwise it gets a copy of the result.
 

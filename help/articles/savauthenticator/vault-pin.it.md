@@ -25,7 +25,7 @@ Quando apri l’app, la finestra **Apri il Vault** chiede il PIN, con le 6 o 8 c
 ![Apri il Vault](img:savauthenticator/vault-unlock "La finestra Apri il Vault, con il PIN e Ho dimenticato il PIN")
 
 - Attiva **Ricorda per 30 minuti in tutte le app** perché nel frattempo non venga richiesto, qui e nelle altre app che usano il Vault, anche dopo aver ricaricato la pagina. Il PIN non viene mai salvato; [[lock-vault]] annulla tutto ovunque ([come funziona](help:savdrive/vault)).
-- Per aprirlo senza scrivere il PIN, con l’impronta, il volto o una passkey, premi **Configura** in [[menu:Impostazioni > Sicurezza > Impronta, volto e passkey]]: vale in tutte le app che usano il Vault ([come funziona](help:savdrive/vault)). Il PIN resta sempre valido.
+- Per aprirlo senza scrivere il PIN, con l’impronta, il volto, una passkey o Touch ID, premi **Configura** in [[menu:Impostazioni > Sicurezza > Impronta, volto e passkey]]. Il PIN resta sempre valido. Vedi [Aprire il Vault con impronta, volto, Touch ID o passkey](help:savauthenticator/unlock-fingerprint).
 - Con un PIN sbagliato leggi **PIN sbagliato.**: riprova.
 - Se chiudi la finestra, la pagina dice **I tuoi codici sono chiusi nel Vault**, con quanti codici ci sono: premi [[unlock]] quando vuoi.
 - Se hai dimenticato il PIN, premi **Ho dimenticato il PIN** e scrivi la **Password di ripristino**: le 32 lettere e cifre mostrate quando hai creato il Vault. Poi scegli un nuovo PIN in [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] › **Cambia il PIN** › **Ho dimenticato il PIN**.
@@ -45,7 +45,7 @@ Se il Vault è ricordato resta aperto per i 30 minuti anche senza fare nulla, e 
 
 ## Cambiare il PIN o la password di ripristino
 
-In [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] premi **Cambia il PIN** o **Nuova password**. Valgono per il Vault in tutte le app, e i codici seguono da soli: la volta dopo apri SavAuthenticator con il nuovo PIN.
+In [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] premi **Cambia il PIN** o **Nuova password**. Valgono per il Vault in tutte le app, e i codici seguono da soli: la volta dopo apri SavAuthenticator con il nuovo PIN. I passi sono in [Cambiare il PIN o la password di ripristino](help:savauthenticator/change-pin).
 
 ## Se il Vault viene eliminato o reimpostato
 

@@ -24,8 +24,9 @@ partono da quelle dell’occasione; cambiale quando vuoi, anche dopo aver pubbli
 | **Email degli ospiti** | **Chiesta, facoltativa**, **Obbligatoria** o **Non chiesta** |
 | **Una nota con la risposta** | Una riga libera per gli ospiti |
 
-Con la lista d’attesa, quando qualcuno libera un posto (cambia la risposta o porta meno persone) entra chi aspetta da più
-tempo, e riceve un’email se ha lasciato l’indirizzo. Senza lista d’attesa, a invito pieno nessuno può più dire sì.
+Con la lista d’attesa, quando si libera un posto (un ospite che aveva detto sì cambia risposta, aumenti i posti…) entra
+chi aspetta da più tempo, e riceve un’email se ha lasciato l’indirizzo. Senza lista d’attesa, a invito pieno nessuno può
+più dire sì. Tutti i dettagli: [Posti limitati e lista d’attesa](help:savinvites/places-waiting-list).
 
 > [!tip]
 > Chiedi l’email se vuoi mandare le novità della bacheca e i promemoria: gli ospiti che la lasciano ricevono la loro
@@ -40,7 +41,7 @@ tempo, e riceve un’email se ha lasciato l’indirizzo. Senza lista d’attesa,
 
 ## Per te
 
-- **Un’email a ogni risposta**, al tuo indirizzo, al massimo 50 al giorno per invito.
+- **Un’email a ogni risposta**, all’indirizzo di chi ha creato l’invito, al massimo 50 al giorno per invito ([Le email di SavInvites](help:savinvites/emails)).
 - **In SavCalendar**: l’evento compare nel tuo calendario; **Vedi in SavCalendar** apre quel giorno.
 
 ## Domande per gli ospiti

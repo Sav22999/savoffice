@@ -1,9 +1,9 @@
 ---
 title: SavConverter sul telefono, installato e offline
-summary: Cosa cambia su telefono e tablet, come installare l’app e aprirci i file del dispositivo, e cosa puoi convertire senza connessione.
+summary: Cosa cambia su telefono e tablet, come installare l’app e aprirci o condividerci i file del dispositivo, e cosa puoi convertire senza connessione.
 category: devices
 order: 10
-keywords: telefono, smartphone, tablet, iphone, android, installare, app, pwa, apri con, offline, senza connessione, senza internet
+keywords: telefono, smartphone, tablet, iphone, android, app per android, installare, app, pwa, apri con, condividi, offline, senza connessione, senza internet
 ---
 
 SavConverter funziona nel browser del telefono e del tablet, con lo stesso account del computer.
@@ -23,7 +23,8 @@ Le conversioni pesanti, come i video lunghi o l’OCR di molte pagine, sul telef
 
 Puoi installare SavConverter dal browser: si apre nella sua finestra, come un’app ([Installare un’app sul telefono o sul computer](help:savoffice/install-app)). Sul computer c’è anche [SavOffice per il computer](help:savoffice/desktop-app).
 
-- Con l’app installata sul computer puoi aprire un file dal dispositivo con **Apri con** › SavConverter: entra nell’elenco da convertire. Senza accesso fa partire una [visita da ospite](help:savconverter/without-account).
+- Con l’app installata sul computer, o con SavOffice per il computer, puoi aprire un file dal dispositivo con **Apri con** › SavConverter: entra nell’elenco da convertire. Senza accesso fa partire una [visita da ospite](help:savconverter/without-account).
+- Nell’app per Android, un file arriva in SavConverter dalle altre app del telefono: **Apri con** › SavConverter da un gestore di file, oppure **Condividi** › SavConverter, anche con più file insieme (per esempio dalla galleria).
 - Una pressione lunga sull’icona (o il clic destro) porta dritto a **Convert** o **History**, le scorciatoie dell’app.
 
 ## Senza connessione

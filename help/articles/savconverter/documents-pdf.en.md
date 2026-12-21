@@ -1,58 +1,40 @@
 ---
-title: Documents, PDFs, presentations and spreadsheets
-summary: Word, OpenDocument, ePub, Markdown and SavOffice files with the converters of the apps; a PDF into text, slides, pictures or tables; presentations and spreadsheets from one format to another.
+title: Documents and presentations
+summary: Word, OpenDocument, RTF, ePub, Markdown, HTML and the files of SavOffice from one format to another and into PDF; PowerPoint and OpenDocument presentations into PDF or pictures.
 category: create
 order: 70
-keywords: word, docx, doc, odt, rtf, epub, markdown, pdf, pdf to word, word to pdf, powerpoint, pptx, excel, xlsx, csv, json, cbz, comic book, presentation to pdf
+keywords: word, docx, doc, odt, rtf, epub, fb2, markdown, html, txt, word to pdf, document to pdf, ebook, book, powerpoint, pptx, ppt, odp, presentation to pdf, slides to images
 ---
 
-SavConverter converts documents, presentations and spreadsheets with the same converters as SavDocuments, SavBooks, SavPresentations and SavSpreadsheets: the result is what those apps would make.
+SavConverter converts documents and presentations with the same converters as SavDocuments, SavBooks and SavPresentations: the result is what those apps would make.
 
 ## Documents
 
-DOCX, DOC, ODT, RTF, Markdown, HTML, TXT, EPUB, FB2, `.savdoc` and `.savboo` become one another and PDF. RTF and FB2 are only read.
-
-- The **PDF** is laid out as SavDocuments does it.
-- **EPUB** and `.savboo` go through SavBooks: a document becomes a book, a book becomes EPUB, Word or PDF.
-- A TXT or Markdown file can also become a SavTasks list ([Subtitles, contacts, calendars, drawings and tasks](help:savconverter/other-formats)).
+DOCX, DOC, ODT, RTF, Markdown, HTML, TXT, EPUB, FB2, `.savdoc` and `.savboo` become PDF, DOCX, ODT, DOC, `.savdoc`, EPUB, `.savboo`, Markdown, HTML or TXT. RTF and FB2 are only read.
 
 ![The formats of a document](img:savconverter/docx-menu "The menu of the formats of a DOCX, with the Documents group")
+
+- At first a document becomes PDF; an RTF becomes DOCX, an FB2 or a `.savboo` EPUB.
+- The **PDF** is laid out as SavDocuments does it. The **Word to PDF** tool takes DOCX, DOC, ODT and RTF ([Use the tools](help:savconverter/tools)).
+- **EPUB** and `.savboo` go through SavBooks: a document becomes a book, a book becomes EPUB, Word or PDF.
+- A TXT or Markdown file can also become a SavTasks list ([Boards, diagrams, notebooks and tasks](help:savconverter/other-formats)).
 
 A document does not become a presentation: the layout would be lost.
 
 > [!note]
 > When a document uses a Bunny Fonts typeface, the browser downloads it to make the PDF, as in SavDocuments ([Privacy](help:savconverter/privacy)).
 
-## PDFs
-
-In the menu of a PDF:
-
-| Group | What it becomes |
-|---|---|
-| **Documents** | **The text and its paragraphs; a scan is read with the OCR** ([Scans and photos](help:savconverter/scans-ocr)) |
-| **Text read from the pictures (OCR)** | **PDF with searchable text**: the same pages, with text that can be searched and copied |
-| **Presentations** | PPTX, ODP, `.savpre`: **Every page as a slide** |
-| **Pages as pictures** | PNG, JPG, WebP: **Every page as a picture**, several pages in a ZIP; CBZ: **A comic book: every page a picture** |
-| **Other apps of SavOffice** | a SavNotebooks notebook to write on, or a SavWhiteboard board: every page as a picture |
-| **Spreadsheets** | XLSX, ODS, CSV, `.savspr`, JSON: **The tables found in the text** (experimental) |
-
-The tables are an experiment: rows and columns are guessed from where the text is on the page. Simple tables come out well; merged cells, text on several lines or tables that are pictures may come out wrong.
-
-A PDF protected by a password says **This PDF is protected by a password: open it in SavPdfs first.**
-
 ## Presentations
 
-PPTX, PPT, ODP and `.savpre` become PDF, PPTX, ODP and `.savpre`, with the importers and exporters of SavPresentations. Into PNG, JPG or WebP they make **Every slide as a picture**, several slides in a ZIP. PPT is only read.
+PPTX, PPT, ODP and `.savpre` become PDF, PPTX, ODP and `.savpre`, with the importers and exporters of SavPresentations. PPT is only read. At first a presentation becomes PDF, a PPT becomes PPTX; the **Slides to PDF** tool takes PPTX, PPT and ODP.
 
-## Spreadsheets
+Into PNG, JPG or WebP they make **Every slide as a picture**: one slide gives a picture, several slides a ZIP. In the [[options]] choose the **Size of the pictures** (the longest side, 1000, 2000 or 3000 px) and, for JPG and WebP, the **Picture quality**.
 
-XLSX, XLS, ODS, CSV, TSV and `.savspr` become one another, JSON and HTML, read and written as SavSpreadsheets does.
+## PDFs and spreadsheets
 
-- **PDF, DOCX, ODT** (experimental): **The sheets as tables**.
-- **JSON into a sheet**: **A list of objects becomes rows; their fields become columns**.
-- **A sheet into JSON**: the first row gives the names of the fields; each row below becomes an object.
-- A CSV of contacts or events, as Google or Outlook export it, also becomes vCard or iCalendar ([Subtitles, contacts, calendars, drawings and tasks](help:savconverter/other-formats)).
+- A PDF into Word, pictures, slides or a spreadsheet: [Convert a PDF](help:savconverter/convert-pdf).
+- Excel, OpenDocument, CSV, TSV and JSON: [Spreadsheets, CSV and JSON](help:savconverter/spreadsheets-data).
 
 ## Open the result
 
-Next to the result, **Open in…** opens it in its app: SavDocuments, SavBooks, SavPresentations, SavSpreadsheets or, for a PDF, SavPdfs. See [Download the results or save them in SavDrive](help:savconverter/results).
+Next to the result, **Open in…** opens it in its app: SavDocuments, SavBooks, SavPresentations or, for a PDF, SavPdfs. See [Download the results or save them in SavDrive](help:savconverter/results).

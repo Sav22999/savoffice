@@ -2,7 +2,7 @@
 title: SavTrackers e le altre app
 summary: Gli elementi in SavCalendar, le spese di un viaggio in SavSplits, un invito con SavInvites, un elemento come documento di SavDocuments, la lista della spesa in SavTasks, le foto da SavDrive e SavPhotos.
 category: features
-order: 30
+order: 40
 keywords: SavCalendar, calendario, ics, SavSplits, spese, SavInvites, invito, SavDocuments, documento, SavTasks, lista della spesa, SavDrive, SavPhotos, foto
 ---
 
@@ -43,7 +43,7 @@ ancora spuntato ([Ricette](help:savtrackers/recipes)).
 ## SavDrive e SavPhotos
 
 - Le foto di un elemento si scelgono anche da SavDrive e da SavPhotos, nella finestra **Inserisci media** ([Inserire immagini, video e altro](help:savoffice/insert-media)).
-- Un backup .savtra si può salvare in SavDrive (**Backup in SavDrive**) e si apre da lì con un clic ([Backup ed esportazione](help:savtrackers/backups)).
+- Un backup .savtra si può salvare in SavDrive (**Salva una copia in SavDrive**, in [[icon:download|Scarica]]) e si apre da lì con un clic ([Backup ed esportazione](help:savtrackers/backups)).
 
 > [!note]
 > Le altre app usano lo stesso account. Se un’app dice **Quell’app ora non risponde: aprila una volta, poi riprova.**,

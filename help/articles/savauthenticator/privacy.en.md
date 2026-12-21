@@ -27,6 +27,8 @@ SavAuthenticator is made so that nobody but you can read your codes: not the ser
 
 With your account it keeps only the encrypted codes (with when they were made, changed or put in the trash), the fingerprint of the proof of the Vault and the settings: the order, whether the codes are hidden, when the Vault locks, the look. Codes in the trash are deleted after 30 days.
 
+The administrators of SavOffice see only numbers, such as how many accounts use SavAuthenticator and how much it keeps in all: never the names, the keys or the codes.
+
 No ads, no profiling, no third-party analytics.
 
 ## Protect yourself better

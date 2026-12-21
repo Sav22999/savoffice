@@ -1,9 +1,9 @@
 ---
 title: La cronologia e il totale compresso
-summary: Ciò che hai compresso, giorno per giorno e su ogni dispositivo, il totale dello spazio risparmiato in cima, e come cercare, togliere una voce, svuotare la cronologia o azzerare il totale.
+summary: Ciò che hai compresso, giorno per giorno e su ogni dispositivo, i recenti, il totale dello spazio risparmiato in cima, e come cercare, togliere una voce, svuotare la cronologia o azzerare il totale.
 category: organise
 order: 10
-keywords: cronologia, storico, compressioni passate, totale compresso, spazio risparmiato, statistiche, quanto ho risparmiato, cercare, svuotare, eliminare, togliere, azzerare
+keywords: cronologia, recenti, ultime compressioni, storico, compressioni passate, totale compresso, spazio risparmiato, statistiche, quanto ho risparmiato, cercare, svuotare, eliminare, togliere, azzerare
 ---
 
 La sezione [[icon:history|Cronologia]] elenca le compressioni del tuo account, dalla più recente, divise per giorno (**Oggi**, **Ieri**, poi le date). La vedi uguale su ogni dispositivo.
@@ -29,6 +29,14 @@ Il totale **resta anche se svuoti la cronologia** o togli una voce. Per ricominc
 
 Nel menu laterale, **Cronologia** mostra tutto, con il totale; **PDF**, **Immagini**, **Video**, **Audio** e **Documenti** solo le compressioni di quel tipo. Accanto a ogni sezione c’è quante sono.
 
+## Recenti
+
+La sezione [[recent]] mostra le ultime 30 compressioni, dalla più recente, ognuna con il suo giorno e senza il totale. Ogni riga ha lo stesso menu della cronologia. Con 30 compressioni o più, **Tutta la cronologia**, in fondo, porta all’elenco intero.
+
+All’inizio **Recenti** è sotto **Altre sezioni**, in fondo al menu laterale: per averla sempre in vista fissala in [[menu:Impostazioni > Aspetto > Sezioni della home]] ([Le sezioni della home](help:savoffice/home-sections)).
+
+Anche la pagina [[compress]], quando l’elenco è vuoto, mostra sotto **Recenti** le ultime cinque compressioni (tre sul telefono), con **Tutti i recenti** per aprire questa sezione.
+
 ## Una compressione
 
 Ogni riga mostra:
@@ -38,7 +46,7 @@ Ogni riga mostra:
 - l’ora e quanto è durata;
 - dove è andato il risultato: scaricato, in SavDrive o tutte e due.
 
-[[more]] in fondo alla riga, o il clic destro su di essa (una pressione prolungata sui telefoni), apre il suo menu. Per un risultato salvato in SavDrive ci sono [[icon:folder-open|Mostra in SavDrive]] e [[icon:external-link|Apri in SavPdfs]] (o nell’app che lo legge); [[icon:shrink|Comprimi di nuovo]] riporta alla pagina Comprimi; [[icon:trash|Rimuovi dalla cronologia]] toglie la riga: il file resta dov’è.
+[[more]] in fondo alla riga, o il clic destro su di essa (una pressione prolungata sui telefoni, [[key:Shift+F10]] dalla tastiera), apre il suo menu. Per un risultato salvato in SavDrive ci sono [[icon:folder-open|Mostra in SavDrive]] e [[icon:external-link|Apri in SavPdfs]] (o nell’app che lo legge); [[icon:shrink|Comprimi di nuovo]] riporta alla pagina Comprimi; [[icon:trash|Rimuovi dalla cronologia]] toglie la riga: il file resta dov’è.
 
 ## Cercare
 

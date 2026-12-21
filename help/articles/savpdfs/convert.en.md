@@ -42,6 +42,6 @@ The tools that take the text say **This PDF has no text to take (maybe it is a s
 
 ## Other formats with SavConverter
 
-The tools also have [[convert-savconverter]]: the PDF opens in SavConverter, which turns it into Word, OpenDocument, EPUB, Markdown or text (a scan too, reading the text with the OCR), a **PDF with searchable text**, pictures of the pages, a CBZ comic book or, as an experiment, a spreadsheet. See [Documents, PDFs, presentations and spreadsheets](help:savconverter/documents-pdf) and [Scans and photos: read the text (OCR)](help:savconverter/scans-ocr).
+The tools also have [[convert-savconverter]]: the PDF opens in SavConverter, which turns it into Word, OpenDocument, EPUB, Markdown or text (a scan too, reading the text with the OCR), a **PDF with searchable text**, pictures of the pages, a CBZ comic book or, as an experiment, a spreadsheet. See [Convert a PDF](help:savconverter/convert-pdf) and [Scans and photos: read the text (OCR)](help:savconverter/scans-ocr).
 
 To save the PDF as it is see [Save, download and print](help:savpdfs/save-and-print).

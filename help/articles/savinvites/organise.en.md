@@ -8,6 +8,8 @@ keywords: home, sections, coming up, drafts, past, starred, archived, archive, s
 
 ## The sections
 
+![The home of SavInvites](shot:savinvites/t1.jpg "The home: the sections on the left, Start an invitation and the cards of the invitations")
+
 Each section of the home has its own address: [[back]] in the browser goes to the section you were in, and you can keep a
 section as a bookmark.
 
@@ -18,6 +20,7 @@ section as a bookmark.
 | **Coming up** | Published invitations of events still to come |
 | **Drafts** | Invitations not published yet |
 | **Past** | Events that are over or cancelled |
+| **Shared with me** | Other people’s invitations of which you are a co-host ([Invitations shared with you](help:savinvites/shared-with-you)) |
 | **Starred** | Invitations with the star |
 | **Archived** | Invitations put away without deleting them |
 | **Trash** | Invitations moved to the trash, for 30 days (it is the last section, with their number) |
@@ -42,7 +45,10 @@ A card opens with a click: a draft opens the editor, a published invitation open
 - [[icon:download|Download .savinv]] saves the invitation as a file ([SavInvites and the other apps](help:savinvites/with-other-apps)).
 - [[star]] puts it in **Starred** ([[icon:star-off|Unstar]] takes it out).
 - [[archive]] puts it in **Archived**; from its menu, **Take out of the archive** brings it back with the others.
+- [[icon:users-round|Co-hosts]] chooses who prepares it with you ([Organise with others](help:savinvites/cohosts)).
 - [[to-trash]] moves it to the trash, without asking: **Undo** in the message brings it straight back.
+
+On an invitation shared with you there are no **Co-hosts** and **Move to the trash**: in their place there is [[icon:log-out|Leave]]. The star and the archive are yours only.
 
 The star on the card ([[star]]) puts it in **Starred**. From the menu you can also take it out of the lists without
 deleting it: see [Hide from the lists](help:savoffice/hidden-items).

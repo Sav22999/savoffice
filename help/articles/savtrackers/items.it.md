@@ -41,11 +41,11 @@ Le righe di una sezione (i giorni di un viaggio) si aprono una per una; con tre 
 Ogni campo con il suo modo di scriverlo: numeri con la loro unità, ore e minuti, date in un calendario, etichette con i
 suggerimenti, scelte come pulsanti colorati, voti da premere. Alcuni campi in più:
 
-- **Foto**: [[icon:image-plus|Aggiungi foto]] apre **Inserisci media** (dispositivo, SavDrive, SavPhotos); puoi anche trascinarle. Ogni foto si sposta a sinistra o si toglie. La prima è la copertina.
+- **Foto**: trascinale su **Trascina qui le foto o sceglile**, o fai clic lì; [[icon:image-plus|Da SavDrive o SavPhotos]] apre **Inserisci media**. La prima è la copertina ([Le foto di un elemento](help:savtrackers/photos)).
 - **Lista di spunta** e **Link**: una riga dopo l’altra; nella lista puoi incollare un elenco intero.
-- **Sezione che si ripete**: **Aggiungi: giorno** aggiunge una riga (con una data, il giorno dopo l’ultimo scritto); ogni riga si sposta o si elimina dai pulsanti in fondo.
+- **Sezione che si ripete**: **Aggiungi: giorno** aggiunge una riga (con una data, il giorno dopo l’ultimo scritto); ogni riga si sposta o si elimina dai pulsanti in fondo ([Giorno per giorno: le sezioni che si ripetono](help:savtrackers/sections)).
 - **Registro**: ogni volta con data, voto e nota.
-- **Stagioni ed episodi**: **Aggiungi una stagione**, poi quanti **Episodi** e quanti **Visti**.
+- **Stagioni ed episodi**: **Aggiungi una stagione**, poi quanti **Episodi** e quanti **Visti** ([Registri, episodi e progressi](help:savtrackers/logs-and-episodes)).
 
 Tutto si salva da solo un attimo dopo ogni modifica; [[key:Mod+S]] salva subito.
 
@@ -58,11 +58,14 @@ Tutto si salva da solo un attimo dopo ogni modifica; [[key:Mod+S]] salva subito.
 | [[key:Esc]] | Da Modifica torna a Leggi; da Leggi torna al tracker |
 | [[key:Mod+S]] | Salva subito |
 
+Gli altri sono in [Scorciatoie da tastiera](help:savtrackers/keyboard-shortcuts).
+
 ## Il menu Altro
 
-[[more]] in alto: [[icon:plus|Nuovo]], **Modifica**/**Leggi**, **Preferito**, **Condividi**, [[icon:copy|Duplica]] (una copia con «(copia)» nel
-titolo), [[print]], le altre app di SavOffice ([SavTrackers e le altre app](help:savtrackers/with-other-apps)),
-**Campi e impostazioni** e [[icon:trash|Sposta nel cestino]].
+[[more]] in alto: [[icon:plus|Nuovo]], **Modifica**/**Leggi**, [[star]] o **Togli dai preferiti**, **Condividi**, [[duplicate]] (una copia
+con «(copia)» nel titolo, aperta per scriverla), [[print]] ([Stampare un tracker o un elemento](help:savtrackers/print)), le
+altre app di SavOffice ([SavTrackers e le altre app](help:savtrackers/with-other-apps)), **Campi e impostazioni**,
+**Personalizza le barre** ([Personalizzare le barre](help:savtrackers/customise-bars)) e [[to-trash]].
 
 > [!note]
-> **Sposta nel cestino** porta l’elemento nel cestino del suo tracker (**Cestino (n)** nella barra di stato del tracker), con **Annulla** nel messaggio. Lì non conta più nelle viste, nei totali e nelle statistiche; dopo 30 giorni viene eliminato con le sue foto.
+> **Sposta nel cestino** porta l’elemento nel cestino del suo tracker (**Cestino (n)** nella barra di stato del tracker), con **Annulla** nel messaggio. Lì non conta più nelle viste, nei totali e nelle statistiche; dopo 30 giorni viene eliminato con le sue foto ([Il cestino](help:savtrackers/trash)).

@@ -1,9 +1,9 @@
 ---
 title: Problemi e domande
-summary: Messaggi che non arrivano o non partono, un ID non trovato, il Vault reimpostato, file troppo grandi, notifiche che non arrivano.
+summary: Messaggi che non arrivano o non partono, un ID o un link non validi, il Vault, file troppo grandi, fotocamera e microfono, notifiche che non arrivano.
 category: problems
 order: 10
-keywords: problemi, aiuto, errore, non arriva, non inviato, ID non trovato, vault, altro vault, file troppo grande, spazio pieno, notifiche, fotocamera, codice QR
+keywords: problemi, aiuto, errore, non arriva, non inviato, ID non trovato, vault, altro vault, file troppo grande, spazio pieno, notifiche, fotocamera, codice QR, microfono, link di invito scaduto, non posso scrivere, segnalazione, https
 ---
 
 ## Un messaggio dice «Non inviato»
@@ -46,6 +46,52 @@ Le notifiche arrivano solo mentre SavChats è aperta in una scheda con il Vault 
 
 Consenti la fotocamera nelle impostazioni del browser per questo sito, e tieni il codice dentro la cornice, ben illuminato. Se il dispositivo non ha una fotocamera, aggiungi il contatto scrivendo il suo ID e verificate le impronte a voce.
 
+## Non riesco a scrivere in una chat
+
+Il riquadro per scrivere è chiuso quando hai bloccato quella persona (**Hai bloccato questo contatto**: premi **Sblocca**) o quando non fai più parte del gruppo (**Non fai più parte di questo gruppo**: solo il proprietario o un amministratore del gruppo possono aggiungerti di nuovo).
+
+## Un link di invito non funziona
+
+- **Questo link di invito è scaduto, esaurito o revocato.**: chiedi un link nuovo, o l’ID.
+- **La chiave di questo link non corrisponde alla persona: non fidarti e chiedile un nuovo link.**: la chiave che arriva dal server non è quella del link. Chiedi alla persona, con un altro mezzo, un nuovo link, e poi verificatevi di persona.
+- **Hai 20 link ancora validi: revocane prima uno.**: vedi [I link di invito](help:savchats/invitation-links).
+
+## Il Vault non si apre
+
+- **Prima apri SavDrive una volta con questo account: il Vault vive lì.**
+- **Nessuna connessione: il Vault non si può aprire ora.** / **Il Vault non si raggiunge ora. Riprova tra poco.**
+- **La sessione è finita in SavDrive, dove vive il Vault: accedi di nuovo.**
+- **Questo browser non può cifrare (serve una pagina sicura, https).**: apri SavChats dal suo indirizzo https.
+- **SavChats non è pronta per questo account: apri il Vault.**
+
+## «Questo account ha già chat create con un altro Vault»
+
+Succede quando il Vault è stato creato di nuovo: ricomincia SavChats da [[menu:Impostazioni > Sicurezza > Ricomincia SavChats da capo]] ([Il Vault e la chiave del tuo ID](help:savchats/vault)).
+
+## «È stato modificato nel frattempo su un altro dispositivo»
+
+Hai cambiato la stessa cosa su un altro dispositivo, o in un’altra scheda, quasi nello stesso momento. SavChats l’ha già riletta: rifai la modifica.
+
+## La fotocamera o il microfono non funzionano
+
+- **Il browser non lascia usare la fotocamera a SavChats: permettilo nelle impostazioni del sito.** / **Nessuna fotocamera trovata su questo dispositivo.**
+- **Il microfono non è stato consentito: consentilo nelle impostazioni del browser.** / **Nessun microfono qui.**
+- **Il lettore di codici QR non si è potuto caricare.**: ricarica la pagina con la connessione.
+
+Vedi anche [Messaggi vocali e video](help:savchats/voice-video-messages) e, per la posizione, [Inviare la posizione](help:savchats/location).
+
+## Senza connessione una pagina non si apre
+
+**Questa pagina non è conservata su questo dispositivo: si apre con la connessione.**: aprila una volta con la connessione. Vedi [Sul telefono e senza connessione](help:savchats/phone-offline).
+
+## Una segnalazione non parte
+
+- **Troppo da inviare in una segnalazione: spunta meno messaggi o togli le anteprime.**
+- **Troppe segnalazioni in poco tempo: riprova tra un minuto.**
+- **Conferma che segnali in buona fede.**: spunta **Segnalo in buona fede.**
+
 ## Ho perso il PIN del Vault
 
 Nella finestra **Apri il Vault** premi **Ho dimenticato il PIN** e usa la password di ripristino. Se hai perso anche quella, vedi [PIN del Vault dimenticato](help:savdrive/vault-recovery): reimpostare il Vault fa perdere le chat.
+
+Per risposte brevi su cosa SavChats fa e non fa, vedi [Domande frequenti](help:savchats/faq).

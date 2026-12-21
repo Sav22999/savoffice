@@ -1,6 +1,6 @@
 ---
 title: Iniziare con SavTrackers
-summary: A cosa serve SavTrackers, come creare il primo tracker e il primo elemento, e cosa trovi nella home.
+summary: A cosa serve SavTrackers, cosa ti serve, e come creare il primo tracker e il primo elemento.
 category: start
 order: 10
 keywords: tracker, diario, collezione, viaggi, ricette, film, serie TV, allenamenti, libri, registro, catalogo, Notion, iniziare
@@ -33,16 +33,11 @@ tempo e nelle statistiche, o lo condividi con un link.
 
 Non c’è niente da salvare: ogni modifica si salva da sola un attimo dopo (accanto al nome leggi **Salvato**).
 
-## La home
+## Ritrovarlo
 
-- **A sinistra**: [[icon:plus|Nuovo tracker]], le sezioni (**Tutti i tracker**, **Preferiti**, **Cestino**, e **Recenti** tra le altre sezioni) e quanti tracker ed elementi hai.
-- **In alto**: **Cerca nei tracker**, l’ordine (**Ultime modifiche**, **Più elementi**, **Nome**), **Come elenco** o **Come griglia** e **Apri un file**.
-- **Inizia un tracker**: i primi modelli; **Tutti i modelli** apre la finestra Nuovo tracker.
-- **Le schede**: l’icona e il colore del tracker, quanti elementi ha, il modello e quando l’hai cambiato. La stella lo mette nei **Preferiti**; [[more]] ha **Apri**, **Campi e impostazioni**, **Copia il link** (se ne ha uno), **Aggiungi ai preferiti**, **Scarica (.savtra)** e **Sposta nel cestino**. Dallo stesso menu puoi toglierlo dagli elenchi senza eliminarlo ([Nascondere dagli elenchi](help:savoffice/hidden-items)).
+I tuoi tracker sono schede nella home, con la stella per quelli che usi di più e [[more]] per il resto: vedi
+[La home e i tuoi tracker](help:savtrackers/home). Quello che elimini resta nel cestino per 30 giorni
+([Il cestino](help:savtrackers/trash)).
 
-> [!note]
-> **Sposta nel cestino** ha **Annulla** nel messaggio. Nel **Cestino** un tracker resta 30 giorni: un clic propone
-> **Ripristina**; il suo [[more]] ha **Ripristina** ed **Elimina per sempre**, e **Svuota il cestino** è in alto. Dopo 30
-> giorni viene eliminato con i suoi elementi e le foto.
-
-Poi: [I modelli e un tracker su misura](help:savtrackers/templates) e [La pagina di un tracker](help:savtrackers/tracker-page).
+Poi: [I modelli e un tracker su misura](help:savtrackers/templates), [La pagina di un tracker](help:savtrackers/tracker-page)
+e [Scrivere e leggere un elemento](help:savtrackers/items).

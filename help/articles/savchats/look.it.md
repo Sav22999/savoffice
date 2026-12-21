@@ -12,7 +12,7 @@ Come appaiono i messaggi lo scegli tu, in [[menu:Impostazioni > Messaggi]]. In a
 
 ## Spunte
 
-**Inviato**, **Consegnato al dispositivo** e **Letto** si accendono e si spengono una per una: decidi tu quali spunte vedere sotto i tuoi messaggi. Spegnerle qui cambia solo quello che vedi tu; cosa fai sapere agli altri si sceglie in [[menu:Impostazioni > Privacy]] ([Privacy e notifiche](help:savchats/privacy-notifications)).
+**Inviato**, **Consegnato al dispositivo** e **Letto** si accendono e si spengono una per una: decidi tu quali spunte vedere sotto i tuoi messaggi ([Le spunte e Info messaggio](help:savchats/ticks)). Spegnerle qui cambia solo quello che vedi tu; cosa fai sapere agli altri si sceglie in [[menu:Impostazioni > Privacy]] ([Privacy e notifiche](help:savchats/privacy-notifications)).
 
 ## Orario
 
@@ -38,6 +38,8 @@ Come appaiono i messaggi lo scegli tu, in [[menu:Impostazioni > Messaggi]]. In a
 - **Emoji**: come sono disegnate le emoji: Twemoji (la scelta iniziale), SavEmojis Color (in 3D), Noto Color Emoji o quelle del tuo sistema. Vale solo per te: gli altri le vedono con la loro scelta.
 - **Emoji grandi**: un messaggio di sole emoji si mostra grande.
 - **Link**: gli indirizzi web si possono cliccare.
+- **Anteprima dei link**: la scheda con titolo, descrizione e immagine della pagina sotto un messaggio con un link ([Scrivere i messaggi](help:savchats/messages)).
+- **Mappe più dettagliate con OpenStreetMap** e **Apri la mappa con**: come si vedono e dove si aprono le posizioni ([Inviare la posizione](help:savchats/location)).
 
 **Com’era**, in fondo, con **Ripristina**, riporta ogni impostazione di questa pagina com’era all’inizio.
 

@@ -40,8 +40,8 @@ An answer in the trash no longer counts: its places and what it was bringing are
 days, then it is deleted by itself. **Trash (n)**, next to the search of the guests, opens it as a page of its own:
 
 - [[restore]] brings the answer back as it was;
-- [[delete-forever]] removes it at once;
-- [[empty-trash]], at the top right, deletes every answer in the trash for good, after a confirmation;
+- [[delete-forever]] removes it at once (only the person who created the invitation);
+- [[empty-trash]], at the top right, deletes every answer in the trash for good, after a confirmation (only the person who created the invitation);
 - **Back to the guests**, at the top left, closes the trash.
 
 ## Add a guest by hand
@@ -77,4 +77,6 @@ Below are your news (marked **Hosts**) and the messages of the guests, if you al
 
 With **An email at every answer** on (Answers panel, or in [[settings]] for new invitations) you get an email at every new
 answer and every time a guest moves to another answer (from yes to maybe, from maybe to no…). In the home, the cards
-show the new answers (“3 new”) and the box on the left their total.
+show the new answers (“3 new”) and the box on the left their total. The emails reach the person who created the
+invitation; co-hosts see the new answers on the cards. Every email, also those to the guests: [The emails of
+SavInvites](help:savinvites/emails).

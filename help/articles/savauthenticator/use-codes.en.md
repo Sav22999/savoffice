@@ -30,11 +30,11 @@ With [[menu:Settings > Codes > Hide the codes]] the cards show dots instead of t
 
 ## Counter codes (HOTP)
 
-Some sites and security keys use a counter instead of the time: the code changes only when you ask. Instead of the ring the card has [[next-code]]: press it to get the next code (**Here is the next code.**). The counter is saved in the account, the same on every device.
+Some sites and security keys use a counter instead of the time: the code changes only when you ask. Instead of the ring the card has [[next-code]]: press it to get the next code (**Here is the next code.**). The counter is saved in the account, the same on every device. How to use it, and what to do if the site refuses the code: [Time, counter and Steam codes](help:savauthenticator/code-types#counter-hotp).
 
 ## Steam codes
 
-Steam Guard codes are five characters, letters and digits, and change every 30 seconds like the others.
+Steam Guard codes are five characters, letters and digits, and change every 30 seconds like the others. How to bring them here: [Time, counter and Steam codes](help:savauthenticator/code-types#steam-guard).
 
 ## The clock
 
@@ -44,4 +44,4 @@ If a site refuses the codes, see [Troubleshooting and questions](help:savauthent
 
 ## The menu of a card
 
-The [[more]] menu (or the right click on the card; on a phone it opens from the bottom) has [[copy-code]], [[edit]], [[favourite]], [[show-qr]] and [[to-trash]]. See [Edit, move and delete a code](help:savauthenticator/edit-delete).
+The [[more]] menu (or the right click on the card, which opens it where you click; on a phone a long press, and it opens from the bottom) has [[copy-code]], for a counter code [[next-code]], then [[edit]], [[favourite]], [[show-qr]] and [[to-trash]]. See [Edit, move and delete a code](help:savauthenticator/edit-delete).

@@ -1,13 +1,13 @@
 ---
-title: Create a class and invite people
-summary: Create a class from a template, with name, section, subject, room and colour, then invite students and teachers with the code, the link or an email.
+title: Create and edit a class
+summary: Create a class from a template, with name, section, subject, room, colour and description, change it when needed, and the limits of a class.
 category: start
 order: 20
-keywords: create class, new class, template, share, class code, invite link, invite students, invite teachers, co-teacher, code for teachers, stop the code, new code, edit class, colour
+keywords: create class, new class, template, templates, name, section, subject, room, colour, description, edit class, owner, limits
 ---
 
 > [!note]
-> Anyone with a SavOffice account can create a class. Other teachers can teach in the same class: they join with the link for teachers or are added by email.
+> Anyone with a SavOffice account can create a class. Whoever creates it is its teacher and its **owner**.
 
 ## Create a class
 
@@ -19,34 +19,21 @@ keywords: create class, new class, template, share, class code, invite link, inv
 
 ![Create a class](img:savclasses/create-dialog "The Create a class window: the templates, then name, section, subject, room, colour and description")
 
-You are its teacher and its **owner**. The class opens on the **People** section: you read **Class created: share the code with your students**.
+The class opens on the **People** section: you read **Class created: share the code with your students**. Now invite the students and any other teachers: see [Invite students and teachers](help:savclasses/invite).
 
-To change name, section, subject, room, colour or description, in the [[more]] menu of the class, or in the menu of its card, press **Edit the class**.
+> [!tip]
+> Have last year’s class saved as a .savcla file? Open it and it becomes a new class with every assignment and material: see [.savcla files](help:savclasses/savcla-files).
 
-## Invite students
+## Edit the class
 
-In the bar of the class press [[share]]: the **Share** panel opens.
+To change name, section, subject, room, colour or description press **Edit the class**: in the [[more]] menu of the class, in the menu of its card on the page of the classes, or [[icon:pencil|Edit the class]] in the bar if you added it ([The space of a class](help:savclasses/class-space)). Then press **Save**.
 
-![The Share panel](img:savclasses/invite-panel "The Share panel: the code and the link for students, the link for teachers, Add by email")
+Any teacher of the class can do it. If another teacher changed it meanwhile, the window says so and the button becomes **Save anyway**: see [Teach together in a class](help:savclasses/teach-together).
 
-- **The code**: 7 letters and numbers. [[copy]] next to it copies it: write it on the board or read it out, and the students type it in [[new]] › **Join a class**.
-- **Copy the invite link**: whoever opens it joins in one click.
-- **Add by email**: write the email of a student's SavOffice account. They join at once and get an email. If you read **Nobody has a SavOffice account with this email**, they can create one and join with the code.
-- **Stop the code**: nobody new can join with the code or the link (who is in stays). **Turn the code on** brings it back.
-- **New code**: the current code and its link stop working; who is already in the class stays. Handy if the code ended up in the wrong hands.
-
-Until the class has students, the same **Invite students** box also shows in the **People** section.
-
-## Invite other teachers
-
-A class can have as many teachers as it needs. In the same panel, under **Teachers**:
-
-- **Copy the invite link**: it is a different link from the students' one, with a code of its own. Whoever opens it joins as a teacher (a student of the class becomes a teacher too).
-- **Add by email**: they join at once as a teacher and get an email.
-- **New code for teachers**: the old link for teachers stops working.
-
-Teachers see every student's work, give grades and post in the class. Only the owner archives or deletes the class and changes the other teachers: see [People and the class](help:savclasses/people).
+The room reads as you write it when it is a name (*Lab 2*); a bare number or code becomes *room 12*.
 
 ## Limits
 
-A class has at most 400 people and 3,000 posts, and 2 GB of files. Each file can be at most 25 MB.
+- A class has at most 400 people, 3,000 posts (announcements, assignments and materials) and 2 GB of files.
+- Each file can be at most 25 MB; a post or a piece of work handed in has at most 20 files and 20 links.
+- You can own at most 200 classes (archived ones included) and belong to at most 300 classes.

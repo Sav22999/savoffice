@@ -20,7 +20,7 @@ scrivere mentre sei in giro: un luogo con **Dove sono**, una foto appena scattat
 
 ## Foto e posizione
 
-- [[icon:image-plus|Aggiungi foto]] apre **Inserisci media**: sul telefono puoi scattare una foto o sceglierla dalla galleria, da SavDrive o da SavPhotos. Le foto vengono ridotte e salvate senza i dati nascosti (posizione, modello del telefono).
+- **Trascina qui le foto o sceglile**, in un campo Foto: sul telefono puoi scattare una foto al momento, o sceglierla dalla galleria; [[icon:image-plus|Da SavDrive o SavPhotos]] apre **Inserisci media**. Le foto vengono ridotte e salvate senza i dati nascosti (posizione, modello del telefono): vedi [Le foto di un elemento](help:savtrackers/photos).
 - **Dove sono** in un campo Luoghi usa la posizione del telefono: il browser chiede il permesso la prima volta.
 - In cucina, la **Modalità cucina** tiene lo schermo acceso.
 

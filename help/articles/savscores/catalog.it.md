@@ -1,27 +1,31 @@
 ---
 title: Il Catalogo
-summary: Spartiti gratuiti per tutti: cercali, ascoltali, scaricali e copiali, pubblica i tuoi, raccoglili in raccolte.
+summary: Spartiti gratuiti per tutti: cercali per titolo, compositore, strumento, genere e difficoltà, ascoltali, scaricali, copiali tra i tuoi e segnala ciò che viola le regole.
 category: share
 order: 10
-keywords: catalogo, pubblica, pubblico dominio, CC0, condividi, raccolta, mi piace, compositore, segnala, gratis, spartiti gratuiti
+keywords: catalogo, spartiti gratuiti, gratis, pubblico dominio, CC0, cerca, compositore, compositori, raccolte, ascolta, scarica, copia, segnala, biblioteca, esterno, fonti esterne, OpenScore, Lieder, quartetti d’archi, Bach, Beethoven, Mozart
 ---
 
 ## Che cos’è
 
-Il **Catalogo** raccoglie gli spartiti che le persone di SavOffice hanno pubblicato per tutti. Si apre dal menu della home (**Catalogo**) o da [savoffice.eu/savscores/?catalog](https://www.savoffice.eu/savscores/?catalog), anche senza account.
+Il **Catalogo** raccoglie gli spartiti che le persone di SavOffice hanno pubblicato per tutti, e la biblioteca del sistema stesso, con il segno **SavScores**: opere di pubblico dominio di Bach, Beethoven, Mozart, Pachelbel, Grieg e altri, trascritte e controllate per il Catalogo, non da un utente.
 
-Cerca per titolo, compositore o nome di chi l’ha pubblicato, e restringi per **strumento**, **genere** e **difficoltà**; ordina per **Più recenti**, **Più popolari** o **Per titolo**. Ogni compositore ha la sua pagina, e le **Raccolte** mettono insieme spartiti scelti da qualcuno.
+Tutti gli spartiti del Catalogo sono liberi con licenza **CC0**: chiunque può usarli, modificarli e condividerli, anche a pagamento, senza chiedere il permesso.
 
-## Uno spartito del Catalogo
+## Aprirlo
 
-Nella sua pagina lo vedi com’è stampato e puoi:
+- Nella home, la porta **Catalogo** sotto il menu laterale; sui telefoni, **Catalogo** nella barra in basso.
+- Senza account: **Sfoglia il Catalogo** nella prima pagina di SavScores, o [savoffice.eu/savscores/?catalog](https://www.savoffice.eu/savscores/?catalog).
 
-- **Riprodurlo**, anche più lento o più veloce: la nota che suona si colora sulla pagina;
-- **Scaricarlo** in .savsco, PDF, MusicXML, MIDI o PNG, o stamparlo;
-- **Copiarlo nei tuoi spartiti** per modificarlo: la copia ricorda da dove viene. Senza account puoi modificarlo subito, ma non si salva;
-- mettergli **Mi piace**, **aggiungerlo a una raccolta**, **condividerlo** o **segnalarlo**.
+A sinistra: **Esplora** (tutti gli spartiti), **Raccolte** e **Compositori**; sotto, la porta **I miei spartiti** ti riporta ai tuoi.
 
-Gli spartiti con il segno **SavScores** vengono dal sistema stesso: sono la sua biblioteca, opere di pubblico dominio di Bach, Beethoven, Mozart e altri grandi compositori, trascritte e controllate per il Catalogo, non da un utente.
+## Cercare
+
+- **Cerca nel Catalogo**, in alto: scrivi titolo, compositore o nome di chi ha pubblicato e premi [[key:Enter]].
+- Restringi con **Tutti gli strumenti**, **Tutti i generi** (classica, popolare e tradizionale, sacra, per bambini, Natale, jazz, pop e rock, studi ed esercizi…) e **Tutte le difficoltà** (facile, intermedio, avanzato); **Togli i filtri** li toglie.
+- Ordina per **Più recenti**, **Più popolari** o **Per titolo**. **Mostra altri** carica i successivi.
+
+**Compositori** elenca tutti i compositori in ordine alfabetico, con quanti spartiti hanno: premine uno per vedere i suoi. **Raccolte** mostra le raccolte pubbliche, spartiti scelti da qualcuno per una lezione, un concerto o uno strumento.
 
 ## Fonti esterne
 
@@ -29,26 +33,27 @@ Quando cerchi un titolo o un compositore, sotto gli spartiti di SavScores il Cat
 
 Questi spartiti non sono in SavScores: vengono letti dalla fonte quando li apri e convertiti dal loro formato, MusicXML. Per questo **qualcosa potrebbe mancare o essere diverso** dall’originale, per esempio più di due voci per rigo, abbellimenti o il testo. Puoi riprodurli, scaricarli (anche il file originale) e copiarli nei tuoi spartiti; per confrontarli, ogni pagina ha il link all’originale.
 
-Tutti gli spartiti del Catalogo sono liberi con licenza **CC0**: chiunque può usarli, modificarli e condividerli, anche a pagamento, senza chiedere il permesso.
+## La pagina di uno spartito
 
-## Pubblicare uno spartito
+Vedi tutte le pagine, come sono stampate, e a fianco:
 
-1. Apri lo spartito e scegli **⋮ › Pubblica nel Catalogo**.
-2. Controlla titolo e compositore, aggiungi se vuoi l’anno o l’epoca, il genere, la difficoltà e una descrizione.
-3. Scegli il **nome mostrato**: si vede accanto a quello che pubblichi e può non essere il nome del tuo account.
-4. Di’ se è **composto o arrangiato da te** o **un’opera già di pubblico dominio** trascritta da te.
-5. Conferma di avere il diritto di pubblicarlo e premi **Pubblica**: ricevi l’indirizzo della sua pagina.
+- [[icon:play|Riproduci]] (o [[key:Space]]), con la velocità dal 50% al 150%: la nota che suona si colora sulla pagina;
+- **Copia nei miei spartiti**: diventa un tuo spartito da modificare;
+- [[download]]: .savsco, PDF, MusicXML, MIDI, PNG, o **Stampa**;
+- [[icon:heart|Mi piace]], **Aggiungi a una raccolta** (vedi [Il mio Catalogo e le raccolte](help:savscores/collections));
+- [[icon:share-2|Condividi]]: sul telefono apre la condivisione del dispositivo, altrove copia il link;
+- [[icon:flag|Segnala]].
 
-Nel Catalogo va una **copia** dello spartito com’è adesso. Quello che cambi dopo ci arriva solo quando riapri la finestra e premi **Aggiorna la pubblicazione**. Da lì puoi anche **toglierlo dal Catalogo**: le copie che altri hanno già fatto restano loro, perché CC0 non si può revocare.
+Sotto: la descrizione, strumenti, tonalità, metro, battute, genere e difficoltà; se è un’**Opera originale** o un’**Opera di pubblico dominio**; chi l’ha pubblicato e quando, quante volte è stato ascoltato e copiato. Uno spartito nato dalla copia di un altro dice **Basato su…**, con il link all’originale.
 
-Non pubblicare musica, testi o arrangiamenti di altri ancora protetti dal diritto d’autore: in genere un’opera è di pubblico dominio quando il suo autore è morto da più di 70 anni. Le regole complete sono nei [termini d’uso](https://www.savoffice.eu/savscores/terms.html#catalog).
+## Copiarlo tra i tuoi spartiti
 
-## Il mio Catalogo
+Premi **Copia nei miei spartiti**: la copia si apre nell’editor ed è tua, da cambiare come vuoi. Senza account, la finestra **Serve un account** propone anche **Modificalo senza account**: lo modifichi subito, ma non si salva ([Usare SavScores senza account](help:savscores/without-account)).
 
-Nella home, **Il mio Catalogo** mostra quello che hai pubblicato (con quante volte è stato ascoltato e copiato), le tue raccolte e gli spartiti che ti piacciono.
+## Pubblicare i tuoi
 
-Una **raccolta** può essere **privata** (la vedi solo tu) o **pubblica** (la trovano tutti nel Catalogo). Nella sua pagina la modifichi, togli gli spartiti o li riordini trascinandoli dalla maniglia.
+Ogni spartito si pubblica dall’editor: vedi [Pubblicare nel Catalogo](help:savscores/publish).
 
-## Segnalazioni
+## Segnalare
 
-Se uno spartito o una raccolta viola le regole, per esempio è protetto dal diritto d’autore, premi **Segnala** e di’ che cosa non va. La segnalazione la leggono gli amministratori di SavOffice; chi ha pubblicato il contenuto non vede chi l’ha inviata. Se gli amministratori lo tolgono dal Catalogo, chi l’ha pubblicato lo vede ancora, con la loro nota.
+Se uno spartito o una raccolta viola le regole, per esempio è protetto dal diritto d’autore, premi [[icon:flag|Segnala]], scegli **Cosa c’è che non va** e aggiungi una nota. Senza account ti chiede anche un’email. La segnalazione la leggono gli amministratori di SavOffice; chi ha pubblicato non vede chi l’ha inviata.

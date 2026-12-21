@@ -1,46 +1,50 @@
 ---
 title: Write the notes
-summary: Note input with the keyboard or the mouse: durations, rests, dots, ties, accidentals, chords and two voices.
+summary: Note input with the keyboard, the mouse or the piano keyboard: durations, rests, dots, ties and accidentals.
 category: create
 order: 10
-keywords: notes, note input, durations, rest, dot, tie, sharp, flat, chord, triplet, voice, keyboard
+keywords: notes, note input, write notes, durations, rest, dot, tie, sharp, flat, natural, keyboard, piano keyboard, mouse
 ---
 
 ## Turn on note input
 
-Click the measure where you want to begin, then press **Note input** in the bar of the notes, or [[key:N]]. A line on the staff shows where the next note goes.
+Click the measure where you want to begin, then press **Note input** in the bar of the notes, or [[key:N]]. Or double-click the staff where you want to start. A line on the staff shows where the next note goes; the line at the bottom says the duration and the voice.
+
+[[key:Esc]], or [[key:N]] again, turns note input off.
 
 ## With the keyboard
 
-1. Choose the duration with the numbers: [[key:1]] 64th … [[key:4]] eighth, [[key:5]] quarter, [[key:6]] half, [[key:7]] whole.
-2. Type the note with its letter, **C D E F G A B**: it goes at the octave nearest to the previous note.
-3. Go on with the next one. [[key:0]] writes a rest, [[key:.]] adds a dot, [[key:+]] ties to the next note.
+1. Choose the duration with the numbers: [[key:1]] 64th, [[key:2]] 32nd, [[key:3]] 16th, [[key:4]] eighth, [[key:5]] quarter, [[key:6]] half, [[key:7]] whole note.
+2. Type the note with its letter, **C D E F G A B**. It goes at the octave nearest to the previous note, with the accidental of the key.
+3. Go on with the next one: the cursor moves on by itself.
 
 | Keys | What they do |
 |---|---|
-| [[key:Up]] [[key:Down]] | up or down a semitone |
+| [[key:0]] | a rest of the chosen duration |
+| [[key:.]] | the dot for the notes you write next; again to remove it (**Double dot** in the bar for two) |
+| [[key:+]] | writes the last note again, tied to it |
+| [[key:Up]] [[key:Down]] | the last note up or down a semitone |
 | [[key:Mod+Up]] [[key:Mod+Down]] | up or down an octave |
 | [[key:-]] [[key:=]] [[key:#]] | flat, natural, sharp |
-| [[key:Shift+A]] … [[key:Shift+G]] | add a note to the chord |
-| [[key:Alt+2]] … [[key:Alt+9]] | add an interval above (a second, a third…) |
-| [[key:Mod+3]] | triplet |
-| [[key:Mod+Alt+1]] / [[key:Mod+Alt+2]] | first or second voice |
-| [[key:Delete]] | turn the selection into rests |
 
-The whole list is in the editor: [[icon:ellipsis-vertical|More]] › **Keyboard shortcuts**.
+The letters are always the English ones, even when the names of the notes are in another language ([The names of the notes in your language](help:savscores/note-names)). For chords, triplets and two voices: [Chords, tuplets and two voices](help:savscores/chords-voices). Every key: [Keyboard shortcuts](help:savscores/keyboard-shortcuts).
 
 ## With the mouse or a finger
 
-With note input on, click the staff at the height of the note; or open the **Piano keyboard** ([[key:Shift+P]]) and press its keys. The duration is the one chosen in the bar of the notes.
+With note input on, move over the staff: a preview of the note shows where it will go. Click (or touch) at the right height to write it. The duration is the one chosen in the bar of the notes.
 
-## Change what is written
+## With the piano keyboard
 
-Select a note and change its duration, its accidental or its pitch with the same keys. Select several with [[key:Shift+Left]] [[key:Shift+Right]] or by dragging, then copy, cut and paste them ([[key:Mod+C]] [[key:Mod+X]] [[key:Mod+V]]), or repeat them with [[key:R]].
+Press [[icon:piano|Piano keyboard]] at the right of the bar of the notes, or [[key:Shift+P]]: a keyboard of five octaves appears under the page, with the name on the C of each one.
 
-> [!tip]
-> A measure is never too full or too short: what is missing is filled with rests, and a note longer than what is left is tied into the next measure.
+- With note input on, each key writes a note of the chosen duration.
+- Without note input, a key sounds and changes the pitch of the selected note.
+- [[key:Shift]]+click a key to add the note to the chord.
 
-## Measures
+Black keys are written with sharps, or with flats in the keys with flats.
 
-- [[key:Mod+B]] adds measures at the end; [[key:Insert]] inserts one before the selected one.
-- [[key:Mod+Delete]] deletes the selected measures.
+## Measures fill by themselves
+
+A measure is never too full or too short: what is missing is filled with rests, and a note longer than the room left is tied into the next measure. Writing past the last measure adds one. See [Measures](help:savscores/measures).
+
+To correct what you wrote: [Select, copy and change](help:savscores/select-edit).

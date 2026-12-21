@@ -7,6 +7,7 @@ keywords: publish, share, link, WhatsApp, Telegram, email, send, preview, draft,
 ---
 
 An invitation is shared with its link: whoever has it sees the invitation and can answer, from any device, **without an account**.
+For the people who organise it with you there is another way: [Organise with others](help:savinvites/cohosts).
 
 ## Publish
 
@@ -46,9 +47,9 @@ counts like the others: if it was a test, delete it from the guests.
 |---|---|
 | **Draft** | Not published yet: the link does not work |
 | **Sent** | Published, guests can answer |
-| **Full** | Every place is taken |
+| **Full** | Every place is taken and there is no waiting list ([Limited places and the waiting list](help:savinvites/places-waiting-list)) |
 | **Answers closed** | The **Answer by** moment has passed |
-| **Over** | The event has passed |
+| **Over** | The event has passed: after its end or, with no end, six hours after the start |
 | **Cancelled** | You cancelled the event |
 
 ## From the More menu
@@ -57,5 +58,5 @@ counts like the others: if it was a test, delete it from the guests.
 
 - **Back to draft**: the link stops working until you publish it again; the answers stay.
 - **Cancel the event**: the invitation says it is cancelled and nobody can answer. The guests who left an email are told. **It is on again** opens it again.
-- [[icon:copy-plus|Duplicate]], [[icon:download|Download .savinv]] and [[to-trash]].
+- [[icon:copy-plus|Duplicate]], [[icon:download|Download .savinv]], [[icon:users-round|Co-hosts]] and [[to-trash]] (on an invitation shared with you: [[icon:log-out|Leave]]).
 - **Print or save as PDF**: opens the invitation in a new tab; from there use the print of the browser.

@@ -29,7 +29,7 @@ Il pulsante [[icon:chevron-down|Altri modi di riprodurre]] accanto a Riproduci a
 
 Le scelte che vogliono una selezione restano grigie finché non selezioni una nota o una battuta. I ritornelli dentro il tratto suonano come sono scritti.
 
-Ritornelli, volte, D.C., D.S. e code suonano come sono scritti. Dopo un D.C. o un D.S. i ritornelli non si ripetono più e si suona solo l’ultima volta. Un ritornello che finisce senza un inizio torna all’inizio del brano, o subito dopo il ritornello precedente. Le legature di valore tengono la nota, le dinamiche cambiano il volume.
+Ritornelli, volte, D.C., D.S. e code suonano come sono scritti. Dopo un D.C. o un D.S. i ritornelli non si ripetono più e si suona solo l’ultima volta. Un ritornello che finisce senza un inizio torna all’inizio del brano, o subito dopo il ritornello precedente. Le legature di valore tengono la nota, le dinamiche cambiano il volume, i cambi di andamento cambiano la velocità. Vedi [Ritornelli, volte e salti](help:savscores/repeats-jumps).
 
 ## Suono
 
@@ -41,7 +41,9 @@ Apri il pannello [[icon:audio-lines|Suono]] a destra:
 - **Suono mentre scrivi**: ogni nota suona quando la metti o la selezioni.
 - Un cursore per ogni strumento, e un interruttore per zittirlo.
 
-Velocità, metronomo e i due interruttori sono tuoi e valgono per ogni spartito; li imposti anche in [[menu:Impostazioni > Spartiti]]. Volume e silenzio restano nello spartito.
+Velocità, metronomo e i due interruttori sono tuoi e valgono per ogni spartito; metronomo e interruttori sono anche in [[menu:Impostazioni > Spartiti]]. Volume e silenzio restano nello spartito.
+
+Ogni strumento suona con il suo timbro: pianoforte, organo, archi, voci, fiati, chitarre, percussioni e batteria. Per ascoltare lo spartito in un altro programma, scaricalo in MIDI ([Aprire, scaricare e stampare](help:savscores/files)).
 
 > [!note]
 > Il suono lo fa il browser, sul tuo dispositivo: niente viene inviato. Su iPhone o iPad con l’interruttore silenzioso attivo una pagina può non suonare: disattivalo.

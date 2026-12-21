@@ -46,26 +46,35 @@ The fields say what each item can hold. They are changed in the [[icon:list|Fiel
 
 ## The options of a field
 
-[[icon:pencil|Edit]] next to a field opens its options:
+A click on a field in the panel (or [[more]] next to it → [[edit]]) opens its options. Every change is saved at once;
+[[done]] closes the window.
 
 - **Name of the field**, for all of them.
 - **On the cards**: the field shows in the covers, the list and the timeline.
-- **Number**: **Unit**, **Decimals** and **Add up in the totals and statistics**. **Duration**: the adding up.
+- **Number**: **Unit**, **Decimals** and **Add up in the totals and statistics** ([Statistics](help:savtrackers/statistics)). **Duration**: the adding up.
 - **Rating**: **Out of** (5 or 10) and **Drawn as** (Stars, Flames, Hearts, Dots).
-- **Log**: **Name of the button** and **With a rating each time**.
+- **Log**: **Name of the button** and **With a rating each time** ([Logs, episodes and progress](help:savtrackers/logs-and-episodes)).
 - **Checklist**: **Private**, never shown by a read-only link (a packing list…).
-- **Choice**: the **Options**, each with its colour (write the new one and press [[key:Enter]]), and **More than one can be chosen**.
-- **Section that repeats**: **Name of a row** (“Day”, “Exercise”). Its fields are added inside it, with **Add a field to “…”**; a section cannot hold another section.
+- **Choice**: the **Options**: write a new one and press [[key:Enter]]; each has its **Colour** (or **No colour**), [[move-up]] and [[icon:x|Remove]]. Then **More than one can be chosen**.
+- **Section that repeats**: **Name of a row** (“Day”, “Exercise”). Its fields are added inside it, with **Add a field to “…”**; a section cannot hold another section ([Day by day: sections that repeat](help:savtrackers/sections)).
 
-[[move-up]] and [[move-down]] change the order of the fields, which is also the order in which they are read and written.
+## Change the order
+
+Drag a field by [[grip]] to its new place, or use [[more]] next to it → [[move-up]] or [[move-down]]. The order of the
+fields is also the order in which they are read and written. The fields of a section move only inside their section.
+
+The right click on a field (a long press on phones) opens the same menu as [[more]].
 
 ## Delete a field
 
-[[icon:trash-2|Remove]] next to the field: the field goes from every item, with what it holds.
+[[more]] next to the field → [[icon:trash|Remove]], then **Delete** in the question **Delete the field**: the field goes
+from every item, with what it holds. It does not go to the trash.
 
 > [!note]
 > The type of a field does not change once made (its values would mean something else). To change it, add a new field of
 > the right type and delete the old one.
+
+A tracker holds up to 40 fields; a section counts as one, with up to 40 fields of its own.
 
 ## Look and opening
 

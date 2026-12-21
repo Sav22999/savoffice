@@ -6,7 +6,7 @@ order: 20
 keywords: statistiche, grafici, umore nel tempo, media, emozioni, corpo, sonno, energia, persone, luoghi, giorni di fila, anno, pixel
 ---
 
-Le **Statistiche** raccontano il tuo diario con numeri e grafici, calcolati nel tuo browser sulle pagine decifrate: il server non vede niente. In alto scegli il periodo: **30 giorni**, **3 mesi**, **Anno** o **Tutto**.
+Le **Statistiche** raccontano il tuo diario con numeri e grafici, calcolati nel tuo browser sulle pagine decifrate: il server non vede niente. In alto scegli il periodo: **30 giorni**, **3 mesi** (all’inizio), **Anno** o **Tutto**. Contano le pagine fino a oggi, non quelle nel cestino.
 
 ![Le statistiche](img:savdiary/statistics "Le statistiche di 3 mesi: i numeri, Umore nel tempo ed Emozioni che sono tornate")
 
@@ -39,7 +39,7 @@ Le persone, i luoghi, i tag e il meteo che tornano più spesso, ognuno con l’u
 
 ## L’anno in quadratini
 
-Ogni giorno dell’anno è un quadratino, nei colori scelti per le sue pagine, come nel [calendario](help:savdiary/calendar). Se il diario copre più anni, scegli l’anno dall’elenco.
+Ogni giorno dell’anno è un quadratino: una colonna per mese, una riga per giorno. Un giorno con pagine ha i colori scelti per esse, come nel [calendario](help:savdiary/calendar); con pagine ma senza colore è appena segnato. Passando sopra un quadratino leggi il giorno e il suo umore; toccandolo apri il calendario di quel mese. Se il diario copre più anni, scegli l’anno dall’elenco. L’anno non dipende dal periodo scelto in alto.
 
 > [!tip]
 > Le statistiche partono quando ci sono alcune pagine con umore ed emozioni: se un periodo è vuoto, scegline uno più lungo.

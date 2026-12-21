@@ -1,6 +1,6 @@
 ---
 title: L’interfaccia di SavAuthenticator
-summary: La barra in alto con la ricerca, il menu laterale con Nuovo, le sezioni e lo stato del Vault, la pagina dei codici e le scorciatoie da tastiera.
+summary: La barra in alto con la ricerca, il menu laterale con Nuovo, le sezioni e lo stato del Vault, la pagina dei codici, le scorciatoie da tastiera e cosa c’è in fondo alla pagina.
 category: interface
 order: 10
 keywords: interfaccia, menu laterale, nuovo, sezioni, codici, preferiti, cestino, ricerca, barra in basso, scorciatoie, tastiera, stato del vault, novità
@@ -12,7 +12,8 @@ SavAuthenticator ha la stessa forma delle altre app di SavOffice: la barra in al
 
 ## La barra in alto
 
-- La ricerca **Cerca tra i codici**: mentre scrivi filtra le schede per nome del sito, account e nota ([Ordine, preferiti e ricerca](help:savauthenticator/order-favourites)).
+- La ricerca **Cerca tra i codici**: mentre scrivi filtra le schede per nome del sito, account e nota ([Cercare un codice](help:savauthenticator/search)).
+- [[commands]] apre la ricerca delle azioni ([Cercare un comando](help:savoffice/command-search)).
 - [[apps]] apre le altre app di SavOffice ([La griglia delle app](help:savoffice/apps-grid)).
 - La tua immagine apre [[settings]], [[shortcuts]], [[lock-vault]] (quando il Vault è aperto) e [[sign-out]].
 
@@ -26,7 +27,7 @@ Quali sezioni restano fisse e in che ordine lo scegli in [[menu:Impostazioni > A
 
 ## La pagina dei codici
 
-In cima c’è il titolo della sezione e, a destra, il pulsante dell’ordine (per esempio **Nome, A–Z**). Nel cestino, al posto dell’ordine, c’è [[empty-trash]].
+In cima c’è il titolo della sezione e, a destra, il pulsante dell’ordine (per esempio **Nome, A–Z**: [Ordine e preferiti](help:savauthenticator/order-favourites)). Nel cestino, al posto dell’ordine, c’è [[empty-trash]].
 
 Sopra le schede possono comparire due avvisi:
 
@@ -41,15 +42,10 @@ Le sezioni passano nella barra in basso: **Codici**, **Preferiti** e **Cestino**
 
 ## Le scorciatoie da tastiera
 
-| Tasti | Cosa fa |
-|---|---|
-| [[key:Alt+N]] | Un nuovo codice: apre il menu di Nuovo |
-| [[key:Alt+L]] | Blocca o sblocca il Vault |
-| [[key:Esc]] | Chiudi una finestra |
-| [[key:Mod+?]] | Scorciatoie da tastiera |
-| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
-| [[key:Mod+J]] | Cerca tra le azioni ([Cercare un comando](help:savoffice/command-search)) |
+[[key:Alt+N]] apre il menu di [[new]], [[key:Alt+L]] blocca o sblocca il Vault, [[key:Mod+F]] porta alla ricerca. Con [[key:Tab]] vai da una scheda all’altra, e [[key:Enter]] copia il suo codice. Tutte le altre sono in [Scorciatoie da tastiera](help:savauthenticator/keyboard-shortcuts), e nell’app in [[key:Mod+?]] o nel menu della tua immagine › [[shortcuts]].
 
-Con una scheda selezionata dalla tastiera ([[key:Tab]]), [[key:Enter]] o [[key:Space]] copiano il suo codice. La finestra delle scorciatoie si apre anche dal menu della tua immagine › [[shortcuts]].
+## In fondo alla pagina
 
-Il numero della versione, in fondo alla pagina, apre **Novità**: le versioni di SavAuthenticator e cosa è cambiato in ognuna.
+- **Privacy** e **Termini**: l’informativa sulla privacy e i termini di SavAuthenticator.
+- Il numero della versione apre [[whats-new]]: le versioni di SavAuthenticator e cosa è cambiato in ognuna.
+- A destra, la lingua: italiano o inglese ([Tema e lingua](help:savoffice/theme-language)).

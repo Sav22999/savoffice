@@ -1,9 +1,9 @@
 ---
 title: Problems and questions
-summary: Messages that do not arrive or do not leave, an ID not found, the Vault reset, files too big, notifications that do not come.
+summary: Messages that do not arrive or do not leave, an ID or a link that does not work, the Vault, files too big, camera and microphone, notifications that do not come.
 category: problems
 order: 10
-keywords: problems, help, error, not arriving, not sent, ID not found, vault, another vault, file too big, space full, notifications, camera, QR code
+keywords: problems, help, error, not arriving, not sent, ID not found, vault, another vault, file too big, space full, notifications, camera, QR code, microphone, invitation link expired, cannot write, report, https
 ---
 
 ## A message says «Not sent»
@@ -46,6 +46,52 @@ Notifications come only while SavChats is open in a tab with the Vault open, if 
 
 Allow the camera in the settings of the browser for this site, and keep the code inside the frame, well lit. If the device has no camera, add the contact by typing their ID and compare the fingerprints aloud.
 
+## I cannot write in a chat
+
+The box to write is closed when you blocked that person (**You blocked this contact**: press **Unblock**) or when you are no longer in the group (**You are no longer in this group**: only the owner or an admin of the group can add you again).
+
+## An invitation link does not work
+
+- **This invitation link has expired, was used up or was taken back.**: ask for a new link, or for the ID.
+- **The key of this link does not match the person: do not trust it and ask them for a new link.**: the key that comes from the server is not the one of the link. Ask the person, some other way, for a new link, and then verify each other in person.
+- **You have 20 links still valid: take one back first.**: see [Invitation links](help:savchats/invitation-links).
+
+## The Vault does not open
+
+- **First open SavDrive once with this account: the Vault lives there.**
+- **No connection: the Vault cannot be opened now.** / **The Vault cannot be reached now. Try again shortly.**
+- **Your session ended in SavDrive, where the Vault lives: sign in again.**
+- **This browser cannot encrypt (it needs a secure page, https).**: open SavChats from its https address.
+- **SavChats is not ready for this account: open the Vault.**
+
+## «This account already has chats made with another Vault»
+
+It happens when the Vault was made again: start SavChats again from [[menu:Settings > Security > Start SavChats again]] ([The Vault and the key of your ID](help:savchats/vault)).
+
+## «This was changed on another device meanwhile»
+
+You changed the same thing on another device, or in another tab, at almost the same moment. SavChats has already read it again: make the change once more.
+
+## The camera or the microphone does not work
+
+- **The browser does not let SavChats use the camera: allow it in the settings of the site.** / **No camera found on this device.**
+- **The microphone was not allowed: allow it in the settings of the browser.** / **No microphone here.**
+- **The reader of QR codes could not be loaded.**: reload the page with a connection.
+
+See also [Voice and video messages](help:savchats/voice-video-messages) and, for the position, [Send your position](help:savchats/location).
+
+## A page does not open without a connection
+
+**This page is not kept on this device: it opens with a connection.**: open it once with a connection. See [On the phone and offline](help:savchats/phone-offline).
+
+## A report does not leave
+
+- **Too much to send in one report: tick fewer messages or leave out the previews.**
+- **Too many reports in a short time: try again in a minute.**
+- **Confirm that you report it in good faith.**: tick **I am reporting this in good faith.**
+
 ## I lost the PIN of the Vault
 
 In the **Open the Vault** window press **I forgot the PIN** and use the recovery password. If you lost that too, see [Forgot the PIN of the Vault](help:savdrive/vault-recovery): resetting the Vault loses the chats.
+
+For short answers on what SavChats does and does not do, see [Frequent questions](help:savchats/faq).

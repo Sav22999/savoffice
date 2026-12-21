@@ -1,9 +1,9 @@
 ---
-title: Ordine, preferiti e ricerca
-summary: Mettere i codici nell’ordine che vuoi, anche a mano trascinandoli, tenere in cima i preferiti e trovare un codice con la ricerca.
+title: Ordine e preferiti
+summary: Mettere i codici nell’ordine che vuoi, anche a mano trascinandoli, e tenere a portata di mano quelli che usi di più con i preferiti.
 category: organise
 order: 10
-keywords: ordine, ordinare, a mano, trascinare, spostare, nome, più recenti, più usati, preferiti, stella, cercare, ricerca, trovare
+keywords: ordine, ordinare, a mano, trascinare, spostare, nome, più recenti, più usati, preferiti, stella, aggiungi ai preferiti, togli dai preferiti
 ---
 
 ## L’ordine dei codici
@@ -41,7 +41,4 @@ Se **Preferiti** è vuoto leggi **Ancora nessun preferito**. Anche in Preferiti 
 
 ## Cercare un codice
 
-Scrivi nella ricerca **Cerca tra i codici**, in alto: le schede si filtrano mentre scrivi, per nome del sito, account e nota, senza badare a maiuscole e accenti. Se nulla corrisponde leggi **Nessun risultato per la ricerca.** La ricerca riparte vuota quando cambi sezione.
-
-> [!tip]
-> Una **Nota** come «lavoro» o «banca» su più codici diventa un modo per trovarli insieme ([Modificare, spostare ed eliminare un codice](help:savauthenticator/edit-delete)).
+Per trovare un codice per nome, account o nota usa la ricerca **Cerca tra i codici**, in alto: vedi [Cercare un codice](help:savauthenticator/search).

@@ -3,7 +3,7 @@ title: Impostazioni di SavCompresser
 summary: L’account, il livello dei nuovi file, dove vanno i risultati, il totale compresso, il motore conservato nel browser, la cartella in SavDrive, l’aspetto e i tuoi dati.
 category: customise
 order: 10
-keywords: impostazioni, preferenze, livello predefinito, livello dei nuovi file, risultati, totale compresso, azzerare, motore, ffmpeg, rimuovere, tema, lingua, scarica i miei dati
+keywords: impostazioni, preferenze, password, verifica in due passaggi, livello predefinito, livello dei nuovi file, risultati, totale compresso, azzerare, motore, ffmpeg, rimuovere, tema, lingua, scarica i miei dati
 ---
 
 Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Le impostazioni valgono per il tuo account su ogni dispositivo; il logo, in alto a sinistra, riporta all’elenco.
@@ -12,7 +12,13 @@ Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni so
 
 ## Account
 
-Il tuo nome, la password, i modi per entrare ed **Esci**. L’account è lo stesso in tutte le app di SavOffice ([Il tuo account](help:savoffice/account)).
+L’account è lo stesso in tutte le app di SavOffice: ciò che cambi qui vale ovunque ([Il tuo account](help:savoffice/account)).
+
+- **Il tuo nome**: scrivilo e premi [[key:Enter]], o esci dal campo.
+- **Password**: **Cambia la password**, oppure **Imposta una password** se entri con SavAccount. Servono almeno 8 caratteri.
+- **Modi per entrare** › **Metodi di accesso**: SavAccount e password, collegati a questo account ([SavAccount](help:savoffice/savaccount)).
+- **Verifica in due passaggi** › **Configura**: una seconda conferma quando entri con email e password, con una passkey o il codice di un’app ([Verifica in due passaggi](help:savoffice/two-step)).
+- **Esci**: solo su questo dispositivo.
 
 ## Compressione
 

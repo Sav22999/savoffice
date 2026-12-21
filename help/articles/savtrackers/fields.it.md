@@ -46,26 +46,35 @@ I campi dicono cosa può contenere ogni elemento. Si cambiano nel pannello [[ico
 
 ## Le opzioni di un campo
 
-[[icon:pencil|Modifica]] accanto a un campo apre le sue opzioni:
+Un clic su un campo nel pannello (o [[more]] accanto → [[edit]]) apre le sue opzioni. Ogni modifica si salva subito;
+[[done]] chiude la finestra.
 
 - **Nome del campo**, per tutti.
 - **Sulle schede**: il campo si vede nelle copertine, nell’elenco e nella linea del tempo.
-- **Numero**: **Unità**, **Decimali** e **Somma nei totali e nelle statistiche**. **Durata**: la somma.
+- **Numero**: **Unità**, **Decimali** e **Somma nei totali e nelle statistiche** ([Le statistiche](help:savtrackers/statistics)). **Durata**: la somma.
 - **Voto**: **Su** (5 o 10) e **Disegnato come** (Stelle, Fiamme, Cuori, Pallini).
-- **Registro**: **Nome del pulsante** e **Con un voto ogni volta**.
+- **Registro**: **Nome del pulsante** e **Con un voto ogni volta** ([Registri, episodi e progressi](help:savtrackers/logs-and-episodes)).
 - **Lista di spunta**: **Privata**, mai mostrata da un link in sola lettura (cosa portare…).
-- **Scelta**: le **Opzioni**, ognuna con il suo colore (scrivi la nuova e premi [[key:Enter]]), e **Se ne possono scegliere più di una**.
-- **Sezione che si ripete**: **Nome di una riga** («Giorno», «Esercizio»). I suoi campi si aggiungono al suo interno, con **Aggiungi un campo a «…»**; una sezione non può contenere un’altra sezione.
+- **Scelta**: le **Opzioni**: scrivi la nuova e premi [[key:Enter]]; ognuna ha il suo **Colore** (o **Nessun colore**), [[move-up]] e [[icon:x|Rimuovi]]. Poi **Se ne possono scegliere più di una**.
+- **Sezione che si ripete**: **Nome di una riga** («Giorno», «Esercizio»). I suoi campi si aggiungono al suo interno, con **Aggiungi un campo a «…»**; una sezione non può contenere un’altra sezione ([Giorno per giorno: le sezioni che si ripetono](help:savtrackers/sections)).
 
-[[move-up]] e [[move-down]] cambiano l’ordine dei campi, che è anche l’ordine in cui si leggono e si scrivono.
+## Cambiare l’ordine
+
+Trascina un campo da [[grip]] al suo nuovo posto, o usa [[more]] accanto → [[move-up]] o [[move-down]]. L’ordine dei
+campi è anche l’ordine in cui si leggono e si scrivono. I campi di una sezione si spostano solo dentro la loro sezione.
+
+Il clic destro su un campo (una pressione lunga sul telefono) apre lo stesso menu di [[more]].
 
 ## Eliminare un campo
 
-[[icon:trash-2|Rimuovi]] accanto al campo: il campo sparisce da ogni elemento, con quello che contiene.
+[[more]] accanto al campo → [[icon:trash|Rimuovi]], poi **Elimina** nella domanda **Elimina il campo**: il campo sparisce
+da ogni elemento, con quello che contiene. Non va nel cestino.
 
 > [!note]
 > Il tipo di un campo non si cambia una volta creato (i suoi valori vorrebbero dire altro). Per cambiarlo aggiungi un
 > campo nuovo del tipo giusto ed elimina il vecchio.
+
+Un tracker ha fino a 40 campi; una sezione conta come uno, con fino a 40 campi suoi.
 
 ## Aspetto e apertura
 

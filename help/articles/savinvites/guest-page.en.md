@@ -48,11 +48,17 @@ the event shows in your SavCalendar.
 - **What to bring** (or the gift list): after answering, **I’ll bring it** takes a thing; see [Things to bring and gift lists](help:savinvites/things-to-bring).
 - **Board**: the news of the hosts and, if allowed, the messages of the guests who answered (**Write something…**, then **Post**). You can delete your own messages.
 
+## At the top and at the bottom of the page
+
+- The language button, at the top right, changes the language of the page; at first it is that of the hosts.
+- The person who created the invitation, and its co-hosts, also see [[edit]], which opens the editor.
+- At the bottom: **Privacy**, **Terms** and [[icon:flag|Report]], to report an illegal invitation or a scam to the administrators ([Report an invitation and suspended invitations](help:savinvites/report)).
+
 ## When you cannot answer
 
 The invitation says so: **Answers closed** (the deadline has passed), **Full** (no places left), **Over** (the event has
 passed) or **Cancelled** (the hosts cancelled the event). **Invitation not found** means the link is wrong or the
-invitation was deleted.
+invitation was deleted. **This invitation is suspended** means the administrators suspended it after a report.
 
 > [!warning]
 > Never write passwords in an answer.

@@ -30,10 +30,13 @@ Vedi [Scrivere una pagina](help:savdiary/write-page).
 - **Diario**: tutte le pagine, dalla più recente, raccolte per mese, con la ricerca e i filtri. Vedi [Cercare e filtrare le pagine](help:savdiary/find-filter).
 - **Calendario**: i giorni del mese nei colori che hai scelto. Vedi [Il calendario](help:savdiary/calendar).
 - **Statistiche**: l’umore nel tempo, le emozioni, il corpo, il sonno, le persone e i luoghi. Vedi [Le statistiche](help:savdiary/statistics).
-- **Preferiti** e **Cestino**: le pagine con la stella, e quelle eliminate, per 30 giorni.
+- **Preferiti** e **Cestino**: le pagine con la stella, e quelle eliminate, per 30 giorni. Vedi [Preferiti e cestino](help:savdiary/favourites-trash).
 - **Impostazioni**: i campi da mostrare, la settimana, la sicurezza e il backup. Vedi [Impostazioni di SavDiary](help:savdiary/settings).
 
 ## Da leggere dopo
 
+- [L’interfaccia di SavDiary](help:savdiary/interface)
+- [Aggiungere foto a una pagina](help:savdiary/photos)
 - [Backup ed esportazione](help:savdiary/backup)
 - [Privacy e sicurezza](help:savdiary/privacy)
+- [Domande frequenti](help:savdiary/faq)

@@ -42,6 +42,9 @@ How new invitations start (each invitation can then change its own choices):
 - [[open-file]]: a .savinv file becomes a new invitation, with its guests if you like.
 - [[delete-account]]: the account is the same in every app of SavOffice, so it goes from all of them, with everything in it ([Delete the account](help:savoffice/delete-account)).
 
+The shortcuts, the menu of your picture and what is new in each version: [Shortcuts and searching the actions](help:savinvites/keyboard-shortcuts).
+What is kept of the guests’ data: [Your privacy and your guests’](help:savinvites/privacy).
+
 > [!note]
 > The language of an invitation for the guests is that of the hosts, until the guest chooses another one with the
 > language button at the top.

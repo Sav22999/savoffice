@@ -12,13 +12,13 @@ Open the settings from the menu of your picture › [[settings]]. The sections a
 
 ## Account
 
-Your name, the password, the ways to sign in and [[sign-out]]. The account is the same in every SavOffice app ([Your account](help:savoffice/account)).
+Your name, the password, the ways to sign in, **Two-step verification** for signing in to SavOffice ([Two-step verification](help:savoffice/two-step)) and [[sign-out]]. The account is the same in every SavOffice app ([Your account](help:savoffice/account)).
 
 ## Codes
 
 How the codes are shown, on every device.
 
-- **Order**: **By hand**, **Name, A–Z**, **Name, Z–A**, **Newest first**, **Oldest first** or **Used most** ([Order, starred codes and search](help:savauthenticator/order-favourites)).
+- **Order**: **By hand**, **Name, A–Z**, **Name, Z–A**, **Newest first**, **Oldest first** or **Used most** ([Order and starred codes](help:savauthenticator/order-favourites)).
 - **Hide the codes**: dots until you press a code, which stays visible for 15 seconds.
 - **Show the next code**: in the last seconds of a code, the one that follows (on at the start).
 - **Forget what was used most** › **Reset**: clears the count of the order **Used most**, which is kept only in this browser.
@@ -30,8 +30,8 @@ The Vault that keeps your codes, and what to do if it is lost ([The Vault and th
 
 - **Lock by itself**: after how long without anything done in the page the Vault locks: 1, 5, 10, 30 or 60 minutes.
 - **Vault open** with [[lock-vault]], or **Vault locked** with [[unlock]].
-- **PIN and recovery password**: **Change the PIN** and **New password** hold for the SavOffice Vault, in every app.
-- **Fingerprint, face and passkeys**: **Set up** what opens the Vault in the place of the PIN ([how it works](help:savdrive/vault)).
+- **PIN and recovery password**: **Change the PIN** and **New password** hold for the SavOffice Vault, in every app ([Change the PIN or the recovery password](help:savauthenticator/change-pin)).
+- **Fingerprint, face and passkeys**: **Set up** what opens the Vault in the place of the PIN ([Open the Vault with fingerprint, face, Touch ID or a passkey](help:savauthenticator/unlock-fingerprint)).
 - **Clock**: **The clock of this device is right.**, or how many seconds it is ahead or behind (the codes are right anyway).
 - **Delete the codes that cannot be opened** › **Delete them**: only if the Vault was made again or reset in SavDrive. See the warning below.
 

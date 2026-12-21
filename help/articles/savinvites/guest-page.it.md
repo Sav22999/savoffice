@@ -47,11 +47,18 @@ l’account e l’evento compare nel tuo SavCalendar.
 - **Cosa portare** (o la lista regali): dopo aver risposto, **Lo porto io** prende una cosa; vedi [Cose da portare e lista regali](help:savinvites/things-to-bring).
 - **Bacheca**: le novità di chi invita e, se permesso, i messaggi degli ospiti che hanno risposto (**Scrivi qualcosa…**, poi **Pubblica**). I tuoi messaggi li puoi eliminare.
 
+## In alto e in fondo alla pagina
+
+- Il pulsante della lingua, in alto a destra, cambia la lingua della pagina; all’inizio è quella di chi invita.
+- Chi ha creato l’invito, e i suoi co-organizzatori, vedono anche [[edit]], che apre l’editor.
+- In fondo: **Privacy**, **Termini** e [[icon:flag|Segnala]], per segnalare agli amministratori un invito illecito o una truffa ([Segnalare un invito e gli inviti sospesi](help:savinvites/report)).
+
 ## Quando non si può rispondere
 
 L’invito lo dice: **Risposte chiuse** (è passata la scadenza), **Completo** (non ci sono più posti), **Concluso** (l’evento
 è passato) o **Annullato** (chi invitava ha annullato l’evento). **Invito non trovato** vuol dire che il link è sbagliato o
-che l’invito è stato eliminato.
+che l’invito è stato eliminato. **Questo invito è sospeso** vuol dire che gli amministratori lo hanno sospeso dopo una
+segnalazione.
 
 > [!warning]
 > Non scrivere mai password in una risposta.

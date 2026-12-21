@@ -33,9 +33,9 @@ dispositivo.
 ## Senza connessione
 
 Senza connessione vedi gli inviti come li avevi aperti l’ultima volta. Le modifiche, invece, hanno bisogno della rete: se
-la connessione cade mentre lavori, sotto il titolo leggi **Non salvato**. Lascia la pagina aperta: alla modifica
-successiva, con la connessione tornata, si salva anche quella rimasta indietro. Se provi a chiudere la pagina con modifiche
-non salvate, il browser te lo chiede.
+la connessione cade mentre lavori, sotto il titolo leggi **Offline: si salva al ritorno**. Lascia la pagina aperta:
+quando la connessione torna, le modifiche partono da sole. Se provi a chiudere la pagina con modifiche non salvate, il
+browser te lo chiede ([Modificare insieme e il salvataggio](help:savinvites/edit-together)).
 
 Anche gli ospiti hanno bisogno della connessione per rispondere: le risposte, i posti e le cose da portare sono sul server,
 così un posto preso è preso per tutti nello stesso momento ([Usare le app senza connessione](help:savoffice/offline)).

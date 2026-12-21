@@ -1,9 +1,9 @@
 ---
 title: Problemi e domande
-summary: Non riesco a pubblicare, il link non si apre, niente meteo o mappa, un ospite non riesce a rispondere o a cambiare risposta, le email non arrivano.
+summary: Non riesco a pubblicare, il link non si apre, niente meteo o mappa, un ospite non riesce a rispondere o a cambiare risposta, non salvato, co-organizzatori, invito sospeso, le email non arrivano.
 category: problems
 order: 10
-keywords: problemi, aiuto, errore, non pubblica, link non funziona, invito non trovato, meteo, mappa, email non arriva, spam, completo, lista d’attesa, risposta cambiata
+keywords: problemi, aiuto, errore, non pubblica, link non funziona, invito non trovato, meteo, mappa, email non arriva, spam, completo, lista d’attesa, risposta cambiata, non salvato, offline, co-organizzatori, link monouso, sospeso
 ---
 
 ## «Prima scegli la data dell’evento.»
@@ -39,7 +39,8 @@ Puoi sempre scrivere tu la risposta: negli ospiti, [[icon:user-plus|Aggiungi un 
 ## Un ospite non trova più la sua risposta
 
 Il browser con cui ha risposto la ricorda; da un altro dispositivo serve **Il mio link**, o il link dell’email della
-risposta. Se ha risposto due volte da due dispositivi, negli ospiti ci sono due righe: elimina quella in più.
+risposta. Dopo un promemoria a chi ha detto forse vale solo il link dell’ultima email: quello vecchio non funziona più.
+Se ha risposto due volte da due dispositivi, negli ospiti ci sono due righe: sposta nel cestino quella in più.
 
 ## «Non c’è posto per altre persone: mantieni il posto com’era.»
 
@@ -51,6 +52,28 @@ L’ospite voleva aggiungere accompagnatori a un invito ormai pieno: resta con l
 - Chiedi di guardare nello spam.
 - Le email a ogni risposta sono al massimo 50 al giorno per invito; il promemoria a chi ha detto forse parte una volta al giorno.
 - Se le impostazioni dicono **Le email sono disattivate su questo server.**, il server non manda email.
+
+Quali email partono, e quando: [Le email di SavInvites](help:savinvites/emails).
+
+## Sotto il titolo leggo «Non salvato» o «Offline: si salva al ritorno»
+
+La modifica non è ancora arrivata al server: lascia la pagina aperta, l’app riprova da sola e, quando c’è di nuovo la
+connessione, scrive **Salvato** ([Modificare insieme e il salvataggio](help:savinvites/edit-together)).
+
+## Co-organizzatori
+
+- **Il link è scaduto o è già stato usato.**: un link monouso vale una volta sola e per un tempo limitato. Chiedi a chi ha creato l’invito di crearne un altro.
+- **Questa persona ha già accesso: cambia la fine del suo accesso, oppure toglila prima.**: non si programma di nuovo chi è già co-organizzatore. Cambia la fine sotto il suo nome, o toglila con [[remove]] e aggiungila di nuovo.
+- **Questo è il tuo indirizzo.**: l’invito è già tuo, non serve aggiungerti.
+- **Non hai più questo invito: chi lo ha creato te lo ha tolto.**: ti ha tolto l’accesso, ha spostato l’invito nel cestino, oppure l’invito è stato sospeso.
+- Un co-organizzatore non vede l’invito: controlla che entri con lo stesso indirizzo a cui l’hai aggiunto, e che l’accesso non sia **Programmato** per più avanti o **Scaduto**.
+
+Vedi [Organizzare con altri](help:savinvites/cohosts).
+
+## «Questo invito è sospeso»
+
+Gli amministratori lo hanno sospeso dopo una segnalazione: vedi [Segnalare un invito e gli inviti
+sospesi](help:savinvites/report).
 
 ## «Hai raggiunto il massimo di inviti (300).»
 

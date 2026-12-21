@@ -41,11 +41,11 @@ The rows of a section (the days of a trip) open one by one; with three rows or f
 Each field with its own way of writing it: numbers with their unit, hours and minutes, dates in a calendar, tags with
 suggestions, choices as coloured buttons, ratings to press. A few fields more:
 
-- **Photos**: [[icon:image-plus|Add photos]] opens **Insert media** (device, SavDrive, SavPhotos); you can also drag them in. Each photo moves left or is removed. The first one is the cover.
+- **Photos**: drag them onto **Drop photos here or choose them**, or click it; [[icon:image-plus|From SavDrive or SavPhotos]] opens **Insert media**. The first one is the cover ([Photos of an item](help:savtrackers/photos)).
 - **Checklist** and **Links**: one line after another; in the checklist you can paste a whole list.
-- **Section that repeats**: **Add a day** adds a row (with a date, the day after the last one written); each row moves or is deleted with the buttons at its foot.
+- **Section that repeats**: **Add a day** adds a row (with a date, the day after the last one written); each row moves or is deleted with the buttons at its foot ([Day by day: sections that repeat](help:savtrackers/sections)).
 - **Log**: each time with date, rating and note.
-- **Seasons and episodes**: **Add a season**, then how many **Episodes** and how many **Watched**.
+- **Seasons and episodes**: **Add a season**, then how many **Episodes** and how many **Watched** ([Logs, episodes and progress](help:savtrackers/logs-and-episodes)).
 
 Everything saves itself a moment after each change; [[key:Mod+S]] saves at once.
 
@@ -58,11 +58,14 @@ Everything saves itself a moment after each change; [[key:Mod+S]] saves at once.
 | [[key:Esc]] | From Edit goes back to Read; from Read goes back to the tracker |
 | [[key:Mod+S]] | Saves at once |
 
+The others are in [Keyboard shortcuts](help:savtrackers/keyboard-shortcuts).
+
 ## The More menu
 
-[[more]] at the top: [[icon:plus|New]], **Edit**/**Read**, **Favourite**, **Share**, [[icon:copy|Duplicate]] (a copy with “(copy)” in the
-title), [[print]], the other apps of SavOffice ([SavTrackers and the other apps](help:savtrackers/with-other-apps)),
-**Fields and settings** and [[icon:trash|Move to the trash]].
+[[more]] at the top: [[icon:plus|New]], **Edit**/**Read**, [[star]] or **Unstar**, **Share**, [[duplicate]] (a copy with “(copy)” in
+the title, opened to write), [[print]] ([Print a tracker or an item](help:savtrackers/print)), the other apps of SavOffice
+([SavTrackers and the other apps](help:savtrackers/with-other-apps)), **Fields and settings**, **Customise the bars**
+([Customise the bars](help:savtrackers/customise-bars)) and [[to-trash]].
 
 > [!note]
-> **Move to the trash** takes the item to the trash of its tracker (**Trash (n)** in the status bar of the tracker), with **Undo** in the message. There it no longer counts in the views, totals and statistics; after 30 days it is deleted with its photos.
+> **Move to the trash** takes the item to the trash of its tracker (**Trash (n)** in the status bar of the tracker), with **Undo** in the message. There it no longer counts in the views, totals and statistics; after 30 days it is deleted with its photos ([The trash](help:savtrackers/trash)).

@@ -14,7 +14,7 @@ Nella pagina [[convert]] ogni file è una riga: il file, una freccia e il format
 
 - **Trascinali** in qualsiasi punto della pagina: compare **Rilascia i file per convertirli**. Vale anche per le cartelle: entrano i file che contengono.
 - Premi [[new]] › **Scegli dal dispositivo**, **Scegli una cartella** o **Scegli da SavDrive**, oppure [[key:Mod+O]].
-- Premi uno degli **Strumenti** in alto (**HEIC in JPG**, **Word in PDF**, **Video in GIF**…): si scelgono solo i file che fanno al caso suo, ed entrano nell’elenco già con quel formato.
+- Premi uno degli **Strumenti** in alto (**HEIC in JPG**, **Word in PDF**, **Video in GIF**…): si scelgono solo i file che fanno al caso suo, ed entrano nell’elenco già con quel formato ([Usare gli strumenti](help:savconverter/tools)).
 - Con l’elenco già pieno, usa **Apri un file** in alto a destra, oppure di nuovo [[new]].
 - Da SavDrive, SavPhotos e SavPdfs, con [[convert-savconverter]] ([SavConverter e le altre app](help:savconverter/other-apps)).
 
@@ -28,7 +28,7 @@ Sotto il file una riga dice cosa tiene la conversione, per esempio **Ogni pagina
 
 - Con due o più file, **Tutti in…** dà lo stesso formato a tutti. Propone solo i formati che ogni file dell’elenco può diventare.
 - [[options]], accanto al formato, apre le scelte di quella conversione: qualità, dimensione, da che secondo… Vedi [Le opzioni di una conversione](help:savconverter/options).
-- Con più immagini, **Unisci le immagini in un solo file** le mette in un solo PDF, video o animazione ([Convertire le immagini](help:savconverter/pictures)).
+- Con più immagini, **Unisci le immagini in un solo file** le mette in un solo PDF, video o animazione ([Unire più immagini in un solo file](help:savconverter/join-pictures)).
 
 ## Convertire
 

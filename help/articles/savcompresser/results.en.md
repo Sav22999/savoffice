@@ -18,8 +18,10 @@ Above the list, **Where the results go** has three choices:
 
 The choice stays with your account; you also find it in [[menu:Settings > Compression > Where the results go]]. Without an account the results are only downloaded ([Use SavCompresser without an account](help:savcompresser/without-account)).
 
+With **Download** and **Both** each result is downloaded as soon as it is ready. With **SavDrive** and **Both** the results go into SavDrive all together, once the whole list is compressed: see [Save the results in SavDrive](help:savcompresser/save-to-savdrive).
+
 > [!tip]
-> With many files to download the browser may ask whether to allow multiple downloads: allow them for SavCompresser.
+> With many files to download the browser may ask whether to allow multiple downloads: allow them for SavCompresser. If the browser asks where to save each file, the results come one at a time: the next one waits for your answer.
 
 ## A compressed file
 
@@ -35,17 +37,9 @@ The row of a file done shows the size before and after, for example **24.6 MB �
 
 If the result is not smaller than the file by at least 1%, SavCompresser keeps the original: the row says **Original kept**, with the reason ([The quality levels](help:savcompresser/levels)). Nothing is downloaded or saved in SavDrive, because you already have that file. To try again, choose a lower level and press [[compress]].
 
-## The SavCompresser folder
+## In SavDrive
 
-The first time, SavCompresser makes the **SavCompresser** folder in SavDrive. The files travel in the uploads panel, the same as in SavDrive, with the time left; at the end a message says, for example, **3 saved in SavDrive**.
-
-If a file with the same name is already in the folder, a window asks what to do before uploading it:
-
-- **Keep both**: the new one gets a number, for example “report (2).pdf”;
-- **Replace**: the new content takes the place of the old one; the name, the star and the links stay;
-- **Skip them** (with one file **Don’t keep it in SavDrive**): it stays out of SavDrive, and you can still download it from the list.
-
-The saved results count in your SavOffice space, one for every app ([Your SavOffice space](help:savoffice/storage-space)). When it is full you read **There is not enough space in SavDrive**.
+The saved results go into the **SavCompresser** folder of SavDrive. They travel in the uploads panel, and if a name is already there a window asks whether to keep both, replace or skip. All the steps are in [Save the results in SavDrive](help:savcompresser/save-to-savdrive).
 
 ## Open the result in its app
 

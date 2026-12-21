@@ -3,7 +3,7 @@ title: Troubleshooting and questions
 summary: What to do when a file is not smaller, cannot be read, the engine does not download or start, a very big video stops, or a format is left out.
 category: problems
 order: 10
-keywords: problems, error, not smaller, original kept, cannot be read, damaged, password, engine, not downloaded, big video, memory, doc, xls, ppt, svg, raw, savdrive, space, target size, questions
+keywords: problems, error, not smaller, original kept, cannot be read, damaged, password, engine, not downloaded, big video, memory, doc, xls, ppt, svg, raw, savdrive, space, target size, private window, confirm email, questions
 ---
 
 ## The file is not smaller
@@ -36,7 +36,7 @@ A photo already sent through a chat app, or a video already made smaller, has of
 | **The PDF engine could not be loaded.** | check the connection and reload the page |
 | **This file is damaged, or its format is not known.** | the video or audio cannot be read: try another file |
 | **There is no video in this file.** / **There is no audio in this file.** | the file does not have that part: check that it is the right file |
-| **This browser cannot write that format.** | try another browser: a recent Chrome, Edge, Firefox or Safari |
+| **This browser cannot write that format.** | try another browser: a recent Chrome, Edge, Firefox or Safari ([Browsers and what each kind of file needs](help:savcompresser/browsers)) |
 | **The compression did not succeed.** | press **Try again**; if it happens again, try another level |
 
 ## The engine for videos and audio
@@ -45,6 +45,8 @@ A photo already sent through a chat app, or a video already made smaller, has of
 |---|---|
 | **The engine could not be downloaded: check the connection and try again.** | the engine (32 MB) is downloaded the first time: it needs the connection. Download it beforehand in [[menu:Settings > Engine]] |
 | **The engine could not start in this browser.** | the engine uses WebAssembly, which some extensions or security settings block: try a window without extensions, or another browser |
+
+If the engine is downloaded again every time, perhaps you use a private window, or the browser clears the data of the site when you close it ([Browsers and what each kind of file needs](help:savcompresser/browsers)).
 
 ## Very big videos
 
@@ -73,11 +75,20 @@ See [Videos and audio](help:savcompresser/videos-audio).
 - **SVG**, **ICO** and the **RAW** photos of cameras.
 - Inside PDFs, the pictures in CMYK colours, with a palette or in black and white, and the black and white scans (CCITT, JBIG2): they stay as they are ([PDFs](help:savcompresser/pdf)).
 - Inside documents and presentations, the videos and sounds, and the pictures that are not JPEG or PNG.
-- A **target size**, such as “under 2 MB”, cannot be asked for yet: choose a lower level and look at the result.
+- A **target size**, such as “under 2 MB”, cannot be asked for yet: choose a lower level and look at the result ([Make a file small enough for email or a size limit](help:savcompresser/email-size)).
+
+## Signing in
+
+| Message | What to do |
+|---|---|
+| **Confirm your email to go on** | open the link we sent you by email; if you do not see it, look in the spam or press **Send the link again** ([Sign in to SavOffice](help:savoffice/sign-in)) |
+| **SavCompresser is not open yet** | for a while SavCompresser is open only to the SavOffice administrators, and it will come back to everyone when it is ready: press **Back to SavOffice** |
 
 ## Questions
 
 **Are my files uploaded anywhere?** No: they are compressed in the browser. They leave the device only if you save the result in SavDrive ([Privacy](help:savcompresser/privacy)).
+
+**Does the photo still say where it was taken?** At **Original quality** HEIC and AVIF photos stay as they are, and a result almost the same as the original leaves the original: see [Remove the location and hidden data from files](help:savcompresser/remove-metadata).
 
 **Is the original changed?** No: SavCompresser always makes a new file, with **(compressed)** in its name. The original stays on your device or in SavDrive.
 

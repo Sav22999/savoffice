@@ -22,7 +22,7 @@ Se nel frattempo lo stesso codice è stato cambiato su un altro dispositivo legg
 
 ## La nota
 
-La **Nota** è solo per te, cifrata insieme al codice: per esempio dove tieni i codici di riserva del sito, o quale numero di telefono hai dato. Anche la ricerca la legge.
+La **Nota** è solo per te, cifrata insieme al codice: per esempio dove tieni i codici di riserva del sito, o quale numero di telefono hai dato. Anche la ricerca la legge: la stessa parola nella nota di più codici li fa trovare insieme ([Cercare un codice](help:savauthenticator/search#la-nota-come-etichetta)).
 
 ## Mostrare il codice QR
 
@@ -38,13 +38,7 @@ La **Nota** è solo per te, cifrata insieme al codice: per esempio dove tieni i 
 
 ## Il cestino
 
-**Cestino** tiene i codici eliminati per 30 giorni, poi li elimina per sempre da solo. Ogni scheda dice da quando è lì (**Nel cestino dal 3 dic**), e i codici non si mostrano.
-
-- [[more]] › [[restore]]: il codice torna in **Codici** (**Ripristinato.**).
-- [[more]] › [[delete-forever]]: dopo una conferma (**Eliminare per sempre?**) il codice sparisce. Non si può annullare.
-- [[empty-trash]], in alto: elimina per sempre tutti i codici del cestino, dopo una conferma.
-
-Un account tiene fino a 1000 codici, cestino compreso.
+**Cestino** tiene i codici eliminati per 30 giorni, poi li elimina per sempre da solo. Da lì un codice si riporta indietro con [[more]] › [[restore]]. Come ripristinare, eliminare per sempre e svuotare il cestino: [Il cestino](help:savauthenticator/trash).
 
 ## Un codice che non si può leggere
 
