@@ -670,7 +670,7 @@ export function engrave(score, opt = {}) {
             hits.push({ page: pageIndex, x: ex + b[0], y: ry + b[1], w: b[2] - b[0], h: b[3] - b[1], r: ref, n: -1, hid: e.hid ? 1 : 0 });
             if (e.hid) ops[ops.length - 1].ghost = 1;
           }
-          at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1, sys });
+          at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1, sy: sys.y, sys });
           placed.set(e.id, { x: ex, y: T, up: true, stemEnd: T, headW: 1.3, sys: systems.indexOf(sys), sk, topY: T, botY: T + 4, mi: mi2, dyn: e.dyn });
           drawMarks(x, ex, T, sk, sys, ref, 1.3, T, T + 4, true);
           ops.push({ k: 'c' });
@@ -712,7 +712,7 @@ export function engrave(score, opt = {}) {
           if (x.flags) glyph((x.up ? 'flags.u' : 'flags.d') + (x.flags + 2), stemX - STEM / 2, stemEnd);
         }
         const ys = x.pos.map(yOf), topY = Math.min(...ys, stemEnd ?? Infinity) , botY = Math.max(...ys, stemEnd ?? -Infinity);
-        at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1, sys });
+        at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1, sy: sys.y, sys });
         { const r = reach.get(sys) || { lo: Infinity, hi: -Infinity }; r.lo = Math.min(r.lo, topY - .6); r.hi = Math.max(r.hi, botY + .6); reach.set(sys, r); }
         placed.set(e.id, { x: ex, y: T, up: x.up, stemEnd: stemEnd ?? (x.up ? Math.min(...ys) : Math.max(...ys)), headW: hw, sys: systems.indexOf(sys), sk, topY: Math.min(...ys), botY: Math.max(...ys), mi: mi2, ys, pos: x.pos, n: e.n, dyn: e.dyn });
         drawMarks(x, ex, T, sk, sys, ref, hw, topY, botY, false, stemEnd, stemX);
@@ -896,7 +896,8 @@ function finish(r) {
       opsX.push({ k: 'p', d: `M${f2(x1)} ${f2(y1)}C${f2(x1 + dx * .25)} ${f2(y1 + h * 1.3)} ${f2(x1 + dx * .75)} ${f2(y1 + h * 1.3)} ${f2(x2)} ${f2(y1)}C${f2(x1 + dx * .75)} ${f2(y1 + h * 1.3 + th)} ${f2(x1 + dx * .25)} ${f2(y1 + h * 1.3 + th)} ${f2(x1)} ${f2(y1)}Z` });
     };
     if (!to) continue;
-    const toSys = sysOf.findIndex((s) => s.page === to.page && to.y0 >= s.y - 2 && to.y0 <= s.y + 1);
+    // the system of the note tied to: by its top (sy; y0 and y1 are the mark of the note played, which reaches past it)
+    const toSys = sysOf.findIndex((s) => s.page === to.page && Math.abs(to.sy - s.y) < .01);
     if (toSys === t.sys || toSys < 0) curveTo(ops, t.x1, t.y1, to.x - .15, t.down);
     else {
       const a = sysOf[t.sys], b = sysOf[toSys];

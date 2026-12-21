@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.1';
+export const VERSION = '1.5.2';
 
 export const CHANGES = [
+  {
+    v: '1.5.2', date: '2026-12-21', items: [
+      ['Ties are drawn between their two notes again: since 1.5.1 some of them started from the beginning of the line', 'Le legature di valore tornano a unire le loro due note: dalla 1.5.1 alcune partivano dall’inizio del rigo'],
+    ],
+  },
   {
     v: '1.5.1', date: '2026-12-21', items: [
       ['The mark of the note being played covers its whole column, also the very high and very low notes on ledger lines', 'Il segno della nota che suona copre tutta la sua colonna, anche le note molto alte e molto basse sui tagli addizionali'],
