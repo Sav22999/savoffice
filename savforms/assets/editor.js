@@ -1,19 +1,22 @@
 /**
  * The editor of a form: its questions (the form as it will look, the chosen question opened for changes), its answers
- * (results.js) and its settings. It saves by itself while one works (forms.save, only the parts that changed). The kinds of
- * question to add (Elements) and the look (colour, font, background, picture on top) are panels of the rail on the right,
- * as in SavDocuments; on narrow screens the look is a dialog.
+ * (results.js) and its settings. It saves by itself while one works, also with other people on the same form at the same
+ * time (sync.js: only what changed leaves, the changes of the others come in and are merged with the own ones; who is on
+ * which question shows on it). Who can only look (viewer) sees it all without changing it. The kinds of question to add
+ * (Elements) and the look (colour, font, background, picture on top) are panels of the rail on the right, as in
+ * SavDocuments; on narrow screens the look is a dialog.
  */
 import '../../assets/savoffice/report.js'; // the icon of a suspended item (ban), where the icons of savcomponents.com are kept out
-import { btn, colorPop, copyText, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, put, sec, segmented, select, tile, toast } from './ui.js';
+import { btn, colorPop, copyText, dialog, drop, dropBtn, empty, face, fail, h, icon, iconBtn, mobile, put, sec, segmented, select, tile, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { getLang, t } from './i18n.js';
 import { S, api, formLink, keep } from './store.js';
+import { FormSync } from './sync.js';
 import { commands, go, prefs, setPrefs, userMenu } from './account.js';
 import { CHOICE, KINDS, OTHER, STATIC, kindIcon, kindName, newItem, uid } from './models.js';
 import { control, reqMark } from './inputs.js';
 import { headCard, richText, themed } from './fill.js';
-import { stateBadge, trashForm } from './home.js';
+import { leaveForm, stateBadge, trashForm } from './home.js';
 import { LOCAL_TZ, ZONES, fromLocalInput, moment, toLocalInput } from './time.js';
 
 // the side panel of the look shows above 1000px (app.css hides .qside below); under it the Look button opens it in a window
@@ -62,40 +65,29 @@ function grow(tag, value, placeholder, oninput, o = {}) {
 export async function editorScreen(root, id, tab = 'questions') {
   const r = await api('forms.get', undefined, { id });
   const F = r.form;
-  let sel = null, pending = {}, timer = 0, saving = null, gone = false;
+  // what this person may do: the owner everything; who edits changes the form and its answers; who only looks, looks
+  const role = F.role || 'owner', canEdit = role === 'owner' || role === 'editor', isOwner = role === 'owner';
+  let sel = null, gone = false, sync = null;
   // as in SavDocuments: a cloud and a word under the title («Saved», «Saving…», «Not saved»)
   const status = h('span.savest', { 'aria-live': 'polite' });
   const setStatus = (k) => { status.dataset.s = k; put(status, k ? [icon({ saved: 'cloud-check', not_saved: 'cloud-off' }[k] || 'refresh-cw'), ' ', t(k)] : []); };
   setStatus('saved'); // what is open is what the server has
 
-  // ---------------------------------------------------------------- saving as one works
-  async function flush() {
-    clearTimeout(timer);
-    if (!Object.keys(pending).length) return saving;
-    const body = { id: F.id, ...pending };
-    pending = {};
-    setStatus('saving');
-    saving = api('forms.save', body).then((res) => {
-      Object.assign(F, { state: res.form.state, why: res.form.why, responses: res.form.responses, updated: res.form.updated });
-      if ('items' in body) F.items.forEach((q, i) => { const s = res.form.items[i]; if (s && s.id !== q.id) q.id = s.id; });
-      keep(res.form);
-      if (!Object.keys(pending).length) setStatus('saved');
-      refreshHead();
-    }).catch((e) => { setStatus('not_saved'); Object.assign(pending, { ...body, ...pending }); delete pending.id; fail(e); });
-    return saving;
-  }
-  const save = (part, now = false) => { Object.assign(pending, part); setStatus('changed'); clearTimeout(timer); timer = setTimeout(flush, now ? 0 : 700); };
-  const saveItems = () => save({ items: F.items });
-  const onUnload = (e) => { if (Object.keys(pending).length) { flush(); e.preventDefault(); e.returnValue = ''; } };
+  // ---------------------------------------------------------------- saving as one works, together with the others
+  // what changed is found by comparing the form with what the server has (sync.js): `part` only says that something did
+  const flush = () => (sync ? sync.flush() : Promise.resolve());
+  const save = (part, now = false) => sync?.changed(now);
+  const saveItems = () => sync?.changed();
+  const onUnload = (e) => { if (sync?.pending) { flush(); e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', onUnload);
   // ⌘S / Ctrl+S: the form saves as one works, so the keys save at once instead of opening the browser's «Save page»
   // (as SavDocuments and SavScores), also while writing in a field; with nothing left to save they just say «Saved»
-  const saveNow = () => { if (Object.keys(pending).length) flush(); else if (status.dataset.s !== 'saving') setStatus('saved'); };
+  const saveNow = () => { if (sync?.pending) flush(); else if (status.dataset.s !== 'saving') setStatus('saved'); };
   const onSaveKey = (e) => { if (gone || !(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 's') return; e.preventDefault(); saveNow(); };
 
   // ---------------------------------------------------------------- the bar
   // the title is a field of SavComponents, as in SavDocuments
-  const title = h('sav-input.etitle', { value: F.title, placeholder: t('untitled'), maxlength: 200, size: 'sm', 'aria-label': t('form_title'), spellcheck: 'false' });
+  const title = h('sav-input.etitle', { value: F.title, placeholder: t('untitled'), maxlength: 200, size: 'sm', 'aria-label': t('form_title'), spellcheck: 'false', readonly: canEdit ? null : true });
   title.addEventListener('input', () => { F.title = title.value; save({ title: F.title }); syncTitle(); });
   const badge = h('span.ebadge');
   const refreshHead = () => { put(badge, stateBadge(F)); tabs.querySelector('[value="answers"]')?.replaceChildren(...[icon('chart-column'), ' ', t('tab_answers'), F.responses ? h('span.tcount', String(F.responses)) : null].filter(Boolean)); };
@@ -105,11 +97,14 @@ export async function editorScreen(root, id, tab = 'questions') {
       ['copy-plus', t('duplicate'), async () => { await flush(); const x = await api('forms.duplicate', { id: F.id }); keep(x.form); go('#/e/' + x.form.id); }],
       ['download', t('download_savfor'), async () => { await flush(); (await import('./files.js')).saveSavfor(F.id, false); }],
       ['printer', t('print_form'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }],
-      // to the trash, as from its card: Undo in the message, Delete forever from Trash
-      '-', ['trash', t('to_trash'), async () => { await flush(); await trashForm(F); go('#/'); }, { danger: true }],
+      // to the trash, as from its card: Undo in the message, Delete forever from Trash (the owner); a form shared with me
+      // goes out of my list
+      '-', isOwner ? ['trash', t('to_trash'), async () => { await flush(); await trashForm(F); go('#/'); }, { danger: true }] : ['log-out', t('leave_form'), () => leaveForm(F).then((x) => { if (x) go('#/'); }).catch(fail), { danger: true }],
   ];
   // as in SavDocuments and SavSchedules: the word goes away on narrower screens, the icon stays (app.css: .etop .lbl)
   const shareBtn = btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', size: 'sm', onclick: () => shareDialog() });
+  // who else has the form open now (their faces, as in SavDocuments); each one also shows on the question they are on
+  const peopleBox = h('div.epeople', { 'aria-label': t('people_here') });
   // the title bar: back, the logo and the title on the left, ⋮, the apps and the account on the right (always); between them the
   // buttons each person chooses, in their order (⋮ → Customise the bars, kept with the account)
   const [dupL, dlL, prL] = moreList();
@@ -119,10 +114,12 @@ export async function editorScreen(root, id, tab = 'questions') {
   const TITLE_DEF = ['~', 'preview', 'share'];
   const BARS = window.SavOffice?.bars;
   const barPick = () => (BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF);
-  const fixedL = [Object.assign(iconBtn('arrow-left', t('back_forms'), () => go('#/')), { className: 'mback' }), h('a.elogo', { href: '#/', title: t('back_forms'), 'aria-label': t('back_forms') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), h('div.etitlebox', title, h('div.emeta', badge, status))];
+  // a form shared with me: whose it is and what I may do, next to its state
+  const roleBadge = isOwner ? null : h('sav-badge.erole', { appearance: 'soft', variant: canEdit ? 'primary' : 'neutral', pill: true, title: t('shared_by', { n: F.owner || '' }) }, icon(canEdit ? 'pencil' : 'eye', { style: 'margin-right:.25rem' }), t(canEdit ? 'role_editor' : 'role_viewer'));
+  const fixedL = [Object.assign(iconBtn('arrow-left', t('back_forms'), () => go('#/')), { className: 'mback' }), h('a.elogo', { href: '#/', title: t('back_forms'), 'aria-label': t('back_forms') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), h('div.etitlebox', title, h('div.emeta', badge, roleBadge, canEdit ? status : null))];
   // «Save a copy in SavDrive» (SavOffice.driveItem) in ⋮ only: ⌘J has it from SavOffice (driveCommands), so not in moreList
   const driveItem = () => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run]] : []; };
-  const fixedR = [dropBtn('ellipsis-vertical', t('more'), () => { const l = moreList(); return [...l.slice(0, 2), ...driveItem(), ...l.slice(2), ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : [])]; }, { caret: false, placement: 'bottom-end' }), userMenu()]; // userMenu() carries the apps of SavOffice (and the cloud of SavDrive)
+  const fixedR = [peopleBox, dropBtn('ellipsis-vertical', t('more'), () => { const l = moreList(); return [...l.slice(0, 2), ...driveItem(), ...l.slice(2), ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : [])]; }, { caret: false, placement: 'bottom-end' }), userMenu()]; // userMenu() carries the apps of SavOffice (and the cloud of SavDrive)
   const bar = h('header.etop');
   const layoutTitle = () => put(bar, fixedL, (BARS ? BARS.layout(barPick()) : TITLE_DEF).map((k) => (k === '|' ? h('span.esep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('div.spacer') : T2[k])), fixedR);
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice. */
@@ -153,14 +150,14 @@ export async function editorScreen(root, id, tab = 'questions') {
     if (narrow()) { if (k === 'look') dialog({ title: t('look'), body: lookPanel(), width: '24rem', actions: [{ label: t('done'), primary: true }] }); else canvas?.querySelector('.addrow sav-button')?.click(); return; }
     panelTab = k; drawSide?.();
   };
-  commands([t('panels'), PANELS.map(([k, ic, l]) => [ic, t(l), () => openPanel(k)])], [t('tabs'), [['clipboard-list', t('tab_questions'), () => { tabs.value = 'questions'; history.replaceState(null, '', '#/e/' + F.id + '/questions'); show('questions'); }], ['chart-column', t('tab_answers'), () => { tabs.value = 'answers'; history.replaceState(null, '', '#/e/' + F.id + '/answers'); show('answers'); }], ['settings', t('tab_settings'), () => { tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); }]]],
+  commands([t('panels'), canEdit ? PANELS.map(([k, ic, l]) => [ic, t(l), () => openPanel(k)]) : []], [t('tabs'), [['clipboard-list', t('tab_questions'), () => { tabs.value = 'questions'; history.replaceState(null, '', '#/e/' + F.id + '/questions'); show('questions'); }], ['chart-column', t('tab_answers'), () => { tabs.value = 'answers'; history.replaceState(null, '', '#/e/' + F.id + '/answers'); show('answers'); }], ['settings', t('tab_settings'), () => { tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); }]]],
     [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ['user-plus', t('share'), () => shareDialog()], ['eye', t('preview'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }], ...moreList().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn]), ['arrow-left', t('back_forms'), '#/']]]);
   syncTitle();
 
   function show(v) {
     tab = v;
     bnav?.setCurrent(v);
-    if (v === 'answers') { flush(); import('./results.js').then((m) => { if (tab === 'answers' && !gone) m.ownerResults(body, F, { flush }); }); return; }
+    if (v === 'answers') { flush(); import('./results.js').then((m) => { if (tab === 'answers' && !gone) m.ownerResults(body, F, { flush, canEdit }); }); return; }
     if (v === 'settings') return settingsTab();
     questionsTab();
   }
@@ -172,7 +169,7 @@ export async function editorScreen(root, id, tab = 'questions') {
   let canvas = null, panelTab = narrow() ? '' : 'elements', drawSide = null;
   function questionsTab() {
     canvas = themed(h('div.canvas'), F.theme);
-    if (narrow()) { drawSide = null; put(body, h('div.qlayout', h('div.qcol', canvas))); drawCanvas(); return; }
+    if (narrow() || !canEdit) { drawSide = null; put(body, h('div.qlayout', h('div.qcol', canvas))); drawCanvas(); return; }
     const panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
     const box = h('div.qlayout', h('div.qcol', canvas), panel, rail);
     drawSide = () => {
@@ -209,17 +206,61 @@ export async function editorScreen(root, id, tab = 'questions') {
 
   function drawCanvas() {
     if (!canvas) return;
-    const head = h('section.fcard.fhead.ehead' + (sel === 'head' ? '.on' : ''), { onclick: () => { if (sel === 'head') return; const prev = F.items.find((x) => x.id === sel); sel = 'head'; if (prev) redraw(prev); markSel(); } },
+    const head = h('section.fcard.fhead.ehead' + (sel === 'head' ? '.on' : ''), { onclick: () => { if (sel === 'head' || !canEdit) return; const prev = F.items.find((x) => x.id === sel); sel = 'head'; if (prev) redraw(prev); markSel(); } },
       F.theme.header ? h('img.fhimg', { src: F.theme.header, alt: '' }) : h('i.fband'),
-      h('div.fcin', grow('input', F.title, t('untitled'), (v) => { F.title = v; title.value = v; save({ title: v }); }, { cls: 'ftitle', max: 200, label: t('form_title') }),
-        grow('textarea', F.descr, t('form_descr_ph'), (v) => { F.descr = v; save({ descr: v }); }, { cls: 'fdescr', max: 5000 })));
+      canEdit ? h('div.fcin', grow('input', F.title, t('untitled'), (v) => { F.title = v; title.value = v; save({ title: v }); syncTitle(); }, { cls: 'ftitle', max: 200, label: t('form_title') }),
+        grow('textarea', F.descr, t('form_descr_ph'), (v) => { F.descr = v; save({ descr: v }); }, { cls: 'fdescr', max: 5000 }))
+        : h('div.fcin', h('h1.ftitle.ro', F.title || t('untitled')), F.descr ? richText(F.descr, 'div.fdescr.ro') : null));
     const list = h('div.qlist');
     F.items.forEach((q, i) => list.append(itemCard(q, i)));
-    put(canvas, h('div.fwrap', head, list, F.items.length ? null : h('section.fcard.qempty', empty('clipboard-list', t('no_questions'), t('no_questions_t'))),
-      h('div.addrow', addMenu(t('add_question'), { appearance: 'soft', variant: 'primary', after: null }), narrow() ? btn(t('look'), { icon: 'palette', size: 'sm', onclick: () => dialog({ title: t('look'), body: lookPanel(), width: '24rem', actions: [{ label: t('done'), primary: true }] }) }) : null)));
+    put(canvas, h('div.fwrap', head, list, F.items.length ? null : h('section.fcard.qempty', empty('clipboard-list', t('no_questions'), canEdit ? t('no_questions_t') : '')),
+      canEdit ? h('div.addrow', addMenu(t('add_question'), { appearance: 'soft', variant: 'primary', after: null }), narrow() ? btn(t('look'), { icon: 'palette', size: 'sm', onclick: () => dialog({ title: t('look'), body: lookPanel(), width: '24rem', actions: [{ label: t('done'), primary: true }] }) }) : null) : null));
+    drawPeers();
+    sync?.where(sel);
   }
-  const markSel = () => canvas?.querySelectorAll('.qcard, .ehead').forEach((c) => c.classList.toggle('on', (c.dataset.id || 'head') === sel));
-  const redraw = (q) => { const old = canvas.querySelector(`[data-id="${q.id}"]`); if (old) old.replaceWith(itemCard(q, pos(q.id))); };
+  const markSel = () => { canvas?.querySelectorAll('.qcard, .ehead').forEach((c) => c.classList.toggle('on', (c.dataset.id || 'head') === sel)); sync?.where(sel); };
+
+  /**
+   * The list of questions again after the others changed it (added, deleted, moved): the cards stay, the one being
+   * written in is not drawn again (it would lose the cursor); the ones whose place changed are (their arrows).
+   */
+  function relist() {
+    const list = canvas?.querySelector('.qlist');
+    if (!list || !F.items.length || !list.children.length) return keepFocus(canvas, drawCanvas);
+    if (sel && sel !== 'head' && !F.items.some((q) => q.id === sel)) sel = null;
+    const want = new Set(F.items.map((q) => q.id));
+    [...list.children].forEach((c) => { if (!want.has(c.dataset.id)) c.remove(); });
+    const old = new Map([...list.children].map((c) => [c.dataset.id, c]));
+    F.items.forEach((q, i) => {
+      let c = old.get(q.id);
+      if (!c || (c.dataset.i !== String(i) && !c.contains(document.activeElement))) { const n = itemCard(q, i); if (c) c.replaceWith(n); c = n; }
+      if (list.children[i] !== c) list.insertBefore(c, list.children[i] || null);
+    });
+    drawPeers();
+  }
+  /** A box drawn again keeping the field one was writing in (by its place among the fields). */
+  const FIELDS = 'sav-input,sav-textarea,sav-number-input,sav-select,sav-switch,sav-date-picker,sav-color-picker';
+  function keepFocus(box, fn) {
+    const a = document.activeElement?.closest?.(FIELDS);
+    const i = box && a && box.contains(a) ? [...box.querySelectorAll(FIELDS)].indexOf(a) : -1;
+    const now = fn() || box; // a box drawn anew in place of the old one
+    if (i >= 0) now.querySelectorAll?.(FIELDS)[i]?.focus?.();
+  }
+  /** Who else is on which question: their name on its card, in their colour. */
+  function drawPeers() {
+    if (!canvas) return;
+    canvas.querySelectorAll('.qpeer').forEach((x) => x.remove());
+    canvas.querySelectorAll('.peered').forEach((x) => x.classList.remove('peered'));
+    for (const p of sync?.people || []) {
+      if (p.me || !p.item) continue;
+      const c = p.item === 'head' ? canvas.querySelector('.ehead') : canvas.querySelector(`.qcard[data-id="${p.item}"]`);
+      if (!c) continue;
+      c.classList.add('peered');
+      c.style.setProperty('--ph', p.hue);
+      c.append(h('span.qpeer', { style: `--ph:${p.hue}` }, p.name));
+    }
+  }
+  const redraw = (q) => { const old = canvas.querySelector(`[data-id="${q.id}"]`); if (!old) return null; const n = itemCard(q, pos(q.id)); old.replaceWith(n); return n; };
 
   function move(q, d) {
     const i = pos(q.id), j = i + d;
@@ -238,8 +279,9 @@ export async function editorScreen(root, id, tab = 'questions') {
 
   function itemCard(q, i) {
     const on = sel === q.id;
-    const card = h('section.fcard.qcard' + (on ? '.on' : '') + (q.t === 'section' ? '.qsec' : ''), { 'data-id': q.id, onclick: (e) => { if (sel === q.id) return; if (e.target.closest('sav-button,sav-dropdown,button')) return; sel = q.id; const prev = canvas.querySelector('.qcard.on'); if (prev) redraw(F.items.find((x) => x.id === prev.dataset.id) || q); redraw(q); markSel(); requestAnimationFrame(() => canvas.querySelector(`[data-id="${q.id}"] .qt-title`)?.focus()); } });
+    const card = h('section.fcard.qcard' + (on ? '.on' : '') + (q.t === 'section' ? '.qsec' : ''), { 'data-id': q.id, 'data-i': i, onclick: (e) => { if (sel === q.id || !canEdit) return; if (e.target.closest('sav-button,sav-dropdown,button')) return; sel = q.id; const prev = canvas.querySelector('.qcard.on'); if (prev) redraw(F.items.find((x) => x.id === prev.dataset.id) || q); redraw(q); markSel(); requestAnimationFrame(() => canvas.querySelector(`[data-id="${q.id}"] .qt-title`)?.focus()); } });
     // dragging a card by its handle moves it (on touch screens the arrows do it)
+    if (!canEdit) return previewCard(card, q, i);
     const grip = h('div.qgrip', { draggable: 'true', title: t('drag_to_move') }, icon('grip-vertical'));
     grip.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', q.id); e.dataTransfer.effectAllowed = 'move'; card.classList.add('dragging'); });
     grip.addEventListener('dragend', () => card.classList.remove('dragging'));
@@ -248,7 +290,7 @@ export async function editorScreen(root, id, tab = 'questions') {
     card.addEventListener('drop', (e) => { e.preventDefault(); card.classList.remove('dropto'); const from = pos(e.dataTransfer.getData('text/plain')), to = pos(q.id); if (from < 0 || from === to) return; const [x] = F.items.splice(from, 1); F.items.splice(to, 0, x); saveItems(); drawCanvas(); });
     add(card, grip);
     const dup = () => { const c = structuredClone(q); c.id = uid(); for (const k of ['opts', 'rows', 'cols']) if (c[k]) { const map = {}; c[k] = c[k].map((o) => { const n = uid(); map[o.id] = n; return { ...o, id: n }; }); if (k === 'opts' && c.correct) c.correct = c.correct.map((x) => map[x]).filter(Boolean); } F.items.splice(pos(q.id) + 1, 0, c); sel = c.id; saveItems(); drawCanvas(); };
-    const del = () => { const i2 = pos(q.id); F.items.splice(i2, 1); sel = F.items[Math.max(0, i2 - 1)]?.id || null; saveItems(); drawCanvas(); toast(t('question_deleted'), 'neutral', { duration: 5000 }); };
+    const del = () => { const i2 = pos(q.id); if (i2 < 0) return; F.items.splice(i2, 1); sel = F.items[Math.max(0, i2 - 1)]?.id || null; saveItems(); drawCanvas(); toast(t('question_deleted'), 'neutral', { duration: 5000 }); };
     // what the ⋮ of a choice question offers (shuffle, «Other», how many, go by the answer)
     const opts = () => [
       ['shuffle', t('shuffle_opts'), () => { q.shuffle = !q.shuffle; saveItems(); redraw(q); }, { check: !!q.shuffle }],
@@ -443,24 +485,61 @@ export async function editorScreen(root, id, tab = 'questions') {
         st.quiz ? sw('showScore', t('show_score'), t('show_score_t')) : null,
         st.quiz ? sw('showAnswers', t('show_answers'), t('show_answers_t')) : null),
       section(t('s_present'), null, sw('progress', t('progress_bar'), t('progress_bar_t')), sw('shuffleQuestions', t('shuffle_q'), t('shuffle_q_t'))),
-      section(t('s_notify'), null, sw('notify', t('notify_each'), S.config.mailReady === false ? t('mail_off') : t('notify_each_t', { e: S.user.email })))));
+      section(t('s_notify'), null, sw('notify', t('notify_each'), S.config.mailReady === false ? t('mail_off') : isOwner ? t('notify_each_t', { e: S.user.email }) : t('notify_each_owner', { n: F.owner || '' })))));
+    // who only looks: the same page, nothing to change
+    if (!canEdit) body.querySelectorAll('.esettings :is(sav-switch, sav-select, sav-number-input, sav-date-picker, sav-textarea, sav-input, sav-button)').forEach((x) => x.setAttribute('disabled', ''));
   }
 
   // ---------------------------------------------------------------- sharing
+  // the window Share (share.js): the link to answer, apart from the people who work on the form with their permissions
   function shareDialog() {
     flush();
-    const link = formLink(F.id);
-    const mail = `mailto:?subject=${encodeURIComponent(F.title || t('untitled'))}&body=${encodeURIComponent(t('share_mail_body') + '\n\n' + link)}`;
-    const accept = h('sav-switch', { checked: F.accepting || null }, t('accepting'));
-    accept.addEventListener('change', () => { F.accepting = accept.checked; save({ accepting: F.accepting }, true); });
-    // as the window Share of SavDocuments: «Share “title”», the link with an outline «Copy the link», «Done» the one solid button
-    dialog({ title: t('share_title_of', { title: F.title || t('untitled') }), width: '32rem', body: h('div.share',
-      h('section', h('h3', t('share_link')), h('div.linkrow', h('code', link), btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(link, t('link_copied')) })),
-        h('div.prow.wrap', btn(t('open'), { icon: 'external-link', size: 'sm', appearance: 'ghost', href: link, target: '_blank' }), btn(t('by_email'), { icon: 'mail', size: 'sm', appearance: 'ghost', href: mail }),
-          navigator.share ? btn(t('share_other'), { icon: 'share-2', size: 'sm', appearance: 'ghost', onclick: () => navigator.share({ title: F.title, url: link }).catch(() => {}) }) : null)),
-      h('section', h('h3', t('who_answers')), accept, h('small.muted', [F.settings.requireSignin ? t('who_signin') : t('who_anyone'), F.closes ? t('deadline_on', { w: moment(F.closes, F.tz) }) : null].filter(Boolean).join(' · ')),
-        btn(t('more_settings'), { size: 'sm', appearance: 'ghost', icon: 'settings', class: 'start', onclick: () => { document.querySelector('sav-dialog')?.hide(); tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); } }))), actions: [{ label: t('done'), primary: true }] });
+    import('./share.js').then((m) => m.shareDialog({ F, isOwner, canEdit,
+      setAccepting: (v) => { F.accepting = v; save({ accepting: v }, true); if (tab === 'settings') settingsTab(); },
+      openSettings: () => { tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); } })).catch(fail);
   }
+
+  // ---------------------------------------------------------------- the others
+  function drawPeople(list) {
+    const seen = new Set();
+    put(peopleBox, list.filter((p) => !p.me && !seen.has(p.name) && seen.add(p.name)).slice(0, 4).map((p) => face(p.name, p.hue, 26)));
+    drawPeers();
+  }
+  sync = new FormSync({ F, canEdit, on: {
+    state: (k) => setStatus(k),
+    people: (list) => drawPeople(list),
+    info: (d) => { Object.assign(F, { state: d.state, why: d.why, responses: d.responses, updated: d.updated, lastResponse: d.lastResponse }); keep({ id: F.id, title: F.title, color: F.theme?.color, state: d.state, why: d.why, responses: d.responses, updated: d.updated }); refreshHead(); },
+    // a question changed by someone else: its card again (the one being written in keeps the cursor)
+    item: (qid) => {
+      if (tab !== 'questions' || !canvas) return;
+      const q = F.items.find((x) => x.id === qid), c = canvas.querySelector(`.qcard[data-id="${qid}"]`);
+      if (q && c) keepFocus(c, () => redraw(q));
+      drawPeers();
+    },
+    structure: () => { if (tab === 'questions') relist(); },
+    meta: (k) => {
+      if (k === 'title') { if (document.activeElement !== title) title.value = F.title; syncTitle(); }
+      if (tab === 'questions' && canvas) {
+        if (k === 'title' || k === 'descr') {
+          // the title and the description in the card on top, in place (also while someone writes in them here)
+          const el = canvas.querySelector(k === 'title' ? '.ehead sav-input.ftitle' : '.ehead sav-textarea.fdescr');
+          if (el) { if (el.value !== (F[k] || '')) el.value = F[k] || ''; } else keepFocus(canvas, drawCanvas);
+        }
+        if (k === 'theme') { canvas.className = 'canvas'; themed(canvas, F.theme); if (panelTab === 'look') drawSide?.(); }
+        // a new picture on top, or the quiz switched on or off (every question shows its points): all drawn again
+        if (k === 'theme' || k === 'settings') keepFocus(canvas, drawCanvas);
+      }
+      if (tab === 'settings' && !['title', 'descr', 'theme'].includes(k)) keepFocus(body, settingsTab);
+      refreshHead();
+    },
+    role: () => { toast(t('role_changed'), 'neutral'); dispatchEvent(new HashChangeEvent('hashchange')); },
+    reload: () => dispatchEvent(new HashChangeEvent('hashchange')),
+    error: (e) => {
+      fail(e);
+      if (e.soft) { if (tab === 'settings') keepFocus(body, settingsTab); return; }
+      if (['not_found', 'forbidden', 'suspended'].includes(e.code)) go('#/');
+    },
+  } });
 
   show(tab);
   addEventListener('keydown', onSaveKey);
@@ -471,5 +550,5 @@ export async function editorScreen(root, id, tab = 'questions') {
   window.SavOffice?.exporter?.({ key: F.id, back: true, file: S.fromFile?.id === F.id ? S.fromFile.file : null, make: async () => { await flush(); return (await import('./files.js')).makeFile(F.id); } });
   S.driveForm = F.id;
   // closed: no document for SavDrive, unless another editor already said its own
-  return () => { gone = true; barsSeen.disconnect(); removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); flush(); if (S.driveForm === F.id) { S.driveForm = null; window.SavOffice?.exporter?.(null); } };
+  return () => { gone = true; barsSeen.disconnect(); removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); flush().finally(() => sync.stop()); if (S.driveForm === F.id) { S.driveForm = null; window.SavOffice?.exporter?.(null); } };
 }

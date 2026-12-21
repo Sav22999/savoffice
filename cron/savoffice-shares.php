@@ -22,6 +22,7 @@ const SHARE_APPS = [
     'savdrive' => ['lib/bootstrap.php'],
     'savcalendar' => ['lib/bootstrap.php', '../savschedules/lib/sched.php', 'lib/ics.php', 'lib/cal.php'],
     'savwhiteboard' => ['lib/bootstrap.php', 'lib/boards.php'],
+    'savforms' => ['lib/bootstrap.php', 'lib/forms.php', 'lib/collab.php'],
 ];
 
 header('Content-Type: application/json');

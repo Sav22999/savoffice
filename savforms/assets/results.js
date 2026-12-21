@@ -124,7 +124,7 @@ async function toContacts(F, title) {
 }
 
 /** The answers one by one, the newest first. */
-function oneByOne(box, F, onDelete) {
+function oneByOne(box, F, onDelete, canEdit = true) {
   let at = 0, total = 0, find = '', cur = null;
   const nav = h('div.obnav'), view = h('div.obview');
   async function load() {
@@ -143,7 +143,8 @@ function oneByOne(box, F, onDelete) {
     const A = cur.answers;
     put(view, h('section.rcard.obhead', h('div.grow', h('b', moment(cur.created)), h('small.muted', [cur.name, cur.email].filter(Boolean).join(' · ') || t('anonymous'), cur.updated !== cur.created ? ' · ' + t('changed_w', { w: when(cur.updated) }) : '')),
       cur.score != null ? h('div.obscore', h('strong', `${fmtNum(cur.score)}/${fmtNum(cur.maxScore)}`), h('small.muted', t('score'))) : null, cur.seconds != null ? h('div.obscore', h('strong', duration(cur.seconds)), h('small.muted', t('time_taken'))) : null,
-      btn(h('span.lbl', t('delete_forever')), { icon: 'trash-2', label: t('delete_forever'), size: 'sm', appearance: 'ghost', variant: 'danger', onclick: async () => { if (!(await confirm(t('delete_answer'), t('delete_answer_t'), t('delete_forever')))) return; await api('forms.answers.delete', { id: F.id, ids: [cur.id] }); toast(t('deleted'), 'success'); onDelete(); if (at >= total - 1) at = Math.max(0, at - 1); await load(); } })),
+      // deleting an answer: who can change the form (who only looks, looks)
+      canEdit ? btn(h('span.lbl', t('delete_forever')), { icon: 'trash-2', label: t('delete_forever'), size: 'sm', appearance: 'ghost', variant: 'danger', onclick: async () => { if (!(await confirm(t('delete_answer'), t('delete_answer_t'), t('delete_forever')))) return; await api('forms.answers.delete', { id: F.id, ids: [cur.id] }); toast(t('deleted'), 'success'); onDelete(); if (at >= total - 1) at = Math.max(0, at - 1); await load(); } }) : null),
       F.items.filter((q) => !STATIC.includes(q.t)).map((q) => {
         const txt = answerText(q, A), right = F.settings.quiz && q.correct?.length ? (q.t === 'multi' ? JSON.stringify([...(A[q.id] || [])].sort()) === JSON.stringify([...q.correct].sort()) : q.t === 'short' ? q.correct.some((c) => c.trim().toLowerCase() === String(A[q.id] || '').trim().toLowerCase()) : q.correct.includes(A[q.id])) : null;
         return h('section.rcard.obq', h('div.rhead', icon(kindIcon(q.t)), h('h3.grow', q.title || t('untitled_q')), right === null ? null : icon(right ? 'circle-check' : 'circle-x', { class: right ? 'ok' : 'no' })),
@@ -176,7 +177,7 @@ export async function ownerResults(box, F, ctx = {}) {
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     window.SavOffice?.csvMade?.(blob, name);
   };
-  const draw = () => { if (view === 'summary') put(content, sum.total ? summaryView(form, sum) : empty('inbox', t('no_answers'), t('no_answers_t'), btn(t('copy_link'), { icon: 'link', onclick: () => copyText(formLink(F.id), t('link_copied')) }))); else oneByOne(content, form, () => { sum.total = Math.max(0, sum.total - 1); }); };
+  const draw = () => { if (view === 'summary') put(content, sum.total ? summaryView(form, sum) : empty('inbox', t('no_answers'), t('no_answers_t'), btn(t('copy_link'), { icon: 'link', onclick: () => copyText(formLink(F.id), t('link_copied')) }))); else oneByOne(content, form, () => { sum.total = Math.max(0, sum.total - 1); }, ctx.canEdit !== false); };
   // the page of the answers is the editor's, in the plum of SavForms: only the charts take the colour of the form (--fc)
   put(box, h('div.results', { style: '--fc:' + (form.theme?.color || '#86329e') }),
     h('div.rtop',
@@ -186,8 +187,8 @@ export async function ownerResults(box, F, ctx = {}) {
         iconBtn('refresh-cw', t('refresh'), () => ownerResults(box, F, ctx)),
         // the files of the answers under one Download, as in the other apps; the rest in ⋮
         dropBtn('download', t('download'), [['file-spreadsheet', t('csv_file'), () => csv().catch(fail)], ['file-down', t('savfor_file'), () => import('./files.js').then((m) => m.saveSavfor(F.id, true))]], { text: true, appearance: 'outline', placement: 'bottom-end' }),
-        sum.total ? dropBtn('ellipsis-vertical', t('more'), () => [window.SavOffice?.handTo ? ['contact', t('to_contacts'), () => toContacts(F, form.title).catch(fail)] : null, window.SavOffice?.handTo ? '-' : null,
-          ['trash-2', t('delete_all_answers'), async () => { if (!(await confirm(t('delete_all_answers'), t('delete_all_answers_t', { n: sum.total }), t('delete_forever')))) return; await api('forms.answers.delete', { id: F.id, all: true }); toast(t('deleted'), 'success'); ownerResults(box, F, ctx); }, { danger: true }]], { caret: false, placement: 'bottom-end' }) : null)),
+        sum.total ? dropBtn('ellipsis-vertical', t('more'), () => [window.SavOffice?.handTo ? ['contact', t('to_contacts'), () => toContacts(F, form.title).catch(fail)] : null, window.SavOffice?.handTo && ctx.canEdit !== false ? '-' : null,
+          ctx.canEdit === false ? null : ['trash-2', t('delete_all_answers'), async () => { if (!(await confirm(t('delete_all_answers'), t('delete_all_answers_t', { n: sum.total }), t('delete_forever')))) return; await api('forms.answers.delete', { id: F.id, all: true }); toast(t('deleted'), 'success'); ownerResults(box, F, ctx); }, { danger: true }]], { caret: false, placement: 'bottom-end' }) : null)),
     content);
   box.firstChild.append(...[...box.childNodes].slice(1));
   draw();

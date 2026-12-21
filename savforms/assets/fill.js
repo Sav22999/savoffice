@@ -60,10 +60,10 @@ export async function fillScreen(root, id, editToken = '') {
   document.body.classList.add('filling');
   const page = themed(h('div.fill'), f.theme), main = h('main.fwrap');
   const top = h('header.ftop', h('a.fbrand', { href: './', title: 'SavForms' }, h('img', { src: 'icons/favicon.svg', width: 22, height: 22, alt: '' }), h('span', 'Sav', h('b', 'Forms'))), h('div.spacer'),
-    f.isOwner ? btn(t('edit_form'), { icon: 'pencil', size: 'sm', appearance: 'outline', href: '#/e/' + f.id }) : null, langButton());
+    f.isOwner || f.collab ? btn(t('edit_form'), { icon: 'pencil', size: 'sm', appearance: 'outline', href: '#/e/' + f.id }) : null, langButton());
   put(root, page);
   // «Report» (DSA): whoever has the link and is not the owner (../../assets/savoffice/report.js, report.add of the API)
-  const report = f.isOwner ? null : reportButton(() => reportDialog({ what: f.title || t('untitled'), signedIn: !!me, send: (b) => api('report.add', { kind: 'form', id: f.id, ...b }) }));
+  const report = f.isOwner || f.collab ? null : reportButton(() => reportDialog({ what: f.title || t('untitled'), signedIn: !!me, send: (b) => api('report.add', { kind: 'form', id: f.id, ...b }) }));
   page.append(top, main, h('footer.ffoot', h('span', t('made_with'), ' ', h('a', { href: './' }, 'SavForms')), h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('span.muted', t('never_passwords')), report));
   // suspended: only the owner (who reads why in the editor) or an administrator reviewing a report gets here
   if (f.suspended) main.before(h('sav-alert.fsus', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), t('form_suspended_look')));
@@ -198,7 +198,7 @@ export async function fillScreen(root, id, editToken = '') {
     const intro = at === 0 ? headCard(f, h('p.reqnote', reqMark(), ' ', t('required_note'))) : null;
     put(main,
       editing ? h('sav-alert', { variant: 'neutral', appearance: 'soft', class: 'fbanner' }, icon('pencil', { slot: 'icon' }), t('changing_answers', { w: moment(mine.when) })) : null,
-      f.isOwner ? h('sav-alert', { variant: 'warning', appearance: 'soft', class: 'fbanner' }, icon('eye', { slot: 'icon' }), t('owner_preview')) : null,
+      f.isOwner || f.collab ? h('sav-alert', { variant: 'warning', appearance: 'soft', class: 'fbanner' }, icon('eye', { slot: 'icon' }), t(f.isOwner ? 'owner_preview' : 'collab_preview')) : null,
       intro, at > 0 && p.section ? h('section.fcard.fsec', h('i.fband'), h('div.fcin', h('h2', p.section.title || t('k_section')), p.section.descr ? richText(p.section.descr) : null)) : null,
       at === 0 ? whoCard() : null, p.items.map(qCard),
       nav, hp);

@@ -2,7 +2,7 @@
 /**
  * SavForms — forms, their questions, the answers and what is drawn from them.
  *
- * A form belongs to one account. Its questions are kept as one JSON list (content) whose items are cleaned by
+ * A form belongs to one account, which can share it with other people (lib/collab.php). Its questions are kept as one JSON list (content) whose items are cleaned by
  * clean_questions(): every item has an id that never changes (the answers are kept by it, so a question can be renamed or
  * moved without losing them), a type and what that type needs:
  *
@@ -135,8 +135,9 @@ function clean_image($v): string
     return $v;
 }
 
-/** The questions sent by the editor, cleaned (see the top of this file). Unknown types and fields go. */
-function clean_questions($in): array
+/** The questions sent by the editor, cleaned (see the top of this file). Unknown types and fields go. $jumps: false for
+ * some questions alone (an operation of lib/collab.php), whose jumps are checked once the whole form is together. */
+function clean_questions($in, bool $jumps = true): array
 {
     $out = [];
     $seen = [];
@@ -207,7 +208,7 @@ function clean_questions($in): array
         if ($type === 'section' && isset($x['go']) && is_string($x['go'])) $q['go'] = $x['go'];
         $out[] = $q;
     }
-    return clean_jumps($out);
+    return $jumps ? clean_jumps($out) : $out;
 }
 
 /**
@@ -399,11 +400,12 @@ function out_brief(array $f, int $new = 0): array
     ];
 }
 
-/** A whole form for its owner (the editor). */
+/** A whole form for the editor (its owner and the people it is shared with): with its revision and the versions of its parts (lib/collab.php). */
 function out_form(array $f): array
 {
     // suspended by an administrator after a report (../../identity/moderation.php): the owner keeps it and reads why
     return array_merge(out_brief($f), ['descr' => (string)$f['descr'], 'items' => questions_of($f), 'settings' => settings_of($f), 'theme' => theme_of($f), 'accepting' => (bool)$f['accepting'],
+        'rev' => (int)($f['rev'] ?? 0), 'vers' => (object)(json_decode((string)($f['vers'] ?? ''), true) ?: []),
         'suspended' => function_exists('mod_suspension') ? mod_suspension('form', (int)$f['id']) : null]);
 }
 

@@ -14,6 +14,7 @@ let leave = null, turn = 0;
  *             answers, settings)  #/r/<form> (its answers)  #/settings/<section>
  *             #/f/<form>[/e/<secret>] (answering: no account needed; the secret changes answers already sent)
  *             #/s/<form> (the charts shown to who answered, when the form shows them)
+ *             #/invite/<token> (a single-use link to work on a form)  #/c/<key> (the link for collaborators of a form)
  *             #/welcome  #/signin  #/signup  #/verify/<token>  #/reset/<token>  #/changelog (what's new)
  */
 
@@ -76,9 +77,15 @@ async function route() {
     if (a === 'reset') return reset(root, rest.join('/'));
     if (a === 'changelog') { const { changelogScreen } = await import('./changelog.js'); return changelogScreen(root, 'SavForms'); }
     if (a === 'signin' || a === 'signup') { if (S.user) return go(sessionStorage.getItem('savforms-next') || '#/'); leave = land(root, a); return; }
+    // the links to work on a form: signed out, they wait for the sign-in (then they open)
+    if (!S.user && (a === 'invite' || a === 'c')) sessionStorage.setItem('savforms-next', location.hash);
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
     if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await start(); if (n !== turn) return; }
+    if (a === 'invite' || a === 'c') {
+      // a single-use link (invite.accept) or the link for collaborators (link.open): the form joins the list, then opens
+      try { const x = a === 'invite' ? await api('invite.accept', { token: rest[0] || '' }) : await api('link.open', { key: rest[0] || '' }); await loadForms(); return go('#/e/' + x.form); } catch (e) { fail(e); return go('#/'); }
+    }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, rest[0] || ''); }
     if (a === 'e' || a === 'r') {
       const { editorScreen } = await import('./editor.js');

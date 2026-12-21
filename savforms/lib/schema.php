@@ -16,6 +16,22 @@
  *                 for it), the address given, the score of a quiz, a secret to change it later (edit_hash: SHA-256 of
  *                 the token given to who answered, when the form allows it) and the SHA-256 of the address that sent it
  *                 with a daily salt (only to slow down floods, never shown)
+ *
+ * Working together (version 3), as in SavDocuments:
+ * form_forms      also rev (the revision of the form: one more at every change saved, see apply_form_ops() in
+ *                 lib/collab.php), vers (JSON: the version of each question by its id, and of the parts of the form
+ *                 "~title", "~descr", "~theme", "~settings"…: a change made on an older one is refused and merged by the
+ *                 browser), link_role and link_key (the link for collaborators, apart from the link to answer: NULL =
+ *                 only the people added; a secret key, so the link to answer never opens the editor)
+ * form_shares     the people a form is shared with: their email (an account may come later), their role (viewer: sees the
+ *                 form and its answers; editor: changes it and manages the answers), until when they write
+ *                 (write_until) and until when they have access (ends_at, ../../identity/share-plans.php)
+ * form_share_plans the people whose access starts later (and the ones whose access ended: «Expired»)
+ * form_invites    single-use links: whoever opens one first, signed in, gets its role
+ * form_visits     per person and form: the star, when the answers were last looked at, the key of the link for
+ *                 collaborators it was opened with (the access by link holds while the key is the same)
+ * form_ops        the changes saved, by revision: what the others receive (forms.sync)
+ * form_presence   who has the form open, and on which question
  */
 
 declare(strict_types=1);
@@ -79,6 +95,70 @@ function form_schema_statements(string $p): array
             CONSTRAINT `fk_{$p}formr_form` FOREIGN KEY (`form_id`) REFERENCES `{$p}form_forms` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}formr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE SET NULL
         ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}form_shares` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `form_id` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NULL,
+            `email` VARCHAR(190) NOT NULL,
+            `role` VARCHAR(10) NOT NULL DEFAULT 'viewer',
+            `write_until` DATETIME NULL,
+            `ends_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL,
+            UNIQUE KEY `uq_form_email` (`form_id`, `email`),
+            KEY `ix_user` (`user_id`),
+            KEY `ix_email` (`email`),
+            KEY `ix_ends` (`ends_at`),
+            CONSTRAINT `fk_{$p}forms_form` FOREIGN KEY (`form_id`) REFERENCES `{$p}form_forms` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}forms_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}form_invites` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `form_id` INT UNSIGNED NOT NULL,
+            `token_hash` CHAR(64) CHARACTER SET ascii NOT NULL,
+            `role` VARCHAR(10) NOT NULL DEFAULT 'viewer',
+            `label` VARCHAR(60) NULL,
+            `created_at` DATETIME NOT NULL,
+            `expires_at` DATETIME NOT NULL,
+            `used_by` INT UNSIGNED NULL,
+            `used_at` DATETIME NULL,
+            UNIQUE KEY `uq_token` (`token_hash`),
+            KEY `ix_form` (`form_id`),
+            CONSTRAINT `fk_{$p}formi_form` FOREIGN KEY (`form_id`) REFERENCES `{$p}form_forms` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}formi_user` FOREIGN KEY (`used_by`) REFERENCES `{$p}users` (`id`) ON DELETE SET NULL
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}form_visits` (
+            `user_id` INT UNSIGNED NOT NULL,
+            `form_id` INT UNSIGNED NOT NULL,
+            `link_key` CHAR(24) CHARACTER SET ascii NULL,
+            `starred` TINYINT(1) NOT NULL DEFAULT 0,
+            `seen_at` DATETIME NULL,
+            `opened_at` DATETIME NULL,
+            PRIMARY KEY (`user_id`, `form_id`),
+            KEY `ix_form` (`form_id`),
+            CONSTRAINT `fk_{$p}formv_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}formv_form` FOREIGN KEY (`form_id`) REFERENCES `{$p}form_forms` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}form_ops` (
+            `form_id` INT UNSIGNED NOT NULL,
+            `rev` INT UNSIGNED NOT NULL,
+            `client` CHAR(12) CHARACTER SET ascii NOT NULL DEFAULT '',
+            `user_id` INT UNSIGNED NULL,
+            `ops` MEDIUMTEXT NOT NULL,
+            `created_at` DATETIME NOT NULL,
+            PRIMARY KEY (`form_id`, `rev`),
+            CONSTRAINT `fk_{$p}formo_form` FOREIGN KEY (`form_id`) REFERENCES `{$p}form_forms` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}form_presence` (
+            `form_id` INT UNSIGNED NOT NULL,
+            `client` CHAR(12) CHARACTER SET ascii NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `item` VARCHAR(12) NOT NULL DEFAULT '',
+            `seen_at` DATETIME NOT NULL,
+            PRIMARY KEY (`form_id`, `client`),
+            KEY `ix_seen` (`seen_at`),
+            CONSTRAINT `fk_{$p}formpr_form` FOREIGN KEY (`form_id`) REFERENCES `{$p}form_forms` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}formpr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
     ];
 }
 
@@ -88,5 +168,13 @@ function install_form_schema(PDO $pdo, string $prefix): void
     // version 2: the trash; a table made by version 1 gets the column (CREATE TABLE IF NOT EXISTS leaves it as it was),
     // every form out of the trash (NULL), so what was there stays as it was
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}form_forms` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}form_forms` ADD `deleted_at` DATETIME NULL AFTER `archived`");
+    // version 3: working together. The forms keep their questions as they are: every question and part starts at version 1
+    // (missing in vers), the revision at 0; nobody else has access until the owner shares the form
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}form_forms` LIKE 'rev'")->fetch()) {
+        $pdo->exec("ALTER TABLE `{$prefix}form_forms` ADD `rev` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `updated_at`, ADD `vers` MEDIUMTEXT NULL AFTER `rev`,
+            ADD `link_role` VARCHAR(10) NULL AFTER `vers`, ADD `link_key` CHAR(24) CHARACTER SET ascii NULL AFTER `link_role`, ADD UNIQUE KEY `uq_link_key` (`link_key`)");
+    }
+    require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+    share_plans_install($pdo, "{$prefix}form_share_plans", "{$prefix}form_shares");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('form_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)FORM_SCHEMA_VERSION]);
 }

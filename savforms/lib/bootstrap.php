@@ -19,7 +19,7 @@ const APP_NAME = 'SavForms';
 const AUTH_COOKIE = SUITE_COOKIE; // the session of the whole suite (../identity/suite.php)
 const SHARED_APPS = SUITE_APPS; // every app of SavOffice shares the session (../identity/suite.php)
 const SCHEMA_VERSION = 1;              // of the tables of SavSchedules (created here only if SavSchedules never ran)
-const FORM_SCHEMA_VERSION = 2;         // of the tables of the forms (2: the trash, deleted_at of a form)
+const FORM_SCHEMA_VERSION = 3;         // of the tables of the forms (2: the trash, deleted_at of a form; 3: working together)
 const TRASH_DAYS = 30;                 // days a form stays in the trash before it goes for good, with its answers
 const LANGS = ['en', 'it'];
 const MAX_FORMS = 300;                 // forms of one account
@@ -29,6 +29,8 @@ const MAX_RESPONSES = 20000;           // answers kept for one form
 const MAX_FORM_BYTES = 400000;         // the questions of a form, as JSON
 const MAX_ANSWER_BYTES = 120000;       // one set of answers, as JSON
 const MAX_IMAGE_BYTES = 350000;        // a picture inside a form (a data: URL, already made smaller by the app)
+const MAX_PEOPLE = 200;                // people a form is shared with (and people waiting for their access)
+const KEEP_OPS = 300;                  // changes kept for the browsers that are a little behind (an older one loads the form again)
 
 // ---------- Configuration ----------
 

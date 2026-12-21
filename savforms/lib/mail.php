@@ -71,6 +71,9 @@ const MAIL_TEXT = [
         'resp_body' => 'Someone answered your form “{title}”. It now has {n} answers.', 'resp_body_1' => 'Your form “{title}” received its first answer.',
         'resp_by' => 'From: {who}', 'resp_button' => 'See the answers',
         'resp_off' => 'You can switch these emails off in the settings of the form (Settings → Notifications).', 'no_title' => '(no title)',
+        'share_subject' => '{by} shared the form “{title}” with you', 'share_title' => 'A form shared with you',
+        'share_body' => '{by} shared the form “{title}” with you: you can {what}.', 'share_signup' => 'Sign in (or create a free account) with this email address to open it.',
+        'share_button' => 'Open the form', 'roles' => ['viewer' => 'see its questions and its answers', 'editor' => 'change its questions and settings and manage its answers'],
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -79,6 +82,9 @@ const MAIL_TEXT = [
         'resp_body' => 'Qualcuno ha risposto al tuo modulo «{title}». Ora le risposte sono {n}.', 'resp_body_1' => 'Il tuo modulo «{title}» ha ricevuto la prima risposta.',
         'resp_by' => 'Da: {who}', 'resp_button' => 'Vedi le risposte',
         'resp_off' => 'Puoi disattivare queste email nelle impostazioni del modulo (Impostazioni → Notifiche).', 'no_title' => '(senza titolo)',
+        'share_subject' => '{by} ha condiviso con te il modulo «{title}»', 'share_title' => 'Un modulo condiviso con te',
+        'share_body' => '{by} ha condiviso con te il modulo «{title}»: puoi {what}.', 'share_signup' => 'Accedi (o crea un account gratuito) con questo indirizzo email per aprirlo.',
+        'share_button' => 'Apri il modulo', 'roles' => ['viewer' => 'vederne le domande e le risposte', 'editor' => 'modificarne domande e impostazioni e gestirne le risposte'],
     ],
 ];
 
@@ -165,6 +171,17 @@ function send_response_notice(array $owner, array $form, int $n, string $who): v
     $blocks[] = p_html($T['resp_off'], 'margin:18px 0 0;font-size:13px;color:#6E5A78');
     queue_mail((string)$owner['email'], (string)$owner['name'], fill($T['resp_subject'], ['title' => $title]), mail_layout($lang, $T['resp_title'], $blocks),
         implode("\n\n", $paras) . "\n\n" . $url . "\n\n" . $T['resp_off']);
+}
+
+/** To a person a form is shared with (lib/collab.php): who shared it, what they can do, until when, the button that opens it. */
+function send_share_notice(string $to, string $name, string $lang, string $by, array $form, string $role, ?string $ends): void
+{
+    $lang = $lang === 'it' ? 'it' : 'en';
+    $T = mail_t($lang);
+    $vars = ['by' => $by, 'title' => (string)$form['title'] !== '' ? (string)$form['title'] : $T['no_title'], 'what' => $T['roles'][$role] ?? $T['roles']['viewer']];
+    send_notice($to, $name, $lang, fill($T['share_subject'], $vars), $T['share_title'],
+        [$name !== '' ? fill($T['hello'], ['name' => $name]) : $T['hello_plain'], fill($T['share_body'], $vars), share_ends_line($ends, $lang), $name !== '' ? '' : $T['share_signup']],
+        app_url() . '#/e/' . $form['fid'], $T['share_button']);
 }
 
 // ---------------------------------------------------------------- SMTP client (the same of the other projects)

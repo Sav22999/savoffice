@@ -1,6 +1,7 @@
 /**
  * The forms of the account: a row of models to start a new one, then the forms as cards (answers, new ones, whether it
- * takes answers, the deadline), with a search and a few filters. As the homes of the other apps of SavOffice.
+ * takes answers, the deadline), with a search and a few filters. As the homes of the other apps of SavOffice. The forms
+ * other people share with the account are there too (whose they are, what one may do), and in «Shared with me».
  */
 import { ask, btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, iconBtn, item, mobile, primary, put, tile, toast } from './ui.js';
 import { t, when } from './i18n.js';
@@ -72,30 +73,43 @@ async function emptyTrash() {
   await api('forms.empty_trash', {}); S.bin = []; toast(t('trash_emptied'), 'success'); changed();
 }
 
-/** The star of a form, the same for the button of its card and the entry of its menu; false when it failed. */
+/** The star of a form (each person's own, also on a form shared with them), the same for the button of its card and the entry of its menu; false when it failed. */
 async function starForm(f, on) {
-  try { keep((await api('forms.save', { id: f.id, starred: on })).form); return true; } catch (err) { fail(err); return false; }
+  try { keep((await api('forms.mark', { id: f.id, starred: on })).form); return true; } catch (err) { fail(err); return false; }
+}
+
+/** A form shared with me out of my list (asked first): I lose the access I had. True when it went. */
+export async function leaveForm(f) {
+  if (!(await confirm(t('leave_form'), t('leave_form_t', { n: f.title || t('untitled'), o: f.owner || '' }), t('leave_form')))) return false;
+  await api('forms.leave', { id: f.id });
+  drop(f.id);
+  toast(t('left_form'), 'success');
+  changed();
+  return true;
 }
 
 export function formMenu(f, after = () => {}) {
+  const own = f.mine !== false, edit = own || f.role === 'editor';
   return () => [
     // as the cards of SavDocuments: Open, Rename, …, Duplicate, Star, Download, Copy the link
     ['folder-open', t('open'), () => go('#/e/' + f.id)],
-    ['pencil', t('rename'), async () => { const n = await ask(t('rename'), t('form_name'), f.title || ''); if (n == null || n === f.title) return; try { keep((await api('forms.save', { id: f.id, title: n })).form); after(); } catch (e) { fail(e); } }],
+    // the people who work on it, and the link to answer (the window Share of the editor)
+    own ? ['user-plus', t(f.people ? 'manage_sharing' : 'share'), () => import('./share.js').then((m) => m.shareDialog({ F: f, isOwner: true, canEdit: true, brief: true, after })).catch(fail)] : null,
+    edit ? ['pencil', t('rename'), async () => { const n = await ask(t('rename'), t('form_name'), f.title || ''); if (n == null || n === f.title) return; try { keep((await api('forms.save', { id: f.id, title: n })).form); after(); } catch (e) { fail(e); } }] : null,
     ['chart-column', t('see_answers'), () => go('#/r/' + f.id)],
     ['eye', t('preview'), () => window.open(formLink(f.id), '_blank', 'noopener')],
     ['link', t('copy_link'), () => copyText(formLink(f.id), t('link_copied'))],
     '-',
-    [f.state === 'open' || f.state === 'full' ? 'door-closed' : 'door-open', t(f.state === 'open' || f.state === 'full' ? 'stop_answers' : 'take_answers'), async () => { const r = await api('forms.save', { id: f.id, accepting: !(f.state === 'open' || f.state === 'full') }); keep(r.form); after(); }],
-    ['copy-plus', t('duplicate'), async () => { const r = await api('forms.duplicate', { id: f.id }); keep(r.form); toast(t('duplicated'), 'success'); after(); }],
+    edit ? [f.state === 'open' || f.state === 'full' ? 'door-closed' : 'door-open', t(f.state === 'open' || f.state === 'full' ? 'stop_answers' : 'take_answers'), async () => { const r = await api('forms.save', { id: f.id, accepting: !(f.state === 'open' || f.state === 'full') }); keep(r.form); after(); }] : null,
+    ['copy-plus', t('duplicate'), async () => { const r = await api('forms.duplicate', { id: f.id }); keep({ ...r.form, role: 'owner', mine: true }); toast(t('duplicated'), 'success'); after(); }],
     // the star of the card, also from the menu (as in SavDocuments)
     ['star' + (f.starred ? '-off' : ''), t(f.starred ? 'unstar' : 'star'), async () => { await starForm(f, !f.starred); after(); }],
     ['download', t('download_savfor'), () => import('./files.js').then((m) => m.saveSavfor(f.id, false))],
-    [f.archived ? 'inbox' : 'archive', t(f.archived ? 'unarchive' : 'archive'), async () => { const r = await api('forms.save', { id: f.id, archived: !f.archived }); keep(r.form); after(); }],
+    own ? [f.archived ? 'inbox' : 'archive', t(f.archived ? 'unarchive' : 'archive'), async () => { const r = await api('forms.mark', { id: f.id, archived: !f.archived }); keep(r.form); after(); }] : null,
     '-',
-    // to the trash, as in the other apps: Undo in the message, Delete forever from Trash
-    ['trash', t('to_trash'), () => trashForm(f).catch(fail), { danger: true }],
-  ];
+    // to the trash, as in the other apps: Undo in the message, Delete forever from Trash; a form of someone else leaves the list
+    own ? ['trash', t('to_trash'), () => trashForm(f).catch(fail), { danger: true }] : ['log-out', t('leave_form'), () => leaveForm(f).catch(fail), { danger: true }],
+  ].filter(Boolean);
 }
 
 /** New: a name and a model, then Create. As in SavDocuments and SavPresentations; it is also "All templates". */
@@ -113,7 +127,7 @@ export function newForm() {
 }
 
 /** The sections of the home (filters of the same page), in their own order; Recent is not pinned at first (SavOffice.home). */
-export const sections = () => [['all', 'your_forms', 'layout-grid'], ['recent', 'recent', 'clock'], ['open', 'f_open', 'door-open'], ['closed', 'f_closed', 'door-closed'], ['starred', 'f_starred', 'star'], ['archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash']]
+export const sections = () => [['all', 'your_forms', 'layout-grid'], ['shared', 'f_shared', 'users'], ['recent', 'recent', 'clock'], ['open', 'f_open', 'door-open'], ['closed', 'f_closed', 'door-closed'], ['starred', 'f_starred', 'star'], ['archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash']]
   .map(([id, k, icon]) => ({ id, icon, label: t(k), short: id === 'all' ? t('your_forms_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 export function homeScreen(root, wantNew = false) {
@@ -121,7 +135,7 @@ export function homeScreen(root, wantNew = false) {
   const listBox = h('div'), main = h('main.hmain'), side = h('nav.hside', { 'aria-label': t('your_forms') });
   const sorts = { updated: (a, b) => (b.updated > a.updated ? 1 : -1), created: (a, b) => (b.created > a.created ? 1 : -1), title: (a, b) => a.title.localeCompare(b.title), answers: (a, b) => b.responses - a.responses };
   // the filters are the menu on the side, as the views of SavDocuments and SavSchedules
-  const V = { all: ['your_forms', 'layout-grid'], recent: ['recent', 'clock'], open: ['f_open', 'door-open'], closed: ['f_closed', 'door-closed'], starred: ['f_starred', 'star'], archived: ['f_archived', 'archive'], trash: ['trash', 'trash'] };
+  const V = { all: ['your_forms', 'layout-grid'], shared: ['f_shared', 'users'], recent: ['recent', 'clock'], open: ['f_open', 'door-open'], closed: ['f_closed', 'door-closed'], starred: ['f_starred', 'star'], archived: ['f_archived', 'archive'], trash: ['trash', 'trash'] };
   // the sections of the home: which are pinned and in which order is chosen in Settings (SavOffice.home,
   // ../../assets/savoffice/savoffice.js); the others are under «More sections». Recent is not pinned at first.
   const HOME = window.SavOffice?.home;
@@ -152,21 +166,23 @@ export function homeScreen(root, wantNew = false) {
       h('a.cthumb', { href: '#/e/' + f.id, 'aria-label': f.title || t('untitled') },
         h('div.fsheet', h('i.fband'), h('span', { style: 'width:72%' }), h('span', { style: 'width:46%' }), h('span.fopt'), h('span.fopt'), h('span', { style: 'width:58%' })),
         h('div.tstat', h('strong', String(f.responses)), h('small', t(f.responses === 1 ? 'answer_1' : 'answers_n')), f.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: f.new })) : null),
-        h('div.cbadges', stateBadge(f), f.quiz ? h('sav-badge', { appearance: 'soft', pill: true }, icon('trophy')) : null)),
+        h('div.cbadges', stateBadge(f), f.quiz ? h('sav-badge', { appearance: 'soft', pill: true }, icon('trophy')) : null),
+        // shared: with people (my forms), or with me (whose it is)
+        f.mine === false || f.people ? h('sav-icon.cshared', { name: 'users', label: t(f.mine === false ? 'f_shared' : 'shared_people'), title: f.mine === false ? t('shared_by', { n: f.owner || '' }) : t('shared_people') }) : null),
       // the state again next to the star: shown only in the list (app.css: .rows .rstate), where the cover is small
-      h('div.cinfo', h('div', h('b', f.title || t('untitled')), h('small', nextStep(f))), h('span.rstate', stateBadge(f)), star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(formMenu(f, draw)(), f.id, f.title || t('untitled')) : formMenu(f, draw)()), { caret: false, placement: 'bottom-end' })));
+      h('div.cinfo', h('div', h('b', f.title || t('untitled')), h('small', f.mine === false ? t('shared_by', { n: f.owner || '' }) + ' · ' + nextStep(f) : nextStep(f))), h('span.rstate', stateBadge(f)), star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(formMenu(f, draw)(), f.id, f.title || t('untitled')) : formMenu(f, draw)()), { caret: false, placement: 'bottom-end' })));
   };
 
   const quick = () => h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_new')), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => newForm() })),
     h('div.qrow.mrow', models().slice(0, mobile() ? 4 : 6).map(([k, ic, color, make]) => tile(t('m_' + k), () => createForm(make, color).catch(fail), { class: 'qt mtile', style: `--c:${color}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('m_' + k)), h('small.muted', t('m_' + k + '_t')))))));
 
   function drawSide() {
-    const count = { starred: S.forms.filter((f) => f.starred && !f.archived).length, archived: S.forms.filter((f) => f.archived).length, trash: S.bin.length };
+    const count = { shared: S.forms.filter((f) => f.mine === false).length, starred: S.forms.filter((f) => f.starred && !f.archived).length, archived: S.forms.filter((f) => f.archived).length, trash: S.bin.length };
     const it = (v) => { const x = item(v, V[v][1], t(V[v][0])); x.toggleAttribute('current', filter === v); if (count[v]) x.append(h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'neutral', pill: true }, String(count[v]))); return x; };
     const menu = h('sav-menu', { label: t('your_forms'), selectable: true }, HOME ? HOME.menu('savforms', defs, (d) => it(d.id), filter) : defs.map((d) => it(d.id)));
     menu.addEventListener('sav-select', (e) => { if (!V[e.detail.value]) return; filter = e.detail.value; draw(); });
     bnav?.setCurrent(filter);
-    const total = S.forms.reduce((a, f) => a + f.responses, 0), fresh = S.forms.reduce((a, f) => a + (f.new || 0), 0);
+    const total = S.forms.reduce((a, f) => a + f.responses, 0), fresh = S.forms.reduce((a, f) => a + (f.new || 0), 0); // also of the forms shared with me
     put(side, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newForm() }), menu,
       h('div.sidebox', h('div', h('strong', String(total)), h('small.muted', t('answers_n'))), h('div', h('strong', String(fresh)), h('small.muted', t('new_answers')))));
   }
@@ -176,6 +192,7 @@ export function homeScreen(root, wantNew = false) {
     const p = prefs(), sort = sorts[p.sort] ? p.sort : 'updated';
     const bin = filter === 'trash';
     let list = bin ? [...S.bin] : S.forms.filter((f) => (filter === 'archived' ? f.archived : !f.archived));
+    if (filter === 'shared') list = list.filter((f) => f.mine === false);
     if (filter === 'open') list = list.filter((f) => f.state === 'open');
     if (filter === 'closed') list = list.filter((f) => f.state !== 'open');
     if (filter === 'starred') list = list.filter((f) => f.starred);
@@ -191,7 +208,7 @@ export function homeScreen(root, wantNew = false) {
     const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : query ? t('results_for', { q: query }) : t(V[filter][0])), h('div.spacer'), LS?.button(),
       bin && list.length ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: () => emptyTrash().catch(fail) }) : null,
       recent || bin ? null : sorter, viewBtn, bin ? null : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
-    const none = bin && !query ? empty('trash', t('trash_empty'), t('trash_empty_t')) : recent && !list.length ? empty('clock', t('no_recent'), t('no_recent_t')) : S.forms.length ? empty('search', t('nothing_found'), '') : empty('clipboard-list', t('no_forms'), t('no_forms_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newForm() }));
+    const none = bin && !query ? empty('trash', t('trash_empty'), t('trash_empty_t')) : filter === 'shared' && !query ? empty('users', t('no_shared'), t('no_shared_t')) : recent && !list.length ? empty('clock', t('no_recent'), t('no_recent_t')) : S.forms.length ? empty('search', t('nothing_found'), '') : empty('clipboard-list', t('no_forms'), t('no_forms_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newForm() }));
     put(listBox, bin && list.length ? h('p.muted.tnote', t('trash_t')) : null, list.length ? h(listed ? 'div.rows' : 'div.grid', list.map(card)) : none);
     // the search of actions (⌘J / Ctrl+J): the filters are views of the same page
     commands([t('new_l'), [['plus', t('new_form'), () => newForm()], ...models().map(([k, ic, color, make]) => [ic, t('m_' + k), () => createForm(make, color).catch(fail), null, t('m_' + k + '_t')]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],

@@ -1,7 +1,14 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.34';
+export const VERSION = '1.2.0';
 
 export const CHANGES = [
+  {
+    v: '1.2.0', date: '2026-12-20', items: [
+      ['Work on a form together: share it by email with a permission (Read only: questions, settings and answers to look at; Write: changes them and manages the answers), writing until a time, access on a schedule, single-use links and a link for collaborators, all apart from the link to answer', 'Lavora a un modulo insieme: condividilo via email con un permesso (Sola lettura: domande, impostazioni e risposte da guardare; Scrittura: le modifica e gestisce le risposte), scrittura a tempo, accesso programmato, link usa e getta e un link per i collaboratori, tutto separato dal link per rispondere'],
+      ['Editing at the same time: the changes of each person reach the others in a few seconds and are merged question by question, so nobody loses what another wrote; the faces of who is in the form, and their name on the question they are on', 'Modifiche nello stesso momento: le modifiche di ciascuno arrivano agli altri in pochi secondi e si uniscono domanda per domanda, così nessuno perde ciò che ha scritto un altro; i volti di chi è nel modulo, e il suo nome sulla domanda su cui si trova'],
+      ['Shared with me in the home, with your own star; the answers stay private to the owner and to the people the form is shared with; a suspended form opens only for its owner', 'Condivisi con me nella home, con la tua stella; le risposte restano private per il proprietario e per chi ha accesso al modulo; un modulo sospeso si apre solo per il proprietario'],
+    ],
+  },
   {
     v: '1.1.34', date: '2026-12-20', items: [
       ['Report: anyone who opens a form can report it to the administrators (illegal content, phishing, spam…); a form they suspend takes no answers and its owner reads why in the editor', 'Segnala: chi apre un modulo può segnalarlo agli amministratori (contenuti illeciti, phishing, spam…); un modulo sospeso non accetta risposte e il proprietario legge il motivo nell\'editor'],
