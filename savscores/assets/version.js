@@ -1,7 +1,15 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.10.1';
+export const VERSION = '1.11.0';
 
 export const CHANGES = [
+  {
+    v: '1.11.0', date: '2026-12-21', items: [
+      ['Comments: on a measure or on the whole score, with replies; resolve, edit and delete them. A yellow mark shows the measures with open comments, and new ones arrive by themselves', 'Commenti: su una battuta o su tutto lo spartito, con le risposte; si risolvono, si modificano e si eliminano. Un segno giallo indica le battute con commenti aperti, e i nuovi arrivano da soli'],
+      ['Share › People has the Comment permission too: look at the score and comment on it, without changing it', 'Condividi › Persone ha anche il permesso Commento: guardare lo spartito e commentarlo, senza modificarlo'],
+      ['The people with Read only now open the score in the editor without the tools, where they also read the comments', 'Le persone con Sola lettura ora aprono lo spartito nell’editor senza gli strumenti, dove leggono anche i commenti'],
+      ['An email for each new comment (it can be turned off in Settings)', 'Un’email per ogni nuovo commento (si può disattivare nelle Impostazioni)'],
+    ],
+  },
   {
     v: '1.10.1', date: '2026-12-21', items: [
       ['Who else is in the score shows once, also with the score open in two windows', 'Chi altro è nello spartito compare una volta sola, anche con lo spartito aperto in due finestre'],

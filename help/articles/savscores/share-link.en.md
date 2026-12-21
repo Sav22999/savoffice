@@ -1,6 +1,6 @@
 ---
 title: Share a score
-summary: Write a score together with other people, with Read only or Write, or let anybody with the link open it.
+summary: Write a score together with other people, with Read only, Comment or Write, or let anybody with the link open it.
 category: share
 order: 10
 keywords: share, sharing, together, collaborate, people, write, read only, single-use link, schedule access, link, address, send, show, anyone with the link, only you, private, preview
@@ -9,10 +9,10 @@ keywords: share, sharing, together, collaborate, people, write, read only, singl
 ## Write together with other people
 
 1. Open the score and press [[icon:user-plus|Share]] in the top bar (or [[more]] › **Share…**).
-2. In **People** type the email address, choose **Write** (they can change it) or **Read only** (they look at it, listen to it and copy it), and press **Share**. **Send them an email** sends them the link; **Schedule the access** makes it start or end at a chosen time.
+2. In **People** type the email address, choose **Write** (they can change it), **Comment** (they look at it and comment on it) or **Read only** (they look at it, listen to it and copy it), and press **Share**. **Send them an email** sends them the link; **Schedule the access** makes it start or end at a chosen time.
 3. They find it in their home, in **Shared with me**.
 
-While you work together, the changes of the others arrive by themselves within a few seconds, and their initials show in the top bar; the measure where each one is gets framed in their colour. Each person saves whole measures: if two people change the same measure at the same moment, the last one saved stays.
+While you work together, the changes of the others arrive by themselves within a few seconds, and their initials show in the top bar; the measure where each one is gets framed in their colour. Each person saves whole measures: if two people change the same measure at the same moment, the last one saved stays. The people with **Comment** or **Read only** open the score without the tools; with **Comment** they leave [comments](help:savscores/comments) on the measures.
 
 For each person you can change the permission, set until when they can write or have access, or remove them with [[close]]. **Single-use links** makes a link that works for one person only: whoever opens it first, with their account, gets in with that permission. Only you, the owner, share the score and publish it to the Catalogue.
 

@@ -382,7 +382,7 @@ switch ($r) {
         $u = writer();
         $b = body();
         [$row, $role] = require_notebook($u, $b['id'] ?? '', 'viewer');
-        send_json(['ok' => true, 'version' => (int)$row['version'], 'role' => $role, 'here' => nb_presence($row, $u, (string)($b['client'] ?? ''), (string)($b['sheet'] ?? ''))]);
+        send_json(['ok' => true, 'version' => (int)$row['version'], 'role' => $role, 'comments' => nb_comments_stamp($row), 'here' => nb_presence($row, $u, (string)($b['client'] ?? ''), (string)($b['sheet'] ?? ''))]);
 
     case 'nb.share':
         // the window «Share» (only the owner): the people, those on a schedule, the single-use links
@@ -393,6 +393,62 @@ switch ($r) {
     // ---- the people (only the owner), as in SavDiagrams: Read only or Write, writing until a time, access on a
     // schedule, an email to whoever gets it; single-use links
 
+    // ---- comments (as in SavPresentations): everybody who can open the notebook reads them; Comment and Write add them
+    // and answer; their writer edits them; the writer of a thread and Write resolve it; the writer and the owner delete
+
+    case 'comment.list':
+        $u = reader();
+        [$row, $role] = require_notebook($u, $_GET['id'] ?? '', 'viewer');
+        send_json(['ok' => true, 'comments' => nb_comments($row), 'stamp' => nb_comments_stamp($row)]);
+
+    case 'comment.add':
+        only('POST');
+        $u = writer();
+        $b = body();
+        [$row] = require_notebook($u, $b['id'] ?? '', 'commenter');
+        if (too_many_attempts('comment', 60, 10)) fail('rate_limited', 429);
+        $text = nb_comment_text($b);
+        if ($text === '') fail('text_required', 422);
+        $parent = null;
+        $starter = 0;
+        $anchor = '';
+        if (!empty($b['parent'])) {
+            $th = q('SELECT id, user_id, anchor FROM ' . t('nb_comments') . ' WHERE id = ? AND notebook_id = ? AND parent_id IS NULL', [(int)$b['parent'], $row['id']])->fetch();
+            if (!$th) fail('comment_not_found', 404);
+            [$parent, $starter, $anchor] = [(int)$th['id'], (int)$th['user_id'], (string)$th['anchor']];
+        } elseif (is_string($b['a'] ?? null) && preg_match('/^[A-Za-z0-9_-]{1,24}$/', $b['a'])) $anchor = $b['a'];
+        if ((int)q('SELECT COUNT(*) FROM ' . t('nb_comments') . ' WHERE notebook_id = ?', [$row['id']])->fetchColumn() >= 2000) fail('too_many_comments', 422);
+        record_attempt('comment');
+        q('INSERT INTO ' . t('nb_comments') . ' (notebook_id, parent_id, user_id, anchor, body, created_at) VALUES (?,?,?,?,?,?)', [$row['id'], $parent, $u['id'], $anchor, $text, now_utc()]);
+        $cid = (int)db()->lastInsertId();
+        nb_comment_mail($row, $u, $text, $starter);
+        send_json(['ok' => true, 'id' => $cid, 'comments' => nb_comments($row), 'stamp' => nb_comments_stamp($row)]);
+
+    case 'comment.edit':
+    case 'comment.delete':
+    case 'comment.resolve':
+        only('POST');
+        $u = writer();
+        $b = body();
+        [$row, $role] = require_notebook($u, $b['id'] ?? '', 'commenter');
+        $c = q('SELECT * FROM ' . t('nb_comments') . ' WHERE id = ? AND notebook_id = ?', [(int)($b['cid'] ?? 0), $row['id']])->fetch();
+        if (!$c) fail('comment_not_found', 404);
+        $own = (int)$c['user_id'] === (int)$u['id'];
+        if ($r === 'comment.edit') {
+            if (!$own) fail('forbidden', 403);
+            $text = nb_comment_text($b);
+            if ($text === '') fail('text_required', 422);
+            q('UPDATE ' . t('nb_comments') . ' SET body = ?, edited_at = ? WHERE id = ?', [$text, now_utc(), $c['id']]);
+        } elseif ($r === 'comment.delete') {
+            if (!$own && $role !== 'owner') fail('forbidden', 403);
+            q('DELETE FROM ' . t('nb_comments') . ' WHERE id = ?', [$c['id']]);
+        } else {
+            if ($c['parent_id'] !== null) fail('bad_request', 422);
+            if (!$own && nb_rank($role) < nb_rank('editor')) fail('forbidden', 403);
+            q('UPDATE ' . t('nb_comments') . ' SET resolved_at = ? WHERE id = ?', [empty($b['on']) ? null : now_utc(), $c['id']]);
+        }
+        send_json(['ok' => true, 'comments' => nb_comments($row), 'stamp' => nb_comments_stamp($row)]);
+
     case 'share.add':
         $u = writer();
         [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
@@ -400,7 +456,7 @@ switch ($r) {
         $b = body();
         $email = mb_strtolower(s($b, 'email', 190));
         valid_email($email);
-        $role = ($b['role'] ?? '') === 'editor' ? 'editor' : 'viewer';
+        $role = nb_share_role($b['role'] ?? '');
         $until = $role === 'editor' ? nb_clean_until($b['until'] ?? '') : null;
         require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
         [$starts, $ends] = share_window($b);
@@ -417,7 +473,7 @@ switch ($r) {
         $u = writer();
         [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
         require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
-        $role = (body()['role'] ?? '') === 'editor' ? 'editor' : 'viewer';
+        $role = nb_share_role(body()['role'] ?? '');
         if (!empty(body()['plan'])) share_plan_role(t('nb_share_plans'), (string)$row['id'], (int)(body()['person'] ?? 0), $role, []);
         else q('UPDATE ' . t('nb_shares') . ' SET role = ?, write_until = NULL WHERE id = ? AND notebook_id = ?', [$role, (int)(body()['person'] ?? 0), $row['id']]);
         send_json(nb_out_share($row));
@@ -466,7 +522,7 @@ switch ($r) {
         $token = bin2hex(random_bytes(20));
         q('DELETE FROM ' . t('nb_invites') . ' WHERE COALESCE(used_at, expires_at) < ?', [gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
         q('INSERT INTO ' . t('nb_invites') . ' (notebook_id, token_hash, role, label, created_at, expires_at) VALUES (?,?,?,?,?,?)',
-            [$row['id'], hash('sha256', $token), ($b['role'] ?? '') === 'editor' ? 'editor' : 'viewer', mb_substr(s($b, 'label', 60), 0, 60) ?: null, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
+            [$row['id'], hash('sha256', $token), nb_share_role($b['role'] ?? ''), mb_substr(s($b, 'label', 60), 0, 60) ?: null, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
         send_json(['url' => app_url() . '#/invite/' . $token] + nb_out_share($row));
 
     case 'invite.remove':

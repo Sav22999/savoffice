@@ -408,7 +408,8 @@ function apply_changes(array $sheets, array $metas, array $drop, ?array $order, 
 
 // ------------------------------------------------------------------ working together (as in SavDiagrams and SavScores)
 
-const NB_ROLES = ['viewer', 'editor', 'owner'];
+// commenter: reads and comments (as in SavDocuments and SavPresentations), without changing the notebook
+const NB_ROLES = ['viewer', 'commenter', 'editor', 'owner'];
 
 function nb_rank(?string $r): int
 {
@@ -578,4 +579,54 @@ function nb_out_share(array $b): array
     $sus = mod_suspension('sharednotebook', (int)$b['id']);
     return ['ok' => true, 'suspended' => $sus !== null, 'note' => (string)($sus['note'] ?? ''),
         'owner' => ['name' => $o['name'] ?? '', 'email' => $o['email'] ?? ''], 'people' => $people, 'links' => $links];
+}
+
+/** The role a share may have (what the window sends): Write, Comment or Read only. */
+function nb_share_role($r): string
+{
+    return in_array($r, ['editor', 'commenter'], true) ? $r : 'viewer';
+}
+
+// ------------------------------------------------------------------ comments (as in SavPresentations)
+
+/** The comments of a notebook, oldest first, for the panel. */
+function nb_comments(array $b): array
+{
+    $st = q('SELECT c.*, u.name FROM ' . t('nb_comments') . ' c JOIN ' . t('users') . ' u ON u.id = c.user_id WHERE c.notebook_id = ? ORDER BY c.id LIMIT 2000', [$b['id']]);
+    return array_map(fn($c) => ['id' => (int)$c['id'], 'parent' => $c['parent_id'] ? (int)$c['parent_id'] : null, 'user' => (int)$c['user_id'], 'name' => $c['name'],
+        'hue' => ((int)$c['user_id'] * 137) % 360, 'a' => $c['anchor'], 'body' => $c['body'], 'resolved' => $c['resolved_at'] !== null, 'edited' => $c['edited_at'] !== null, 'at' => iso($c['created_at'])], $st->fetchAll());
+}
+
+/** A mark that changes with every new, changed, resolved or deleted comment: the polling reads the comments again. */
+function nb_comments_stamp(array $b): string
+{
+    $r = q('SELECT COUNT(*), COALESCE(MAX(id), 0), COUNT(resolved_at), COALESCE(SUM(CRC32(body)), 0), COUNT(edited_at) FROM ' . t('nb_comments') . ' WHERE notebook_id = ?', [$b['id']])->fetch(PDO::FETCH_NUM);
+    return implode('.', $r);
+}
+
+/** The text of a comment: up to 2000 characters, its lines kept. */
+function nb_comment_text(array $src): string
+{
+    $v = is_string($src['body'] ?? null) ? str_replace(["\r\n", "\r"], "\n", $src['body']) : '';
+    $v = trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/u', '', $v) ?? '');
+    return mb_substr(preg_replace("/\n{3,}/", "\n\n", $v), 0, 2000);
+}
+
+/** A new comment: an email to the owner and, for a reply, to who started the thread (unless they turned it off). */
+function nb_comment_mail(array $b, array $by, string $text, int $starter): void
+{
+    foreach (array_unique([(int)$b['user_id'], $starter]) as $to) {
+        if (!$to || $to === (int)$by['id']) continue;
+        $row = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$to])->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        if (((nb_prefs_of($to))['mailComments'] ?? true) === false) continue;
+        // who can no longer open the notebook is not told what is said in it
+        if (nb_rank(nb_role($b, $row)) < nb_rank('viewer')) continue;
+        require_once __DIR__ . '/mail.php';
+        $lang = (string)($row['ui_lang'] ?: 'en');
+        $T = mail_t($lang);
+        $v = ['by' => $by['name'], 'title' => $b['title']];
+        send_notice($row['email'], (string)$row['name'], $lang, fill($T['nb_cm_subject'], $v), $T['nb_cm_title'],
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['nb_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/n/' . $b['nid'], $T['nb_cm_button']);
+    }
 }

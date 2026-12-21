@@ -172,7 +172,7 @@ function sc_people_statements(string $p): array
             `score_id` INT UNSIGNED NOT NULL,
             `user_id` INT UNSIGNED NULL,
             `email` VARCHAR(190) NOT NULL,
-            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer',
             `write_until` DATETIME NULL,
             `opened_at` DATETIME NULL,
             `created_at` DATETIME NOT NULL,
@@ -186,7 +186,7 @@ function sc_people_statements(string $p): array
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             `score_id` INT UNSIGNED NOT NULL,
             `token_hash` CHAR(64) NOT NULL,
-            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer',
             `label` VARCHAR(60) NULL,
             `created_at` DATETIME NOT NULL,
             `expires_at` DATETIME NOT NULL,
@@ -206,6 +206,22 @@ function sc_people_statements(string $p): array
             CONSTRAINT `fk_{$p}scpr_score` FOREIGN KEY (`score_id`) REFERENCES `{$p}sc_scores` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}scpr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
         ) $e",
+        // the comments: threads on a measure (anchor: its id; '' = the whole score), with their replies (parent_id)
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_comments` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `score_id` INT UNSIGNED NOT NULL,
+            `parent_id` INT UNSIGNED NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `anchor` VARCHAR(24) NOT NULL DEFAULT '',
+            `body` VARCHAR(2000) NOT NULL,
+            `resolved_at` DATETIME NULL,
+            `edited_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_sccm` (`score_id`),
+            CONSTRAINT `fk_{$p}sccm_score` FOREIGN KEY (`score_id`) REFERENCES `{$p}sc_scores` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}sccm_parent` FOREIGN KEY (`parent_id`) REFERENCES `{$p}sc_comments` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}sccm_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
     ];
 }
 
@@ -213,6 +229,8 @@ function install_sc_schema(PDO $pdo, string $prefix): void
 {
     foreach (sc_schema_statements($prefix) as $sql) $pdo->exec($sql);
     foreach (sc_people_statements($prefix) as $sql) $pdo->exec($sql);
+    // Comment (schema 7): the tables made before it get the role too
+    foreach (['sc_shares', 'sc_invites'] as $tb) $pdo->exec("ALTER TABLE `{$prefix}$tb` MODIFY `role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer'");
     require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
     share_plans_install($pdo, $prefix . 'sc_share_plans', $prefix . 'sc_shares', 'write_until');
     sc_add_column($pdo, $prefix, 'sc_scores', 'origin', 'INT UNSIGNED NULL');

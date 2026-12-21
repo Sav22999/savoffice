@@ -1,7 +1,14 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 
 export const CHANGES = [
+  {
+    v: '1.5.0', date: '2026-12-21', items: [
+      ['Comments: on a sheet or on the whole notebook, with replies, in a panel on the right; resolve, edit and delete them. The small sheets show how many are open, and new ones arrive by themselves', 'Commenti: su un foglio o su tutto il quaderno, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. I fogli piccoli mostrano quanti sono aperti, e i nuovi arrivano da soli'],
+      ['Share › People has the Comment permission too: look at the notebook and comment on it, without changing it', 'Condividi › Persone ha anche il permesso Commento: guardare il quaderno e commentarlo, senza modificarlo'],
+      ['An email for each new comment (it can be turned off in Settings)', 'Un’email per ogni nuovo commento (si può disattivare nelle Impostazioni)'],
+    ],
+  },
   {
     v: '1.4.0', date: '2026-12-21', items: [
       ['Write a notebook together: Share › People, with the email address and Write or Read only, as in the other apps of SavOffice (an email to the person, access on a schedule, writing until a time, single-use links)', 'Scrivi un quaderno insieme: Condividi › Persone, con l’indirizzo email e Scrittura o Sola lettura, come nelle altre app di SavOffice (un’email alla persona, accesso programmato, scrittura fino a un’ora, link usa e getta)'],

@@ -57,7 +57,7 @@ The link leads to a notebook deleted for good or belonging to another account. C
 
 ## Can I share a notebook?
 
-Yes: [[icon:user-plus|Share]], type their email address and choose **Write** or **Read only** ([Share a notebook](help:savnotes/share)). You can also send them the `.savnot` file or a PDF.
+Yes: [[icon:user-plus|Share]], type their email address and choose **Write**, **Comment** or **Read only** ([Share a notebook](help:savnotes/share)). You can also send them the `.savnot` file or a PDF.
 
 ## More
 

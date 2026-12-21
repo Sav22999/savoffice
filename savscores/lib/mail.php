@@ -78,7 +78,9 @@ const MAIL_TEXT = [
         'sc_share_subject' => '{by} shared “{title}” with you', 'sc_share_title' => 'A score for you',
         'sc_share_body' => '{by} shared the score “{title}” with you. You can: {role}.',
         'sc_share_signup' => 'Sign in, or create a SavOffice account with this email address, to open it.', 'sc_share_button' => 'Open the score',
-        'sc_roles' => ['viewer' => 'look at it and listen to it', 'editor' => 'look at it and change it'],
+        'sc_roles' => ['viewer' => 'look at it and listen to it', 'commenter' => 'look at it and comment on it', 'editor' => 'look at it and change it'],
+        'sc_cm_subject' => '{by} commented on “{title}”', 'sc_cm_title' => 'A new comment',
+        'sc_cm_body' => '{by} wrote a comment in the score “{title}”:', 'sc_cm_button' => 'Open the comments',
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -95,7 +97,9 @@ const MAIL_TEXT = [
         'sc_share_subject' => '{by} ha condiviso con te «{title}»', 'sc_share_title' => 'Uno spartito per te',
         'sc_share_body' => '{by} ha condiviso con te lo spartito «{title}». Puoi: {role}.',
         'sc_share_signup' => 'Accedi, o crea un account SavOffice con questo indirizzo email, per aprirlo.', 'sc_share_button' => 'Apri lo spartito',
-        'sc_roles' => ['viewer' => 'guardarlo e ascoltarlo', 'editor' => 'guardarlo e modificarlo'],
+        'sc_roles' => ['viewer' => 'guardarlo e ascoltarlo', 'commenter' => 'guardarlo e commentarlo', 'editor' => 'guardarlo e modificarlo'],
+        'sc_cm_subject' => '{by} ha commentato «{title}»', 'sc_cm_title' => 'Un nuovo commento',
+        'sc_cm_body' => '{by} ha scritto un commento nello spartito «{title}»:', 'sc_cm_button' => 'Apri i commenti',
     ],
 ];
 

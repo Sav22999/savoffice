@@ -277,7 +277,8 @@ function scores_of(int $uid): array
 
 // ------------------------------------------------------------------ working together (as in SavDiagrams)
 
-const SC_ROLES = ['viewer', 'editor', 'owner'];
+// commenter: reads and comments (as in SavDocuments and SavPresentations), without changing the score
+const SC_ROLES = ['viewer', 'commenter', 'editor', 'owner'];
 
 function sc_rank(?string $r): int
 {
@@ -517,4 +518,60 @@ function apply_changes(array $items, array $put, array $del, ?array $order): arr
     $m = array_values(array_filter($items, fn($i) => ($i['t'] ?? '') === 'm'));
     $l = array_values(array_filter($items, fn($i) => ($i['t'] ?? '') !== 'm'));
     return array_merge($m, $l);
+}
+
+/** The role a share may have (what the window sends): Write, Comment or Read only. */
+function sc_share_role($r): string
+{
+    return in_array($r, ['editor', 'commenter'], true) ? $r : 'viewer';
+}
+
+// ------------------------------------------------------------------ comments (as in SavPresentations)
+
+/** The comments of a score, oldest first, for the panel. */
+function sc_comments(array $b): array
+{
+    $st = q('SELECT c.*, u.name FROM ' . t('sc_comments') . ' c JOIN ' . t('users') . ' u ON u.id = c.user_id WHERE c.score_id = ? ORDER BY c.id LIMIT 2000', [$b['id']]);
+    return array_map(fn($c) => ['id' => (int)$c['id'], 'parent' => $c['parent_id'] ? (int)$c['parent_id'] : null, 'user' => (int)$c['user_id'], 'name' => $c['name'],
+        'hue' => ((int)$c['user_id'] * 137) % 360, 'a' => $c['anchor'], 'body' => $c['body'], 'resolved' => $c['resolved_at'] !== null, 'edited' => $c['edited_at'] !== null, 'at' => iso($c['created_at'])], $st->fetchAll());
+}
+
+/** A mark that changes with every new, changed, resolved or deleted comment: the polling reads the comments again. */
+function sc_comments_stamp(array $b): string
+{
+    $r = q('SELECT COUNT(*), COALESCE(MAX(id), 0), COUNT(resolved_at), COALESCE(SUM(CRC32(body)), 0), COUNT(edited_at) FROM ' . t('sc_comments') . ' WHERE score_id = ?', [$b['id']])->fetch(PDO::FETCH_NUM);
+    return implode('.', $r);
+}
+
+/** The text of a comment: up to 2000 characters, its lines kept. */
+function sc_comment_text(array $src): string
+{
+    $v = is_string($src['body'] ?? null) ? str_replace(["\r\n", "\r"], "\n", $src['body']) : '';
+    $v = trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/u', '', $v) ?? '');
+    return mb_substr(preg_replace("/\n{3,}/", "\n\n", $v), 0, 2000);
+}
+
+/** A new comment: an email to the owner and, for a reply, to who started the thread (unless they turned it off). */
+function sc_comment_mail(array $b, array $by, string $text, int $starter): void
+{
+    foreach (array_unique([(int)$b['user_id'], $starter]) as $to) {
+        if (!$to || $to === (int)$by['id']) continue;
+        $row = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$to])->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        if (((sc_prefs_of($to))['mailComments'] ?? true) === false) continue;
+        // who can no longer open the score is not told what is said in it
+        if (sc_rank(sc_role($b, $row)) < sc_rank('viewer')) continue;
+        require_once __DIR__ . '/mail.php';
+        $lang = (string)($row['ui_lang'] ?: 'en');
+        $T = mail_t($lang);
+        $v = ['by' => $by['name'], 'title' => $b['title']];
+        send_notice($row['email'], (string)$row['name'], $lang, fill($T['sc_cm_subject'], $v), $T['sc_cm_title'],
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['sc_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/s/' . $b['sid'], $T['sc_cm_button']);
+    }
+}
+
+/** The owner of a score or one of the people it is shared with (not who reaches it only through its link). */
+function sc_listed(array $b, array $u): bool
+{
+    return (int)$b['user_id'] === (int)$u['id'] || (bool)q('SELECT 1 FROM ' . t('sc_shares') . ' WHERE score_id = ? AND user_id = ?', [$b['id'], $u['id']])->fetchColumn();
 }

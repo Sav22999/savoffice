@@ -22,6 +22,7 @@ import { pageSVG } from './render.js';
 import * as E from './edit.js';
 import { createPlayer } from './play.js';
 import { registerMusicIcons } from './musicons.js';
+import { comments } from './comments.js';
 import { buildPalette, buildProps, instrumentsPanel, pagePanel, soundPanel, transposeDialog } from './panels.js';
 import { keep as keepOff, take as takeOff, drop as dropOff } from '../../assets/savoffice/offline-keep.js';
 
@@ -40,9 +41,14 @@ export async function editorScreen(root, id) {
   const D = guest ? { ...guests.get(id), version: 0 } : (await api('sc.get', undefined, { id })).score;
   let guestDirty = false;
   if (D.trashed) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
-  // shared with Read only: its page, where it is looked at, played, downloaded and copied (catalog.js, sharedScreen)
-  if (!guest && D.role === 'viewer') { location.replace('./?s=' + D.id); return () => {}; }
+  // only through its link (not among the people): its page, where it is looked at, played, downloaded and copied
+  // (catalog.js, sharedScreen); the people with Read only or Comment open it here without the tools, to read and comment
+  if (!guest && D.role === 'viewer' && !D.listed) { location.replace('./?s=' + D.id); return () => {}; }
   const mine = guest || D.mine !== false;
+  let ro = !guest && (D.role === 'viewer' || D.role === 'commenter');
+  // a change asked for without the right to make it: a word, at most every few seconds
+  let roSaid = 0;
+  const roNote = () => { if (Date.now() - roSaid > 4000) { roSaid = Date.now(); toast(t(D.role === 'commenter' ? 'sh_ro_cm' : 'sh_ro'), 'neutral'); } };
   if (!guest) { const c = S.scores?.find((x) => x.id === D.id); if (c) c.opened = new Date().toISOString(); }
   if (window.SavOffice) window.SavOffice.offlineEdit = true;
   // changes made without a network and kept in this browser (offline-keep.js), as in SavDiagrams
@@ -110,6 +116,7 @@ export async function editorScreen(root, id) {
   // ---------------------------------------------------------------- history and saving
   /** list: [[id, before | null, after | null]]; newOrder; settings before/after. */
   function change(list, newOrder = null, record = true, sets = null) {
+    if (ro) { roNote(); return; }
     list = list.filter(([, b, a]) => b !== a);
     // lines whose notes are gone go with them
     const after = new Map(items);
@@ -127,6 +134,7 @@ export async function editorScreen(root, id) {
     afterChange();
   }
   function travel(from, to, back) {
+    if (ro) return;
     const e = from.pop();
     if (!e) return;
     for (const [k, b, a] of e.list) { const v = back ? b : a; if (v) items.set(k, v); else items.delete(k); dirty.add(k); }
@@ -182,6 +190,7 @@ export async function editorScreen(root, id) {
   };
   const busy = () => dirty.size || orderDirty || titleDirty || lookDirty;
   function queueSave(delay = 900) {
+    if (ro) return;
     if (busy()) { thumbDirty = true; setStatus('wait'); }
     clearTimeout(timer);
     timer = setTimeout(() => flush(), delay);
@@ -290,7 +299,9 @@ export async function editorScreen(root, id) {
       try {
         const mi = sel?.k === 'range' ? sel.m0 : sel?.mi ?? (input.on ? caret?.mi : -1) ?? -1;
         const r = await api('sc.poll', { id: D.id, client, mi: mi ?? -1 });
-        if (r.role === 'viewer' && !mine) { toast(t('sh_lost'), 'warning'); gone = true; location.replace('./?s=' + D.id); return; }
+        // Write that ended (or a permission changed): the score stays open without the tools
+        if (!mine && r.role !== D.role) { D.role = r.role; const was = ro; ro = r.role === 'viewer' || r.role === 'commenter'; if (ro && !was) { goRo(); toast(t('sh_lost'), 'warning'); } cm?.draw(); }
+        if (cm && r.comments !== cm.stamp()) cm.load().catch(() => {});
         // each person once (the same account in two windows: the first one)
         peers = r.here.filter((p, i, all) => all.findIndex((q) => q.name === p.name && q.hue === p.hue) === i);
         put(hereBox, peers.slice(0, 4).map((p) => h('span', { title: p.mi >= 0 ? t('sh_here_at', { x: p.name, n: p.mi + 1 }) : p.name }, face(p.name, p.hue, 26))));
@@ -303,6 +314,46 @@ export async function editorScreen(root, id) {
     }
     pollT = setTimeout(poll, peers.length ? 4000 : 8000);
   }
+  // ---------------------------------------------------------------- comments (comments.js)
+  // on a measure (its id) or on the whole score; a mark with how many are open over the measures that have some
+  let cm = null, cmOpen = new Map();
+  const cmMi = (a) => measures().findIndex((m) => m.id === a);
+  if (!guest) cm = comments({
+    id: D.id, role: () => (mine ? 'owner' : D.role),
+    here: () => { const mi = selMeasure(); return mi == null ? '' : measures()[mi]?.id || ''; },
+    label: (a) => { if (!a) return ''; const i = cmMi(a); return i < 0 ? null : t('cm_measure', { n: i + 1 }); },
+    go: (a) => { const i = cmMi(a); if (i < 0) return; select({ k: 'range', m0: i, m1: i, s0: 0, s1: 0 }); scrollToMeasure(i); },
+    onChange: (list) => { cmOpen = new Map(); for (const c of list) if (!c.parent && !c.resolved && c.a) cmOpen.set(c.a, (cmOpen.get(c.a) || 0) + 1); syncCmB(); paint(); },
+  });
+  /** The measure on the screen: the first of its boxes, in the middle of the view. */
+  function scrollToMeasure(mi) {
+    const b = L?.boxes.find((x) => x.mi === mi), el = b && pageEls[b.page];
+    if (!el) return;
+    const k = px(), r = el.box.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
+    scroller.scrollTo({ top: scroller.scrollTop + r.top - sr.top + b.top * k - sr.height / 3, left: scroller.scrollLeft + r.left - sr.left + b.x0 * k - sr.width / 3, behavior: 'smooth' });
+  }
+  function markComments() {
+    if (!L || !cmOpen.size) return;
+    const seen = new Set();
+    for (const b of L.boxes) {
+      const id = measures()[b.mi]?.id, n = id && cmOpen.get(id);
+      if (!n || seen.has(b.mi)) continue;
+      seen.add(b.mi);
+      const el = pageEls[b.page];
+      if (!el?.over) continue;
+      const g = svgEl('g', { class: 'cmk', 'data-a': id, transform: `translate(${b.x1 - 1.1} ${b.top - 3.2})` });
+      g.append(svgEl('path', { d: 'M-1.3 -1.1h2.6a.5.5 0 0 1 .5.5v1.7a.5.5 0 0 1-.5.5h-1.5l-.9.8v-.8h-.2a.5.5 0 0 1-.5-.5v-1.7a.5.5 0 0 1 .5-.5z', transform: 'scale(.9)' }));
+      const tx = svgEl('text', { x: 0, y: .45, 'text-anchor': 'middle' });
+      tx.textContent = n > 9 ? '9+' : String(n);
+      g.append(tx);
+      el.over.append(g);
+    }
+  }
+  const cmB = h('sav-button', { icon: 'message-square', label: t('comments'), title: t('comments'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true, onclick: () => (tab === 'comments' ? setTab('') : openComments()) });
+  const syncCmB = () => { cmB.hidden = guest; cmB.setAttribute('icon', cmOpen.size ? 'message-square-text' : 'message-square'); };
+  /** The panel of the comments, on the measure that is selected (or the whole score). */
+  function openComments(a) { if (tab !== 'comments') setTab('comments'); cm?.open(a ?? cm.here()); }
+
   /** The measure each of the others is at, framed on the page in their colour. */
   function markPeers() {
     if (!L) return;
@@ -349,6 +400,7 @@ export async function editorScreen(root, id) {
     sheets.querySelectorAll('.sel').forEach((n) => n.classList.remove('sel'));
     for (const el of pageEls) el.over.replaceChildren();
     markPeers();
+    markComments();
     const ks = keys();
     if (sel?.k === 'ev') {
       const x = selEv();
@@ -1010,20 +1062,24 @@ export async function editorScreen(root, id) {
   const syncShare = () => { shareB.setAttribute('icon', D.shared ? 'globe' : D.people ? 'users' : 'user-plus'); shareB.title = t(D.shared ? 'sh_is_on' : 'share'); shareB.hidden = !mine; };
   syncShare();
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
-  const setTitle = (v) => { if (!v || v === title) return; title = v; titleIn.value = v; titleDirty = true; document.title = title + ' – SavScores'; render(); queueSave(300); };
+  const setTitle = (v) => { if (ro || !v || v === title) return; title = v; titleIn.value = v; titleDirty = true; document.title = title + ' – SavScores'; render(); queueSave(300); };
   // the title bar, as in the other editors of SavOffice: the icon (home), the title with what happened to the saving under
   // it, undo and redo, what goes on the score; on the right Play, download, ⋮ and the account
   const homeA = h('a.ehome', { href: guest ? '#/welcome' : '#/', title: t('back_home'), 'aria-label': t('back_home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
   const insB = h('span.ins.mhide', iconBtn('mic-vocal', t('lyrics'), () => startText('lyr'), { kbd: 'Mod+L' }), iconBtn('hash', t('chord'), () => startText('ch'), { kbd: 'Mod+K' }), iconBtn('type', t('staff_text'), () => startText('tx'), { kbd: 'Mod+T' }),
     iconBtn('m-mark', t('rehearsal'), () => measureProps({ mark: nextMark() }), { kbd: 'Mod+M' }), iconBtn('plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }));
   // between the title and ⋮ the buttons each person chose (⋮ → Customise the bars); Play is always there
-  const TB = { undo: undoB, redo: redoB, lyrics: insB.children[0], chord: insB.children[1], text: insB.children[2], mark: insB.children[3], append: insB.children[4], play: playG, download: downloadB, share: shareB };
-  const TB_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['lyrics', 'mic-vocal', t('lyrics')], ['chord', 'hash', t('chord')], ['text', 'type', t('staff_text')], ['mark', 'm-mark', t('rehearsal')], ['append', 'plus', t('append_measures')], ['play', 'play', t('play'), { lock: true }], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]];
-  const TB_DEF = ['undo', 'redo', '|', 'lyrics', 'chord', 'text', 'mark', 'append', '~', 'play', '|', 'download', 'share'];
+  const TB = { undo: undoB, redo: redoB, lyrics: insB.children[0], chord: insB.children[1], text: insB.children[2], mark: insB.children[3], append: insB.children[4], play: playG, download: downloadB, comments: cmB, share: shareB };
+  const TB_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['lyrics', 'mic-vocal', t('lyrics')], ['chord', 'hash', t('chord')], ['text', 'type', t('staff_text')], ['mark', 'm-mark', t('rehearsal')], ['append', 'plus', t('append_measures')], ['play', 'play', t('play'), { lock: true }], ['comments', 'message-square', t('comments')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]];
+  const TB_DEF = ['undo', 'redo', '|', 'lyrics', 'chord', 'text', 'mark', 'append', '~', 'play', '|', 'download', 'comments', 'share'];
   const NARROW = new Set(['lyrics', 'chord', 'text', 'mark', 'append', '|', '_']); // not on phones (as before: room for the title)
   const top = h('header.stop'), titleBox = h('div.etitle', { 'data-so-name': '' }, titleIn, status), accountBox = h('span.mhide', userMenu());
   const layoutTitle = () => { let l = barList('title', TB_DEF, TB_ITEMS); if (!l.includes('~')) l = [...l, '~']; top.replaceChildren(homeA, titleBox, ...l.map((k) => { const e = barEl(k, TB); e?.classList.toggle('mhide', NARROW.has(k)); return e; }).filter(Boolean), hereBox, moreB, accountBox); };
   layoutTitle();
+  /** Without the tools (Read only, Comment): no undo and nothing to add from the title bar. */
+  const roBits = () => { for (const b of [TB.undo, TB.redo, TB.lyrics, TB.chord, TB.text, TB.mark, TB.append]) if (b) b.style.display = ro ? 'none' : ''; };
+  roBits();
+  syncCmB();
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice, a tab for each bar. */
   function barsDialog() {
     if (!BARS) return;
@@ -1037,14 +1093,16 @@ export async function editorScreen(root, id) {
   // and its close button; on phones the rail is at the bottom and a panel opens as a sheet over the score
   // in the order of the suite: the app's own panels (Instruments, Sound), then Elements (here Palettes), Format, Page; the
   // rail has one short word (≤ 9 letters), the panel its whole title (the fourth item, when it differs)
-  const TABS = [['instruments', 'users', 'instruments', 'instr_rail'], ['sound', 'audio-lines', 'sound_tab'], ['palette', 'shapes', 'palettes'], ['props', 'sliders-horizontal', 'format_tab'], ['page', 'panel-top', 'page_tab']];
+  // (the comments last; to who can only read and comment, only them)
+  const ALL_TABS = [['instruments', 'users', 'instruments', 'instr_rail'], ['sound', 'audio-lines', 'sound_tab'], ['palette', 'shapes', 'palettes'], ['props', 'sliders-horizontal', 'format_tab'], ['page', 'panel-top', 'page_tab'], ...(guest ? [] : [['comments', 'message-square', 'comments', 'cm_rail']])];
+  let TABS = ro ? ALL_TABS.filter((x) => x[0] === 'comments') : ALL_TABS;
   let tab = mobile() ? '' : (P.tab === undefined ? 'palette' : P.tab || '');
-  if (!TABS.some((x) => x[0] === tab)) tab = mobile() ? '' : 'palette';
+  if (!TABS.some((x) => x[0] === tab)) tab = mobile() ? '' : ro ? 'comments' : 'palette';
   const rail = h('sav-bottom-nav.rail', { label: t('panels') }), panel = h('aside.epanel');
   let paletteEl = null;
   const drawRail = () => { rail.replaceChildren(...TABS.map(([k, ic, l, short]) => h('sav-bottom-nav-item', { label: t(short || l), icon: ic, value: k, current: tab === k || null }))); queueMicrotask(() => window.SavOffice?.railMore?.(rail)); };
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(tab === e.detail.value ? '' : e.detail.value); });
-  const panelBody = () => tab === 'palette' ? (paletteEl ||= buildPalette(ed)) : tab === 'props' ? buildProps(ed) : tab === 'instruments' ? instrumentsPanel(ed, () => drawPanel()) : tab === 'page' ? pagePanel(ed, title, setTitle) : soundPanel(ed);
+  const panelBody = () => tab === 'comments' ? (cm.draw(), cm.el) : tab === 'palette' ? (paletteEl ||= buildPalette(ed)) : tab === 'props' ? buildProps(ed) : tab === 'instruments' ? instrumentsPanel(ed, () => drawPanel()) : tab === 'page' ? pagePanel(ed, title, setTitle) : soundPanel(ed);
   function drawPanel(fresh) {
     if (!tab) { panel.replaceChildren(); return; }
     const y = fresh ? 0 : panel.querySelector('.pbody')?.scrollTop || 0;
@@ -1132,7 +1190,7 @@ export async function editorScreen(root, id) {
   }
   const toggleKeys = () => { keysBox.hidden = !keysBox.hidden; if (!keysBox.hidden && !keysBox.firstChild) buildKeys(); kbdB.on(!keysBox.hidden); ed.setPref({ keys: !keysBox.hidden }); };
 
-  const wrap = h('div.sc' + (tab ? '.has-panel' : '') + (stripOn ? '' : '.nostrip'), top, notebar, h('div.sbody', left, h('div.sedit', scroller, keysBox, foot), panel, rail));
+  const wrap = h('div.sc' + (tab ? '.has-panel' : '') + (stripOn ? '' : '.nostrip') + (ro ? '.ro' : ''), top, notebar, h('div.sbody', left, h('div.sedit', scroller, keysBox, foot), panel, rail));
   stripB.on(stripOn);
   drawPanel(true);
   put(root, wrap);
@@ -1169,6 +1227,9 @@ export async function editorScreen(root, id) {
   let drag = null;
   scroller.addEventListener('pointerdown', (e) => {
     if (e.button === 2) return;
+    // the mark of the comments of a measure: its comments
+    const mk = e.target.closest?.('.cmk');
+    if (mk) { e.preventDefault(); e.stopPropagation(); const i = cmMi(mk.dataset.a); if (i >= 0) select({ k: 'range', m0: i, m1: i, s0: 0, s1: 0 }); openComments(mk.dataset.a); return; }
     const pt = pointOf(e);
     if (!pt) { if (!input.on && e.target === scroller) select(null, true); return; }
     closeText();
@@ -1414,6 +1475,10 @@ export async function editorScreen(root, id) {
   if (!guest && !D.thumb) { thumbDirty = true; viewDirty = true; queueSave(1500); }
   document.fonts?.ready.then(() => { if (!gone) render(); });
 
+  /** From Write to Read only or Comment while the score is open: without the tools from now on. */
+  function goRo() { wrap.classList.add('ro'); roBits(); TABS = ALL_TABS.filter((x) => x[0] === 'comments'); setInput?.(false); setTab(mobile() ? '' : 'comments'); }
+  if (ro) titleIn.setAttribute('readonly', '');
+  cm?.load().catch(() => {});
   poll();
 
   window.__savsco = { ed, get L() { return L; }, enter, setInput, select, locate, measures, undo, redo, get sel() { return sel; }, get caret() { return caret; }, startText, addLine };

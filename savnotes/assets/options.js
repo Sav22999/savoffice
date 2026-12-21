@@ -41,6 +41,8 @@ export function settingsScreen(root, want = '') {
     sw('penOnly', t('pen_only'), t('pen_only_t'), false), sw('pressure', t('pressure'), t('pressure_t')),
     // the email when somebody shares a notebook with this account (nb_grant_share in lib/notebooks.php)
     sw('mailShare', t('mail_share'), t('mail_share_t')),
+    // the email about a new comment (comment.add in api/index.php)
+    sw('mailComments', t('mail_cm'), t('mail_cm_t')),
     row(t('smooth'), t('smooth_t'), h('sav-range', { min: 0, max: 0.85, step: 0.05, value: p.smooth ?? 0.45, 'aria-label': t('smooth'), onchange: (e) => save({ smooth: +e.currentTarget.value }) })));
 
   // ---------------------------------------------------------------- look and language

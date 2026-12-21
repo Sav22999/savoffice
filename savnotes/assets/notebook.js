@@ -12,6 +12,7 @@
  * Coordinates of a sheet are units of the page (see model.js); the view has one zoom z: a unit is z pixels on screen.
  * Every change of the ink goes into the history (undo/redo) and into the next save, which sends only what changed.
  */
+import { comments } from './comments.js';
 import { btn, colorPop, colorRow, confirm, dialog, drop, face, fail, h, icon, iconBtn, K, keepCaret, mobile, put, tile, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { linkOf } from '../../assets/savoffice/links.js';
@@ -55,7 +56,7 @@ export async function notebookScreen(root, id) {
   // shared by somebody else (share.js): mine is false; ro (Read only, or Write that ended): the sheets without the tools,
   // nothing to change and nothing saved
   const mine = guest || N.mine !== false;
-  let ro = !guest && N.role === 'viewer';
+  let ro = !guest && (N.role === 'viewer' || N.role === 'commenter');
   // opened now: first in «Recent» of the home (the server keeps it too)
   if (!guest) { const c = S.notebooks?.find((x) => x.id === N.id); if (c) c.opened = new Date().toISOString(); }
   // changes made here without a network and kept in this browser (offline-keep.js): the notebook opens as it was left,
@@ -438,7 +439,9 @@ export async function notebookScreen(root, id) {
       polling = true;
       try {
         const r = await api('nb.poll', { id: N.id, client, sheet: sheets[cur]?.id || '' });
-        if (r.role === 'viewer' && !ro && !mine) { ro = true; wrap.classList.add('ro'); for (const sh of sheets) sh.dom.doc.contentEditable = 'false'; toast(t('sh_lost'), 'warning'); }
+        // Write that ended (or a permission changed): the notebook stays open without the tools
+        if (!mine && r.role !== N.role) { N.role = r.role; if ((r.role === 'viewer' || r.role === 'commenter') && !ro) { ro = true; wrap.classList.add('ro'); for (const sh of sheets) sh.dom.doc.contentEditable = 'false'; toast(t('sh_lost'), 'warning'); roBits(); } cm?.draw(); }
+        if (cm && r.comments !== cm.stamp()) cm.load().catch(() => {});
         // each person once (the same account in two windows: the first one)
         peers = r.here.filter((p, i, all) => all.findIndex((q) => q.name === p.name && q.hue === p.hue) === i);
         const at = (p) => { const i = sheets.findIndex((x) => x.id === p.sheet); return i >= 0 ? t('sh_here_at', { x: p.name, n: i + 1 }) : p.name; };
@@ -506,6 +509,35 @@ export async function notebookScreen(root, id) {
     buildProps();
   }
 
+  // ---------------------------------------------------------------- comments (comments.js)
+  // on a sheet (its id) or on the whole notebook, in a panel on the right; how many are open on the small sheets
+  let cm = null, cmOpen = new Map(), cmOpenP = false, cmB = null;
+  const cpanel = h('aside.cpanel', { 'aria-label': t('comments') });
+  if (!guest) cm = comments({
+    id: N.id, role: () => (mine ? 'owner' : N.role),
+    here: () => sheets[cur]?.id || '',
+    label: (a) => { if (!a) return ''; const i = sheets.findIndex((x) => x.id === a); return i < 0 ? null : t('cm_sheet', { n: i + 1 }); },
+    go: (a) => { const i = sheets.findIndex((x) => x.id === a); if (i >= 0) goSheet(i); },
+    onChange: (list) => { cmOpen = new Map(); for (const c of list) if (!c.parent && !c.resolved && c.a) cmOpen.set(c.a, (cmOpen.get(c.a) || 0) + 1); markCm(); },
+  });
+  /** How many comments are open on each small sheet, and on the button of the title bar. */
+  function markCm() {
+    side.querySelectorAll('.thumb').forEach((x) => {
+      const n = cmOpen.get(x.dataset.id) || 0, foot = x.querySelector('.tfoot > span');
+      foot?.querySelector('.tcm')?.remove();
+      if (n && foot) foot.append(h('b.tcm', { title: t('comments') }, icon('message-square'), String(n)));
+    });
+    cmB?.querySelector?.('sav-button')?.setAttribute('icon', cmOpen.size ? 'message-square-text' : 'message-square');
+  }
+  /** The panel of the comments: open (on the sheet in view) or closed. */
+  function toggleComments(v = !cmOpenP) {
+    if (!cm) return;
+    cmOpenP = v;
+    wrap.classList.toggle('cmopen', v);
+    cmB?.on?.(v);
+    if (v) { put(cpanel, h('div.chead', h('b', t('comments')), h('span.spacer'), iconBtn('x', t('close'), () => toggleComments(false))), h('div.cbody', cm.el)); cm.open(sheets[cur]?.id || ''); }
+  }
+
   // ---------------------------------------------------------------- the sheets on the side
   const side = h('aside.side', { 'aria-label': t('sheets') });
   const thumbs = new Map();
@@ -535,6 +567,7 @@ export async function notebookScreen(root, id) {
     });
     put(side, h('div.shead', h('b', t('sheets')), h('span.spacer'), h('small.muted', String(sheets.length))), list, btn(t('add_sheet'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', class: 'addsheet', onclick: () => addSheet(cur + 1) }));
     markSide();
+    markCm();
   }
   function paintThumb(sh) { const pic = thumbs.get(sh.id); if (pic) pic.innerHTML = sheetSVG(settings, dataOf(sh), { id: 'th' + sh.id }).replace(/ width="\d+" height="\d+"/, ''); }
   const thumbTimers = new Map();
@@ -542,6 +575,7 @@ export async function notebookScreen(root, id) {
   const thumbLater = (sh) => { clearTimeout(thumbTimers.get(sh.id)); thumbTimers.set(sh.id, setTimeout(() => { if (gone) return; if (action || pointers.size) thumbLater(sh); else paintThumb(sh); }, 700)); };
   function markSide() {
     const sh = sheets[cur];
+    if (cmOpenP) cm?.draw();
     side.querySelectorAll('.thumb').forEach((x) => { const on = x.dataset.id === sh?.id; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
     side.querySelector('.thumb.on')?.scrollIntoView?.({ block: 'nearest' });
   }
@@ -1500,10 +1534,11 @@ export async function notebookScreen(root, id) {
   // the title bar: back, the logo, the sheets and the title on the left, ⋮ and the account on the right (always); between them the list
   // the logo leads home; the arrow only where the logo is hidden (phones: app.css .mback)
   const backB = iconBtn('arrow-left', t('back_home'), () => go('#/'), { kbd: '' }), brandA = h('a.wbrand.mhide', { href: '#/', title: 'SavNotebooks' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), titleEl = h('div.wtitle', titleIn), accountEl = h('span.mhide', userMenu());
-  const T2 = { undo: undoB, redo: redoB, paper: h('span.mhide', paperPop), download: h('span.mhide', downloadB), share: shareB };
-  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['paper', 'notebook', t('sheet_paper')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]];
+  cmB = guest ? null : iconBtn('message-square', t('comments'), () => toggleComments(), { kbd: '' });
+  const T2 = { comments: cmB || h('span'), undo: undoB, redo: redoB, paper: h('span.mhide', paperPop), download: h('span.mhide', downloadB), share: shareB };
+  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['paper', 'notebook', t('sheet_paper')], ['download', 'download', t('download_as')], ['comments', 'message-square', t('comments')], ['share', 'user-plus', t('share')]];
   // undo and redo beside «Saved», as in SavWhiteboard and SavDiagrams
-  const TITLE_DEF = ['undo', 'redo', '~', 'paper', 'download', 'share'];
+  const TITLE_DEF = ['undo', 'redo', '~', 'paper', 'download', 'comments', 'share'];
   const top = h('header.wtop');
   backB.classList.add('mback');
   const layoutTitle = () => put(top, backB, brandA, sideB, titleEl, status, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), hereBox, moreB, h('span.tsep.mhide'), accountEl);
@@ -1520,7 +1555,7 @@ export async function notebookScreen(root, id) {
   // fit, −, the zoom, + in the order of SavWhiteboard and SavDiagrams
   const zoom = h('div.zoom', pageLabel, h('span.tsep.mhide'), iconBtn('scan', t('zoom_fit'), () => fit(), { place: 'top', kbd: 'Shift+1' }), h('span.zbtns', iconBtn('zoom-out', t('zoom_out'), () => setZ(z / 1.2), { place: 'top', kbd: '-' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => setZ(z * 1.2), { place: 'top', kbd: '+' })));
   const dock = h('div.dock', props, h('div.dockrow', modeSel, tools, docbar));
-  wrap.append(top, side, dock, zoom, h('div.sidescrim', { onclick: () => toggleSide(false) }));
+  wrap.append(top, side, cpanel, dock, zoom, h('div.sidescrim', { onclick: () => toggleSide(false) }));
   put(root, wrap);
   // the search of actions (⌘J / Ctrl+J): the tools, the menu and the downloads, as in the bar
   const asCmd = (list) => list.filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]);
@@ -1650,6 +1685,11 @@ export async function notebookScreen(root, id) {
   });
 
   if (ro) titleIn.setAttribute('readonly', '');
+  // without the tools: no undo and no paper in the title bar either
+  const roBits = () => { for (const b of [T2.undo, T2.redo, T2.paper]) if (b) b.style.display = ro ? 'none' : ''; };
+  roBits();
+  // who can only read and comment: the comments open with the notebook (not on phones, where they cover the sheets)
+  if (cm) cm.load().then(() => { if (ro && !mine && !mobile()) toggleComments(true); }).catch(() => {});
   poll();
 
   return () => {

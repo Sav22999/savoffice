@@ -70,7 +70,7 @@ function nb_people_statements(string $p): array
             `notebook_id` INT UNSIGNED NOT NULL,
             `user_id` INT UNSIGNED NULL,
             `email` VARCHAR(190) NOT NULL,
-            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer',
             `write_until` DATETIME NULL,
             `opened_at` DATETIME NULL,
             `created_at` DATETIME NOT NULL,
@@ -84,7 +84,7 @@ function nb_people_statements(string $p): array
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             `notebook_id` INT UNSIGNED NOT NULL,
             `token_hash` CHAR(64) NOT NULL,
-            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer',
             `label` VARCHAR(60) NULL,
             `created_at` DATETIME NOT NULL,
             `expires_at` DATETIME NOT NULL,
@@ -104,6 +104,22 @@ function nb_people_statements(string $p): array
             CONSTRAINT `fk_{$p}nbpr_notebook` FOREIGN KEY (`notebook_id`) REFERENCES `{$p}nb_notebooks` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}nbpr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
         ) $e",
+        // the comments: threads on a sheet (anchor: its id; '' = the whole notebook), with their replies (parent_id)
+        "CREATE TABLE IF NOT EXISTS `{$p}nb_comments` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `notebook_id` INT UNSIGNED NOT NULL,
+            `parent_id` INT UNSIGNED NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `anchor` VARCHAR(24) NOT NULL DEFAULT '',
+            `body` VARCHAR(2000) NOT NULL,
+            `resolved_at` DATETIME NULL,
+            `edited_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_nbcm` (`notebook_id`),
+            CONSTRAINT `fk_{$p}nbcm_notebook` FOREIGN KEY (`notebook_id`) REFERENCES `{$p}nb_notebooks` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}nbcm_parent` FOREIGN KEY (`parent_id`) REFERENCES `{$p}nb_comments` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}nbcm_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
     ];
 }
 
@@ -111,6 +127,8 @@ function install_nb_schema(PDO $pdo, string $prefix): void
 {
     foreach (nb_schema_statements($prefix) as $sql) $pdo->exec($sql);
     foreach (nb_people_statements($prefix) as $sql) $pdo->exec($sql);
+    // Comment (schema 5): the tables made before it get the role too
+    foreach (['nb_shares', 'nb_invites'] as $tb) $pdo->exec("ALTER TABLE `{$prefix}$tb` MODIFY `role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer'");
     require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
     share_plans_install($pdo, $prefix . 'nb_share_plans', $prefix . 'nb_shares', 'write_until');
     // version 2: the tags of the notebooks
