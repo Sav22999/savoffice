@@ -1,7 +1,18 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.33';
+export const VERSION = '1.5.0';
 
 export const CHANGES = [
+  {
+    v: '1.5.0', date: '2026-12-21', items: [
+      ['Share a list: with people by email, each as a viewer or an editor, writing until a time or with access on a schedule; to anyone with the link (viewer or editor); or with single-use links. The inbox and the habits stay yours', 'Condividi una lista: con persone via email, ognuna come lettore o editor, con scrittura fino a un orario o accesso a orari; con chiunque abbia il link (lettore o editor); o con link monouso. In arrivo e le abitudini restano tue'],
+      ['Shared with me: the lists others share with you are in the side bar, with their tasks in Today, Upcoming and the other views; leave one when you no longer need it', 'Condivise con me: le liste che altri condividono con te sono nella barra laterale, con le loro attività in Oggi, Prossimi e nelle altre viste; lasciane una quando non ti serve più'],
+      ['Give a task to one person of a shared list: it is in their Today, Upcoming, Starred and reminders, not in everyone’s; time tracked, rates and settings stay private to each person', 'Assegna un’attività a una persona di una lista condivisa: è nel suo Oggi, nei Prossimi, negli Speciali e nei promemoria, non in quelli di tutti; tempo tracciato, tariffe e impostazioni restano private per ciascuno'],
+      ['Work on a list together: changes by the others arrive by themselves, with their faces on the list and on the task they are looking at; two people changing the same task never lose anything (subtasks, labels and different fields are merged; when both changed the same text you choose: theirs, both or yours)', 'Lavora su una lista insieme: le modifiche degli altri arrivano da sole, con i loro volti sulla lista e sull’attività che stanno guardando; due persone che cambiano la stessa attività non perdono nulla (sottoattività, etichette e campi diversi si uniscono; se entrambi hanno cambiato lo stesso testo scegli tu: il loro, entrambi o il tuo)'],
+      ['Viewers see the list read-only; editors add, change, tick and move tasks but cannot rename, archive or delete the list', 'I lettori vedono la lista in sola lettura; gli editor aggiungono, cambiano, spuntano e spostano attività ma non rinominano, archiviano né eliminano la lista'],
+      ['Report a list shared with you; the administrators review it, and a suspended list opens only for its owner, who reads why', 'Segnala una lista condivisa con te; gli amministratori la esaminano, e una lista sospesa si apre solo per il suo proprietario, che ne legge il motivo'],
+      ['Options: emails when someone shares a list with you can be switched off', 'Opzioni: le email quando qualcuno condivide una lista con te si possono disattivare'],
+    ],
+  },
   {
     v: '1.4.33', date: '2026-12-20', items: [
       ['A list opened from SavDrive no longer shows Today instead of the list now and then, nor loses its link to the file (and its .MD or .TXT button)', 'Una lista aperta da SavDrive non mostra più ogni tanto Oggi al posto della lista, né perde il collegamento al file (e il suo pulsante .MD o .TXT)'],

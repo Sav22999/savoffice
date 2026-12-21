@@ -70,6 +70,10 @@ const MAIL_TEXT = [
         'remind_subject' => 'Reminder: {title}', 'remind_subject_n' => '{n} reminders from SavTasks', 'remind_title' => 'A reminder', 'remind_title_n' => 'Your reminders',
         'remind_due' => 'Due {when}', 'remind_overdue' => 'Overdue since {when}', 'remind_list' => 'List: {list}', 'remind_button' => 'Open SavTasks',
         'remind_off' => 'You can switch these emails off in the settings of SavTasks.', 'no_title' => '(no title)',
+        'share_subject' => '{by} shared the list “{title}” with you', 'share_title' => 'A list shared with you',
+        'share_body' => '{by} shared the list “{title}” of SavTasks with you: you can {role}.', 'share_button' => 'Open the list',
+        'share_signup' => 'To open it, create a free SavOffice account with this email address.',
+        'roles' => ['viewer' => 'see its tasks', 'editor' => 'see, add and change its tasks'],
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -77,6 +81,10 @@ const MAIL_TEXT = [
         'remind_subject' => 'Promemoria: {title}', 'remind_subject_n' => '{n} promemoria da SavTasks', 'remind_title' => 'Un promemoria', 'remind_title_n' => 'I tuoi promemoria',
         'remind_due' => 'Scadenza {when}', 'remind_overdue' => 'Scaduta da {when}', 'remind_list' => 'Lista: {list}', 'remind_button' => 'Apri SavTasks',
         'remind_off' => 'Puoi disattivare queste email nelle impostazioni di SavTasks.', 'no_title' => '(senza titolo)',
+        'share_subject' => '{by} ha condiviso con te la lista «{title}»', 'share_title' => 'Una lista condivisa con te',
+        'share_body' => '{by} ha condiviso con te la lista «{title}» di SavTasks: puoi {role}.', 'share_button' => 'Apri la lista',
+        'share_signup' => 'Per aprirla, crea un account SavOffice gratuito con questo indirizzo email.',
+        'roles' => ['viewer' => 'vederne le attività', 'editor' => 'vederne, aggiungerne e modificarne le attività'],
     ],
 ];
 

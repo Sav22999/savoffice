@@ -7,7 +7,7 @@
  */
 import { btn, fail, h, icon, put, segmented, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
-import { api, keep, taskById } from './store.js';
+import { api, canWrite, keep, listById, taskById } from './store.js';
 import { prefs, setPrefs } from './account.js';
 import { addDays, dayLabel, daysBetween, keyParts, todayKey, weekday } from './time.js';
 import { openTask } from './task.js';
@@ -72,7 +72,8 @@ export function ganttView(l, tasks, ctx) {
 }
 
 function row(x, l, ctx, at, dw, from) {
-  const cb = h('sav-checkbox.tcheck', { checked: !!x.done || null, 'aria-label': t(x.done ? 'mark_open' : 'mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
+  const w = canWrite(l);
+  const cb = h('sav-checkbox.tcheck', { checked: !!x.done || null, disabled: !w || null, 'aria-label': t(x.done ? 'mark_open' : 'mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
   cb.addEventListener('click', (e) => e.stopPropagation());
   cb.addEventListener('change', () => toggleDone(x, cb.checked, ctx));
   const name = h('div.gname', { role: 'button', tabindex: 0, title: x.title, onclick: () => openTask(x.id, ctx), onkeydown: (e) => { if (e.key === 'Enter') openTask(x.id, ctx); } }, cb, h('span', x.title || t('no_title')));
@@ -86,7 +87,7 @@ function row(x, l, ctx, at, dw, from) {
       h('i.gfill', { style: `width:${prog}%` }), h('span.gh.l', { 'data-edge': 'l', 'aria-hidden': 'true' }), len >= 90 ? label : null, h('span.gh.r', { 'data-edge': 'r', 'aria-hidden': 'true' })), len < 90 ? h('span.glabel.out', { style: `left:${left + len + 6}px` }, x.title) : null].filter(Boolean));
     else track.append(h('div.gm' + (x.done ? '.done' : ''), { 'data-id': x.id, style: `left:${left + dw / 2}px`, title: `${x.title} · ${when}`, tabindex: 0, role: 'button', 'aria-label': `${x.title}, ${when}` }, h('i.gdia'), h('span.gh.r', { 'data-edge': 'r', 'aria-hidden': 'true' })),
       h('span.glabel.out', { style: `left:${left + dw / 2 + 14}px` }, x.title));
-  } else {
+  } else if (w) {
     // a task without dates: a press on its row gives it that day as its due day
     const ghost = h('i.gghost', { hidden: true });
     track.append(ghost);
@@ -178,7 +179,7 @@ addEventListener('pointerdown', (e) => {
   const rowEl = el?.closest('.grow');
   if (!el || !rowEl?._g) return;
   const x = taskById(el.dataset.id);
-  if (!x) return;
+  if (!x || !canWrite(listById(x.list))) return; // who only reads a list moves no bar (a press opens the task)
   e.preventDefault();
   const edge = e.target.closest('[data-edge]')?.dataset.edge || 'move';
   st = { x, el, edge, d: 0, g: rowEl._g, sx: e.clientX, sy: e.clientY, touch: e.pointerType !== 'mouse', on: false };
@@ -193,6 +194,7 @@ addEventListener('keydown', async (e) => {
   if (!g || !x) return;
   e.preventDefault();
   if (e.key === 'Enter') return openTask(x.id, g.ctx);
+  if (!canWrite(listById(x.list))) return;
   const [s, z] = moved(x, e.shiftKey ? 'r' : 'move', e.key === 'ArrowRight' ? 1 : -1);
   try { keep((await api('tasks.task.save', { id: x.id, start: s, due: z, tz: tz() })).task); g.ctx.redraw(); requestAnimationFrame(() => document.querySelector(`.gb[data-id="${x.id}"], .gm[data-id="${x.id}"]`)?.focus()); } catch (err) { fail(err); }
 });

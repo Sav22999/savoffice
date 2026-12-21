@@ -2,7 +2,7 @@
 /**
  * SavTasks — lists, tasks, repetitions, and what goes to and comes from SavCalendar and SavSchedules.
  *
- * Every list belongs to one account; every task belongs to one list. A list is shown as a list, as a board (kanban) or as
+ * Every list belongs to one account (which may share it with other people: lib/share.php); every task belongs to one list. A list is shown as a list, as a board (kanban) or as
  * a Gantt chart (each task a bar from its start day to its due day; a task with only a due day is a milestone):
  * the columns of a board are kept with the list, and a task knows its column (col). A column may be marked "done": a
  * task moved there is ticked, and a task ticked elsewhere goes there.
@@ -20,6 +20,8 @@
  */
 
 declare(strict_types=1);
+
+require_once __DIR__ . '/share.php'; // lists shared with people and edited together
 
 // the first is the colour of a new inbox: the brown of SavTasks (assets/app.css --sav-color-primary)
 const LIST_COLORS = ['#6f4321', '#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#c4461c', '#a16207', '#0e7b58', '#4a5875'];
@@ -164,13 +166,20 @@ function inbox_of(array $u): array
     return q('SELECT * FROM ' . t('task_lists') . ' WHERE user_id = ? AND inbox = 1 ORDER BY id LIMIT 1', [$u['id']])->fetch();
 }
 
-function out_list(array $l): array
+/**
+ * A list as the app sees it. $role: the one of the account that reads it (owner, editor, viewer); the hourly rate and the
+ * archive are the owner's, the general access too. $more: what lib/share.php adds (shared, people, owner, suspended).
+ */
+function out_list(array $l, string $role = 'owner', array $more = []): array
 {
+    $own = $role === 'owner';
     return [
         'id' => $l['lid'], 'name' => $l['name'], 'color' => $l['color'], 'icon' => $l['icon'], 'view' => $l['view'],
-        'columns' => columns_of($l), 'inbox' => (bool)$l['inbox'], 'archived' => (bool)$l['archived'],
-        'rate' => isset($l['rate']) && $l['rate'] !== null ? (float)$l['rate'] : null,
-    ];
+        'columns' => columns_of($l), 'inbox' => (bool)$l['inbox'], 'archived' => $own && (bool)$l['archived'],
+        'rate' => $own && isset($l['rate']) && $l['rate'] !== null ? (float)$l['rate'] : null,
+        'role' => $role, 'rev' => (int)($l['rev'] ?? 0), 'ver' => (int)($l['ver'] ?? 1),
+        'visibility' => $own ? (string)($l['visibility'] ?? 'private') : null, 'linkRole' => $own ? (string)($l['link_role'] ?? 'viewer') : null,
+    ] + $more;
 }
 
 // ------------------------------------------------------------------ tasks
@@ -180,13 +189,16 @@ function out_task(array $x, array $l): array
 {
     return [
         'id' => $x['tid'], 'list' => $l['lid'], 'title' => $x['title'], 'notes' => (string)$x['notes'],
-        'checklist' => json_decode((string)($x['checklist'] ?? '[]'), true) ?: [],
+        // each subtask with an id of its own (i), so the changes of two people merge (the ones of before: c0, c1…)
+        'checklist' => array_map(fn($c, $k) => ['i' => (string)($c['i'] ?? 'c' . $k), 't' => (string)($c['t'] ?? ''), 'd' => !empty($c['d'])], $cl = json_decode((string)($x['checklist'] ?? '[]'), true) ?: [], array_keys($cl)),
         'tags' => $x['tags'] !== '' ? (json_decode($x['tags'], true) ?: []) : [],
         'priority' => (int)$x['priority'], 'starred' => (bool)$x['starred'], 'col' => $x['col'] ?: first_col($l), 'position' => (int)$x['position'],
         'start' => $x['start_date'] ?? null, 'due' => $x['due_date'], 'time' => $x['due_time'] ? substr($x['due_time'], 0, 5) : null, 'dueAt' => iso($x['due_at']), 'tz' => $x['tz'],
         'remind' => iso($x['remind_at']), 'reminded' => iso($x['reminded_at']), 'rrule' => $x['rrule'], 'log' => json_decode((string)($x['log'] ?? '[]'), true) ?: [],
         'done' => iso($x['done_at']), 'calEvent' => $x['cal_eid'] ?: null, 'schedule' => $x['sch_pid'] ?: null,
         'created' => iso($x['created_at']), 'updated' => iso($x['updated_at']),
+        // editing together: the version of the task (higher after every change), who it is given to, who changed it last
+        'ver' => (int)($x['ver'] ?? 1), 'assignee' => isset($x['assignee_id']) ? (int)$x['assignee_id'] : null, 'by' => isset($x['updated_by']) ? (int)$x['updated_by'] : null,
     ];
 }
 
@@ -247,10 +259,14 @@ function clean_task(array $b, array $l, string $defTz, ?array $old = null): arra
     if ($has('notes')) $x['notes'] = multiline($b, 'notes', 10000);
     if ($has('checklist')) {
         $cl = [];
+        $ids = [];
         foreach (array_slice(is_array($b['checklist']) ? $b['checklist'] : [], 0, MAX_CHECKLIST) as $c) {
             if (!is_array($c)) continue;
             $tx = mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]/u', '', (string)($c['t'] ?? '')) ?? ''), 0, 200);
-            if ($tx !== '') $cl[] = ['t' => $tx, 'd' => !empty($c['d'])];
+            if ($tx === '') continue;
+            $i = is_string($c['i'] ?? null) && preg_match('/^[a-z0-9]{1,10}$/', $c['i']) && !isset($ids[$c['i']]) ? $c['i'] : substr(bin2hex(random_bytes(4)), 0, 7);
+            $ids[$i] = true;
+            $cl[] = ['i' => $i, 't' => $tx, 'd' => !empty($c['d'])];
         }
         $x['checklist'] = json_out($cl);
     }
@@ -292,33 +308,40 @@ function clean_task(array $b, array $l, string $defTz, ?array $old = null): arra
     return $x;
 }
 
-function insert_task(int $listId, array $x, ?int $position = null): string
+/** A new task ($by: the account that adds it; on a shared list, $x['assignee_id']: who it is given to). */
+function insert_task(int $listId, array $x, ?int $position = null, ?int $by = null): string
 {
     $tid = new_code('task_items', 'tid');
     if ($position === null) $position = (int)q('SELECT COALESCE(MIN(position), 1000) - 10 FROM ' . t('task_items') . ' WHERE list_id = ? AND done_at IS NULL', [$listId])->fetchColumn();
-    q('INSERT INTO ' . t('task_items') . ' (tid, list_id, title, notes, checklist, tags, priority, starred, col, position, start_date, due_date, due_time, due_at, tz, remind_at, reminded_at, rrule, log, done_at, cal_eid, sch_pid, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$tid, $listId, $x['title'], $x['notes'], $x['checklist'] ?? '[]', $x['tags'], $x['priority'], $x['starred'], $x['col'], $position,
-        $x['start_date'] ?? null, $x['due_date'], $x['due_time'], $x['due_at'], $x['tz'], $x['remind_at'], $x['reminded_at'] ?? null, $x['rrule'], $x['log'] ?? null, $x['done_at'] ?? null, $x['cal_eid'] ?? null, $x['sch_pid'] ?? null, now_utc(), now_utc()]);
+    q('INSERT INTO ' . t('task_items') . ' (tid, list_id, title, notes, checklist, tags, priority, starred, col, position, start_date, due_date, due_time, due_at, tz, remind_at, reminded_at, rrule, log, done_at, cal_eid, sch_pid, assignee_id, created_by, updated_by, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$tid, $listId, $x['title'], $x['notes'], $x['checklist'] ?? '[]', $x['tags'], $x['priority'], $x['starred'], $x['col'], $position,
+        $x['start_date'] ?? null, $x['due_date'], $x['due_time'], $x['due_at'], $x['tz'], $x['remind_at'], $x['reminded_at'] ?? null, $x['rrule'], $x['log'] ?? null, $x['done_at'] ?? null, $x['cal_eid'] ?? null, $x['sch_pid'] ?? null,
+        $x['assignee_id'] ?? null, $by, $by, now_utc(), now_utc()]);
     return $tid;
 }
 
 function update_task(int $id, array $x): void
 {
-    q('UPDATE ' . t('task_items') . ' SET title = ?, notes = ?, checklist = ?, tags = ?, priority = ?, starred = ?, col = ?, start_date = ?, due_date = ?, due_time = ?, due_at = ?, tz = ?, remind_at = ?, reminded_at = ?, rrule = ?, updated_at = ? WHERE id = ?',
-        [$x['title'], $x['notes'], $x['checklist'] ?? '[]', $x['tags'], $x['priority'], $x['starred'], $x['col'], $x['start_date'] ?? null, $x['due_date'], $x['due_time'], $x['due_at'], $x['tz'], $x['remind_at'], $x['reminded_at'] ?? null, $x['rrule'], now_utc(), $id]);
+    q('UPDATE ' . t('task_items') . ' SET title = ?, notes = ?, checklist = ?, tags = ?, priority = ?, starred = ?, col = ?, start_date = ?, due_date = ?, due_time = ?, due_at = ?, tz = ?, remind_at = ?, reminded_at = ?, rrule = ?, assignee_id = ?, updated_at = ? WHERE id = ?',
+        [$x['title'], $x['notes'], $x['checklist'] ?? '[]', $x['tags'], $x['priority'], $x['starred'], $x['col'], $x['start_date'] ?? null, $x['due_date'], $x['due_time'], $x['due_at'], $x['tz'], $x['remind_at'], $x['reminded_at'] ?? null, $x['rrule'], $x['assignee_id'] ?? null, now_utc(), $id]);
 }
 
 /**
- * A task of the account with its list (FOR UPDATE inside a transaction), or null. A task in the trash, or in a list in the
- * trash, only with $trash (to restore it or delete it for good): so it is never ticked, repeated, moved or changed there.
+ * A task the account reaches with at least $min on its list (its role in `_role`; FOR UPDATE inside a transaction), or
+ * null. A task in the trash, or in a list in the trash, only with $trash (to restore it or delete it for good): so it is
+ * never ticked, repeated, moved or changed there.
  */
-function task_of(array $u, $tid, bool $lock = false, bool $trash = false): ?array
+function task_of(array $u, $tid, bool $lock = false, bool $trash = false, string $min = 'editor'): ?array
 {
     $tid = valid_code($tid);
     if ($tid === '') return null;
-    $x = q('SELECT i.*, l.lid, l.user_id FROM ' . t('task_items') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id WHERE i.tid = ? AND l.user_id = ?'
-        . ($trash ? '' : ' AND i.deleted_at IS NULL AND l.deleted_at IS NULL') . ($lock ? ' FOR UPDATE' : ''), [$tid, $u['id']])->fetch();
-    return $x ?: null;
+    $x = q('SELECT i.*, l.lid, l.user_id FROM ' . t('task_items') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id WHERE i.tid = ?'
+        . ($trash ? '' : ' AND i.deleted_at IS NULL AND l.deleted_at IS NULL') . ($lock ? ' FOR UPDATE' : ''), [$tid])->fetch();
+    if (!$x) return null;
+    $role = list_role(list_row((int)$x['list_id']), $u);
+    if (role_rank($role) < role_rank($min)) return null;
+    $x['_role'] = $role;
+    return $x;
 }
 
 function list_row(int $id): array
@@ -331,7 +354,7 @@ function list_row(int $id): array
  * (the reminder moves by the same amount, the checklist starts again) is added to the same list. Returns the new task
  * (or null). On a board the task moves to the column of done tasks, and back to the first one when the tick goes.
  */
-function set_done(array $x, bool $done, string $tz): ?string
+function set_done(array $x, bool $done, string $tz, ?int $by = null): ?string
 {
     $l = list_row((int)$x['list_id']);
     $col = $x['col'];
@@ -352,7 +375,7 @@ function set_done(array $x, bool $done, string $tz): ?string
     $copy['cal_eid'] = null;
     $copy['col'] = first_col($l);
     $copy['checklist'] = json_out(array_map(fn($c) => ['t' => $c['t'], 'd' => false], json_decode((string)($x['checklist'] ?? '[]'), true) ?: []));
-    return insert_task((int)$x['list_id'], $copy, (int)$x['position']);
+    return insert_task((int)$x['list_id'], $copy, (int)$x['position'], $by);
 }
 
 /** Everything the app works with: the open tasks of the lists, and the ones done in the last 60 days. */

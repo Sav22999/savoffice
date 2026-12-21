@@ -7,6 +7,9 @@ import { offlineQueue, tmp } from '../../assets/savoffice/offline-queue.js';
  * schedules: what SavSchedules asks of the account (read-only) · linked: the events and polls made from tasks ·
  * timer: the timer that runs (one per account, kept on the server) · timeTotals: the seconds tracked on each task ·
  * trash: the lists and the tasks in the trash ({lists, tasks}: in no other list, view, count or reminder)
+ * A list has the role of the account on it (owner, editor, viewer: lists of others shared with it, lib/share.php), its
+ * revision (rev) and, when it is with other people, shared: true and people [{id, name, role}]. A task has its version
+ * (ver), who it is given to (assignee) and who changed it last (by).
  */
 export const S = { user: null, csrf: '', config: {}, prefs: {}, lists: [], tasks: [], trash: { lists: [], tasks: [] }, schedules: [], timer: null, timeTotals: {}, linked: { events: {}, schedules: {} }, schedulesUrl: '../savschedules/', calendarUrl: '../savcalendar/', ready: false };
 
@@ -36,6 +39,9 @@ function local(r, b) {
   switch (r) {
     case 'tasks.task.save': {
       if (b.id && !x) return null;
+      // made without a network: when it arrives it is written as it is (what the others did meanwhile cannot be
+      // compared with what this window saw, which may be hours old)
+      delete b.base;
       const y = x ? { ...x } : { id: tmp(), list: b.list || inbox()?.id, title: '', notes: '', checklist: [], tags: [], priority: 0, starred: false, col: null, position: b.end ? 1e9 : -1, start: null, due: null, time: null, dueAt: null, tz: b.tz || null, remind: null, reminded: null, rrule: '', log: [], done: null, calEvent: null, schedule: null, created: now() };
       for (const k of FIELDS) if (k in b) y[k] = b[k];
       y.updated = now();
@@ -74,14 +80,27 @@ export const replayOffline = () => Q.replay();
 if (window.SavOffice) window.SavOffice.offlineEdit = true;
 
 export const listById = (id) => S.lists.find((l) => l.id === id);
+/** May the account change the tasks of this list? (its own, or one shared with it to write) */
+export const canWrite = (l) => !!l && !l.review && (l.role === 'owner' || l.role === 'editor' || !l.role);
+export const isOwn = (l) => !!l && (!l.role || l.role === 'owner');
+/**
+ * Does a task count for this account in Today, Upcoming, Starred, the labels and the reminders? A task of a list with
+ * other people that is given to somebody else does not (it stays in its list); one given to nobody counts for everybody.
+ */
+export const forMe = (x) => { const l = listById(x.list); return !l?.shared || !x.assignee || x.assignee === S.user?.id; };
+/** The name of a person of a list (people of the shared lists). */
+export const personName = (id) => { for (const l of S.lists) for (const p of l.people || []) if (p.id === id) return p.name; return ''; };
+/** A copy of some fields of a task, as the server gave them: what a change is based on (base). */
+export const pick = (x, keys) => Object.fromEntries(keys.filter((k) => x && k in x).map((k) => [k, x[k]]));
 export const taskById = (id) => S.tasks.find((x) => x.id === id);
 export const inbox = () => S.lists.find((l) => l.inbox) || S.lists[0];
 
 /** Everything again from the server. */
 export async function loadAll() {
   const r = await api('tasks.all');
-  S.lists = r.lists;
-  S.tasks = r.tasks;
+  // a list opened only to look at it (a master looking at a report) stays until the app reads everything again
+  S.lists = [...r.lists, ...S.lists.filter((l) => l.review && !r.lists.some((y) => y.id === l.id))];
+  S.tasks = [...r.tasks, ...S.tasks.filter((x) => S.lists.some((l) => l.review && l.id === x.list) && !r.tasks.some((y) => y.id === x.id))];
   S.trash = { lists: r.trash?.lists || [], tasks: r.trash?.tasks || [] };
   S.schedules = r.schedules || [];
   S.classes = r.classes || null; // what SavClasses asks (null: the account is in no class)

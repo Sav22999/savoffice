@@ -1,7 +1,7 @@
 /** Settings: a page of its own, one section at a time chosen on the side, as in the other apps of SavOffice. */
 import { btn, dialog, fail, h, mobile, put, select, toast } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
-import { S, api } from './store.js';
+import { S, api, canWrite } from './store.js';
 import { brand, credit, go, homeDefs, prefs, setPrefs, setUser, signOut, userMenu } from './account.js';
 import { LOCAL_TZ, ZONES } from './time.js';
 
@@ -34,7 +34,7 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- tasks
   const DAYN = (i, f = 'long') => new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
-  const lists = S.lists.filter((l) => !l.archived);
+  const lists = S.lists.filter((l) => !l.archived && canWrite(l));
   const tasks = () => section(t('g_tasks'), t('g_tasks_t'),
     row(t('timezone'), t('timezone_tasks_t'), select(null, ZONES.map((z) => [z, z.replace(/_/g, ' ')]), p.tz || LOCAL_TZ, (v) => save({ tz: v }), { ...md, searchable: true, 'aria-label': t('timezone') })),
     row(t('home_view'), t('home_view_t'), select(null, [['today', t('v_today')], ['upcoming', t('v_upcoming')], ['inbox', t('inbox')], ['starred', t('v_starred')]], p.home || 'today', (v) => save({ home: v }), { ...md, 'aria-label': t('home_view') })),
@@ -55,6 +55,8 @@ export function settingsScreen(root, want = '') {
     row(t('remind_at'), t('remind_at_t'), select(null, Array.from({ length: 33 }, (_, i) => { const m = 360 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }).map((x) => [x, x]), p.remindAt || '09:00', (v) => save({ remindAt: v }), { ...md, 'aria-label': t('remind_at') })),
     row(t('remind_before'), t('remind_before_t'), select(null, [0, 5, 10, 15, 30, 60, 120].map((m) => [String(m), m ? t('minutes_before', { n: m }) : t('rm_at_time')]), String(p.remindBefore ?? 0), (v) => save({ remindBefore: +v }), { ...md, 'aria-label': t('remind_before') })),
     sw('mailReminders', t('mail_reminders'), S.config.mailReady === false ? t('mail_off') : t('mail_reminders_t', { e: u.email })),
+    // the email when somebody shares a list with the account (lib/share.php grant_share)
+    sw('mailShare', t('mail_share'), S.config.mailReady === false ? t('mail_off') : t('mail_share_t', { e: u.email })),
     row(t('notify'), t('notify_t'), notifyBtn()));
 
   const office = () => section(t('with_office'), t('with_office_t'),

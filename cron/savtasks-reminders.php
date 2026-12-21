@@ -3,7 +3,8 @@
  * SavTasks — reminders by email: see README.md. Run by savoffice-checks.php every 30 minutes (or more often: a reminder leaves at the first run
  * after its time, so with 30 minutes it is at most half an hour late). Every task not done whose reminder time has come gets one email (the reminders of one account that
  * fall in the same run go together). A reminder older than 2 days is not sent any more (the server was off): it is only
- * marked as gone. Accounts that switched the emails off in the settings, not confirmed or blocked, get nothing. A task in
+ * marked as gone. The email goes to the person the task is given to, in a list shared with people (lib/share.php), or else
+ * to the owner of the list. Accounts that switched the emails off in the settings, not confirmed or blocked, get nothing. A task in
  * the trash, or in a list in the trash, gets none (the columns exist: q() brings the tables of SavTasks up to date first).
  *
  * URL:          https://www.savoffice.eu/cron/savtasks-reminders.php?key=SECRET_KEY
@@ -48,7 +49,7 @@ function send_task_reminders(): array
 {
     $now = now_utc();
     $rows = q('SELECT i.*, l.name list_name, u.id uid, u.name uname, u.email, u.ui_lang, u.status, u.email_verified_at, p.prefs
-        FROM ' . t('task_items') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id JOIN ' . t('users') . ' u ON u.id = l.user_id
+        FROM ' . t('task_items') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id JOIN ' . t('users') . ' u ON u.id = COALESCE(i.assignee_id, l.user_id)
         LEFT JOIN ' . t('task_profiles') . ' p ON p.user_id = u.id
         WHERE i.remind_at IS NOT NULL AND i.remind_at <= ? AND i.reminded_at IS NULL AND i.done_at IS NULL AND i.deleted_at IS NULL AND l.deleted_at IS NULL
         ORDER BY u.id, i.remind_at LIMIT 2000', [$now])->fetchAll();

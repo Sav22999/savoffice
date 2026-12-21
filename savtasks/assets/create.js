@@ -8,7 +8,7 @@
  */
 import { colorPop, dialog, h, icon, put, segmented, select, tile, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
-import { S, api, inbox, keep, listById } from './store.js';
+import { S, api, canWrite, inbox, keep, listById } from './store.js';
 import { go, prefs } from './account.js';
 import { addDays, todayKey, weekday } from './time.js';
 import { openTask, LIST_COLORS } from './task.js';
@@ -131,9 +131,9 @@ export function newDialog(ctx, init = {}) {
   const form = h('div.nform');
 
   // a task: the few fields that matter at once
-  const lists = S.lists.filter((l) => !l.archived);
+  const lists = S.lists.filter((l) => !l.archived && canWrite(l)); // the own lists, and the ones of others it can write in
   const title = h('sav-input', { label: t('title_l'), placeholder: t('title_ph'), maxlength: 255 });
-  const listSel = select(t('list'), lists.map((l) => [l.id, l.name]), init.list && listById(init.list) ? init.list : prefs().defaultList && listById(prefs().defaultList) ? prefs().defaultList : inbox().id, null, { size: 'md' });
+  const listSel = select(t('list'), lists.map((l) => [l.id, l.name]), init.list && canWrite(listById(init.list)) ? init.list : prefs().defaultList && listById(prefs().defaultList) ? prefs().defaultList : inbox().id, null, { size: 'md' });
   const due = stop(h('sav-date-picker', { 'sheet-on-mobile': true, label: t('due'), value: init.due || '', clearable: true }));
   const time = stop(h('sav-time-picker', { 'time-zone': tz(), 'sheet-on-mobile': true, label: t('time'), step: 5, clearable: true }));
   let priority = 0;

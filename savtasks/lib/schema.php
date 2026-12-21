@@ -23,6 +23,14 @@
  *                It belongs to a task (task_id) and so to its list, or only to a list (list_id): a list is the project
  *                or the client, with its hourly rate (task_lists.rate, optional). The title of the task is kept, so
  *                the time stays readable once the task is deleted
+ * task_shares    the people a list is shared with (by email; user_id once they have an account), with a role (viewer,
+ *                editor), an end of the writing (write_until) and an end of the access (ends_at); task_share_plans the
+ *                ones whose access starts later (../../identity/share-plans.php); task_invites the single-use links
+ * task_visits    the lists of others opened by their link (anyone with the link), so they stay in the app of who opened them
+ * task_changes   what changed in a list, by revision (task_lists.rev): the tasks changed (tid) or the list itself (''), so
+ *                every person on the list gets the changes of the others (tasks.sync); a task has its version (ver),
+ *                raised at every change of it, and the revision of the list at its last change (rev)
+ * task_presence  who has a list open (and which task), seen in the last seconds
  */
 
 declare(strict_types=1);
@@ -137,5 +145,68 @@ function install_task_schema(PDO $pdo, string $prefix): void
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}task_items` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}task_items` ADD `deleted_at` DATETIME NULL AFTER `sch_pid`");
     $pdo->exec("ALTER TABLE `{$prefix}task_lists` ALTER `color` SET DEFAULT '#6f4321'");
     $pdo->exec("UPDATE `{$prefix}task_lists` SET color = '#6f4321' WHERE inbox = 1 AND color = '#0b7a87'");
+    // version 6: lists shared with people (task_shares, task_share_plans, task_invites, task_visits) and edited together
+    // (a revision per list, a version per task and per list, the log of what changed, who is looking at a list)
+    $e = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}task_lists` LIKE 'rev'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}task_lists` ADD `visibility` ENUM('private','link') NOT NULL DEFAULT 'private' AFTER `rate`,
+        ADD `link_role` VARCHAR(10) CHARACTER SET ascii NOT NULL DEFAULT 'viewer' AFTER `visibility`, ADD `rev` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `link_role`, ADD `ver` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `rev`");
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}task_items` LIKE 'ver'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}task_items` ADD `ver` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `deleted_at`,
+        ADD `rev` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `ver`, ADD `assignee_id` INT UNSIGNED NULL AFTER `rev`, ADD `created_by` INT UNSIGNED NULL AFTER `assignee_id`, ADD `updated_by` INT UNSIGNED NULL AFTER `created_by`, ADD KEY `ix_assignee` (`assignee_id`)");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}task_shares` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `list_id` INT UNSIGNED NOT NULL,
+        `user_id` INT UNSIGNED NULL,
+        `email` VARCHAR(190) NOT NULL,
+        `role` VARCHAR(10) CHARACTER SET ascii NOT NULL DEFAULT 'viewer',
+        `write_until` DATETIME NULL,
+        `ends_at` DATETIME NULL,
+        `created_at` DATETIME NOT NULL,
+        UNIQUE KEY `uq_list_email` (`list_id`, `email`),
+        KEY `ix_user` (`user_id`),
+        KEY `ix_ends` (`ends_at`),
+        CONSTRAINT `fk_{$prefix}tasks_list` FOREIGN KEY (`list_id`) REFERENCES `{$prefix}task_lists` (`id`) ON DELETE CASCADE
+    ) $e");
+    require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+    share_plans_install($pdo, $prefix . 'task_share_plans', $prefix . 'task_shares');
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}task_invites` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `list_id` INT UNSIGNED NOT NULL,
+        `token_hash` CHAR(64) CHARACTER SET ascii NOT NULL,
+        `role` VARCHAR(10) CHARACTER SET ascii NOT NULL DEFAULT 'viewer',
+        `label` VARCHAR(60) NULL,
+        `created_at` DATETIME NOT NULL,
+        `expires_at` DATETIME NOT NULL,
+        `used_by` INT UNSIGNED NULL,
+        `used_at` DATETIME NULL,
+        UNIQUE KEY `uq_token` (`token_hash`),
+        CONSTRAINT `fk_{$prefix}taskv_list` FOREIGN KEY (`list_id`) REFERENCES `{$prefix}task_lists` (`id`) ON DELETE CASCADE
+    ) $e");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}task_visits` (
+        `user_id` INT UNSIGNED NOT NULL,
+        `list_id` INT UNSIGNED NOT NULL,
+        `opened_at` DATETIME NOT NULL,
+        PRIMARY KEY (`user_id`, `list_id`),
+        CONSTRAINT `fk_{$prefix}taskvi_list` FOREIGN KEY (`list_id`) REFERENCES `{$prefix}task_lists` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$prefix}taskvi_user` FOREIGN KEY (`user_id`) REFERENCES `{$prefix}users` (`id`) ON DELETE CASCADE
+    ) $e");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}task_changes` (
+        `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `list_id` INT UNSIGNED NOT NULL,
+        `rev` INT UNSIGNED NOT NULL,
+        `tid` VARCHAR(10) CHARACTER SET ascii NOT NULL DEFAULT '',
+        `by_id` INT UNSIGNED NULL,
+        `created_at` DATETIME NOT NULL,
+        KEY `ix_list_rev` (`list_id`, `rev`),
+        CONSTRAINT `fk_{$prefix}taskc_list` FOREIGN KEY (`list_id`) REFERENCES `{$prefix}task_lists` (`id`) ON DELETE CASCADE
+    ) $e");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}task_presence` (
+        `list_id` INT UNSIGNED NOT NULL,
+        `client` CHAR(16) CHARACTER SET ascii NOT NULL,
+        `user_id` INT UNSIGNED NOT NULL,
+        `tid` VARCHAR(10) CHARACTER SET ascii NOT NULL DEFAULT '',
+        `seen_at` DATETIME NOT NULL,
+        PRIMARY KEY (`list_id`, `client`),
+        KEY `ix_seen` (`seen_at`)
+    ) $e");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('task_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)TASK_SCHEMA_VERSION]);
 }

@@ -6,10 +6,17 @@
  *                                editor; once a date is chosen there, the task shows it and can take it as its due day
  * Its time tracked too (track.js): the timer, the total and the spans. Also the dialog of a list (name, colour, icon,
  * list or board, and the hourly rate when the list is a project or a client).
+ *
+ * In a list with other people (lib/share.php): every change carries the fields as this window last had them from the
+ * server (base). What somebody else changes meanwhile arrives here (together.js) and is shown at once, except in the
+ * field being written; a change of a field somebody else changed too is refused by the server, and a window shows both
+ * versions to choose from (theirs, mine, or both for the notes). Who else has the task open is shown in its head; a task
+ * can be given to one of the people of the list. Who only reads the list sees everything and changes nothing.
  */
-import { btn, colorPop, dialog, empty, fail, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
+import { btn, colorPop, dialog, empty, face, fail, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
-import { S, api, inbox, keep, listById, taskById } from './store.js';
+import { S, api, canWrite, inbox, keep, listById, personName, pick, taskById } from './store.js';
+import { here, peopleOn, seeing } from './together.js';
 import { go, prefs } from './account.js';
 import { addDays, dayLabel, longDay, relDay, todayKey, weekday } from './time.js';
 import { PRIO, PRIO_COLOR, defaultRemind, toggleDone, trashTasks, whenText, zonedMs } from './tasks.js';
@@ -68,6 +75,11 @@ export function openTask(id, ctx, init = {}) {
   const real = id ? taskById(id) : null;
   if (id && !real) return toast(t('err_not_found'), 'danger');
   const isNew = !real;
+  // a list of someone else shared only to read (or looked at for a report): everything shown, nothing changed
+  const ro = !isNew && !canWrite(listById(real.list));
+  // the task as the server last gave it to this window: what every change is based on (base)
+  const copy = (y) => JSON.parse(JSON.stringify(y));
+  let srv = real ? copy(real) : null;
   const x = real ? { ...real, checklist: real.checklist.map((c) => ({ ...c })), tags: [...real.tags] } : { title: '', notes: '', checklist: [], tags: init.tags || [], priority: 0, starred: !!init.starred, start: null, due: init.due || null, time: null, rrule: '', remind: null, list: init.list || inbox().id, col: null };
   if (isNew && x.due) x.remind = defaultRemind(x.due, null);
   let remindKind = kindOf(x);
@@ -75,11 +87,15 @@ export function openTask(id, ctx, init = {}) {
   const drawer = h('sav-dialog.tdet', { label: t(isNew ? 'new_task' : listById(x.list)?.view === 'habits' ? 'habit' : 'task'), 'sheet-on-mobile': true, style: '--width:min(44rem, calc(100vw - 2rem))' });
   open = drawer;
 
-  /** Saves some fields of an existing task (and keeps the copy of the app); a new one only remembers them. */
+  /**
+   * Saves some fields of an existing task (and keeps the copy of the app); a new one only remembers them. The change is
+   * based on the fields as the server last gave them here: if somebody else changed one of them meanwhile, the server
+   * refuses it and the window of the two versions opens (clash).
+   */
   const save = async (fields) => {
     Object.assign(x, fields);
-    if (isNew) return;
-    try { const r = await api('tasks.task.save', { id: x.id, tz: tz(), ...fields }); keep(r.task); Object.assign(x, r.task); ctx.redraw(); paintLinks(); } catch (e) { fail(e); }
+    if (isNew || ro) return;
+    try { const r = await api('tasks.task.save', { id: x.id, tz: tz(), ...fields, base: pick(srv, Object.keys(fields)) }); keep(r.task); took(r.task); ctx.redraw(); } catch (e) { if (e.code === 'conflict' && e.data?.task) return clash(fields, e.data); fail(e); }
   };
 
   // title and tick
@@ -87,25 +103,34 @@ export function openTask(id, ctx, init = {}) {
   title.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (isNew) addBtn.click(); else title.blur(); } });
   title.addEventListener('change', () => { const v = String(title.value).replace(/\s+/g, ' ').trim(); if (!v && !isNew) { title.value = x.title; return; } if (v !== x.title) save({ title: v }); });
   const habit = listById(x.list)?.view === 'habits';
-  const tick = isNew || habit ? null : h('sav-checkbox.tcheck.big', { checked: !!x.done || null, 'aria-label': t('mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
-  tick?.addEventListener('change', async () => { await toggleDone(taskById(x.id), tick.checked, ctx); Object.assign(x, taskById(x.id)); });
+  const tick = isNew || habit ? null : h('sav-checkbox.tcheck.big', { checked: !!x.done || null, disabled: ro || null, 'aria-label': t('mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
+  tick?.addEventListener('change', async () => { await toggleDone(taskById(x.id), tick.checked, ctx); took(taskById(x.id)); });
 
   // list and column
-  const lists = S.lists.filter((l) => !l.archived || l.id === x.list);
+  const lists = S.lists.filter((l) => (!l.archived && canWrite(l)) || l.id === x.list);
   const colBox = h('div.dcol');
   const drawCols = () => {
     const l = listById(x.list);
     if (!l || l.view !== 'board') return put(colBox);
     put(colBox, select(t('column'), l.columns.map((c) => [c.id, c.name]), x.col || l.columns[0].id, async (v) => {
       if (isNew) { x.col = v; return; }
-      try { const r = await api('tasks.task.move', { id: x.id, col: v, tz: tz() }); keep(r.task); keep(r.next); Object.assign(x, r.task); ctx.redraw(); } catch (e) { fail(e); }
+      try { const r = await api('tasks.task.move', { id: x.id, col: v, tz: tz() }); keep(r.task); keep(r.next); took(r.task); ctx.redraw(); } catch (e) { fail(e); }
     }));
   };
   const listSel = select(t('list'), lists.map((l) => [l.id, l.name]), x.list, async (v) => {
-    if (isNew) { x.list = v; x.col = null; drawCols(); return; }
-    try { const r = await api('tasks.task.move', { id: x.id, list: v, tz: tz() }); keep(r.task); Object.assign(x, r.task); drawCols(); ctx.redraw(); toast(t('moved_to', { l: listById(v)?.name }), 'success'); } catch (e) { fail(e); }
+    if (isNew) { x.list = v; x.col = null; x.assignee = null; drawCols(); drawWho(); return; }
+    try { const r = await api('tasks.task.move', { id: x.id, list: v, tz: tz() }); keep(r.task); took(r.task); drawCols(); drawWho(); ctx.redraw(); toast(t('moved_to', { l: listById(v)?.name }), 'success'); } catch (e) { fail(e); }
   });
   drawCols();
+  // in a list with other people: who the task is given to (then it is in their Today and reminders, not in the others')
+  const whoBox = h('div.dwho');
+  const drawWho = () => {
+    const l = listById(x.list), people = l?.shared ? l.people || [] : [];
+    if (people.length < 2) return put(whoBox);
+    const me = S.user?.id;
+    put(whoBox, select(t('assignee_l'), [['', t('nobody')], ...people.map((p) => [String(p.id), p.id === me ? t('you_name', { name: p.name }) : p.name])], x.assignee ? String(x.assignee) : '', (v) => save({ assignee: v ? +v : null }), { help: t('assignee_t') }));
+  };
+  drawWho();
 
   // due day, time, repetition, reminder
   const datePick = stop(h('sav-date-picker', { 'sheet-on-mobile': true, label: t('due'), value: x.due || '', size: 'sm', clearable: true }));
@@ -197,7 +222,7 @@ export function openTask(id, ctx, init = {}) {
   };
   // the field of SavComponents, as the quick add of the screen (each subtask written stays a line of text, edited in place)
   const addCl = stop(h('sav-input.cladd', { placeholder: t('add_subtask'), maxlength: 200, 'aria-label': t('add_subtask'), size: 'sm' }, icon('plus', { slot: 'prefix' })));
-  addCl.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const v = addCl.value.trim(); if (!v) return; x.checklist.push({ t: v, d: false }); addCl.value = ''; save({ checklist: x.checklist }); paintCl(); addCl.focus(); });
+  addCl.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const v = addCl.value.trim(); if (!v) return; x.checklist.push({ i: Math.random().toString(36).slice(2, 9), t: v, d: false }); addCl.value = ''; save({ checklist: x.checklist }); paintCl(); addCl.focus(); });
 
   // notes
   const notes = stop(h('sav-textarea', { label: t('notes'), value: x.notes, rows: 4, resize: 'auto', maxlength: 10000, placeholder: t('notes_ph') }));
@@ -224,13 +249,13 @@ export function openTask(id, ctx, init = {}) {
   const addBtn = primary(t('add'), { slot: 'footer', icon: 'plus', onclick: async () => {
     const v = String(title.value).replace(/\s+/g, ' ').trim();
     if (!v) { title.focus(); throw Object.assign(new Error(), { code: 'title_required' }); }
-    const r = await api('tasks.task.save', { title: v, notes: notes.value, list: x.list, col: x.col || undefined, start: x.start, due: x.due, time: x.time, rrule: x.rrule, remind: x.remind, priority: x.priority, starred: x.starred, tags: x.tags, checklist: x.checklist, tz: tz() });
+    const r = await api('tasks.task.save', { title: v, notes: notes.value, list: x.list, col: x.col || undefined, start: x.start, due: x.due, time: x.time, rrule: x.rrule, remind: x.remind, priority: x.priority, starred: x.starred, tags: x.tags, checklist: x.checklist, ...(x.assignee ? { assignee: x.assignee } : {}), tz: tz() });
     keep(r.task);
     drawer.hide();
     ctx.redraw();
     toast(t('added_to', { l: listById(r.task.list)?.name || '' }), 'success');
   } });
-  const foot = isNew ? [btn(t('cancel'), { slot: 'footer', onclick: () => drawer.hide() }), addBtn] : [
+  const foot = isNew ? [btn(t('cancel'), { slot: 'footer', onclick: () => drawer.hide() }), addBtn] : ro ? [primary(t('close'), { slot: 'footer', onclick: () => drawer.hide() })] : [
     // to the trash, as from its ⋮: no question, Undo in the message, Delete forever from Trash
     btn(t('to_trash'), { slot: 'footer', icon: 'trash', variant: 'danger', appearance: 'ghost', onclick: () => { drawer.hide(); trashTasks([x], ctx).catch(fail); } }),
     btn(t('duplicate'), { slot: 'footer', icon: 'copy-plus', appearance: 'ghost', onclick: async () => { const r = await api('tasks.task.save', { title: x.title, notes: x.notes, list: x.list, start: x.start, due: x.due, time: x.time, rrule: x.rrule, priority: x.priority, starred: x.starred, tags: x.tags, checklist: x.checklist.map((c) => ({ t: c.t, d: false })), tz: tz() }); keep(r.task); ctx.redraw(); openTask(r.task.id, ctx); } }),
@@ -239,23 +264,116 @@ export function openTask(id, ctx, init = {}) {
   const sec = (label, ...kids) => h('section.dsec', label ? h('sav-label', { appearance: 'plain', case: 'normal', variant: 'neutral' }, label) : null, kids);
   // a list that goes back into a .md or .txt of SavDrive: what that file does not keep is said here
   const fmt = !isNew && x.list === S.driveList ? window.SavOffice?.driveFormat?.() : null, lost = fmt?.ok ? Object.values(fmt.lost || {}) : [];
+  const peopleBox = h('div.dpeople');
+  const paintPeople = () => { const on = isNew ? [] : peopleOn(x.id); put(peopleBox, on.length ? [on.slice(0, 3).map((p) => face(p.name, p.hue, 22)), h('small.muted', t('also_here', { names: on.map((p) => p.name).join(', ') }))] : null); };
+  const fields = h('div.dfields');
   drawer.append(h('div.dbody',
     h('div.dhead', tick, title),
+    peopleBox,
+    ro ? h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon('eye', { slot: 'icon' }), t('read_only_task')) : null,
     lost.length ? h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon('file-text', { slot: 'icon' }), t('drive_lost', { ext: fmt.ext, what: lost.map((w) => w[getLang() === 'it' ? 1 : 0].toLowerCase()).join(', ') })) : null,
-    h('div.grid2', listSel, colBox),
-    habit ? habitSection(x, save) : sec(t('when'), quick, h('div.grid2', datePick, timePick), startPick, ruleBox, remindBox),
-    sec(null, prio, star),
-    sec(null, tags),
-    sec(t('subtasks'), clBox, addCl),
-    sec(null, notes),
+    put(fields,
+      h('div.grid2', listSel, colBox),
+      whoBox,
+      habit ? habitSection(x, save) : sec(t('when'), quick, h('div.grid2', datePick, timePick), startPick, ruleBox, remindBox),
+      sec(null, prio, star),
+      sec(null, tags),
+      sec(t('subtasks'), clBox, ro ? null : addCl),
+      sec(null, notes)),
     isNew || habit ? null : taskTime(x, ctx),
-    links,
+    ro ? null : links,
     isNew ? null : h('small.muted.dinfo', t('created_w', { w: when(x.created) }) + (x.updated !== x.created ? ' · ' + t('updated_w', { w: when(x.updated) }) : ''))), ...foot);
-  paintDue(); paintCl(); paintLinks();
+  paintDue(); paintCl(); paintLinks(); paintPeople();
+
+  // ---------------------------------------------------------------- with other people
+
+  function lock() {
+    if (ro) fields.querySelectorAll('sav-input, sav-textarea, sav-select, sav-date-picker, sav-time-picker, sav-switch, sav-checkbox, sav-chip-input, sav-radio-group, sav-chip, input, button, sav-button, sav-icon-button').forEach((n) => { n.disabled = true; n.setAttribute('disabled', ''); });
+  }
+  // the field being written keeps what is typed (and its base stays the one it was started on)
+  const focused = (n) => !!n && (n === document.activeElement || n.matches?.(':focus-within'));
+  const writing = (k) => (k === 'title' ? focused(title) : k === 'notes' ? focused(notes) : k === 'checklist' ? focused(clBox) || focused(addCl) : k === 'tags' ? focused(tags) : false);
+  const FIELDS = ['title', 'notes', 'checklist', 'tags', 'priority', 'starred', 'start', 'due', 'time', 'remind', 'rrule', 'tz', 'list', 'col', 'assignee', 'done', 'calEvent', 'schedule', 'log', 'updated'];
+  const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  /** The task as the server has it now (after a change of this window, or of somebody else): shown, but not in the field being written. */
+  function took(task, all = false) {
+    if (!task || isNew) return;
+    const prev = srv;
+    srv = copy(task);
+    const moved = [];
+    for (const k of FIELDS) {
+      if (same(prev?.[k], task[k]) && !all) continue;
+      if (!all && writing(k)) { if (prev) srv[k] = prev[k]; continue; }
+      x[k] = copy(task[k] ?? null);
+      moved.push(k);
+    }
+    x.ver = task.ver;
+    if (!moved.length) return;
+    if (moved.includes('title')) title.value = x.title;
+    if (moved.includes('notes')) notes.value = x.notes || '';
+    if (moved.includes('checklist')) paintCl();
+    if (moved.includes('tags')) tags.value = x.tags.join(',');
+    if (moved.includes('priority')) { prio.value = String(x.priority); tick?.style.setProperty('--p', PRIO_COLOR[x.priority] || ''); }
+    if (moved.includes('starred')) star.checked = !!x.starred;
+    if (moved.includes('done') && tick) tick.checked = !!x.done;
+    if (moved.some((k) => ['due', 'time', 'start', 'remind', 'rrule'].includes(k))) { datePick.value = x.due || ''; timePick.value = x.time || ''; startPick.value = x.start || ''; remindKind = kindOf(x); paintDue(); }
+    if (moved.includes('list')) { listSel.value = x.list; drawCols(); drawWho(); }
+    else if (moved.includes('col')) drawCols();
+    if (moved.includes('assignee')) drawWho();
+    paintLinks();
+    lock();
+  }
+  /**
+   * The server refused a change: somebody else changed the same fields meanwhile. Both versions side by side: keep
+   * theirs, use mine (written over theirs, knowingly), or for the notes keep both. The other fields of the change go anyway.
+   */
+  function clash(fields, d) {
+    const theirs = d.task, keys = d.fields || [];
+    took(theirs);
+    const rest = Object.fromEntries(Object.entries(fields).filter(([k]) => !keys.includes(k)));
+    const label = { title: 'title_l', notes: 'notes', due: 'due', time: 'time', start: 'start_day', rrule: 'repeat', remind: 'reminder', priority: 'priority', starred: 'v_starred', col: 'column', assignee: 'assignee_l', tz: 'time' };
+    const show = (k, v) => {
+      if (v === null || v === undefined || v === '') return '—';
+      if (k === 'priority') return t('p_' + (PRIO[v] || 'none'));
+      if (k === 'starred') return t(v ? 'yes' : 'no');
+      if (k === 'due' || k === 'start') return longDay(v);
+      if (k === 'remind') return whenText(v);
+      if (k === 'rrule') return describeRule(v);
+      if (k === 'assignee') return personName(v) || '—';
+      if (k === 'col') return listById(x.list)?.columns.find((c) => c.id === v)?.name || v;
+      return String(v);
+    };
+    let chosen = false;
+    const pickTheirs = () => { chosen = true; took(theirs, true); ctx.redraw(); if (Object.keys(rest).length) save(rest); };
+    dialog({ title: t('clash_title'), width: '34rem', onclose: () => { if (!chosen) pickTheirs(); },
+      body: h('div.form.clash', h('p', t('clash_text', { who: d.by || t('someone') })), keys.map((k) => h('div.clrowx', h('b', t(label[k] || k)),
+        h('div.grid2', h('div.cver', h('small.muted', t('clash_theirs', { who: d.by || t('someone') })), h('div', show(k, theirs[k]))), h('div.cver.mine', h('small.muted', t('clash_mine')), h('div', show(k, fields[k]))))))),
+      actions: [{ label: t('keep_theirs'), run: pickTheirs },
+        keys.length === 1 && keys[0] === 'notes' ? { label: t('keep_both'), run: () => { chosen = true; save({ ...rest, notes: (theirs.notes || '') + '\n\n' + (fields.notes || '') }).then(() => took(taskById(x.id), true)); } } : null,
+        { label: t('use_mine'), primary: true, run: () => { chosen = true; save(fields).then(() => took(taskById(x.id), true)); } }].filter(Boolean) });
+  }
+  // what the others change arrives (together.js): shown at once; a task that left the list closes
+  const onRemote = (e) => {
+    if (isNew || !drawer.isConnected) return;
+    paintPeople();
+    const y = taskById(x.id);
+    if (!y) { if ((e.detail?.tasks || []).includes(x.id) || (e.detail?.lost || []).includes(x.list)) { toast(t('task_gone'), 'warning'); drawer.hide(); } return; }
+    if ((y.ver || 0) > (srv?.ver || 0)) took(y);
+  };
+  addEventListener('savtasks-remote', onRemote);
+  // the others see which task is open here
+  const before = here.list;
+  if (!isNew && listById(x.list)?.shared) seeing(x.list, x.id);
+  // only to read: every control of the task is off (the time tracked stays: it is of the account)
+  lock();
+  if (ro) title.setAttribute('readonly', '');
+
   document.body.append(drawer);
   drawer.addEventListener('sav-after-hide', (e) => {
     if (e.target !== drawer) return;
     drawer.remove();
+    removeEventListener('savtasks-remote', onRemote);
+    if (here.task === x.id) seeing(before, null);
     if (open === drawer) open = null;
     if (/^#\/t\//.test(location.hash) && !isNew) history.replaceState(null, '', '#/l/' + x.list);
   });

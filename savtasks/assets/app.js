@@ -11,7 +11,7 @@ let leave = null, turn = 0;
 
 /**
  * Addresses:  #/today  #/upcoming  #/inbox  #/starred  #/done  #/schedules (what SavSchedules asks)  #/l/<list>
- *             #/t/<task> (opens the task in its list)  #/tag/<label>  #/time (the time tracked)  #/settings/<section>
+ *             #/t/<task> (opens the task in its list)  #/invite/<token> (a single-use link to a list of someone else)  #/tag/<label>  #/time (the time tracked)  #/settings/<section>
  *             #/welcome  #/signin  #/signup  #/verify/<token>  #/reset/<token>  #/changelog (what's new)
  */
 const VIEWS = ['today', 'upcoming', 'inbox', 'starred', 'done', 'schedules', 'classes', 'time', 'trash', 'l', 't', 'tag', 'search'];
@@ -25,6 +25,8 @@ async function start() {
   if (!S.prefs.tz) S.prefs.tz = LOCAL_TZ;
   applyTheme();
   await loadAll();
+  // the lists shared with other people: what the others change arrives every few seconds (together.js)
+  import('./together.js').then((m) => m.startTogether());
 }
 
 async function boot() {
@@ -82,6 +84,8 @@ async function route() {
     if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await start(); if (n !== turn) return; }
     // after each wait, a newer address may have come (a file of SavDrive that opens its list right after the page): only
     // the newest is drawn, or the home of before would be drawn over that list and take its link to SavDrive away
+    // a single-use link to a list of someone else: the account gets in, then the list opens
+    if (a === 'invite') { const { acceptInvite } = await import('./share.js'); if (n !== turn) return; return acceptInvite(b, go); }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); if (n !== turn) return; return settingsScreen(root, b); }
     const { tasksScreen } = await import('./tasks.js');
     if (n !== turn) return;

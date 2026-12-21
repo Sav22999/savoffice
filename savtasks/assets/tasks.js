@@ -7,10 +7,20 @@
  * and "From SavSchedules": what SavSchedules asks of the account (polls to decide, places booked), read-only; "Time"
  * (track.js): the time tracked, whose timer is always in the bar while it runs; and "Trash": the lists and the tasks
  * moved to the trash, for 30 days (as the Trash of the other apps of SavOffice).
+ *
+ * Lists with other people (share.js, together.js): an own list is shared from its head («Share»); the lists of others
+ * shared with the account are in the side under «Shared with me», with their owner and the permission. Who only reads
+ * sees the tasks but changes nothing. In a list with other people a task can be given to one of them: then it counts in
+ * the Today, Upcoming, Starred and reminders of that person only. The others on the list are shown in its head (and on
+ * the task they have open); what they change arrives by itself and the screen is drawn again (never while typing or
+ * dragging: just after).
  */
-import { btn, confirm, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, put, segmented, toast, K } from './ui.js';
+import { btn, confirm, dialog, drop, dropBtn, empty, errText, face, fail, h, icon, iconBtn, mobile, put, segmented, toast, K } from './ui.js';
 import { getLang, has, t, when } from './i18n.js';
-import { S, api, fromTrash, inbox, keep, listById, loadAll, taskById, toTrash } from './store.js';
+import { S, api, canWrite, forMe, fromTrash, inbox, isOwn, keep, listById, loadAll, personName, pick, taskById, toTrash } from './store.js';
+import { peopleOn, seeing, syncSoon } from './together.js';
+import { reportList, shareDialog, sharedBy } from './share.js';
+import { shareLabel } from '../../assets/savoffice/levels.js';
 import { brand, commands, go, homeDefs, prefs, setPrefs, userMenu } from './account.js';
 import { addDays, clock, dayLabel, daysBetween, longDay, relDay, todayKey } from './time.js';
 import { parseQuick } from './parse.js';
@@ -28,7 +38,12 @@ const today = () => todayKey(tz());
 const live = (l) => l && !l.archived;
 const liveLists = () => S.lists.filter(live);
 const liveTasks = () => { const on = new Set(liveLists().map((l) => l.id)); return S.tasks.filter((x) => on.has(x.list)); };
-const openOnes = () => liveTasks().filter((x) => !x.done);
+// the smart views (Today, Upcoming, Starred, labels): what counts for the account (forMe: not given to somebody else)
+const openOnes = () => liveTasks().filter((x) => !x.done && forMe(x));
+/** Lists where the account can add tasks (its own, and the ones of others it can write in). */
+export const writableLists = () => S.lists.filter((l) => !l.archived && canWrite(l));
+/** The inbox and the lists of habits are personal: they are never shared. */
+export const shareable = (l) => isOwn(l) && !l.inbox && l.view !== 'habits' && !l.review;
 const byPos = (a, b) => a.position - b.position || (a.created < b.created ? -1 : 1);
 const dueKey = (x) => (x.due || '9999-99-99') + (x.time || '99:99');
 const SORTS = { manual: byPos, due: (a, b) => dueKey(a).localeCompare(dueKey(b)) || byPos(a, b), priority: (a, b) => b.priority - a.priority || dueKey(a).localeCompare(dueKey(b)) || byPos(a, b), title: (a, b) => a.title.localeCompare(b.title, getLang()), created: (a, b) => (a.created < b.created ? 1 : -1) };
@@ -62,7 +77,7 @@ function viewData(view, arg) {
   }
   if (view === 'starred') { const list = openOnes().filter((x) => x.starred).sort(SORTS.due); return { title: t('v_starred'), icon: 'star', color: '#a16207', groups: [[null, list]], count: list.length }; }
   if (view === 'done') {
-    const list = liveTasks().filter((x) => x.done).sort((a, b) => (a.done < b.done ? 1 : -1));
+    const list = liveTasks().filter((x) => x.done && forMe(x)).sort((a, b) => (a.done < b.done ? 1 : -1));
     const m = new Map();
     for (const x of list) { const g = new Intl.DateTimeFormat('en-CA', { timeZone: tz() }).format(new Date(x.done)); if (!m.has(g)) m.set(g, []); m.get(g).push(x); }
     return { title: t('v_done'), icon: 'circle-check', color: '#0e7b58', groups: [...m.entries()].map(([g, l]) => [relDay(g, t, tz()), l]), count: list.length, doneView: true };
@@ -91,6 +106,20 @@ export async function tasksScreen(root, view, arg) {
   if (!screen || !root.contains(screen.el)) screen = build(root);
   screen.view = view;
   screen.arg = arg;
+  // a list of someone else that the app does not have yet: shared with the account, open to anyone with the link, or
+  // reported (a master looks at it, read-only)
+  if (view === 'l' && arg && !listById(arg)) {
+    try {
+      const r = await api('tasks.list.open', undefined, { id: arg });
+      if (!listById(r.list.id)) S.lists.push(r.review ? { ...r.list, review: true, role: 'viewer' } : r.list);
+      for (const x of r.tasks) keep(x);
+      syncSoon();
+    } catch (e) {
+      toast(e.code === 'list_suspended' ? t('err_list_suspended') : e.code === 'not_found' ? t('err_list_gone') : errText(e), 'danger');
+      go('#/today');
+      return () => {};
+    }
+  }
   if (view === 't') {
     const x = taskById(arg);
     if (!x) { await loadAll().catch(() => {}); }
@@ -108,7 +137,8 @@ export async function tasksScreen(root, view, arg) {
   addEventListener('keydown', screen.onKey);
   document.addEventListener('visibilitychange', screen.onVis);
   addEventListener('savoffice-home', screen.onHome);
-  return () => { removeEventListener('keydown', screen.onKey); document.removeEventListener('visibilitychange', screen.onVis); removeEventListener('savoffice-home', screen.onHome); driveList(null); };
+  addEventListener('savtasks-remote', screen.onRemote);
+  return () => { removeEventListener('keydown', screen.onKey); document.removeEventListener('visibilitychange', screen.onVis); removeEventListener('savoffice-home', screen.onHome); removeEventListener('savtasks-remote', screen.onRemote); driveList(null); seeing(null); };
 }
 
 function build(root) {
@@ -149,6 +179,21 @@ function build(root) {
   sc.onHome = (e) => { if (e.detail?.app === 'savtasks' && el.isConnected) { put(side, sidebar(sc)); drawNav(nav, sc); } };
   let last = Date.now();
   sc.onVis = () => { if (document.visibilityState === 'visible' && Date.now() - last > 30000) { last = Date.now(); sc.ctx.refresh().catch(() => {}); } };
+  // what the others changed (together.js): drawn again at once, or just after typing, dragging or a press ends
+  let pending = false, down = false;
+  const busy = () => { const a = document.activeElement; return down || document.body.classList.contains('dragging') || (a && a !== document.body && el.contains(a) && /^(input|textarea|sav-input|sav-textarea|sav-chip-input|sav-select)$/.test(a.localName)); };
+  const flush = () => { if (!pending || !el.isConnected) return; if (busy()) return setTimeout(flush, 800); pending = false; sc.draw(); };
+  el.addEventListener('pointerdown', () => { down = true; });
+  addEventListener('pointerup', () => { if (down) { down = false; if (pending) setTimeout(flush, 300); } });
+  el.addEventListener('focusout', () => { if (pending) setTimeout(flush, 100); });
+  sc.onRemote = (e) => {
+    const d = e.detail || {};
+    if (sc.view === 'l' && (d.lost || []).includes(sc.arg)) { toast(t('err_list_gone'), 'warning'); go('#/today'); return; }
+    // only who is on the list changed: their faces, without drawing everything again
+    if (!d.tasks?.length && !d.lists?.length && !d.lost?.length) return paintPeople(main);
+    pending = true;
+    flush();
+  };
   return sc;
 }
 
@@ -167,11 +212,13 @@ function sidebar(sc) {
   const { pinned, other } = HOME ? HOME.split('savtasks', defs) : { pinned: defs, other: [] };
   const cnt = { today: n.today, upcoming: n.upcoming, inbox: n.inbox, starred: n.starred, schedules: S.schedules.length, classes: (S.classes || []).length, trash: S.trash.lists.length + S.trash.tasks.length };
   const viewRow = (d) => { const x = link(d.id, d.icon, d.label, cnt[d.id] || 0, { color: d.color, late: d.id === 'today' && n.late > 0, running: d.id === 'time' && !!S.timer }); x.soHome = { app: 'savtasks', defs, id: d.id }; return x; };
-  const lists = S.lists.filter((l) => !l.inbox && !l.archived), archived = S.lists.filter((l) => l.archived);
+  const lists = S.lists.filter((l) => !l.inbox && !l.archived && isOwn(l)), archived = S.lists.filter((l) => l.archived);
+  // the lists of others shared with the account (or opened by their link), after the own ones
+  const others = S.lists.filter((l) => !isOwn(l) && !l.review);
   const counts = new Map();
-  for (const x of open) counts.set(x.list, (counts.get(x.list) || 0) + 1);
+  for (const x of liveTasks()) if (!x.done) counts.set(x.list, (counts.get(x.list) || 0) + 1);
   const lrow = (l) => h('div.lrow' + (cur('l', l.id) ? '.on' : ''), { 'data-id': l.id, style: `--c:${l.color}`, role: 'link', tabindex: 0, onclick: () => { close(); go('#/l/' + l.id); }, onkeydown: (e) => { if (e.key === 'Enter') { close(); go('#/l/' + l.id); } } },
-    l.icon ? icon(l.icon, { class: 'licon' }) : h('i.ldot'), h('span', l.name), l.view === 'board' ? icon(isMatrix(l) ? 'grid-2x2' : 'square-kanban', { class: 'lk', label: t(isMatrix(l) ? 'matrix' : 'board') }) : l.view === 'habits' ? icon('flame', { class: 'lk', label: t('habits') }) : l.view === 'table' ? icon('table', { class: 'lk', label: t('as_table') }) : l.view === 'gantt' ? icon('chart-gantt', { class: 'lk', label: t('gantt') }) : null, counts.get(l.id) ? h('small.muted', String(counts.get(l.id))) : null);
+    l.icon ? icon(l.icon, { class: 'licon' }) : h('i.ldot'), h('span', l.name), l.shared ? icon('users', { class: 'lk', label: isOwn(l) ? t('shared_list') : t('shared_by', { name: l.owner || '' }) }) : null, l.view === 'board' ? icon(isMatrix(l) ? 'grid-2x2' : 'square-kanban', { class: 'lk', label: t(isMatrix(l) ? 'matrix' : 'board') }) : l.view === 'habits' ? icon('flame', { class: 'lk', label: t('habits') }) : l.view === 'table' ? icon('table', { class: 'lk', label: t('as_table') }) : l.view === 'gantt' ? icon('chart-gantt', { class: 'lk', label: t('gantt') }) : null, counts.get(l.id) ? h('small.muted', String(counts.get(l.id))) : null);
   // the right click (a long press) on a list: open it, then what its ⋮ offers
   const withMenu = (r, l) => Object.assign(r, { soMenu: () => [['folder-open', t('open'), () => { close(); go('#/l/' + l.id); }], '-', ...listItems(l, sc)].filter(Boolean) });
   const sortable = h('sav-sortable.lsort', { style: '--gap:1px' }, lists.map((l) => withMenu(lrow(l), l)));
@@ -189,6 +236,7 @@ function sidebar(sc) {
     other.length ? Object.assign(h('sav-details.sarch.smore', { summary: HOME.text('more'), appearance: 'plain', open: other.some((d) => cur(d.id)) || null }, h('div.stack0', other.map(viewRow))), { soHome: { app: 'savtasks', defs, id: null } }) : null,
     h('div.shead', h('span', t('my_lists')), add),
     lists.length ? sortable : h('p.muted.small.snone', t('no_lists')),
+    others.length ? [h('div.shead', h('span', t('shared_with_me'))), h('div.stack0', others.map((l) => withMenu(lrow(l), l)))] : null,
     archived.length ? h('sav-details.sarch', { summary: t('archived_n', { n: archived.length }), appearance: 'plain' }, h('div.stack0', archived.map((l) => withMenu(lrow(l), l)))) : null,
     tagCloud(sc),
     h('div.sfoot', h('a.oapp', { href: S.calendarUrl }, h('img', { src: '../savcalendar/icons/favicon.svg', alt: '', width: 20, height: 20 }), 'SavCalendar'), h('a.oapp', { href: S.schedulesUrl }, h('img', { src: '../savschedules/icons/favicon.svg', alt: '', width: 20, height: 20 }), 'SavSchedules')));
@@ -231,21 +279,26 @@ function drawMain(main, sc) {
   ctx.view = sc.view;
   const l = d.list;
   driveList(l);
+  seeing(l && l.shared ? l.id : null); // who is on this list: the others see it (together.js)
   if (d.timeView) return timeView(main, ctx);
   if (d.trashView) return trashView(main, d, sc);
   const head = h('div.vhead', { style: `--c:${d.color || 'var(--sav-color-primary)'}` },
     h('span.vicon', icon(d.icon || 'list-checks')),
     // data-so-name: a list from a file of SavDrive (.md, .txt) shows its format right after its name (assets/savoffice/savoffice.js)
-    h('div.vtitle', l ? { 'data-so-name': '' } : {}, h('h1', d.title), h('small.muted', d.sub || (l ? count(l.view === 'habits' ? 'n_habits' : 'n_open', liveTasks().filter((x) => x.list === l.id && !x.done).length) : d.count !== undefined ? count(d.schedulesView ? 'n_items' : 'n_tasks', d.count) : ''))),
+    h('div.vtitle', l ? { 'data-so-name': '' } : {}, h('h1', d.title), h('small.muted', d.sub || (l ? count(l.view === 'habits' ? 'n_habits' : 'n_open', liveTasks().filter((x) => x.list === l.id && !x.done).length) : d.count !== undefined ? count(d.schedulesView ? 'n_items' : 'n_tasks', d.count) : ''), l ? sharedBy(l) : null)),
     h('div.spacer'),
+    l?.shared ? h('div.people.vpeople') : null,
+    // an own list is shared from here: «Share», or «Manage sharing» once somebody has it
+    l && shareable(l) ? btn(h('span.lbl', shareLabel(l.shared ? 1 : 0)), { icon: l.shared ? 'users' : 'user-plus', size: 'sm', appearance: 'outline', class: 'addb shareb', title: shareLabel(l.shared ? 1 : 0), onclick: () => shareDialog(l, () => sc.draw()) }) : null,
     // the type of a list (list, table, kanban, Gantt, matrix, habits) is chosen once in "New" and never changes: no switch
     l && l.view === 'list' && !asTable(l) ? sortMenu(l, sc) : null,
-    l && (l.view !== 'board' || asTable(l)) ? addButton(l, sc) : null, // a kanban board and a matrix add from the "Add a card" of each column
+    l && canWrite(l) && (l.view !== 'board' || asTable(l)) ? addButton(l, sc) : null, // a kanban board and a matrix add from the "Add a card" of each column
     l ? listMenu(l, sc) : null);
   const body = h('div.vbody' + ((l?.view === 'board' || l?.view === 'gantt') && !asTable(l) ? '.isboard' : ''));
   // the quick add only in the smart views: a list has its own "Add" (the button above, the line at its end, the cards)
   const qa = !l && !d.doneView && !d.schedulesView ? quickAdd(sc, d) : null;
-  put(main, head, qa, body);
+  put(main, head, l ? listNotes(l) : null, qa, body);
+  setTimeout(() => paintPeople(main));
   if (d.classesView) return put(body, classesView());
   if (d.schedulesView) return put(body, schedulesView());
   if (l && asTable(l)) return put(body, tableView(l, liveTasks().filter((x) => x.list === l.id), ctx));
@@ -264,6 +317,25 @@ function drawMain(main, sc) {
     title ? h('h2.ghead', title, list.length ? h('small', String(list.length)) : null, kind === 'late' && list.length ? btn(t('move_today'), { size: 'sm', appearance: 'ghost', icon: 'sun', onclick: () => moveAll(list, today(), ctx) }) : null) : null,
     list.length ? h('div.tlist', list.map((x) => taskRow(x, ctx, { showList: true, noDay: kind === 'day' || kind === 'today' }))) : h('p.gempty', kind === 'day' ? t('nothing_planned') : t('nothing_here')))),
   sc.view === 'today' ? schItems : null);
+}
+
+/** Under the head of a list: suspended by the administrators (its owner reads why), only to read, looked at for a report. */
+function listNotes(l) {
+  if (l.suspended) return h('sav-alert.lnote', { variant: 'danger', appearance: 'soft' }, icon('ban', { slot: 'icon' }), h('b', t('suspended_t')), ' ', l.suspended.note ? t('suspended_why', { why: l.suspended.note }) : '', ' ', t('suspended_only'));
+  if (l.review) return h('sav-alert.lnote', { variant: 'warning', appearance: 'soft' }, icon('flag', { slot: 'icon' }), t('review_note'));
+  if (!canWrite(l)) return h('sav-alert.lnote', { variant: 'neutral', appearance: 'soft' }, icon('eye', { slot: 'icon' }), t('read_only_note'));
+  return null;
+}
+
+/** The faces of the others who have the list on screen open, in its head, and on the tasks they have open. */
+function paintPeople(main) {
+  const box = main.querySelector('.vpeople'), all = peopleOn();
+  if (box) put(box, all.slice(0, 4).map((p) => face(p.name, p.hue, 26)), all.length > 4 ? h('small.muted', '+' + (all.length - 4)) : null);
+  main.querySelectorAll('.trow[data-id], .bcard[data-id]').forEach((r) => {
+    const on = peopleOn(r.dataset.id);
+    r.querySelector(':scope > .tonit')?.remove();
+    if (on.length) r.append(h('span.tonit', { title: t('looking_at', { names: on.map((p) => p.name).join(', ') }) }, on.slice(0, 2).map((p) => face(p.name, p.hue, 18))));
+  });
 }
 
 /**
@@ -290,11 +362,11 @@ function emptyView(view, d) {
 
 /** Tasks of a list: the open ones in their order (drag the handle to move them), then the done ones folded. */
 function listView(l, ctx) {
-  const mine = liveTasks().filter((x) => x.list === l.id), sort = (prefs().sorts || {})[l.id] || 'manual';
+  const mine = liveTasks().filter((x) => x.list === l.id), sort = (prefs().sorts || {})[l.id] || 'manual', w = canWrite(l);
   const open = mine.filter((x) => !x.done).sort(SORTS[sort] || byPos), done = mine.filter((x) => x.done).sort((a, b) => (a.done < b.done ? 1 : -1));
-  const rows = open.map((x) => taskRow(x, ctx, { drag: sort === 'manual' }));
+  const rows = open.map((x) => taskRow(x, ctx, { drag: sort === 'manual' && w }));
   let box;
-  if (sort === 'manual' && open.length > 1) {
+  if (sort === 'manual' && open.length > 1 && w) {
     box = h('sav-sortable.tlist', { handle: '[data-grip]', style: '--gap:0' }, rows);
     box.addEventListener('sav-sort', async (e) => {
       const ids = e.detail.order;
@@ -305,7 +377,7 @@ function listView(l, ctx) {
   const showDone = prefs().showDone !== false;
   return [open.length ? box : empty(l.inbox ? 'inbox' : 'list-checks', t(l.inbox ? 'empty_inbox' : 'empty_list'), t('empty_list_t2')),
     done.length && showDone ? h('sav-details.donebox', { summary: t('done_n', { n: done.length }), appearance: 'plain', open: done.length <= 3 || null },
-      h('div.tlist', done.map((x) => taskRow(x, ctx))), btn(t('clear_done'), { size: 'sm', appearance: 'ghost', icon: 'trash', onclick: () => clearDone(l, ctx).catch(fail) })) : null];
+      h('div.tlist', done.map((x) => taskRow(x, ctx))), w ? btn(t('clear_done'), { size: 'sm', appearance: 'ghost', icon: 'trash', onclick: () => clearDone(l, ctx).catch(fail) }) : null) : null];
 }
 
 /** The done tasks of a list to the trash, at once, with Undo (as every «Move to the trash» of SavOffice). */
@@ -427,24 +499,27 @@ export function metaOf(x, o = {}) {
   if (x.schedule) { const s = S.linked.schedules[x.schedule]; bits.push(h('span.m.app' + (s?.final ? '.ok' : ''), { title: s?.final ? t('sch_date_set') : t('sch_waiting') }, icon('vote'), s ? (s.final ? t('date_set') : String(s.answers)) : '')); }
   for (const g of x.tags) bits.push(h('a.m.tag', { href: '#/tag/' + encodeURIComponent(g), onclick: (e) => e.stopPropagation() }, '#' + g));
   if (o.showList) { const l = listById(x.list); if (l) bits.push(h('span.m.lst', { style: `--c:${l.color}` }, h('i'), l.name)); }
+  // in a list with other people: who it is given to
+  if (x.assignee && listById(x.list)?.shared) { const n = personName(x.assignee) || '?'; bits.push(h('span.m.who', { title: t('given_to', { name: n }) }, face(n, null, 16), x.assignee === S.user?.id ? t('to_you') : n)); }
   return bits;
 }
 export const whenText = (iso) => { const d = new Date(iso), k = new Intl.DateTimeFormat('en-CA', { timeZone: tz() }).format(d); return relDay(k, t, tz()) + ' ' + clock(d.getTime(), tz()); };
 
 export function taskRow(x, ctx, o = {}) {
-  const cb = h('sav-checkbox.tcheck', { checked: !!x.done || null, 'aria-label': t(x.done ? 'mark_open' : 'mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
+  const ro = !canWrite(listById(x.list)); // a list of someone else shared only to read
+  const cb = h('sav-checkbox.tcheck', { checked: !!x.done || null, disabled: ro || null, 'aria-label': t(x.done ? 'mark_open' : 'mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
   cb.addEventListener('click', (e) => e.stopPropagation());
   cb.addEventListener('change', () => toggleDone(x, cb.checked, ctx, row));
   // the favourite button of SavComponents, as in the other apps of SavOffice: the star fills at once when it is pressed
   const star = h('sav-favourite-button.tstar' + (x.starred ? '.on' : ''), { icon: 'star', pressed: x.starred || null, label: t(x.starred ? 'unstar' : 'star'), appearance: 'ghost', size: 'sm' });
   star.addEventListener('click', (e) => e.stopPropagation());
   star.addEventListener('keydown', (e) => e.stopPropagation());
-  star.addEventListener('change', async (e) => { const v = !!e.detail?.pressed; x.starred = v; star.classList.toggle('on', v); try { keep((await api('tasks.task.save', { id: x.id, starred: v })).task); } catch (err) { x.starred = !v; star.toggleAttribute('pressed', !v); star.classList.toggle('on', !v); fail(err); } setTimeout(() => ctx.redraw(), 300); });
+  star.addEventListener('change', async (e) => { const v = !!e.detail?.pressed; x.starred = v; star.classList.toggle('on', v); try { await saveTask(x, { starred: v }, { starred: !v }); } catch (err) { x.starred = !v; star.toggleAttribute('pressed', !v); star.classList.toggle('on', !v); fail(err); } setTimeout(() => ctx.redraw(), 300); });
   const meta = metaOf(x, o);
   const row = h('div.trow' + (x.done ? '.done' : '') + (x.priority ? '.p' + x.priority : ''), { 'data-id': x.id, tabindex: 0, role: 'button', 'aria-label': x.title,
-    onclick: () => openTask(x.id, ctx), onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) openTask(x.id, ctx); if (e.key === ' ' && e.target === e.currentTarget) { e.preventDefault(); cb.checked = !cb.checked; toggleDone(x, cb.checked, ctx, row); } } },
+    onclick: () => openTask(x.id, ctx), onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) openTask(x.id, ctx); if (e.key === ' ' && e.target === e.currentTarget && !ro) { e.preventDefault(); cb.checked = !cb.checked; toggleDone(x, cb.checked, ctx, row); } } },
     o.drag ? h('span.grip', { 'data-grip': '', 'aria-hidden': 'true' }, icon('grip-vertical')) : null,
-    cb, h('div.tinfo', h('div.ttitle', x.title || t('no_title')), meta.length ? h('div.tmeta', meta) : null), x.done || listById(x.list)?.view === 'habits' ? null : rowTimer(x, () => ctx.redraw()), x.done ? null : star);
+    cb, h('div.tinfo', h('div.ttitle', x.title || t('no_title')), meta.length ? h('div.tmeta', meta) : null), x.done || listById(x.list)?.view === 'habits' ? null : rowTimer(x, () => ctx.redraw()), x.done || ro ? null : star);
   // what can be done with this task without opening it: its right click and ⌘J (SavOffice.context)
   row.soMenu = () => taskMenu(x, ctx, row);
   return row;
@@ -456,7 +531,9 @@ export function taskRow(x, ctx, o = {}) {
  * view (the columns of a board), after the first group; o.habit: a habit (ticked day by day, no due day to change).
  */
 export function taskMenu(x, ctx, row, o = {}) {
-  const save = async (p, msg) => { try { keep((await api('tasks.task.save', { id: x.id, ...p })).task); if (msg) toast(msg, 'success'); ctx.redraw(); } catch (err) { fail(err); } };
+  // a list of someone else shared only to read: the task can only be opened
+  if (!canWrite(listById(x.list))) return [['folder-open', t('open'), () => openTask(x.id, ctx)]];
+  const save = async (p, msg) => { try { await saveTask(x, p); if (msg) toast(msg, 'success'); ctx.redraw(); } catch (err) { fail(err); } };
   const day = (n) => addDays(todayKey(tz()), n);
   const dated = !x.done && !o.habit;
   return [
@@ -472,8 +549,28 @@ export function taskMenu(x, ctx, row, o = {}) {
   ].filter(Boolean);
 }
 
+/**
+ * A change of some fields of a task from the screen (star, due day…), based on the task as the app has it: if somebody
+ * else changed the same field meanwhile, theirs stays and the message says so (the task is shown as it is now).
+ * was: the values before, when the copy here already has the new ones.
+ */
+export async function saveTask(x, fields, was = null) {
+  try {
+    const r = await api('tasks.task.save', { id: x.id, tz: tz(), ...fields, base: { ...pick(x, Object.keys(fields)), ...(was || {}) } });
+    keep(r.task);
+    return r.task;
+  } catch (e) {
+    if (e.code !== 'conflict' || !e.data?.task) throw e;
+    keep(e.data.task);
+    Object.assign(x, e.data.task);
+    toast(t('changed_meanwhile', { who: e.data.by || t('someone') }), 'warning');
+    return e.data.task;
+  }
+}
+
 /** Ticks a task (with a short pause, so the tick is seen) and offers to take it back. */
 export async function toggleDone(x, done, ctx, row) {
+  if (!canWrite(listById(x.list))) return;
   row?.classList.toggle('done', done);
   row?.classList.add('ticking');
   const prev = x.done;
@@ -497,7 +594,7 @@ async function undoDone(id, nextId, ctx) {
 }
 
 async function moveAll(list, day, ctx) {
-  for (const x of list) keep((await api('tasks.task.save', { id: x.id, due: day, tz: tz() })).task);
+  for (const x of list) await saveTask(x, { due: day });
   toast(t('moved_today', { n: list.length }), 'success');
   ctx.redraw();
 }
@@ -512,7 +609,7 @@ function quickAdd(sc, d) {
   const habit = d.list?.view === 'habits';
   const input = h('sav-input.qadd', { placeholder: t(habit ? (mobile() ? 'qa_habit_short' : 'qa_habit') : mobile() ? 'qa_ph_short' : 'qa_ph'), 'aria-label': t(habit ? 'new_habit' : 'new_task'), maxlength: 255, size: 'md' }, icon('plus', { slot: 'prefix' }));
   const hints = h('div.qhints');
-  const parsed = () => parseQuick(input.value, S.lists.filter((l) => !l.archived), tz());
+  const parsed = () => parseQuick(input.value, writableLists(), tz());
   const show = () => {
     const p = parsed(), bits = [];
     if (!input.value.trim()) return put(hints);
@@ -533,7 +630,7 @@ function quickAdd(sc, d) {
     const p = parsed();
     if (!p.title) return;
     const body = { title: p.title, tz: tz(), list: p.list || d.list?.id || prefs().defaultList || inbox().id, priority: p.priority, tags: p.tags, starred: p.starred, rrule: p.rrule };
-    if (!listById(body.list) || listById(body.list).archived) body.list = inbox().id;
+    if (!listById(body.list) || listById(body.list).archived || !canWrite(listById(body.list))) body.list = inbox().id;
     if (p.due) { body.due = p.due; body.time = p.time; } else if (sc.view === 'today') body.due = today();
     if (sc.view === 'starred') body.starred = true;
     if (d.tag && !body.tags.includes(d.tag)) body.tags.push(d.tag);
@@ -577,7 +674,7 @@ export function zonedMs(day, hm) {
 /** "New" (the big button): the dialog in the middle, with what the screen suggests (the list on screen, today…). */
 function newTaskDialog(sc) {
   const d = viewData(sc.view, sc.arg);
-  newDialog(sc.ctx, { kind: 'task', list: d.list?.id || prefs().defaultList || inbox().id, due: sc.view === 'today' ? today() : undefined, starred: sc.view === 'starred', tags: d.tag ? [d.tag] : [] });
+  newDialog(sc.ctx, { kind: 'task', list: (canWrite(d.list) && d.list.id) || prefs().defaultList || inbox().id, due: sc.view === 'today' ? today() : undefined, starred: sc.view === 'starred', tags: d.tag ? [d.tag] : [] });
 }
 
 // ------------------------------------------------------------------ list tools
@@ -603,20 +700,34 @@ function listMenu(l, sc) {
 }
 /** What the ⋮ of a list offers; also the right click (a long press) on the list in the side menu. */
 function listItems(l, sc) {
-  const ctx = sc.ctx;
+  const ctx = sc.ctx, own = isOwn(l), w = canWrite(l);
   return [
-    ['pencil', t('edit_list'), () => listDialog(l, ctx)],
-    l.view === 'board' && !isMatrix(l) ? ['columns-3', t('edit_columns'), () => import('./board.js').then((m) => m.columnsDialog(l, ctx))] : null,
+    own ? ['pencil', t('edit_list'), () => listDialog(l, ctx)] : null,
+    l.view === 'board' && !isMatrix(l) && w ? ['columns-3', t('edit_columns'), () => import('./board.js').then((m) => m.columnsDialog(l, ctx))] : null,
+    shareable(l) ? ['user-plus', shareLabel(l.shared ? 1 : 0), () => shareDialog(l, () => sc.draw())] : null,
     '-', { head: t('files') },
     ['download', t('save_savtas'), () => import('./files.js').then((m) => m.saveSavtas(l.id))],
     ['download', t('save_csv'), () => import('./files.js').then((m) => m.saveCsv(l.id))],
     ['download', t('save_md'), () => import('./files.js').then((m) => m.saveMd(l.id))],
-    ['clipboard-paste', t('paste_lines'), () => import('./files.js').then((m) => m.pasteDialog(l, ctx))],
+    w ? ['clipboard-paste', t('paste_lines'), () => import('./files.js').then((m) => m.pasteDialog(l, ctx))] : null,
     '-',
-    !l.inbox ? ['archive', t(l.archived ? 'unarchive' : 'archive'), async () => { Object.assign(l, (await api('tasks.list.save', { id: l.id, archived: !l.archived })).list); toast(t(l.archived ? 'archived' : 'unarchived'), 'success'); go(l.archived ? '#/today' : '#/l/' + l.id); sc.draw(); }] : null,
+    // a list of someone else: out of the own app (the access goes with it), or reported to the administrators
+    !own && !l.review ? ['log-out', t('leave_list'), () => leaveList(l, sc).catch(fail)] : null,
+    !own && !l.review ? ['flag', t('report'), () => reportList(l)] : null,
+    own && !l.inbox ? ['archive', t(l.archived ? 'unarchive' : 'archive'), async () => { Object.assign(l, (await api('tasks.list.save', { id: l.id, archived: !l.archived })).list); toast(t(l.archived ? 'archived' : 'unarchived'), 'success'); go(l.archived ? '#/today' : '#/l/' + l.id); sc.draw(); }] : null,
     // the list to the trash with its tasks (the inbox stays): Undo in the message, Delete forever from Trash
-    !l.inbox ? ['trash', t('to_trash'), () => trashList(l, sc).catch(fail), { danger: true }] : null,
+    own && !l.inbox ? ['trash', t('to_trash'), () => trashList(l, sc).catch(fail), { danger: true }] : null,
   ];
+}
+
+/** A list of someone else goes away from the own app (asked first: to have it again, its owner shares it again). */
+async function leaveList(l, sc) {
+  if (!(await confirm(t('leave_list'), t('leave_list_t', { name: l.name, owner: l.owner || '' }), t('leave')))) return;
+  await api('tasks.list.leave', { id: l.id });
+  S.lists = S.lists.filter((x) => x.id !== l.id);
+  S.tasks = S.tasks.filter((x) => x.list !== l.id);
+  toast(t('left_list', { name: l.name }), 'success');
+  if (sc.view === 'l' && sc.arg === l.id) go('#/today'); else sc.draw();
 }
 
 // ------------------------------------------------------------------ SavSchedules
@@ -675,7 +786,7 @@ const reminders = {
     if (!this.timer) this.timer = setInterval(() => this.check(), 30000);
     const now = Date.now();
     for (const x of S.tasks) {
-      if (x.done || !x.remind) continue;
+      if (x.done || !x.remind || !forMe(x)) continue;
       const at = Date.parse(x.remind), key = x.id + '@' + x.remind;
       if (at > now || now - at > 15 * 60000 || this.shown.has(key)) continue;
       this.shown.add(key);

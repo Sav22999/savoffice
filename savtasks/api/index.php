@@ -9,6 +9,14 @@
  *               tasks.list.order, tasks.list.export, tasks.import, tasks.task.save, tasks.task.done, tasks.task.trash,
  *               tasks.task.restore, tasks.task.delete, tasks.task.move, tasks.task.order, tasks.done.clear, tasks.empty_trash,
  *               tasks.habit.mark, tasks.calendars
+ * Together:     tasks.sync (what the others changed since a revision, who has the list open), tasks.list.open (a list of
+ *               someone else, by its link), tasks.list.leave; share.get, share.visibility, share.add, share.role, share.until,
+ *               share.window, share.remove, invite.create, invite.remove, invite.accept (only the owner, as in SavDocuments;
+ *               lib/share.php). A change of a task carries `base` (the fields as the app saw them): a field changed by
+ *               somebody else meanwhile is refused with 409 conflict and the task as it is now (`force` writes it anyway)
+ * Reports:      report.add {kind: 'list', id} (who opens a list of someone else), master.reports, master.report,
+ *               master.suspend: the shared moderation of SavOffice (../../identity/moderation.php); a suspended list opens
+ *               only for its owner (who reads why) and for a master while a report on it is open (logged)
  * Time tracked: tasks.time.list, tasks.time.start, tasks.time.stop, tasks.time.save, tasks.time.delete (lib/track.php)
  * Other apps:   tasks.cal.create (a task becomes an event of SavCalendar), tasks.sch.create (a task becomes a poll of
  *               SavSchedules), tasks.schedules (what SavSchedules asks of the account)
@@ -166,6 +174,58 @@ identity_setup([
 ]);
 identity_route($r);
 
+// Reports of a list shared with somebody (people, a link) and their review by the masters: the same routes in every app
+require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+mod_setup('savtasks', 'task_');
+mod_route($r, [
+    'kinds' => ['list'],
+    // what the reporter sees: a list of someone else that the account opens (never its own)
+    'find' => function (array $b, ?array $u): ?array {
+        if (!$u) return null;
+        $l = list_access($u, $b['id'] ?? '');
+        return $l && $l['_role'] !== 'owner' ? ['kind' => 'list', 'id' => (int)$l['id'], 'token' => null, 'owner_id' => (int)$l['user_id']] : null;
+    },
+    'describe' => function (array $x): ?array {
+        $l = q('SELECT name, lid FROM ' . t('task_lists') . ' WHERE id = ?', [(int)$x['content_id']])->fetch();
+        return $l ? ['title' => $l['name'], 'look' => '/savtasks/#/l/' . $l['lid']] : null;
+    },
+    'owner' => function (string $k, int $id): ?int {
+        $o = q('SELECT user_id FROM ' . t('task_lists') . ' WHERE id = ?', [$id])->fetchColumn();
+        return $o !== false ? (int)$o : null;
+    },
+]);
+
+// the access on a schedule: who starts gets it, who ends loses it (also from cron/savoffice-shares.php)
+share_tick();
+
+/** The body of a request with a list: its id under `list` (the routes of sharing) or `id`. */
+function list_param(): string
+{
+    $b = $_SERVER['REQUEST_METHOD'] === 'POST' ? body() : $_GET;
+    return (string)($b['list'] ?? ($b['id'] ?? ''));
+}
+
+/** The own list being shared, or the error: not_found, forbidden (not the owner), not_shareable (the inbox, habits). */
+function share_list(array $u): array
+{
+    $l = need_list($u, list_param(), 'owner');
+    if (!shareable($l)) fail('not_shareable', 422);
+    return $l;
+}
+
+/** A refused change: somebody else changed the same fields meanwhile. The task as it is now, and who changed it last. */
+function conflict(array $row, array $l, array $fields): void
+{
+    $by = $row['updated_by'] ? (string)q('SELECT name FROM ' . t('users') . ' WHERE id = ?', [$row['updated_by']])->fetchColumn() : '';
+    send_json(['ok' => false, 'error' => 'conflict', 'fields' => $fields, 'task' => out_task($row, $l), 'by' => $by], 409);
+}
+
+/** Space: what grows in the list of someone else counts in the space of its owner. */
+function owner_space(array $l, array $u, int $more): void
+{
+    if ((int)$l['user_id'] !== (int)$u['id'] && !space_allows_id((int)$l['user_id'], $more)) fail('quota_owner', 413);
+}
+
 switch ($r) {
 
     // ================================================================ SavOffice Admin
@@ -173,7 +233,7 @@ switch ($r) {
     case 'master.overview':
         // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
         if (!is_master(require_user())) fail('forbidden', 403);
-        send_json(['ok' => true] + admin_numbers(['users' => 'task_profiles', 'lists' => 'task_lists', 'tasks' => 'task_items']));
+        send_json(['ok' => true] + admin_numbers(['users' => 'task_profiles', 'lists' => 'task_lists', 'tasks' => 'task_items']) + ['reports' => mod_open_count()]);
 
     // ================================================================ accounts
 
@@ -363,11 +423,13 @@ switch ($r) {
         $u = reader();
         profile($u);
         task_purge((int)$u['id']); // the trash keeps a list or a task TRASH_DAYS, then it goes for good
+        claim_shares($u);
         $lists = lists_of($u['id']);
-        $tasks = tasks_of($lists);
+        $others = shared_lists_of($u); // the lists of others shared with the account, or opened by their link
+        $tasks = tasks_of(array_merge($lists, $others));
         $prefs = profile_prefs(profile($u));
         $run = running_time($u);
-        send_json(['ok' => true, 'lists' => array_map('out_list', $lists), 'tasks' => $tasks, 'trash' => trash_of($u), 'timer' => $run ? out_time($run) : null, 'timeTotals' => (object)time_totals($u),
+        send_json(['ok' => true, 'lists' => all_lists_out($u, $lists, $others), 'tasks' => $tasks, 'trash' => trash_of($u), 'timer' => $run ? out_time($run) : null, 'timeTotals' => (object)time_totals($u),
             'schedules' => ($prefs['schedules'] ?? true) !== false ? schedule_todos($u) : [],
             'classes' => ($prefs['classes'] ?? true) !== false ? class_todos($u) : null,
             'linked' => ['events' => (object)linked_events($u, array_column($tasks, 'calEvent')), 'schedules' => (object)linked_schedules(array_column($tasks, 'schedule'))]]);
@@ -377,8 +439,11 @@ switch ($r) {
         // list as a project or a client of the time tracked)
         $u = writer();
         $b = body();
-        $l = isset($b['id']) ? list_of($u, $b['id']) : null;
-        if (isset($b['id']) && !$l) fail('not_found', 404);
+        // a list of someone else: who can write changes only the columns of its board; the rest is of its owner
+        $l = isset($b['id']) ? need_list($u, $b['id'], 'editor') : null;
+        if ($l && $l['_role'] !== 'owner') $b = array_intersect_key($b, ['id' => 1, 'columns' => 1, 'ver' => 1]);
+        // the columns changed on what is no longer there (somebody else changed them meanwhile): refused, with the list as it is
+        if ($l && isset($b['columns'], $b['ver']) && (int)$b['ver'] !== (int)$l['ver']) send_json(['ok' => false, 'error' => 'conflict', 'list' => list_out($l)], 409);
         $name = s($b, 'name', 120);
         $lang = ($u['ui_lang'] ?? '') === 'it' ? 'it' : 'en';
         $icon = in_array($b['icon'] ?? null, LIST_ICONS, true) ? $b['icon'] : null;
@@ -392,22 +457,29 @@ switch ($r) {
             $l = list_row((int)db()->lastInsertId());
         } else {
             db()->beginTransaction();
+            $role = $l['_role'];
             $cols = isset($b['columns']) ? clean_columns($b['columns'], $lang) : columns_of($l);
             q('UPDATE ' . t('task_lists') . ' SET name = ?, color = ?, icon = ?, view = ?, columns = ?, archived = ?, rate = ?, updated_at = ? WHERE id = ?', [$name !== '' ? $name : $l['name'], valid_color($b['color'] ?? '', $l['color']),
                 $icon ?? $l['icon'], $view ?? $l['view'], json_out($cols), array_key_exists('archived', $b) && !$l['inbox'] ? (!empty($b['archived']) ? 1 : 0) : $l['archived'],
                 array_key_exists('rate', $b) ? clean_rate($b['rate']) : $l['rate'], now_utc(), $l['id']]);
+            $moved = [];
             if (isset($b['columns'])) {
                 // the tasks of a column that went move to the first one (or to the column of done tasks, when they are done)
                 $l = list_row((int)$l['id']);
                 $ids = array_column($cols, 'id');
                 $in = implode(',', array_fill(0, count($ids), '?'));
+                $moved = q('SELECT tid FROM ' . t('task_items') . " WHERE list_id = ? AND col NOT IN ($in)", array_merge([$l['id']], $ids))->fetchAll(PDO::FETCH_COLUMN);
                 q('UPDATE ' . t('task_items') . " SET col = ? WHERE list_id = ? AND done_at IS NULL AND col NOT IN ($in)", array_merge([first_col($l), $l['id']], $ids));
                 q('UPDATE ' . t('task_items') . " SET col = ? WHERE list_id = ? AND done_at IS NOT NULL AND col NOT IN ($in)", array_merge([done_col($l) ?: first_col($l), $l['id']], $ids));
             }
+            q('UPDATE ' . t('task_lists') . ' SET ver = ver + 1 WHERE id = ?', [$l['id']]);
+            touch_list((int)$l['id'], [], (int)$u['id']);
+            if ($moved) touch_list((int)$l['id'], $moved, (int)$u['id']);
             db()->commit();
             $l = list_row((int)$l['id']);
+            $l['_role'] = $role;
         }
-        send_json(['ok' => true, 'list' => out_list($l)]);
+        send_json(['ok' => true, 'list' => list_out($l)]);
 
     case 'tasks.list.trash':
     case 'tasks.list.restore':
@@ -418,7 +490,8 @@ switch ($r) {
         if (!$l) fail('not_found', 404);
         if ($l['inbox']) fail('inbox_stays', 422);
         q('UPDATE ' . t('task_lists') . ' SET deleted_at = ? WHERE id = ?', [$r === 'tasks.list.trash' ? now_utc() : null, $l['id']]);
-        send_json(['ok' => true, 'list' => out_list(list_row((int)$l['id']))]);
+        touch_list_only($l, (int)$u['id']); // the people it is shared with lose it (and find it again when it comes back)
+        send_json(['ok' => true, 'list' => list_out(list_row((int)$l['id']), 'owner')]);
 
     case 'tasks.list.delete':
         // A list and its tasks, for good (from the trash, or right away; the inbox stays)
@@ -444,9 +517,8 @@ switch ($r) {
     case 'tasks.list.export':
         // A whole list with all its tasks, done ones too (for the .savtas, .csv and .md files, built by the app)
         $u = reader();
-        $l = list_of($u, $_GET['id'] ?? '');
-        if (!$l) fail('not_found', 404);
-        send_json(['ok' => true, 'list' => out_list($l), 'tasks' => array_map(fn($i) => out_task($i, $l), q('SELECT * FROM ' . t('task_items') . ' WHERE list_id = ? AND deleted_at IS NULL ORDER BY done_at IS NOT NULL, position, id', [$l['id']])->fetchAll())]);
+        $l = need_list($u, $_GET['id'] ?? ''); // who only reads a list can download it too
+        send_json(['ok' => true, 'list' => list_out($l), 'tasks' => array_map(fn($i) => out_task($i, $l), q('SELECT * FROM ' . t('task_items') . ' WHERE list_id = ? AND deleted_at IS NULL ORDER BY done_at IS NOT NULL, position, id', [$l['id']])->fetchAll())]);
 
     case 'tasks.import':
         // A .savtas (a list of SavTasks, read by the app) becomes a new list; lines of text (a checklist, a Markdown list)
@@ -456,8 +528,7 @@ switch ($r) {
         $tz = valid_tz($b['tz'] ?? '', 'UTC');
         $lang = ($u['ui_lang'] ?? '') === 'it' ? 'it' : 'en';
         db()->beginTransaction();
-        $l = !empty($b['id']) ? list_of($u, $b['id']) : null;
-        if (!empty($b['id']) && !$l) fail('not_found', 404);
+        $l = !empty($b['id']) ? need_list($u, $b['id'], 'editor') : null;
         $src = is_array($b['savtas'] ?? null) ? $b['savtas'] : null;
         if (!$l) {
             if (count(lists_of($u['id'])) >= MAX_LISTS) fail('too_many_lists', 422);
@@ -466,9 +537,10 @@ switch ($r) {
                 [new_code('task_lists', 'lid'), $u['id'], $name, valid_color($src['color'] ?? '', LIST_COLORS[array_rand(LIST_COLORS)]), in_array($src['icon'] ?? '', LIST_ICONS, true) ? (string)($src['icon'] ?? '') : '',
                     in_array($src['view'] ?? '', ['board', 'gantt', 'table', 'habits'], true) ? $src['view'] : 'list', json_out(clean_columns($src['columns'] ?? null, $lang)), 100, now_utc(), now_utc()]);
             $l = list_row((int)db()->lastInsertId());
-        }
+        } else owner_space($l, $u, 20000);
         $left = MAX_TASKS - (int)q('SELECT COUNT(*) FROM ' . t('task_items') . ' WHERE list_id = ?', [$l['id']])->fetchColumn();
         $added = 0;
+        $new = [];
         $items = $src ? (is_array($src['tasks'] ?? null) ? $src['tasks'] : []) : array_map(fn($line) => is_array($line) ? $line : ['title' => (string)$line], is_array($b['lines'] ?? null) ? $b['lines'] : []);
         $pos = (int)q('SELECT COALESCE(MAX(position), 0) FROM ' . t('task_items') . ' WHERE list_id = ?', [$l['id']])->fetchColumn();
         foreach (array_slice($items, 0, MAX_TASKS) as $it) {
@@ -482,11 +554,12 @@ switch ($r) {
                 if (done_col($l) !== '' && !in_array($it['col'] ?? null, array_column(columns_of($l), 'id'), true)) $x['col'] = done_col($l);
             }
             if ($x['remind_at'] && $x['remind_at'] < now_utc()) $x['reminded_at'] = now_utc(); // no emails for the past
-            insert_task((int)$l['id'], $x, $pos += 10);
+            $new[] = insert_task((int)$l['id'], $x, $pos += 10, (int)$u['id']);
             $added++;
         }
+        if ($new) touch_list((int)$l['id'], $new, (int)$u['id']);
         db()->commit();
-        send_json(['ok' => true, 'list' => out_list(list_row((int)$l['id'])), 'added' => $added]);
+        send_json(['ok' => true, 'list' => list_out(list_row((int)$l['id']), $l['_role'] ?? 'owner'), 'added' => $added]);
 
     case 'tasks.task.save':
         // A new task (in a list of one's own; at the top, or at the bottom with "end"), or a change to one: only the fields
@@ -496,22 +569,33 @@ switch ($r) {
         $tz = valid_tz($b['tz'] ?? '', 'UTC');
         db()->beginTransaction();
         if (empty($b['id'])) {
-            $l = !empty($b['list']) ? list_of($u, $b['list']) : inbox_of($u);
-            if (!$l) fail('not_found', 404);
+            // in a list of one's own, or of someone else where the account can write
+            $l = !empty($b['list']) ? need_list($u, $b['list'], 'editor') : inbox_of($u);
+            owner_space($l, $u, 4000);
             if ((int)q('SELECT COUNT(*) FROM ' . t('task_items') . ' WHERE list_id = ?', [$l['id']])->fetchColumn() >= MAX_TASKS) fail('too_many_tasks', 422);
             $x = clean_task($b, $l, $tz);
             if ($x['title'] === '') fail('title_required', 422);
+            if (array_key_exists('assignee', $b)) $x['assignee_id'] = clean_assignee($l, $b['assignee']);
             $pos = !empty($b['end']) ? (int)q('SELECT COALESCE(MAX(position), 0) + 10 FROM ' . t('task_items') . ' WHERE list_id = ?', [$l['id']])->fetchColumn() : null;
-            $tid = insert_task((int)$l['id'], $x, $pos);
+            $tid = insert_task((int)$l['id'], $x, $pos, (int)$u['id']);
         } else {
-            $old = task_of($u, $b['id'], true);
-            if (!$old) fail('not_found', 404);
+            $old = need_task($u, $b['id'], 'editor', true);
             $l = list_row((int)$old['list_id']);
+            owner_space($l, $u, strlen((string)($b['notes'] ?? '')) + 2000);
+            // what the person saw (base) against the task as it is now: the fields nobody else changed are written, subtasks
+            // and labels are merged, a field changed by somebody else in another way is refused (unless force)
+            [$b, $clash] = merge_task_change($b, out_task($old, $l));
+            if ($clash && empty($b['force'])) {
+                db()->rollBack();
+                conflict($old, $l, $clash);
+            }
             $x = clean_task($b, $l, $tz, $old);
             if ($x['title'] === '' && array_key_exists('title', $b)) fail('title_required', 422);
+            if (array_key_exists('assignee', $b)) $x['assignee_id'] = clean_assignee($l, $b['assignee']);
             update_task((int)$old['id'], $x);
             $tid = $old['tid'];
         }
+        touch_list((int)$l['id'], [$tid], (int)$u['id']);
         db()->commit();
         $row = q('SELECT * FROM ' . t('task_items') . ' WHERE tid = ?', [$tid])->fetch();
         send_json(['ok' => true, 'task' => out_task($row, list_row((int)$row['list_id']))]);
@@ -521,9 +605,9 @@ switch ($r) {
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $x = task_of($u, $b['id'] ?? '', true);
-        if (!$x) fail('not_found', 404);
-        $nextTid = set_done($x, !empty($b['done']), valid_tz($b['tz'] ?? '', 'UTC'));
+        $x = need_task($u, $b['id'] ?? '', 'editor', true);
+        $nextTid = set_done($x, !empty($b['done']), valid_tz($b['tz'] ?? '', 'UTC'), (int)$u['id']);
+        touch_list((int)$x['list_id'], [$x['tid'], $nextTid ?? ''], (int)$u['id']);
         db()->commit();
         $row = q('SELECT * FROM ' . t('task_items') . ' WHERE id = ?', [$x['id']])->fetch();
         $l = list_row((int)$row['list_id']);
@@ -537,19 +621,31 @@ switch ($r) {
         $u = writer();
         $b = body();
         $n = 0;
+        $by = [];
+        db()->beginTransaction();
         foreach (array_slice(is_array($b['ids'] ?? null) ? $b['ids'] : [$b['id'] ?? ''], 0, MAX_TASKS) as $tid) {
             $x = task_of($u, $tid, false, true);
-            if ($x) $n += q('UPDATE ' . t('task_items') . ' SET deleted_at = ? WHERE id = ?', [$r === 'tasks.task.trash' ? now_utc() : null, $x['id']])->rowCount();
+            if ($x && q('UPDATE ' . t('task_items') . ' SET deleted_at = ? WHERE id = ?', [$r === 'tasks.task.trash' ? now_utc() : null, $x['id']])->rowCount()) {
+                $n++;
+                $by[(int)$x['list_id']][] = $x['tid'];
+            }
         }
+        foreach ($by as $listId => $tids) touch_list($listId, $tids, (int)$u['id']);
+        db()->commit();
         if (!$n && empty($b['ids'])) fail('not_found', 404);
         send_json(['ok' => true, 'changed' => $n]);
 
     case 'tasks.task.delete':
         // A task, for good (from the trash, or right away: the next repetition taken back with Undo)
         $u = writer();
-        $x = task_of($u, body()['id'] ?? '', false, true);
-        if (!$x) fail('not_found', 404);
+        $x = need_task($u, body()['id'] ?? '', 'editor', false, true);
+        // in a list of someone else, only what the account itself added in the last hour (the next repetition taken back
+        // with Undo); the rest goes for good only from the Trash of the owner
+        if ($x['_role'] !== 'owner' && ((int)$x['created_by'] !== (int)$u['id'] || $x['created_at'] < gmdate('Y-m-d H:i:s', time() - 3600))) fail('forbidden', 403);
+        db()->beginTransaction();
         delete_tasks([$x['id']]);
+        touch_list((int)$x['list_id'], [$x['tid']], (int)$u['id']);
+        db()->commit();
         send_json(['ok' => true]);
 
     case 'tasks.task.move':
@@ -558,10 +654,10 @@ switch ($r) {
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $x = task_of($u, $b['id'] ?? '', true);
-        if (!$x) fail('not_found', 404);
-        $to = !empty($b['list']) ? list_of($u, $b['list']) : list_row((int)$x['list_id']);
-        if (!$to) fail('not_found', 404);
+        $x = need_task($u, $b['id'] ?? '', 'editor', true);
+        // to another list where the account writes too (its own, or one of someone else)
+        $to = !empty($b['list']) ? need_list($u, $b['list'], 'editor') : list_row((int)$x['list_id']);
+        if ((int)$to['id'] !== (int)$x['list_id']) owner_space($to, $u, 4000);
         if ((int)$to['id'] !== (int)$x['list_id'] && (int)q('SELECT COUNT(*) FROM ' . t('task_items') . ' WHERE list_id = ?', [$to['id']])->fetchColumn() >= MAX_TASKS) fail('too_many_tasks', 422);
         $ids = array_column(columns_of($to), 'id');
         $col = in_array($b['col'] ?? null, $ids, true) ? $b['col'] : (in_array($x['col'], $ids, true) && (int)$to['id'] === (int)$x['list_id'] ? $x['col'] : ($x['done_at'] && done_col($to) ? done_col($to) : first_col($to)));
@@ -572,12 +668,17 @@ switch ($r) {
         if (array_key_exists('col', $b) && done_col($to) !== '') {
             $x['list_id'] = $to['id'];
             $x['col'] = $col;
-            if ($col === done_col($to) && !$x['done_at']) $nextTid = set_done($x, true, valid_tz($b['tz'] ?? '', 'UTC'));
+            if ($col === done_col($to) && !$x['done_at']) $nextTid = set_done($x, true, valid_tz($b['tz'] ?? '', 'UTC'), (int)$u['id']);
             elseif ($col !== done_col($to) && $x['done_at']) {
                 q('UPDATE ' . t('task_items') . ' SET done_at = NULL WHERE id = ?', [$x['id']]);
             }
         }
-        foreach (array_values((array)($b['order'] ?? [])) as $i => $tid) q('UPDATE ' . t('task_items') . ' SET position = ? WHERE tid = ? AND list_id = ?', [($i + 1) * 10, valid_code($tid), $to['id']]);
+        $order = array_values(array_filter(array_map('valid_code', (array)($b['order'] ?? []))));
+        foreach ($order as $i => $tid) q('UPDATE ' . t('task_items') . ' SET position = ? WHERE tid = ? AND list_id = ?', [($i + 1) * 10, $tid, $to['id']]);
+        // in another list, the person it was given to may not be there: then it is given to nobody
+        if ((int)$to['id'] !== (int)$x['list_id'] && $x['assignee_id'] !== null && !in_array((int)$x['assignee_id'], array_column(list_people($to), 'id'), true)) q('UPDATE ' . t('task_items') . ' SET assignee_id = NULL WHERE id = ?', [$x['id']]);
+        if ((int)$to['id'] !== (int)$x['list_id']) touch_list((int)$x['list_id'], [$x['tid']], (int)$u['id']);
+        touch_list((int)$to['id'], array_merge([$x['tid'], $nextTid ?? ''], $order), (int)$u['id']);
         db()->commit();
         $row = q('SELECT * FROM ' . t('task_items') . ' WHERE id = ?', [$x['id']])->fetch();
         $next = $nextTid ? q('SELECT * FROM ' . t('task_items') . ' WHERE tid = ?', [$nextTid])->fetch() : null;
@@ -588,14 +689,14 @@ switch ($r) {
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $x = task_of($u, $b['id'] ?? '', true);
-        if (!$x) fail('not_found', 404);
+        $x = need_task($u, $b['id'] ?? '', 'editor', true);
         $day = valid_day($b['day'] ?? null);
         $tz = valid_tz($b['tz'] ?? '', $x['tz'] ?: 'UTC');
         if (!$day || clean_log([$day], $tz) === []) fail('bad_time', 422);
         $log = json_decode((string)($x['log'] ?? '[]'), true) ?: [];
         $log = !empty($b['done']) ? array_merge($log, [$day]) : array_values(array_diff($log, [$day]));
         q('UPDATE ' . t('task_items') . ' SET log = ?, updated_at = ? WHERE id = ?', [json_out(clean_log($log, $tz)), now_utc(), $x['id']]);
+        touch_list((int)$x['list_id'], [$x['tid']], (int)$u['id']);
         db()->commit();
         $row = q('SELECT * FROM ' . t('task_items') . ' WHERE id = ?', [$x['id']])->fetch();
         send_json(['ok' => true, 'task' => out_task($row, list_row((int)$row['list_id']))]);
@@ -604,19 +705,209 @@ switch ($r) {
         // The tasks of a list (or of a column of its board) in their new order
         $u = writer();
         $b = body();
-        $l = list_of($u, $b['list'] ?? '');
-        if (!$l) fail('not_found', 404);
-        foreach (array_values((array)($b['ids'] ?? [])) as $i => $tid) q('UPDATE ' . t('task_items') . ' SET position = ? WHERE tid = ? AND list_id = ?', [($i + 1) * 10, valid_code($tid), $l['id']]);
+        $l = need_list($u, $b['list'] ?? '', 'editor');
+        $ids = array_values(array_filter(array_map('valid_code', (array)($b['ids'] ?? []))));
+        db()->beginTransaction();
+        foreach ($ids as $i => $tid) q('UPDATE ' . t('task_items') . ' SET position = ? WHERE tid = ? AND list_id = ?', [($i + 1) * 10, $tid, $l['id']]);
+        if ($ids) touch_list((int)$l['id'], $ids, (int)$u['id']);
+        db()->commit();
         send_json(['ok' => true]);
 
     case 'tasks.done.clear':
         // The done tasks of a list go to the trash (ids: which, for Undo)
         $u = writer();
-        $l = list_of($u, body()['list'] ?? '');
-        if (!$l) fail('not_found', 404);
-        $ids = q('SELECT tid FROM ' . t('task_items') . ' WHERE list_id = ? AND done_at IS NOT NULL AND deleted_at IS NULL', [$l['id']])->fetchAll(PDO::FETCH_COLUMN);
+        $l = need_list($u, body()['list'] ?? '', 'editor');
+        db()->beginTransaction();
+        $ids = q('SELECT tid FROM ' . t('task_items') . ' WHERE list_id = ? AND done_at IS NOT NULL AND deleted_at IS NULL FOR UPDATE', [$l['id']])->fetchAll(PDO::FETCH_COLUMN);
         $n = q('UPDATE ' . t('task_items') . ' SET deleted_at = ? WHERE list_id = ? AND done_at IS NOT NULL AND deleted_at IS NULL', [now_utc(), $l['id']])->rowCount();
+        if ($ids) touch_list((int)$l['id'], $ids, (int)$u['id']);
+        db()->commit();
         send_json(['ok' => true, 'removed' => $n, 'ids' => $ids]);
+
+    // ================================================================ together (lib/share.php)
+
+    case 'tasks.sync':
+        // What the others changed in the lists the app has ({revs: {list: revision}}) since those revisions, and who else
+        // has the list on screen open (list, task: the one open, client: this window). Asked every few seconds while a
+        // list with other people is on screen, less often otherwise. `lists`: the lists of others the account opens now
+        // (a new one: the app reads everything again)
+        only('POST');
+        $u = require_user();
+        require_csrf($u);
+        $b = body();
+        $out = sync_lists($u, is_array($b['revs'] ?? null) ? $b['revs'] : []);
+        $out['people'] = [];
+        if (!empty($b['list']) && ($l = list_access($u, $b['list']))) $out['people'] = presence_of($l, $u, client_id($b['client'] ?? ''), valid_code($b['task'] ?? ''));
+        $out['others'] = array_map(fn($l) => $l['lid'], shared_lists_of($u));
+        send_json(['ok' => true] + $out);
+
+    case 'tasks.list.open':
+        // A list of someone else by its address: shared with the account, or open to anyone with the link (then it stays
+        // in the app of the account). A master looks at a list reported to the administrators (logged), read-only
+        $u = reader();
+        $l = q('SELECT * FROM ' . t('task_lists') . ' WHERE lid = ?', [valid_code($_GET['id'] ?? '')])->fetch();
+        if (!$l) fail('not_found', 404);
+        $role = list_role($l, $u);
+        if (!$role && is_master($u) && list_reported((int)$l['id'])) {
+            admin_log('savtasks', $u, 'view', $l['lid']);
+            send_json(['ok' => true, 'review' => true, 'list' => list_out($l, 'viewer') + ['owner' => (string)q('SELECT name FROM ' . t('users') . ' WHERE id = ?', [$l['user_id']])->fetchColumn()], 'tasks' => tasks_of([$l])]);
+        }
+        if (!$role) fail(list_suspended((int)$l['id']) && !$l['deleted_at'] ? 'list_suspended' : 'not_found', $u ? 404 : 401);
+        if ($role !== 'owner' && $l['visibility'] === 'link') q('INSERT INTO ' . t('task_visits') . ' (user_id, list_id, opened_at) VALUES (?,?,?) ON DUPLICATE KEY UPDATE opened_at = VALUES(opened_at)', [$u['id'], $l['id'], now_utc()]);
+        $l['_role'] = $role;
+        send_json(['ok' => true, 'list' => list_out($l), 'tasks' => tasks_of([$l])]);
+
+    case 'tasks.list.leave':
+        // A list of someone else goes away from the own app (the people added: their access with it; the link: until opened again)
+        $u = writer();
+        $l = need_list($u, body()['id'] ?? '');
+        if ($l['_role'] === 'owner') fail('bad_request', 422);
+        db()->beginTransaction();
+        q('DELETE FROM ' . t('task_shares') . ' WHERE list_id = ? AND user_id = ?', [$l['id'], $u['id']]);
+        q('DELETE FROM ' . t('task_visits') . ' WHERE list_id = ? AND user_id = ?', [$l['id'], $u['id']]);
+        share_gone((int)$l['id'], (int)$u['id'], (int)$u['id']);
+        touch_list_only($l, (int)$u['id']);
+        db()->commit();
+        send_json(['ok' => true]);
+
+    // ---------------------------------------------------------------- sharing (only the owner; as SavDocuments)
+
+    case 'share.get':
+        $u = reader();
+        send_json(out_share(share_list($u)));
+
+    case 'share.visibility':
+        $u = writer();
+        $l = share_list($u);
+        $v = body()['visibility'] ?? '';
+        if (!in_array($v, ['private', 'link'], true)) fail('bad_request', 422);
+        db()->beginTransaction();
+        q('UPDATE ' . t('task_lists') . ' SET visibility = ?, link_role = ? WHERE id = ?', [$v, share_role(body()['role'] ?? 'viewer'), $l['id']]);
+        touch_list_only($l, (int)$u['id']);
+        db()->commit();
+        send_json(out_share(list_row((int)$l['id'])));
+
+    case 'share.add':
+        $u = writer();
+        $l = share_list($u);
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        $b = body();
+        $email = mb_strtolower(s($b, 'email', 190));
+        valid_email($email);
+        $role = share_role($b['role'] ?? '');
+        $until = $role === 'editor' ? clean_until($b['until'] ?? '') : null;
+        // on a schedule: from a time (then the person waits, and the email leaves at the start) and/or until a time
+        [$starts, $ends] = share_window($b);
+        if ($email === mb_strtolower((string)$u['email'])) fail('share_self', 422);
+        $n = (int)q('SELECT (SELECT COUNT(*) FROM ' . t('task_shares') . ' WHERE list_id = ?) + (SELECT COUNT(*) FROM ' . t('task_share_plans') . ' WHERE item = ?)', [$l['id'], (string)$l['id']])->fetchColumn();
+        if ($n >= MAX_LIST_PEOPLE) fail('too_many_people', 422);
+        record_attempt('share');
+        db()->beginTransaction();
+        if ($starts !== null) {
+            // who already has access keeps it as it is: their end can be changed, a start to come would take it away now
+            if (q('SELECT 1 FROM ' . t('task_shares') . ' WHERE list_id = ? AND email = ?', [$l['id'], $email])->fetchColumn()) fail('already_shared', 409);
+            share_plan_put(t('task_share_plans'), (string)$l['id'], $email, $role, $until ? ['until' => $until] : null, !empty($b['notify']), $starts, $ends, (int)$u['id']);
+        } else {
+            grant_share($l, $u, $email, $role, $until, $ends, !empty($b['notify']));
+        }
+        db()->commit();
+        send_json(out_share($l));
+
+    case 'share.role':
+        $u = writer();
+        $l = share_list($u);
+        db()->beginTransaction();
+        // another permission: an end of the writing set before no longer holds
+        if (!empty(body()['plan'])) share_plan_role(t('task_share_plans'), (string)$l['id'], (int)(body()['id'] ?? 0), share_role(body()['role'] ?? ''), []);
+        else q('UPDATE ' . t('task_shares') . ' SET role = ?, write_until = NULL WHERE id = ? AND list_id = ?', [share_role(body()['role'] ?? ''), (int)(body()['id'] ?? 0), $l['id']]);
+        touch_list_only($l, (int)$u['id']);
+        db()->commit();
+        send_json(out_share($l));
+
+    case 'share.until':
+        // Writing for a time: the end of the writing of a person who can write ('' = no end)
+        $u = writer();
+        $l = share_list($u);
+        $until = clean_until(body()['until'] ?? '');
+        if (!empty(body()['plan'])) {
+            $p = share_plan_get(t('task_share_plans'), (string)$l['id'], (int)(body()['id'] ?? 0));
+            if ($p && $p['role'] === 'editor') share_plan_role(t('task_share_plans'), (string)$l['id'], (int)$p['id'], 'editor', $until ? ['until' => $until] : []);
+        } else {
+            q('UPDATE ' . t('task_shares') . ' SET write_until = ? WHERE id = ? AND list_id = ? AND role = \'editor\'', [$until, (int)(body()['id'] ?? 0), $l['id']]);
+        }
+        touch_list_only($l, (int)$u['id']);
+        send_json(out_share($l));
+
+    case 'share.window':
+        // Access on a schedule: {id, plan, starts, ends}. For who waits, a start now gives the access at once (email
+        // included, if chosen); for who is in, only the end ('' = no end)
+        $u = writer();
+        $l = share_list($u);
+        [$starts, $ends] = share_window(body());
+        $id = (int)(body()['id'] ?? 0);
+        db()->beginTransaction();
+        if (!empty(body()['plan'])) share_plan_window(t('task_share_plans'), (string)$l['id'], $id, $starts, $ends, 'grant_planned');
+        else q('UPDATE ' . t('task_shares') . ' SET ends_at = ? WHERE id = ? AND list_id = ?', [$ends, $id, $l['id']]);
+        db()->commit();
+        send_json(out_share($l));
+
+    case 'share.remove':
+        $u = writer();
+        $l = share_list($u);
+        db()->beginTransaction();
+        if (!empty(body()['plan'])) share_plan_remove(t('task_share_plans'), (string)$l['id'], (int)(body()['id'] ?? 0));
+        else {
+            $who = q('SELECT user_id FROM ' . t('task_shares') . ' WHERE id = ? AND list_id = ?', [(int)(body()['id'] ?? 0), $l['id']])->fetchColumn();
+            q('DELETE FROM ' . t('task_shares') . ' WHERE id = ? AND list_id = ?', [(int)(body()['id'] ?? 0), $l['id']]);
+            // the tasks given to them go back to nobody (no more reminders for them)
+            share_gone((int)$l['id'], $who ? (int)$who : null, (int)$u['id']);
+        }
+        touch_list_only($l, (int)$u['id']);
+        db()->commit();
+        send_json(out_share($l));
+
+    case 'invite.create':
+        // A single-use link: whoever opens it first, signed in, gets access. A name (who it is for) is optional; it lasts
+        // 1 hour, 1 day, 7 or 30 days. Used and expired links stay listed for 30 days.
+        $u = writer();
+        $l = share_list($u);
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        record_attempt('share');
+        $b = body();
+        $hours = (int)($b['hours'] ?? 168);
+        if (!in_array($hours, [1, 24, 168, 720], true)) $hours = 168;
+        $token = bin2hex(random_bytes(20));
+        q('DELETE FROM ' . t('task_invites') . ' WHERE COALESCE(used_at, expires_at) < ?', [gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
+        q('INSERT INTO ' . t('task_invites') . ' (list_id, token_hash, role, label, created_at, expires_at) VALUES (?,?,?,?,?,?)',
+            [$l['id'], hash('sha256', $token), share_role($b['role'] ?? ''), s($b, 'label', 60) ?: null, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
+        send_json(['ok' => true, 'url' => app_url() . '#/invite/' . $token] + out_share($l));
+
+    case 'invite.remove':
+        $u = writer();
+        $l = share_list($u);
+        q('DELETE FROM ' . t('task_invites') . ' WHERE id = ? AND list_id = ?', [(int)(body()['id'] ?? 0), $l['id']]);
+        send_json(out_share($l));
+
+    case 'invite.accept':
+        $u = writer();
+        if (too_many_attempts('invite', 30, 15)) fail('rate_limited', 429);
+        $hash = hash('sha256', (string)(body()['token'] ?? ''));
+        db()->beginTransaction();
+        $i = q('SELECT i.*, l.lid, l.user_id owner_id FROM ' . t('task_invites') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id WHERE i.token_hash = ? AND i.expires_at > ? AND i.used_at IS NULL AND l.deleted_at IS NULL FOR UPDATE', [$hash, now_utc()])->fetch();
+        if (!$i) {
+            db()->rollBack();
+            record_attempt('invite');
+            fail('token_invalid', 410);
+        }
+        if ((int)$i['owner_id'] !== (int)$u['id']) {
+            $old = q('SELECT role FROM ' . t('task_shares') . ' WHERE list_id = ? AND email = ?', [$i['list_id'], mb_strtolower((string)$u['email'])])->fetchColumn();
+            if (!$old || role_rank($i['role']) > role_rank((string)$old))
+                q('INSERT INTO ' . t('task_shares') . ' (list_id, user_id, email, role, created_at) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE role = VALUES(role), write_until = NULL, user_id = VALUES(user_id)', [$i['list_id'], $u['id'], mb_strtolower((string)$u['email']), $i['role'], now_utc()]);
+            q('UPDATE ' . t('task_invites') . ' SET used_by = ?, used_at = ? WHERE id = ?', [$u['id'], now_utc(), $i['id']]);
+            touch_list_only(list_row((int)$i['list_id']), (int)$u['id']);
+        }
+        db()->commit();
+        send_json(['ok' => true, 'list' => $i['lid']]);
 
     // ================================================================ time tracked (lib/track.php)
 
@@ -624,7 +915,7 @@ switch ($r) {
         // The spans of the days from–to (the reports), or all those of a task (its detail); and the timer
         $u = reader();
         if (!empty($_GET['task'])) {
-            $x = task_of($u, $_GET['task']);
+            $x = task_of($u, $_GET['task'], false, false, 'viewer');
             if (!$x) fail('not_found', 404);
             $rows = q(time_select() . ' WHERE e.user_id = ? AND e.task_id = ? ORDER BY e.day DESC, e.start_at DESC, e.id DESC LIMIT 1000', [$u['id'], $x['id']])->fetchAll();
         } else {
@@ -650,7 +941,7 @@ switch ($r) {
         $now = now_utc();
         $eid = new_code('task_time', 'eid');
         q('INSERT INTO ' . t('task_time') . ' (eid, user_id, list_id, task_id, title, note, day, start_at, seconds, running, billable, tz, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,0,1,?,?,?,?)',
-            [$eid, $u['id'], $l['id'] ?? null, $x['id'] ?? null, $x['title'] ?? '', s($b, 'note', 500), utc_day($now, $tz), $now, $l && $l['rate'] !== null ? 1 : 0, $tz, $now, $now]);
+            [$eid, $u['id'], $l['id'] ?? null, $x['id'] ?? null, $x['title'] ?? '', s($b, 'note', 500), utc_day($now, $tz), $now, $l && $l['rate'] !== null && (int)$l['user_id'] === (int)$u['id'] ? 1 : 0, $tz, $now, $now]);
         db()->commit();
         $st = $stopped ? time_row($stopped) : null;
         send_json(['ok' => true, 'timer' => out_time(time_of($u, $eid)), 'stopped' => $st ? out_time($st) : null]);
@@ -750,10 +1041,10 @@ switch ($r) {
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $x = task_of($u, $b['id'] ?? '', true);
-        if (!$x) fail('not_found', 404);
+        $x = need_task($u, $b['id'] ?? '', 'editor', true);
         [$eid, $day, $calName] = task_to_event($u, $x, $b);
         q('UPDATE ' . t('task_items') . ' SET cal_eid = ?, updated_at = ? WHERE id = ?', [$eid, now_utc(), $x['id']]);
+        touch_list((int)$x['list_id'], [$x['tid']], (int)$u['id']);
         db()->commit();
         send_json(['ok' => true, 'event' => $eid, 'calendar' => $calName, 'link' => rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savcalendar/#/day/' . $day]);
 
@@ -764,8 +1055,7 @@ switch ($r) {
         $b = body();
         if ((int)q('SELECT COUNT(*) FROM ' . t('schedules') . ' WHERE owner_id = ?', [$u['id']])->fetchColumn() >= MAX_USER_SCHEDULES) fail('too_many_schedules', 422);
         db()->beginTransaction();
-        $x = task_of($u, $b['id'] ?? '', true);
-        if (!$x) fail('not_found', 404);
+        $x = need_task($u, $b['id'] ?? '', 'editor', true);
         $kind = in_array($b['kind'] ?? '', KINDS, true) ? $b['kind'] : 'poll';
         $title = s($b, 'title', 160) ?: mb_substr($x['title'], 0, 160);
         if ($title === '') fail('title_required', 422);
@@ -777,6 +1067,7 @@ switch ($r) {
             [$pid, $u['id'], $kind, $title, multiline($b, 'descr', 4000) ?: mb_substr((string)$x['notes'], 0, 4000), s($b, 'place', 200), json_out($set), now_utc(), now_utc(), now_utc()]);
         save_options((int)db()->lastInsertId(), $opts);
         q('UPDATE ' . t('task_items') . ' SET sch_pid = ?, updated_at = ? WHERE id = ?', [$pid, now_utc(), $x['id']]);
+        touch_list((int)$x['list_id'], [$x['tid']], (int)$u['id']);
         db()->commit();
         send_json(['ok' => true, 'id' => $pid, 'edit' => rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savschedules/#/e/' . $pid]);
 

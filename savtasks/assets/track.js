@@ -344,7 +344,8 @@ function report(entries, ctx, after) {
 /** The hourly rates of the lists (projects and clients) and the currency, in one dialog. */
 function ratesDialog(after) {
   const cur = select(t('tt_currency'), CURRENCIES.map((c) => [c, c]), currency());
-  const lists = S.lists.filter((l) => !l.archived && l.view !== 'habits');
+  // the rate is of the owner of a list: the lists of others shared with the account have none here
+  const lists = S.lists.filter((l) => !l.archived && l.view !== 'habits' && (!l.role || l.role === 'owner'));
   const fields = lists.map((l) => { const n = num(l.name, l.rate ?? '', () => {}, { min: 0, max: 100000, step: 1, empty: true, unit: '/h', placeholder: '—' }); n.dataset.id = l.id; return n; });
   dialog({ title: t('tt_rates'), width: '28rem', body: h('div.form', h('p.muted', t('tt_rates_t')), cur, h('div.trates', fields)), actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => {
     if (cur.value && cur.value !== currency()) await setPrefs({ currency: cur.value });

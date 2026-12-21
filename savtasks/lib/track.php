@@ -86,13 +86,14 @@ function stop_running(array $u): ?int
 /** What a span belongs to, from what the app sent: [task or null, list or null] (a task brings its list). */
 function time_target(array $u, array $b): array
 {
+    // the time is of the account alone: it can be tracked on any task or list it opens, its own or shared with it
     if (!empty($b['task'])) {
-        $x = task_of($u, $b['task']);
+        $x = task_of($u, $b['task'], false, false, 'viewer');
         if (!$x) fail('not_found', 404);
         return [$x, list_row((int)$x['list_id'])];
     }
     if (!empty($b['list'])) {
-        $l = list_of($u, $b['list']);
+        $l = list_access($u, $b['list']);
         if (!$l) fail('not_found', 404);
         return [null, $l];
     }

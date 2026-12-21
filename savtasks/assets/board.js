@@ -7,7 +7,7 @@
  */
 import { btn, confirm, dialog, drop, fail, h, icon, put, toast } from './ui.js';
 import { t } from './i18n.js';
-import { S, api, keep, taskById } from './store.js';
+import { S, api, canWrite, keep, taskById } from './store.js';
 import { prefs } from './account.js';
 import { openTask } from './task.js';
 import { isMatrix } from './create.js';
@@ -17,7 +17,7 @@ const tz = () => prefs().tz || Intl.DateTimeFormat().resolvedOptions().timeZone 
 const byPos = (a, b) => a.position - b.position || (a.created < b.created ? -1 : 1);
 
 export function boardView(l, tasks, ctx) {
-  const cols = l.columns, doneCol = cols.find((c) => c.done)?.id;
+  const cols = l.columns, doneCol = cols.find((c) => c.done)?.id, w = canWrite(l); // who only reads moves and adds nothing
   const showDone = prefs().showDone !== false;
   const colOf = (x) => (cols.some((c) => c.id === x.col) ? x.col : x.done && doneCol ? doneCol : cols[0].id);
   const matrix = isMatrix(l);
@@ -27,20 +27,20 @@ export function boardView(l, tasks, ctx) {
     let list = tasks.filter((x) => colOf(x) === c.id && (!matrix || showDone || !x.done)).sort((a, b) => (c.done ? (a.done < b.done ? 1 : -1) : byPos(a, b)));
     const hidden = c.done && !showDone ? list.length : c.done ? Math.max(0, list.length - 30) : 0;
     if (hidden) list = list.slice(0, list.length - hidden);
-    const cards = h('div.bcards', { 'data-col': c.id }, list.map((x) => card(x, l, ctx)));
+    const cards = h('div.bcards', { 'data-col': c.id }, list.map((x) => card(x, l, ctx, w)));
     board.append(h('section.bcol' + (c.done ? '.isdone' : '') + (matrix ? '.' + c.id : ''), { 'data-col': c.id },
-      Object.assign(h('header.bhead', c.done ? icon('circle-check', { class: 'bdone' }) : null, h('div.bht', h('b', c.name), matrix ? h('small.bq', t(c.id + '_t')) : null), h('small.muted', String(tasks.filter((x) => colOf(x) === c.id && !x.done).length)), h('div.spacer'), colMenu(l, c, ctx, matrix)), { soMenu: () => colItems(l, c, ctx, matrix) }),
+      Object.assign(h('header.bhead', c.done ? icon('circle-check', { class: 'bdone' }) : null, h('div.bht', h('b', c.name), matrix ? h('small.bq', t(c.id + '_t')) : null), h('small.muted', String(tasks.filter((x) => colOf(x) === c.id && !x.done).length)), h('div.spacer'), w ? colMenu(l, c, ctx, matrix) : null), { soMenu: w ? () => colItems(l, c, ctx, matrix) : null }),
       cards,
       hidden ? h('small.muted.bmore', t('done_hidden', { n: hidden })) : null,
-      c.done ? null : addCard(l, c, ctx)));
+      c.done || !w ? null : addCard(l, c, ctx)));
   }
-  if (!matrix) board.append(h('section.bcol.addcol', btn(t('add_column'), { icon: 'plus', appearance: 'ghost', onclick: () => addColumn(l, ctx) })));
-  dragging(board, l, ctx);
+  if (!matrix && w) board.append(h('section.bcol.addcol', btn(t('add_column'), { icon: 'plus', appearance: 'ghost', onclick: () => addColumn(l, ctx) })));
+  if (w) dragging(board, l, ctx);
   return board;
 }
 
-function card(x, l, ctx) {
-  const cb = h('sav-checkbox.tcheck', { checked: !!x.done || null, 'aria-label': t(x.done ? 'mark_open' : 'mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
+function card(x, l, ctx, w = true) {
+  const cb = h('sav-checkbox.tcheck', { checked: !!x.done || null, disabled: !w || null, 'aria-label': t(x.done ? 'mark_open' : 'mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
   cb.addEventListener('click', (e) => e.stopPropagation());
   cb.addEventListener('change', () => toggleDone(x, cb.checked, ctx, el));
   // the ⋮ of a card and its right click (a long press): what a task offers everywhere, with the other columns to move it to
@@ -195,10 +195,16 @@ function colItems(l, c, ctx, matrix = false) {
 
 async function saveColumns(l, columns, ctx) {
   try {
-    const r = await api('tasks.list.save', { id: l.id, columns });
+    // based on the columns as this window has them (ver): if somebody else changed them meanwhile, theirs are shown
+    const r = await api('tasks.list.save', { id: l.id, columns, ver: l.ver });
     Object.assign(l, r.list);
     await ctx.refresh();
-  } catch (e) { fail(e); }
+  } catch (e) {
+    if (e.code !== 'conflict' || !e.data?.list) return fail(e);
+    Object.assign(l, e.data.list);
+    toast(t('columns_changed'), 'warning');
+    await ctx.refresh().catch(() => {});
+  }
 }
 
 function renameColumn(l, c, ctx) {

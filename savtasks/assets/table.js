@@ -7,11 +7,11 @@
  */
 import { drop, fail, h, icon, put } from './ui.js';
 import { getLang, t } from './i18n.js';
-import { api, keep, listById } from './store.js';
+import { api, canWrite, keep, listById } from './store.js';
 import { prefs, setPrefs } from './account.js';
 import { addDays, dayLabel, relDay, todayKey, weekday } from './time.js';
 import { openTask } from './task.js';
-import { PRIO, PRIO_COLOR, taskMenu, toggleDone } from './tasks.js';
+import { PRIO, PRIO_COLOR, saveTask, taskMenu, toggleDone } from './tasks.js';
 
 const tz = () => prefs().tz || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const COLS = ['status', 'start', 'due', 'priority', 'tags', 'progress', 'created'];
@@ -42,16 +42,18 @@ export function tableView(l, tasks, ctx) {
 }
 
 /** A cell that changes with a small menu: the button shows the value, the menu the choices. */
-const menuCell = (content, label, items) => drop(h('button.tcell', { type: 'button', title: label }, content, icon('chevron-down', { class: 'tcaret' })), items, { placement: 'bottom-start', label });
+const menuCellW = (content, label, items) => drop(h('button.tcell', { type: 'button', title: label }, content, icon('chevron-down', { class: 'tcaret' })), items, { placement: 'bottom-start', label });
 
 async function save(x, fields, ctx) {
-  try { keep((await api('tasks.task.save', { id: x.id, tz: tz(), ...fields })).task); } catch (e) { fail(e); }
+  try { await saveTask(x, fields); } catch (e) { fail(e); }
   ctx.redraw();
 }
 
 function row(x, l, ctx, shown) {
-  const k = todayKey(tz());
-  const cb = h('sav-checkbox.tcheck', { checked: !!x.done || null, 'aria-label': t(x.done ? 'mark_open' : 'mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
+  const k = todayKey(tz()), w = canWrite(l);
+  // who only reads the list: the cells show their values, without the menus that change them
+  const menuCell = (content, label, items) => (w ? menuCellW(content, label, items) : h('span.tcell.ro', content));
+  const cb = h('sav-checkbox.tcheck', { checked: !!x.done || null, disabled: !w || null, 'aria-label': t(x.done ? 'mark_open' : 'mark_done'), style: x.priority ? `--p:${PRIO_COLOR[x.priority]}` : null });
   cb.addEventListener('change', () => toggleDone(x, cb.checked, ctx));
   const cells = {
     status: () => {
