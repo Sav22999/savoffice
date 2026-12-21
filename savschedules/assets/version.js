@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.1';
+export const VERSION = '1.6.2';
 
 export const CHANGES = [
+  {
+    v: '1.6.2', date: '2026-12-21', items: [
+      ['SavSchedules opens again: since the previous version every page showed «Something went wrong»', 'SavSchedules si apre di nuovo: dalla versione precedente ogni pagina mostrava «Qualcosa è andato storto»'],
+    ],
+  },
   {
     v: '1.6.1', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],
