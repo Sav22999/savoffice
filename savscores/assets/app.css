@@ -339,3 +339,19 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
   .catalog .hside .door { order: -1; } /* the way back to the scores first in the row, where it is seen */
   .home:has(> .hbottom) .door { display: none; } /* the bar at the bottom has the Catalogue */
 }
+
+/* the Catalogue: what SavScores publishes itself, and the scores of external sources (catalog.js) */
+.sysb sav-icon, .extb sav-icon { font-size: .8em; margin-right: .2em; vertical-align: -.1em; }
+.psys { display: flex; gap: .6rem; align-items: flex-start; margin: .2rem 0 .8rem; } .psys > span { display: flex; flex-direction: column; } .psys b { font-size: .9rem; }
+.cext { margin-top: 2.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--sav-color-border); }
+.cext h2 sav-icon { color: var(--sav-color-text-muted); font-size: .85em; }
+.extnote { margin: -.2rem 0 1rem; max-width: 46rem; }
+.ethumb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; height: 100%; color: var(--sav-color-text-muted); background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--sav-color-text) 3%, transparent) 10px 20px); }
+.ethumb sav-icon { font-size: 2rem; opacity: .6; } .ethumb small { font-size: .72rem; letter-spacing: .02em; }
+.pbadges.inline { position: static; margin: .4rem 0 .2rem; }
+.extwarn { margin: .3rem 0 1rem; } .extwarn b { display: block; margin-bottom: .2rem; }
+.elinks { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; } .elinks sav-icon { vertical-align: -.15em; }
+.pext { padding: 1rem 0; }
+
+.ecard .cthumb { aspect-ratio: auto; height: 6.5rem; }
+.grid.egrid { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }

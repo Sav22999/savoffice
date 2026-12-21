@@ -10,7 +10,7 @@ import { fromTemplate, scorePreview } from './home.js';
 
 export const go = (x) => { if (location.hash === x) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = x; };
 /** Whether the address is a page of the Catalogue (?catalog, ?c=<id>, ?collection=<id>: catalog.js). */
-export const isCatalog = () => { const q = new URLSearchParams(location.search); return q.has('catalog') || q.has('c') || q.has('collection'); };
+export const isCatalog = () => { const q = new URLSearchParams(location.search); return q.has('catalog') || q.has('c') || q.has('x') || q.has('collection'); };
 /** To another address of the app without loading the page again (a page of the Catalogue, or out of it: app.js draws it). */
 /**
  * A way to another place of the app, not a section of the menu it sits under: the Catalogue from the home, the scores of

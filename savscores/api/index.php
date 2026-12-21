@@ -17,9 +17,12 @@
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
  *
+ * The external sources of the Catalogue (OpenScore, lib/external.php), for anybody: ext.search, ext.composers, ext.get, ext.file
+ * (the .mxl of a score, read from GitHub at the commit of the index).
+ *
  * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
  * for the masters (master_emails) only; Settings of /admin/ asks it. The Catalogue: master.pubs, master.pub (suspend or
- * restore), master.library (the scores of SavOffice in the public domain: how many, or POST: published or updated).
+ * restore), master.library (the scores of the library of SavScores in the public domain: how many, or POST: published or updated).
  */
 
 declare(strict_types=1);
@@ -29,6 +32,7 @@ require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/scores.php';
 require __DIR__ . '/../lib/catalog.php';
 require __DIR__ . '/../lib/library.php';
+require __DIR__ . '/../lib/external.php';
 
 header('X-Robots-Tag: noindex');
 set_exception_handler(function (Throwable $e) {
@@ -526,6 +530,36 @@ switch ($r) {
         // anybody: the composers of the Catalogue, with how many scores each
         only('GET');
         send_json(['ok' => true, 'composers' => array_map(fn($x) => ['name' => $x['composer'], 'n' => (int)$x['n']], q('SELECT composer, COUNT(*) n FROM ' . t('sc_pubs') . " WHERE status = 'active' AND composer <> '' GROUP BY composer ORDER BY composer LIMIT 2000")->fetchAll())]);
+
+    case 'ext.search':
+        // anybody: the scores of the external sources of the Catalogue (OpenScore, lib/external.php) for a search
+        only('GET');
+        send_json(['ok' => true] + ext_search($_GET));
+
+    case 'ext.composers':
+        only('GET');
+        send_json(['ok' => true, 'composers' => ext_composers()]);
+
+    case 'ext.get':
+        // anybody: a score of an external source, what it is and where it comes from (its file: ext.file)
+        only('GET');
+        $s = ext_find((string)($_GET['id'] ?? ''));
+        if (!$s) fail('pub_not_found', 404);
+        send_json(['ok' => true, 'score' => ext_card($s)]);
+
+    case 'ext.file':
+        // anybody: the .mxl of a score of an external source, as the source has it (the browser imports it)
+        only('GET');
+        $s = ext_find((string)($_GET['id'] ?? ''));
+        $bin = $s ? ext_file($s) : null;
+        if ($bin === null) fail($s ? 'ext_unreachable' : 'pub_not_found', $s ? 502 : 404);
+        header('Content-Type: application/vnd.recordare.musicxml');
+        header('Content-Disposition: attachment; filename="' . $s['id'] . '.mxl"');
+        header('Cache-Control: public, max-age=2592000');
+        header('X-Content-Type-Options: nosniff');
+        header_remove('X-Robots-Tag');
+        echo $bin;
+        exit;
 
     case 'pub.played':
         // anybody: a score of the Catalogue was played (once a page; a few hundred an hour from one address at most)

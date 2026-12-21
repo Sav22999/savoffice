@@ -39,6 +39,10 @@ function needAccount(text) {
 const nOf = (n, one, many) => t(n === 1 ? one : many, { n: (n || 0).toLocaleString(it() ? 'it-IT' : 'en-GB') });
 const levelBadge = (l) => (l ? h('sav-badge', { size: 'sm', appearance: 'soft', variant: l === 1 ? 'success' : l === 2 ? 'warning' : 'danger', pill: true }, t('lvl_' + l)) : null);
 const insList = (ins) => ins.map((k) => insName(k, it())).join(', ');
+/** What SavScores publishes itself (its library: kind «sys», lib/library.php), not a user of the Catalogue. */
+const sysBadge = () => h('sav-badge.sysb', { size: 'sm', variant: 'primary', pill: true, title: t('kind_sys') }, icon('check'), 'SavScores');
+/** A score of an external source (OpenScore, lib/external.php): not in SavScores, imported when it is opened. */
+const extBadge = () => h('sav-badge.extb', { size: 'sm', appearance: 'soft', variant: 'warning', pill: true, title: t('ext_head') }, icon('external-link'), t('ext_b'));
 
 // ------------------------------------------------------------------ the small pictures
 
@@ -66,9 +70,18 @@ function scoreCard(p, o = {}) {
   const url = '?c=' + p.id, meta = [p.composer, p.era].filter(Boolean).join(' · ');
   const away = p.status && p.status !== 'active';
   return h('sav-card.card.pcard' + (away ? '.away' : ''), { interactive: true, onclick: (e) => { if (e.composedPath().some((x) => x.localName === 'sav-dropdown' || x.localName === 'a')) return; nav(url); } },
-    h('div.cthumb', thumb(p), h('div.pbadges', levelBadge(p.level), away ? h('sav-badge', { size: 'sm', variant: 'danger', pill: true }, t('pub_suspended_b')) : null)),
+    h('div.cthumb', thumb(p), h('div.pbadges', p.kind === 'sys' ? sysBadge() : null, levelBadge(p.level), away ? h('sav-badge', { size: 'sm', variant: 'danger', pill: true }, t('pub_suspended_b')) : null)),
     h('div.cinfo', h('div', link('a.ptitle', url, p.title), h('small', meta || t('by_x', { x: p.by })),
       h('small.pstats', meta ? t('by_x', { x: p.by }) : null, p.likes ? h('span.plikes', icon('heart'), String(p.likes)) : null)), o.menu || null));
+}
+
+/** A score of an external source in a grid: no picture (it is drawn only when opened), where it comes from. */
+function extCard(x) {
+  const url = '?x=' + x.id;
+  return h('sav-card.card.pcard.ecard', { interactive: true, onclick: (e) => { if (e.composedPath().some((y) => y.localName === 'a')) return; nav(url); } },
+    h('div.cthumb', h('div.thumbw.ethumb', icon(x.kind === 'quartet' ? 'users' : 'mic-vocal'), h('small', x.source.name)), h('div.pbadges', extBadge())),
+    h('div.cinfo', h('div', link('a.ptitle', url, x.title), h('small', [x.composer, x.set].filter(Boolean).join(' · ')),
+      h('small.pstats', t('ext_from', { x: x.source.name })))));
 }
 
 /** A collection in a grid: the pictures of its first scores, its name, how many, by whom. */
@@ -86,14 +99,14 @@ function colCard(c, o = {}) {
 /** The page of the Catalogue the address asks for, with the bar and the menu around it. Returns what to do when it is left. */
 export async function catalogScreen(root) {
   const q = new URLSearchParams(location.search), view = q.get('catalog') || '';
-  const where = q.get('c') ? 'score' : q.get('collection') ? 'col' : view === 'collections' ? 'cols' : view === 'composers' ? 'composers' : 'list';
+  const where = q.get('c') ? 'score' : q.get('x') ? 'ext' : q.get('collection') ? 'col' : view === 'collections' ? 'cols' : view === 'composers' ? 'composers' : 'list';
   const main = h('main.hmain.cmain', h('div.sload', h('sav-spinner')));
   const search = h('sav-input', { type: 'search', placeholder: t('cat_search'), clearable: true, pill: true, 'aria-label': t('cat_search'), value: where === 'list' ? q.get('q') || '' : '' }, icon('search', { slot: 'prefix' }));
   search.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); nav(listUrl({ q: search.value.trim() })); } });
   search.addEventListener('sav-clear', () => { if (q.get('q')) nav(listUrl()); });
   const menu = h('sav-menu', { label: t('catalog'), selectable: true },
     [['list', 'globe', t('cat_all'), listUrl()], ['cols', 'library-big', t('cat_cols'), listUrl({ view: 'collections' })], ['composers', 'feather', t('cat_composers'), listUrl({ view: 'composers' })]]
-      .map(([v, ic, label]) => h('sav-menu-item', { value: v, current: (where === v || (v === 'list' && where === 'score') || (v === 'cols' && where === 'col')) || null }, icon(ic, { slot: 'prefix' }), label)));
+      .map(([v, ic, label]) => h('sav-menu-item', { value: v, current: (where === v || (v === 'list' && (where === 'score' || where === 'ext')) || (v === 'cols' && where === 'col')) || null }, icon(ic, { slot: 'prefix' }), label)));
   menu.addEventListener('sav-select', (e) => {
     const v = e.detail.value;
     nav(v === 'cols' ? listUrl({ view: 'collections' }) : v === 'composers' ? listUrl({ view: 'composers' }) : listUrl());
@@ -108,6 +121,7 @@ export async function catalogScreen(root) {
   let leave = null;
   try {
     if (where === 'score') leave = await scorePage(main, q.get('c'));
+    else if (where === 'ext') leave = await extPage(main, q.get('x'));
     else if (where === 'col') await colPage(main, q.get('collection'));
     else if (where === 'cols') await colsView(main);
     else if (where === 'composers') await composersView(main);
@@ -144,7 +158,10 @@ async function listView(main, q) {
     put(more, r.more ? btn(t('cat_more'), { onclick: async () => { page++; await load(); } }) : null);
     return r.scores.length;
   };
-  const first = await load();
+  // the external sources (OpenScore), searched at the same time: after the scores of SavScores, in a section of their own
+  const extQ = plain ? { featured: 1 } : { q: f.q, composer: f.composer, ins: f.ins, genre: f.genre, level: f.level || '' };
+  const extP = api('ext.search', undefined, extQ).catch(() => null);
+  const first = await load(), ext = await extP;
   // the first page of the Catalogue: some collections and the composers before the latest scores
   let extra = null;
   if (plain && first) {
@@ -154,9 +171,19 @@ async function listView(main, q) {
       top.length ? [h('div.chead', h('h2', t('cat_composers')), link('a.small', listUrl({ view: 'composers' }), t('see_all'))), h('div.cchips', top.map((c) => composerChip(c)))] : null,
       h('h2', t(f.sort === 'popular' ? 'sort_popular' : f.sort === 'title' ? 'sort_title' : 'cat_latest'))];
   }
+  let outside = null;
+  if (ext?.scores.length) {
+    const eGrid = h('div.grid.egrid', ext.scores.map(extCard)), eMore = h('div.cmore');
+    let ePage = 0;
+    const moreExt = (more) => put(eMore, more ? btn(t('cat_more'), { onclick: async () => { ePage++; const r = await api('ext.search', undefined, { ...extQ, page: ePage }); eGrid.append(...r.scores.map(extCard)); moreExt(r.more); } }) : null);
+    moreExt(ext.more);
+    outside = h('section.cext', h('div.chead', h('h2', icon('external-link'), ' ', t('ext_head')), plain ? null : h('small.muted', nOf(ext.total, 'ext_n1', 'ext_n'))),
+      h('p.muted.small.extnote', plain ? t('ext_featured_t', { n: ext.total.toLocaleString(it() ? 'it-IT' : 'en-GB') }) : t('ext_note')), eGrid, eMore);
+  }
   put(main, h('div.hhead', f.composer ? link('a.cback', listUrl({ view: 'composers' }), icon('arrow-left'), t('cat_composers')) : null, h('h1', title)),
     plain ? h('p.muted.tnote', t('cat_intro')) : null, filters, extra,
-    first ? [grid, more] : plain ? empty('globe', t('cat_none'), t('cat_none_t')) : empty('search', t('cat_nothing'), t('cat_nothing_t')));
+    first ? [grid, more] : plain ? empty('globe', t('cat_none'), t('cat_none_t')) : outside ? h('p.muted.small', t('ext_none_here')) : empty('search', t('cat_nothing'), t('cat_nothing_t')),
+    outside);
 }
 
 const composerChip = (c) => link('a.cchip', listUrl({ composer: c.name }), h('span', c.name), h('small', String(c.n)));
@@ -170,7 +197,7 @@ async function colsView(main) {
 
 async function composersView(main) {
   document.title = t('cat_composers') + ' · SavScores';
-  const r = await api('pub.composers');
+  const [r, ext] = await Promise.all([api('pub.composers'), api('ext.composers').catch(() => ({ composers: [] }))]);
   const groups = new Map();
   for (const c of r.composers.slice().sort((a, b) => a.name.localeCompare(b.name, getLang()))) {
     const k = c.name.normalize('NFD')[0].toUpperCase().replace(/[^A-Z]/, '#');
@@ -178,16 +205,18 @@ async function composersView(main) {
     groups.get(k).push(c);
   }
   put(main, h('div.hhead', h('h1', t('cat_composers'))),
-    r.composers.length ? [...groups].map(([k, list]) => h('section.cgroup', h('h2', k), h('div.cchips', list.map(composerChip)))) : empty('feather', t('composers_none'), t('cat_none_t')));
+    r.composers.length ? [...groups].map(([k, list]) => h('section.cgroup', h('h2', k), h('div.cchips', list.map(composerChip)))) : empty('feather', t('composers_none'), t('cat_none_t')),
+    ext.composers.length ? h('section.cgroup.cext', h('h2', icon('external-link'), ' ', t('ext_composers')), h('p.muted.small.extnote', t('ext_note')),
+      h('div.cchips', ext.composers.map(composerChip))) : null);
 }
 
 // ------------------------------------------------------------------ a score
 
-async function scorePage(main, id) {
-  const r = await api('pub.get', undefined, { id }), p = r.score;
-  let cols = r.cols;
-  const d = { title: p.title, settings: p.settings, items: p.list };
-  document.title = p.title + (p.composer ? ' – ' + p.composer : '') + ' · ' + t('catalog');
+/**
+ * The pages of a score as they are printed, Play and its speed (the note being played is marked on the pages, Space
+ * plays or stops). o.played: called the first time it plays. stop(): when the page is left.
+ */
+async function viewer(d, o = {}) {
   const [{ layout }, { pageSVG }, { createPlayer }] = await Promise.all([import('./engrave.js'), import('./render.js'), import('./play.js')]);
 
   // the pages, as they are printed; the note being played is marked on them
@@ -221,16 +250,28 @@ async function scorePage(main, id) {
   const play = (from) => {
     player ||= createPlayer();
     if (player.playing && from === undefined) { player.stop(); markAt(null); return sync(); }
-    const parts = p.settings.parts;
+    const parts = d.settings.parts;
     player.onPos = (mk) => markAt(mk.id);
     player.onEnd = () => { markAt(null); sync(); };
     scale = speed / 100;
     player.play(d, { scale, mutes: new Set(parts.filter((x) => x.mute).map((x) => x.id)), volumes: Object.fromEntries(parts.map((x) => [x.id, x.vol ?? .8])), fromTime: from ?? null });
     sync();
-    if (!counted && p.status !== 'suspended') { counted = true; api('pub.played', { id: p.id }).catch(() => {}); }
+    if (!counted) { counted = true; o.played?.(); }
   };
   playB.addEventListener('click', () => play());
   const speedSel = select('', SPEEDS.map((v) => [String(v), v + '%']), '100', (v) => { speed = +v || 100; if (player?.playing) { const at = player.time * scale; player.stop(); play(at / (speed / 100)); } }, { 'aria-label': t('tempo_scale'), class: 'pspeed' });
+
+  const onKey = (e) => { if (e.code === 'Space' && !e.target.closest?.('sav-input, sav-textarea, input, textarea, sav-dialog') && !document.querySelector('sav-dialog[open]')) { e.preventDefault(); play(); } };
+  addEventListener('keydown', onKey);
+  return { pagesBox, playB, speedSel, play, stop: () => { removeEventListener('keydown', onKey); if (player?.playing) player.stop(); } };
+}
+
+async function scorePage(main, id) {
+  const r = await api('pub.get', undefined, { id }), p = r.score;
+  let cols = r.cols;
+  const d = { title: p.title, settings: p.settings, items: p.list };
+  document.title = p.title + (p.composer ? ' – ' + p.composer : '') + ' · ' + t('catalog');
+  const V = await viewer(d, { played: () => { if (p.status !== 'suspended') api('pub.played', { id: p.id }).catch(() => {}); } }), { pagesBox, playB, speedSel, play } = V;
 
   // what can be done with it
   const doc = () => d;
@@ -270,6 +311,7 @@ async function scorePage(main, id) {
     link('a.cback', listUrl(), icon('arrow-left'), t('back_catalog')),
     h('h1', p.title),
     p.composer ? h('p.pcomp', p.composer, p.era ? h('span.muted', ' (' + p.era + ')') : null) : null,
+    p.kind === 'sys' ? h('div.psys', sysBadge(), h('span', h('b', t('kind_sys')), h('small.muted', t('kind_sys_t')))) : null,
     p.status === 'suspended' ? h('sav-alert', { variant: 'danger', open: true }, t('pub_suspended_t'), p.note ? h('div.small', p.note) : null) : null,
     h('div.pplay', playB, speedSel),
     h('div.pacts', copyB, dlB, h('span.plike', likeB, likeN), colB, shareB, reportB),
@@ -277,14 +319,67 @@ async function scorePage(main, id) {
     p.about ? h('p.pabout', p.about) : null,
     h('dl.pdl', row('info_ins', insList(p.ins)), row('info_key', keyName(p.key, it())), row('info_time', p.time), row('info_measures', String(p.measures)), row('info_genre', p.genre ? t('g_' + p.genre) : ''), row('info_level', p.level ? t('lvl_' + p.level) : '')),
     p.origin ? h('p.small', icon('git-branch'), ' ', link('a', '?c=' + p.origin.id, t('based_on', { x: p.origin.title, y: p.origin.by }))) : null,
-    h('div.plic', h('sav-badge', { appearance: 'soft', variant: 'primary', pill: true }, t(p.kind === 'pd' ? 'kind_pd' : 'kind_own')), h('a', { href: 'https://creativecommons.org/publicdomain/zero/1.0/' + (it() ? 'deed.it' : ''), target: '_blank', rel: 'license noopener' }, 'CC0'),
+    h('div.plic', h('sav-badge', { appearance: 'soft', variant: 'primary', pill: true }, t(p.kind === 'own' ? 'kind_own' : 'kind_pd')), h('a', { href: 'https://creativecommons.org/publicdomain/zero/1.0/' + (it() ? 'deed.it' : ''), target: '_blank', rel: 'license noopener' }, 'CC0'),
       h('p.muted.small', t('cc0_t'))),
     h('p.muted.small', t('published_by', { x: p.by }), ' · ', when(p.published), ' · ', [nOf(p.plays, 'plays_1', 'plays_n'), nOf(p.copies, 'copies_1', 'copies_n')].join(' · ')));
   put(main, h('div.pscore', info, pagesBox));
   commands([p.title, [['play', t('play'), () => play()], ['copy-plus', t('pub_copy'), () => copyB.click()], ['file-text', t('save_pdf'), () => exp('savePdf')], ['share-2', t('share'), () => share(location.href, p.title)]]]);
-  const onKey = (e) => { if (e.code === 'Space' && !e.target.closest?.('sav-input, sav-textarea, input, textarea, sav-dialog') && !document.querySelector('sav-dialog[open]')) { e.preventDefault(); play(); } };
-  addEventListener('keydown', onKey);
-  return () => { removeEventListener('keydown', onKey); if (player?.playing) player.stop(); };
+  return V.stop;
+}
+
+// ------------------------------------------------------------------ a score of an external source
+
+/**
+ * A score of an external source (OpenScore): its file read through the server (api ext.file) and imported here as a .mxl
+ * opened in SavScores would be, then shown as the scores of the Catalogue, with what can be done with it (play, copy into
+ * my scores, download) and a warning: it is not in SavScores, and the import may have lost or changed part of it.
+ */
+async function extPage(main, id) {
+  const x = (await api('ext.get', undefined, { id })).score;
+  document.title = x.title + (x.composer ? ' – ' + x.composer : '') + ' · ' + t('catalog');
+  put(main, h('div.sload', h('sav-spinner'), h('p.muted.small', t('ext_loading', { x: x.source.name }))));
+  const fileUrl = 'api/?r=ext.file&id=' + encodeURIComponent(x.id);
+  const orig = h('p.small.elinks', h('a', { href: x.source.page, target: '_blank', rel: 'noopener' }, icon('external-link'), ' ', t('ext_orig')), ' · ',
+    h('a', { href: x.source.file, target: '_blank', rel: 'noopener' }, t('ext_github')), ' · ', h('a', { href: fileUrl, download: x.id + '.mxl' }, t('ext_mxl')));
+  let d;
+  try {
+    const { readScoreFile } = await import('./files.js');
+    // the file is kept by the browser a long while (the source is read at a fixed commit): a copy that cannot be read is read again from the server once
+    const read = async (cache) => { const res = await fetch(fileUrl, { cache }); if (!res.ok) throw new Error('ext_unreachable'); return readScoreFile(new File([await res.blob()], x.id + '.mxl')); };
+    const got = await read('default').catch(() => read('reload'));
+    d = { title: x.title, settings: got.settings, items: got.items };
+  } catch (e) {
+    console.warn(e);
+    put(main, h('div.pext', link('a.cback', listUrl(), icon('arrow-left'), t('back_catalog')),
+      empty('cloud-off', t('ext_fail'), t('ext_fail_t'), orig)));
+    return null;
+  }
+  const V = await viewer(d), { pagesBox, playB, speedSel, play } = V;
+  const exp = async (name) => { const f = await import('./files.js'); await f[name](d); };
+  const dlB = drop(h('sav-button', { variant: 'neutral', appearance: 'outline', caret: true }, icon('download', { slot: 'prefix' }), t('download')),
+    [['download', t('save_savsco'), () => exp('saveSavsco')], '-', ['file-text', t('save_pdf'), () => exp('savePdf')], ['file-music', t('save_musicxml'), () => exp('saveMusicXML')], ['audio-lines', t('save_midi'), () => exp('saveMidi')], ['image', t('save_png'), () => exp('savePng')],
+      '-', ['file-down', t('ext_mxl'), () => { const a = h('a', { href: fileUrl, download: x.id + '.mxl' }); a.click(); }], '-', ['printer', t('print'), () => exp('printScore')]], { label: t('download_as') });
+  // into my scores: a new score of the account (or of this visit, without one), as a file opened in SavScores
+  const copyB = btn(t('pub_copy'), { icon: 'copy-plus', onclick: async () => { const { create } = await import('./home.js'); history.replaceState(null, '', './'); await create({ title: d.title, settings: d.settings, items: d.items }); } });
+  const shareB = iconBtn('share-2', t('share'), () => share(location.href, x.title));
+  const row = (k, v) => (v ? h('div.irow', h('dt', t(k)), h('dd', v)) : null);
+  const measures = d.items.filter((m) => m.t === 'm').length;
+  const info = h('aside.pinfo',
+    link('a.cback', listUrl(), icon('arrow-left'), t('back_catalog')),
+    h('div.pbadges.inline', extBadge()),
+    h('h1', x.title),
+    x.composer ? h('p.pcomp', link('a', listUrl({ composer: x.composer }), x.composer), x.era ? h('span.muted', ' (' + x.era + ')') : null) : null,
+    h('sav-alert.extwarn', { variant: 'warning', open: true }, icon('info', { slot: 'icon' }), h('b', t('ext_warn_h')), h('div.small', t('ext_warn', { x: x.source.name }))),
+    h('div.pplay', playB, speedSel),
+    h('div.pacts', copyB, dlB, shareB),
+    h('dl.pdl', row('info_set', x.set), row('info_words', x.lyricist ? x.lyricist + (x.lang ? ' (' + x.lang + ')' : '') : ''), row('info_ins', insList(x.ins)),
+      row('info_movements', x.movements ? String(x.movements) : ''), row('info_measures', String(measures)), row('info_source', x.source.name)),
+    h('div.plic', h('sav-badge', { appearance: 'soft', variant: 'primary', pill: true }, t('kind_pd')), h('a', { href: 'https://creativecommons.org/publicdomain/zero/1.0/' + (it() ? 'deed.it' : ''), target: '_blank', rel: 'license noopener' }, 'CC0'),
+      h('p.muted.small', t('ext_credit', { x: x.source.name }), ' ', h('a', { href: x.source.site, target: '_blank', rel: 'noopener' }, x.source.site.replace(/^https?:\/\//, '').replace(/\/$/, '')))),
+    orig);
+  put(main, h('div.pscore', info, pagesBox));
+  commands([x.title, [['play', t('play'), () => play()], ['copy-plus', t('pub_copy'), () => copyB.click()], ['file-text', t('save_pdf'), () => exp('savePdf')]]]);
+  return V.stop;
 }
 
 /** Share an address: the sheet of the device where there is one, otherwise the link is copied. */

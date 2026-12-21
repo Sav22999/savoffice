@@ -21,7 +21,13 @@ On its page you see it as it is printed and you can:
 - **Copy it to your scores** to change it: the copy remembers where it comes from. Without an account you can change it at once, but it is not saved;
 - **Like** it, **add it to a collection**, **share** it or **report** it.
 
-The scores published by **SavOffice** are its library: works in the public domain by Bach, Beethoven, Mozart and other great composers, written out for the Catalogue.
+The scores marked **SavScores** come from the system itself: they are its library, works in the public domain by Bach, Beethoven, Mozart and other great composers, written out and checked for the Catalogue, not by a user.
+
+## External sources
+
+When you search for a title or a composer, below the scores of SavScores the Catalogue also shows those **from external sources**, marked **External**: for now the collections of [OpenScore](https://fourscoreandmore.org/openscore/) (Lieder for voice and piano, and string quartets), transcribed by volunteers and released into the public domain (CC0). You also find them at the bottom of the **Composers** page.
+
+These scores are not in SavScores: they are read from the source when you open them and converted from their format, MusicXML. So **something may be missing or differ** from the original, for example more than two voices on a staff, ornaments or the words. You can play them, download them (the original file too) and copy them into your scores; to compare, every page links to the original.
 
 Every score in the Catalogue is free under **CC0**: anybody can use it, change it and share it, also for money, without asking.
 

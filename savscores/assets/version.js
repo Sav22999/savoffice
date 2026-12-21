@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.2';
+export const VERSION = '1.2.0';
 
 export const CHANGES = [
+  {
+    v: '1.2.0', date: '2026-12-21', items: [
+      ['The Catalogue also searches external sources: the Lieder and string quartets of OpenScore (CC0), more than 1,600 scores, in a section of their own marked «External». They are converted from MusicXML when opened, so a part may differ from the original: their page says so and links to it', 'Il Catalogo cerca anche in fonti esterne: i Lieder e i quartetti d’archi di OpenScore (CC0), più di 1.600 spartiti, in una sezione a parte segnata «Esterno». Si convertono dal MusicXML quando li apri, quindi qualche parte potrebbe essere diversa dall’originale: la loro pagina lo dice e porta all’originale'],
+      ['The scores of the library are marked «SavScores»: they come from the system itself, not from a user', 'Gli spartiti della biblioteca sono segnati «SavScores»: vengono dal sistema stesso, non da un utente'],
+    ],
+  },
   {
     v: '1.1.2', date: '2026-12-21', items: [
       ['The Catalogue is no longer among the sections of the home, as if it were one of them: it has a door of its own under the menu, and from the Catalogue another door leads back to your scores', 'Il Catalogo non è più tra le sezioni della home, come se fosse una di loro: ha un suo ingresso sotto il menu, e dal Catalogo un altro ingresso riporta ai tuoi spartiti'],

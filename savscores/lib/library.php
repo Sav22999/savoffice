@@ -1,8 +1,8 @@
 <?php
 /**
- * SavScores — the library of SavOffice: scores of works in the public domain (Bach, Beethoven, Mozart…), written out by
+ * SavScores — the library of SavScores: scores of works in the public domain (Bach, Beethoven, Mozart…), written out by
  * hand for the Catalogue (our own transcriptions, CC0 like the rest of it). tools/library.mjs writes them, checked, into
- * library.json; a master publishes them from SavOffice Admin (SavScores › Catalogue: master.library), as «SavOffice».
+ * library.json; a master publishes them from SavOffice Admin (SavScores › Catalogue: master.library), as «SavScores», of the kind «sys» (official: the Catalogue marks it).
  *
  * Each piece has an address of its own (library_pid: from its key, always the same), so publishing again updates the
  * pieces already in the Catalogue (their plays, copies and likes stay) and adds the new ones. A piece a master suspended
@@ -11,7 +11,9 @@
 
 declare(strict_types=1);
 
-const LIBRARY_BY = 'SavOffice';
+const LIBRARY_BY = 'SavScores';
+/** The kind of what SavScores publishes itself: users cannot choose it (PUB_KINDS), the Catalogue marks it as official. */
+const LIBRARY_KIND = 'sys';
 
 /** The pieces of library.json: [{key, title, composer, era, genre, level, about, settings, items}]. */
 function library_pieces(): array
@@ -51,7 +53,7 @@ function library_publish(array $admin): array
         [$key, $time] = pub_start($items);
         $level = sc_int($p['level'] ?? 0, 0, 3, 0);
         $genre = in_array($p['genre'] ?? '', PUB_GENRES, true) ? $p['genre'] : 'classical';
-        $vals = [sc_text($p['title'] ?? '', 120), sc_text($p['composer'] ?? '', 120), sc_text($p['era'] ?? '', 40), LIBRARY_BY, 'pd', $genre, $level,
+        $vals = [sc_text($p['title'] ?? '', 120), sc_text($p['composer'] ?? '', 120), sc_text($p['era'] ?? '', 40), LIBRARY_BY, LIBRARY_KIND, $genre, $level,
             sc_text($p['about'] ?? '', 1000), implode(',', pub_instruments($settings)), $key, $time, json_out($settings), $json, count_measures($items), strlen($json), now_utc()];
         $pid = library_pid((string)$p['key']);
         $id = q('SELECT id FROM ' . t('sc_pubs') . ' WHERE pid = ?', [$pid])->fetchColumn();

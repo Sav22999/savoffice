@@ -21,7 +21,13 @@ Nella sua pagina lo vedi com’è stampato e puoi:
 - **Copiarlo nei tuoi spartiti** per modificarlo: la copia ricorda da dove viene. Senza account puoi modificarlo subito, ma non si salva;
 - mettergli **Mi piace**, **aggiungerlo a una raccolta**, **condividerlo** o **segnalarlo**.
 
-Gli spartiti pubblicati da **SavOffice** sono la sua biblioteca: opere di pubblico dominio di Bach, Beethoven, Mozart e altri grandi compositori, trascritte per il Catalogo.
+Gli spartiti con il segno **SavScores** vengono dal sistema stesso: sono la sua biblioteca, opere di pubblico dominio di Bach, Beethoven, Mozart e altri grandi compositori, trascritte e controllate per il Catalogo, non da un utente.
+
+## Fonti esterne
+
+Quando cerchi un titolo o un compositore, sotto gli spartiti di SavScores il Catalogo mostra anche quelli **da fonti esterne**, con il segno **Esterno**: per ora le raccolte di [OpenScore](https://fourscoreandmore.org/openscore/) (Lieder per voce e pianoforte e quartetti d’archi), trascritte da volontari e donate al pubblico dominio (CC0). Le trovi anche in fondo alla pagina **Compositori**.
+
+Questi spartiti non sono in SavScores: vengono letti dalla fonte quando li apri e convertiti dal loro formato, MusicXML. Per questo **qualcosa potrebbe mancare o essere diverso** dall’originale, per esempio più di due voci per rigo, abbellimenti o il testo. Puoi riprodurli, scaricarli (anche il file originale) e copiarli nei tuoi spartiti; per confrontarli, ogni pagina ha il link all’originale.
 
 Tutti gli spartiti del Catalogo sono liberi con licenza **CC0**: chiunque può usarli, modificarli e condividerli, anche a pagamento, senza chiedere il permesso.
 

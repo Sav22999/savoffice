@@ -49,12 +49,20 @@ pictures, `api/?r=pub.thumb`).
   collections (private or public, ordered with `sav-sortable`), share, report.
 - **In the home** — Catalogue (the list) and My Catalogue (`#/published`: what the account published, its
   collections, what it likes).
-- **The SavOffice library** — scores of works in the public domain written out by hand for the Catalogue (our own
+- **The SavScores library** — scores of works in the public domain written out by hand for the Catalogue (our own
   transcriptions, CC0): `tools/library.mjs` holds them in a few letters, checks that every measure is full and writes
   `lib/library.json` and a `.savsco` of each piece in `library/` (to open in SavScores or share as they are); a master
   publishes them from SavOffice Admin › SavScores › Catalogue (`master.library`,
-  `lib/library.php`), as «SavOffice» in the name of their account. Each piece keeps its address, so publishing again
-  updates them (plays, copies and likes stay) and adds the new ones.
+  `lib/library.php`), as «SavScores», of the kind `sys` (users cannot choose it: the Catalogue marks it as coming from
+  the system), in the account of that master. Each piece keeps its address, so publishing again updates them (plays,
+  copies and likes stay) and adds the new ones.
+- **External sources** — the Catalogue also searches the two collections of OpenScore (CC0 MusicXML on GitHub: Lieder
+  and String Quartets), in a section of their own marked «External». `tools/openscore.mjs` writes their index
+  (`lib/openscore.json`: titles, composers, paths, pinned to a commit; only composers who died more than 70 years ago);
+  `lib/external.php` searches it (`ext.search`, `ext.composers`, `ext.get`) and reads a file from GitHub at that commit
+  when it is opened (`ext.file`, cached). The page of an external score (`?x=<id>`, never indexed) imports it with the
+  MusicXML import of the app and warns that a part may be lost; play, download (the original .mxl too), copy into my
+  scores.
 - **Moderation** — anybody can report a score or a public collection with the Report window of every app
   (`../assets/savoffice/report.js`, `report.add` of the shared moderation `../identity/moderation.php`). SavOffice Admin ›
   SavScores has the Catalogue (search, reported, suspended) and the Reports tab of every app: a suspended score or
