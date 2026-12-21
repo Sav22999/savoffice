@@ -571,21 +571,32 @@ function class_items(array $u, string $from, string $to, array $prefs): array
 
 // ------------------------------------------------------------------ SavInvites
 
-/** Whether the account has invitations of SavInvites (its own, or answered with the account): the layer is shown only then. */
+/** Whether the account has invitations of SavInvites (its own, answered with the account, or of which it is a co-host): the layer is shown only then. */
 function in_invites(int $uid): bool
 {
     try {
         return (bool)q('SELECT 1 FROM ' . t('inv_events') . " WHERE user_id = ? AND status <> 'draft' AND deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn()
-            || (bool)q('SELECT 1 FROM ' . t('inv_guests') . ' g JOIN ' . t('inv_events') . " e ON e.id = g.event_id WHERE g.user_id = ? AND g.answer IN ('yes','maybe','wait') AND e.deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn();
+            || (bool)q('SELECT 1 FROM ' . t('inv_guests') . ' g JOIN ' . t('inv_events') . " e ON e.id = g.event_id WHERE g.user_id = ? AND g.answer IN ('yes','maybe','wait') AND e.deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn()
+            || (invite_cohosts() && (bool)q('SELECT 1 FROM ' . t('inv_shares') . ' s JOIN ' . t('inv_events') . " e ON e.id = s.event_id WHERE s.user_id = ? AND e.status <> 'draft' AND e.deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn());
     } catch (PDOException $e) {
         return false;
     }
 }
 
+/** Whether SavInvites has its co-hosts (its schema 4: the table inv_shares). */
+function invite_cohosts(): bool
+{
+    static $has = null;
+    if ($has === null) {
+        try { q('SELECT 1 FROM ' . t('inv_shares') . ' LIMIT 0'); $has = true; } catch (PDOException $e) { $has = false; }
+    }
+    return $has;
+}
+
 /**
  * The events of SavInvites in [from, to) (the same database: its tables sch_inv_*): the ones the account sends (not the
- * drafts nor those in its trash, and only those it keeps in SavCalendar), and the ones it answered yes, maybe or from the waiting list while
- * signed in. From the start to the end (three hours when it has none), in the colour of the invitation. Read-only here,
+ * drafts nor those in its trash, and only those it keeps in SavCalendar), the ones of which it is a co-host (not drafts;
+ * not while suspended), and the ones it answered yes, maybe or from the waiting list while signed in. From the start to the end (three hours when it has none), in the colour of the invitation. Read-only here,
  * never in the feed. [] when SavInvites never ran on this database.
  */
 function invite_items(array $u, string $from, string $to, array $prefs): array
@@ -593,19 +604,30 @@ function invite_items(array $u, string $from, string $to, array $prefs): array
     if (($prefs['invites'] ?? true) === false) return [];
     $app = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savinvites/';
     try {
-        $rows = q('SELECT e.eid, e.title, e.descr, e.place, e.address, e.starts_at, e.ends_at, e.theme, e.status, e.yes_n, e.heads, e.user_id, g.answer FROM ' . t('inv_events') . ' e
+        // a co-host (SavInvites schema 4) sees it as a host, while the access lasts and it is not suspended
+        $co = invite_cohosts();
+        $coSel = $co ? ', (SELECT 1 FROM ' . t('inv_shares') . ' s WHERE s.event_id = e.id AND s.user_id = ? AND (s.ends_at IS NULL OR s.ends_at > UTC_TIMESTAMP())) AS cohost' : ', NULL AS cohost';
+        $rows = q('SELECT * FROM (SELECT e.eid, e.title, e.descr, e.place, e.address, e.starts_at, e.ends_at, e.theme, e.status, e.yes_n, e.heads, e.user_id, e.in_calendar, g.answer' . $coSel . ' FROM ' . t('inv_events') . ' e
             LEFT JOIN ' . t('inv_guests') . " g ON g.event_id = e.id AND g.user_id = ? AND e.user_id <> ?
-            WHERE e.status <> 'draft' AND e.deleted_at IS NULL AND e.starts_at IS NOT NULL AND e.starts_at < ? AND COALESCE(e.ends_at, e.starts_at + INTERVAL 3 HOUR) > ?
-              AND ((e.user_id = ? AND e.in_calendar = 1) OR g.answer IN ('yes','maybe','wait'))
-            ORDER BY e.starts_at LIMIT 500", [$u['id'], $u['id'], $to, $from, $u['id']])->fetchAll();
+            WHERE e.status <> 'draft' AND e.deleted_at IS NULL AND e.starts_at IS NOT NULL AND e.starts_at < ? AND COALESCE(e.ends_at, e.starts_at + INTERVAL 3 HOUR) > ?) x
+            WHERE (x.user_id = ? AND x.in_calendar = 1) OR x.answer IN ('yes','maybe','wait') OR x.cohost = 1
+            ORDER BY x.starts_at LIMIT 500", array_merge($co ? [$u['id']] : [], [$u['id'], $u['id'], $to, $from, $u['id']]))->fetchAll();
     } catch (PDOException $e) {
         return [];
+    }
+    // a suspended invitation is the owner's only (the table of suspensions is made when first needed)
+    if (array_filter(array_column($rows, 'cohost'))) {
+        try {
+            $sus = array_flip(array_map('strval', q('SELECT e.eid FROM ' . t('inv_suspended') . ' x JOIN ' . t('inv_events') . " e ON e.id = x.content_id WHERE x.kind = 'event'")->fetchAll(PDO::FETCH_COLUMN)));
+            $rows = array_values(array_filter($rows, fn($r) => empty($r['cohost']) || (int)$r['user_id'] === (int)$u['id'] || $r['answer'] !== null || !isset($sus[$r['eid']])));
+        } catch (PDOException $e) {
+        }
     }
     $out = [];
     foreach ($rows as $r) {
         $th = json_decode((string)$r['theme'], true) ?: [];
         $color = preg_match('/^#[0-9a-f]{6}$/i', (string)($th['color'] ?? '')) ? $th['color'] : '#b4566a';
-        $host = (int)$r['user_id'] === (int)$u['id'];
+        $host = (int)$r['user_id'] === (int)$u['id'] || !empty($r['cohost']);
         $end = $r['ends_at'] ?: gmdate('Y-m-d H:i:s', strtotime($r['starts_at'] . ' UTC') + 3 * 3600);
         $out[] = [
             'id' => 'invite-' . $r['eid'], 'source' => 'invites', 'eid' => $r['eid'], 'title' => ($r['status'] === 'cancelled' ? '✕ ' : '') . ($r['title'] !== '' ? $r['title'] : '…'),
