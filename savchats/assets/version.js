@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.21.0';
+export const VERSION = '1.21.1';
 
 export const CHANGES = [
+  {
+    v: '1.21.1', date: '2026-12-21', items: [
+      ['Terms and privacy: the account is the SavOffice account, the same in every app; the common Terms of use and Privacy notice of SavOffice apply too, always together with these; reporting a chat, franking and invitation links described', 'Termini e privacy: l’account è l’account di SavOffice, lo stesso in tutte le app; valgono anche i Termini d’uso e l’Informativa privacy comuni di SavOffice, sempre insieme a questi; descritte la segnalazione di una chat, il franking e i link di invito'],
+    ],
+  },
   {
     v: '1.21.0', date: '2026-12-21', items: [
       ['Report a person or a group (a message’s menu, the info of a chat, the contact): you tick the messages the administrators will read, opened in your browser; nothing else of the chat is sent, and you can block the person at the same time', 'Segnala una persona o un gruppo (menu di un messaggio, info della chat, contatto): spunti i messaggi che gli amministratori leggeranno, aperti nel tuo browser; nient’altro della chat viene inviato, e puoi bloccare la persona nello stesso momento'],
