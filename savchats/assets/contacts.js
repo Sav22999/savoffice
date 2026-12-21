@@ -89,7 +89,8 @@ export async function myProfile() {
   dialog({
     title: t('my_id'), width: '30rem', cls: 'medlg',
     body: h('div.myid', h('p.muted', t('my_id_t')), h('div.meid', h('span', fmtId(S.me.id)), iconBtn('copy', t('copy'), () => copyText(S.me.id))), qr, h('p.muted.small.center', t('qr_t')),
-      h('div.prow.center.wrap', btn(t('share_link'), { icon: 'share-2', size: 'sm', onclick: () => share() }), btn(t('invite_contact'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog() })),
+      h('div.prow.center.wrap', btn(t('share_link'), { icon: 'share-2', size: 'sm', onclick: () => share() }), btn(t('invite_contact'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog() }),
+        btn(t('inv_title'), { icon: 'link', size: 'sm', onclick: () => import('./invites.js').then((x) => x.invitesDialog()).catch(fail) })),
       h('div.fpbox', h('small', t('fingerprint')), h('code', fp), h('small.muted', t('fingerprint_t'))), h('div.prow2', h('div.grow', h('b', t('share_name')), h('small.muted', t('share_name_t'))), shareSw), nickIn),
     actions: [{ label: t('close'), primary: true }],
   });
@@ -349,6 +350,7 @@ function contactMenu(k) {
   return [['folder-open', t('open'), () => go(to)], ['app-window', t('new_tab'), () => window.open(location.pathname + to, '_blank', 'noopener')], '-',
     ['message-circle', t('message'), () => go('#/c/' + directWith(k.id).uid)], ['scan-line', t('verify'), () => verifyDialog(k.id)], ['pencil', t('rename'), () => renameContact(k.id)], '-',
     ['ban', t(k.blocked ? 'unblock' : 'block'), () => putContact({ id: k.id, blocked: !k.blocked })],
+    ['flag', t('report'), () => import('./reports.js').then((x) => x.reportChat(directWith(k.id))).catch(fail), { danger: true }],
     ['trash', t('to_trash'), () => trashOne(k), { danger: true }]];
 }
 /** Move to the trash: no question, Undo in the message (everything of the contact stays until it is deleted for good). */
@@ -472,6 +474,7 @@ async function contactView(k) {
       row(t('added_on'), null, h('span', k.added ? new Date(k.added).toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')))),
     h('div.isec.idanger',
       btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: () => putContact({ id: k.id, blocked: !k.blocked }) }),
+      btn(t('report'), { icon: 'flag', appearance: 'soft', variant: 'danger', onclick: () => import('./reports.js').then((x) => x.reportChat(directWith(k.id))).catch(fail) }),
       btn(t('to_trash'), { icon: 'trash', appearance: 'soft', variant: 'danger', onclick: async () => { await trashOne(k); } })));
 }
 

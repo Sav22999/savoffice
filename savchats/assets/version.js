@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.20.4';
+export const VERSION = '1.21.0';
 
 export const CHANGES = [
+  {
+    v: '1.21.0', date: '2026-12-21', items: [
+      ['Report a person or a group (a message’s menu, the info of a chat, the contact): you tick the messages the administrators will read, opened in your browser; nothing else of the chat is sent, and you can block the person at the same time', 'Segnala una persona o un gruppo (menu di un messaggio, info della chat, contatto): spunti i messaggi che gli amministratori leggeranno, aperti nel tuo browser; nient’altro della chat viene inviato, e puoi bloccare la persona nello stesso momento'],
+      ['Message franking: every message now carries a proof that only its receiver keeps, so a reported message can be shown to the administrators as exactly what its sender sent, while the server still reads nothing; messages sent before this version are marked not verifiable', 'Message franking: ogni messaggio ora porta una prova che solo chi lo riceve conserva, così un messaggio segnalato può essere mostrato agli amministratori come esattamente ciò che il mittente ha inviato, mentre il server continua a non leggere nulla; i messaggi inviati prima di questa versione sono segnati come non verificabili'],
+      ['Invitation links (My ID): a link that starts a chat with you for 1, 7 or 30 days, for one person, ten or anybody, taken back at any moment; it carries the hash of your key, checked by who opens it', 'Link di invito (Il mio ID): un link che avvia una chat con te per 1, 7 o 30 giorni, per una persona, dieci o chiunque, revocabile in ogni momento; porta l’hash della tua chiave, controllato da chi lo apre'],
+    ],
+  },
   {
     v: '1.20.4', date: '2026-12-20', items: [
       ['Emoji panel: the recent emojis of one person or hand follow the skin tone chosen even when they were kept with another tone', 'Pannello emoji: le emoji recenti di una persona o di una mano seguono il tono della pelle scelto anche se erano salvate con un altro tono'],

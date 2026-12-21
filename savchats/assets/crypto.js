@@ -83,3 +83,39 @@ export async function fingerprint(pub) {
 }
 /** A random id of a message (or of a group): 16 characters. */
 export const newId = () => b64u(rand(12));
+
+// ------------------------------------------------------------------ franking (reports that can be checked)
+
+/**
+ * Message franking, as Messenger does it: a report can prove that a message is really what its sender sent, while the
+ * server still reads nothing. The browser that sends a message makes a random key (fk, 32 bytes) and puts it inside the
+ * envelope; outside it, the commitment cm = HMAC-SHA-256(fk, body), body being frankBody() of what this person gets
+ * (who sends, who gets it, the id, the time, the words, the names, kinds, sizes and the SHA-256 of the previews of its
+ * files: never a key of a file, nor the single-use link of an invitation). cm alone says nothing of the message (its key is
+ * random). The server signs cm with who sent it, who gets it and when (ch.send, ch.poll: fr.tag), the browser that gets
+ * the message checks cm against what it opened and keeps body, fk and the signed cm with the message, sealed in the archive.
+ * Only when that person reports the message does the server see them: it recomputes cm from body and fk, checks its own
+ * signature, and the administrators read the message as verified. A message without them (sent by an older SavChats)
+ * is shown as not verifiable.
+ */
+const unb64u = (s) => unb64(String(s).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (String(s).length % 4)) % 4));
+const sha = async (s) => b64u(new Uint8Array(await subtle.digest('SHA-256', te.encode(s))));
+export const frankKey = () => b64u(rand(32));
+export async function frankBody(o, from, to) {
+  const list = Array.isArray(o.album) && o.album.length > 1 ? o.album : o.file ? [o.file] : [];
+  const files = [];
+  for (const f of list.slice(0, 20)) files.push({ name: String(f?.name || '').slice(0, 200), mime: String(f?.mime || f?.type || ''), size: Math.max(0, +f?.size || 0), th: typeof f?.thumb === 'string' && f.thumb ? await sha(f.thumb) : '' });
+  const b = { v: 1, from, to, mid: String(o.mid || ''), at: Math.max(0, Math.round(+o.at || 0)), t: String(o.t || 'text'), text: o.t === 'inv' ? '' : String(o.text || '').slice(0, 20000) };
+  if (files.length) b.files = files;
+  if (o.poll && typeof o.poll === 'object') b.poll = { q: String(o.poll.q || ''), opts: (Array.isArray(o.poll.opts) ? o.poll.opts : []).map((x) => String(x?.text || '')) };
+  if (o.loc && typeof o.loc === 'object') b.loc = { lat: +o.loc.lat || 0, lon: +o.loc.lon || 0, name: String(o.loc.name || '') };
+  if (o.card && typeof o.card === 'object') b.card = String(o.card.title || o.card.name || '');
+  if (o.inv && typeof o.inv === 'object') b.inv = String(o.inv.title || '');
+  return JSON.stringify(b);
+}
+export async function frankCommit(fk, body) {
+  const k = await subtle.importKey('raw', unb64u(fk), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(new Uint8Array(await subtle.sign('HMAC', k, te.encode(body))));
+}
+/** The SHA-256 of a preview, as frankBody puts it (the server checks a preview sent with a report against it). */
+export const thumbHash = sha;

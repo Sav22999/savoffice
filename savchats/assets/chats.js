@@ -986,6 +986,7 @@ async function convView(pane, c, o = {}) {
       !m.me && !m.del && m.t !== 'sys' && m.text && !['poll', 'loc'].includes(m.t) && canModerate(c, 'edit') ? ['pencil', t('mod_edit'), () => modEdit(m)] : null,
       !m.me && !m.del && m.t !== 'sys' && canModerate(c, 'del') ? ['shield-alert', t('mod_del'), async () => { if (await confirm(t('mod_del_q'), t('mod_del_t', { who: nameOf(m.from) }), t('mod_del'))) await moderate(c, m, 'del').catch(fail); }, { danger: true }] : null,
       canDeleteAll(c, m) ? ['trash', t('delete_all'), async () => { if (await confirm(t('delete_all_q'), t('delete_all_t'), t('delete_all'))) await deleteForAll(c, m); }, { danger: true }] : null,
+      !m.me && !m.del && m.t !== 'sys' && m.from ? ['flag', t('report_msg'), () => import('./reports.js').then((x) => x.reportChat(c, m)).catch(fail), { danger: true }] : null,
     ];
   }
   async function deleteMine(c, list) {
@@ -1021,7 +1022,10 @@ async function convView(pane, c, o = {}) {
   }
 
   // ---------------------------------------------------------------- writing
-  const ta = h('sav-textarea.comp', { rows: 1, resize: 'auto', placeholder: t(c.left ? 'group_left' : 'write'), 'aria-label': t('write'), maxlength: 20000, disabled: c.left || contact(c.peer)?.blocked ? true : null });
+  // the box is closed when this account left the group or blocked the person
+  const shut = () => !!(c.left || contact(c.peer)?.blocked);
+  const hint = () => t(c.left ? 'group_left' : 'write');
+  const ta = h('sav-textarea.comp', { rows: 1, resize: 'auto', placeholder: hint(), 'aria-label': t('write'), maxlength: 20000, disabled: shut() ? true : null });
   const replyBar = h('div.vreply', { hidden: true });
   const sendBtn = h('sav-button.sendb', { icon: 'send-horizontal', label: t('send'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null });
   // the items of +, in the order chosen in Settings › Chats (PLUS, plusOrder)
@@ -1122,7 +1126,7 @@ async function convView(pane, c, o = {}) {
   }, true);
   /** Another app of SavOffice: a copy of a file (SavDrive) or, where the app shares by link, a link to take part for each person. */
   async function fromSuite() {
-    if (c.left) return;
+    if (shut()) return;
     const { suiteDialog } = await import('./suite.js');
     const people = others(c).filter((id) => !contact(id)?.blocked).map((id) => ({ id, label: (nameOf(id) || id) + ' · SavChats' }));
     suiteDialog({ people, sendFiles, send: async ({ app, title, role, urls }) => { await sendMsg(c, { t: 'inv', inv: { app, title, role, n: Object.keys(urls).length }, invUrls: urls, text: '' }); },
@@ -1130,7 +1134,7 @@ async function convView(pane, c, o = {}) {
   }
   /** SavPhotos (the same account, the window «Insert media» of the suite on its tab): what is chosen is sent as from the device. */
   async function fromPhotos() {
-    if (c.left) return;
+    if (shut()) return;
     const { mediaDialog } = await import('../../assets/savoffice/media.js');
     const take = { onFiles: async () => {} };
     const md = mediaDialog({ open: 'photos', multiple: true, image: take, video: take, onAny: async (files) => { sendFiles(files).catch(fail); } });
@@ -1181,7 +1185,7 @@ async function convView(pane, c, o = {}) {
   const startEdit = (m) => { replyTo = null; editing = m; ta.value = m.text; showReply(); ta.focus(); };
   const send = async () => {
     const text = String(ta.value || '').replace(/\s+$/, '').replace(/^\n+/, '');
-    if (!text.trim() || c.left) return;
+    if (!text.trim() || shut()) return;
     awake();
     typing(c, false);
     if (editing) { const m = editing; editing = null; ta.value = ''; showReply(); if (text !== m.text) await editMsg(c, m, text).catch(fail); drawMsgs(); return; }
@@ -1226,7 +1230,7 @@ async function convView(pane, c, o = {}) {
     inp.click();
   }
   async function sendFiles(files) {
-    if (c.left) return;
+    if (shut()) return;
     // photos and videos, wherever they come from (the device, SavPhotos, SavDrive, dragged, pasted): a look at them first,
     // in the window «Send photos and videos», where a caption is written and they can be hidden as a spoiler; two or more
     // go in one message (an album)
@@ -1324,7 +1328,7 @@ async function convView(pane, c, o = {}) {
   let recording = null, heard = null;
   const recSend = () => h('sav-button.sendb', { icon: 'send-horizontal', label: t('send'), title: t('send'), variant: 'primary', appearance: 'solid', square: true });
   async function startRec() {
-    if (c.left || recording || contact(c.peer)?.blocked) return;
+    if (recording || shut()) return;
     const time = h('span.rtime', { role: 'timer' }, '0:00'), live = h('div.rlive', { 'aria-hidden': 'true' });
     try {
       recording = await recordVoice((l, s) => {
@@ -1365,7 +1369,7 @@ async function convView(pane, c, o = {}) {
     if (!mobile()) setTimeout(() => ta.focus(), 30);
   }
   async function sendVoice(v) {
-    if (c.left) return;
+    if (shut()) return;
     const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160), k: kindOf(replyTo) || undefined } : null;
     replyTo = null; showReply();
     const card = h('div.upl', icon('mic'), h('span', t('voice_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
@@ -1383,7 +1387,7 @@ async function convView(pane, c, o = {}) {
   // the front camera in a circle: Record, then Stop (at most a minute: then it stops by itself); it is seen again before
   // Send, or done again. With sound or without: for who does not speak, a video message is what a voice message is to others.
   async function videoMsgDialog() {
-    if (c.left || contact(c.peer)?.blocked) return;
+    if (shut()) return;
     let cam = null, rec = null, got = null, tick = null, url = '', wantAudio = pref('vmsgAudio') !== false, recAct = null;
     const live = h('video.vmlive', { muted: true, playsinline: true, autoplay: true });
     const ring = h('div.vmring', live);
@@ -1440,7 +1444,7 @@ async function convView(pane, c, o = {}) {
     start();
   }
   async function sendVideoMsg(v) {
-    if (c.left || !v) return;
+    if (shut() || !v) return;
     const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160), k: kindOf(replyTo) || undefined } : null;
     replyTo = null; showReply();
     const card = h('div.upl', icon('video'), h('span', t('video_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
@@ -1463,7 +1467,7 @@ async function convView(pane, c, o = {}) {
     if (d === 'msgs' || d === 'all') { const stick = pinned || nearBottom(); box = S.msgs.get(c.uid) || box; drawMsgs(stick); readNow(c).catch(() => {}); drawHead(); }
     if (d === 'presence') drawHead();
     if (d === 'typing' || d === 'contacts' || d === 'convs') { drawHead(); drawBanner(); drawTyping(); }
-    if (d === 'contacts') ta.toggleAttribute('disabled', !!(c.left || contact(c.peer)?.blocked));
+    if (d === 'contacts' || d === 'convs') { ta.toggleAttribute('disabled', shut()); ta.placeholder = hint(); }
     if (d === 'prefs' || d === 'contacts' || d === 'all') gen++; // names, ticks, times: every bubble drawn again
     if (d === 'prefs' || d === 'convs' || d === 'contacts') { look(); drawMsgs(); }
   };
@@ -1609,6 +1613,7 @@ function panelBody(c, tab, ctx, redraw) {
       sec(null, h('div.pacts',
         c.rev ? btn(t('export_chat'), { icon: 'file-down', size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => import('./backup.js').then((b) => b.exportDialog(c)) }) : null,
         c.type === 'd' && k ? btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', size: 'sm', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: async () => { await putContact({ id: k.id, blocked: !k.blocked }); redraw(); } }) : null,
+        c.type === 'd' || others(c).length ? btn(t('report'), { icon: 'flag', size: 'sm', appearance: 'soft', variant: 'danger', onclick: () => import('./reports.js').then((x) => x.reportChat(c)).catch(fail) }) : null,
         c.type === 'g' && !c.left ? btn(t('group_leave'), { icon: 'log-out', size: 'sm', appearance: 'soft', variant: 'danger', onclick: async () => { if (!(await confirm(t('group_leave_q'), t('group_leave_t'), t('group_leave')))) return; await leaveGroup(c); redraw(); } }) : null,
         btn(t('clear_chat'), { icon: 'eraser', size: 'sm', appearance: 'soft', variant: 'danger', onclick: () => clearChat(c) }),
         btn(t('to_trash'), { icon: 'trash', size: 'sm', appearance: 'soft', variant: 'danger', onclick: () => trashChat(c) }))),

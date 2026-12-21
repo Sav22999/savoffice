@@ -23,6 +23,14 @@
  *               the message knows: owner (who sent it, for the space), parts and bytes; ch_file_parts its pieces;
  *               ch_file_refs who may still fetch it (who sent it and who got it): when nobody keeps the message any
  *               more, it goes. One never finished goes after a day.
+ * ch_disclosed  what a person chose to show the administrators when reporting a chat or a group (SavOffice Admin): the
+ *               messages their own browser opened, as plain text (with the names of files and, only if they chose it,
+ *               the small previews of the pictures), never anything else of the chat. The report itself is in ch_reports
+ *               (../../identity/moderation.php). The text goes REPORT_KEEP_DAYS after the report is closed
+ * ch_stops      an account a master stopped from writing to another one (who reported it): its envelopes for that
+ *               account are dropped by ch.send
+ * ch_invites    the invitation links of an account (ch.invite.*): only the SHA-256 of the secret part of the link, how
+ *               long it lasts and how many may still use it; who opens one gets the SavChats ID and the public key
  */
 
 declare(strict_types=1);
@@ -108,6 +116,37 @@ function ch_schema_statements(string $p): array
             CONSTRAINT `fk_{$p}chfr_file` FOREIGN KEY (`file_id`) REFERENCES `{$p}ch_files` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}chfr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
         ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}ch_disclosed` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `reporter` INT UNSIGNED NULL,
+            `reported` INT UNSIGNED NULL,
+            `kind` VARCHAR(10) CHARACTER SET ascii NOT NULL,
+            `data` MEDIUMTEXT NOT NULL,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_reported` (`reported`)
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}ch_stops` (
+            `from_user` INT UNSIGNED NOT NULL,
+            `to_user` INT UNSIGNED NOT NULL,
+            `disclosed` INT UNSIGNED NULL,
+            `created_at` DATETIME NOT NULL,
+            PRIMARY KEY (`from_user`, `to_user`),
+            KEY `ix_disclosed` (`disclosed`),
+            CONSTRAINT `fk_{$p}chs_from` FOREIGN KEY (`from_user`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}chs_to` FOREIGN KEY (`to_user`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}ch_invites` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `user_id` INT UNSIGNED NOT NULL,
+            `token_hash` CHAR(64) CHARACTER SET ascii NOT NULL,
+            `max_uses` INT UNSIGNED NOT NULL DEFAULT 0,
+            `uses` INT UNSIGNED NOT NULL DEFAULT 0,
+            `expires_at` DATETIME NOT NULL,
+            `created_at` DATETIME NOT NULL,
+            UNIQUE KEY `ux_token` (`token_hash`),
+            KEY `ix_user` (`user_id`),
+            CONSTRAINT `fk_{$p}chv_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
     ];
 }
 
@@ -116,6 +155,9 @@ function install_ch_schema(PDO $pdo, string $prefix): void
     foreach (ch_schema_statements($prefix) as $sql) $pdo->exec($sql);
     // 2: seq, the time (in microseconds) an item was last written: every open session of the account asks what changed
     // after the last one it saw (ch.poll), so a reaction, an edit, a tick taken by another session show at once
+    // 4: cm, the commitment of a franked message (crypto.js frankBody): HMAC with a key only the envelope carries, so it
+    // tells nothing of the message; signed by the server when delivered (ch.poll fr.tag), checked when it is reported
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}ch_inbox` LIKE 'cm'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}ch_inbox` ADD COLUMN `cm` CHAR(43) CHARACTER SET ascii NULL");
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}ch_items` LIKE 'seq'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}ch_items` ADD COLUMN `seq` BIGINT UNSIGNED NOT NULL DEFAULT 0, ADD KEY `ix_user_seq` (`user_id`, `seq`)");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('ch_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)CH_SCHEMA_VERSION]);
 }

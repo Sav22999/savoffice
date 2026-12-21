@@ -9,6 +9,10 @@
  *   footer.append(reportButton(() => reportDialog({ … })));          a small «Report» link with a flag
  *
  * send({reason, note, email}) must reject on failure (its message is shown) and resolve when sent.
+ *
+ * An app where nothing is readable by the server (SavChats, end to end) puts what the report will carry in the window:
+ *   reportDialog({ …, intro: 'These messages will be shown to the administrators…', extra: node })   extra: shown under
+ *   the intro (a list to tick, what will be sent); intro replaces the usual first line.
  */
 
 const IT = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
@@ -81,7 +85,9 @@ export function reportButton(onclick) {
 
 /**
  * The window. o.send({reason, note, email}) → Promise; o.signedIn: no email asked (the account is the reporter);
- * o.what: the title of what is reported, in the title of the window; o.reasons: a shorter list when some cannot apply.
+ * o.what: the title of what is reported, in the title of the window; o.reasons: a shorter list when some cannot apply;
+ * o.intro: the first line in place of the usual one; o.extra: a node (or nodes) under it, e.g. what the report will carry;
+ * o.width: a wider window for it.
  */
 export function reportDialog(o) {
   setup();
@@ -91,8 +97,8 @@ export function reportDialog(o) {
   const email = o.signedIn ? null : el('sav-input', { label: word('email'), type: 'email', maxlength: '190', autocomplete: 'email' });
   const faith = el('sav-checkbox', {}, word('faith'));
   const err = el('div', { class: 'so-rep-err', role: 'alert', hidden: true });
-  const d = el('sav-dialog', { label: o.what ? word('title_of', { w: o.what }) : word('title'), style: '--width:min(30rem, calc(100vw - 2rem))', 'sheet-on-mobile': true },
-    el('div', { class: 'so-rep' }, el('p', word('intro')), why, note, email, email ? el('p', word('email_t')) : null, faith, err));
+  const d = el('sav-dialog', { label: o.what ? word('title_of', { w: o.what }) : word('title'), style: `--width:min(${o.width || '30rem'}, calc(100vw - 2rem))`, 'sheet-on-mobile': true },
+    el('div', { class: 'so-rep' }, el('p', o.intro || word('intro')), o.extra || null, why, note, email, email ? el('p', word('email_t')) : null, faith, err));
   const no = el('sav-button', { appearance: 'outline', variant: 'neutral', slot: 'footer' }, word('cancel'));
   const go = el('sav-button', { variant: 'danger', slot: 'footer' }, el('sav-icon', { name: 'flag', slot: 'prefix', 'aria-hidden': 'true' }), word('send'));
   const say = (m) => { err.textContent = m; err.hidden = !m; };

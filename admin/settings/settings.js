@@ -247,6 +247,7 @@ const S = {
   rd_sus_sch: ['Suspend the schedule', 'Sospendi la pianificazione'],
   rd_sus_deck: ['Suspend the presentation', 'Sospendi la presentazione'],
   rd_sus_any: ['Suspend it: the owner keeps it, nobody else can open it', 'Sospendilo: il proprietario lo conserva, nessun altro può aprirlo'],
+  rd_sus_chat: ['Stop this account from writing to who reported it', 'Impedisci a questo account di scrivere a chi l’ha segnalato'], mk_chat: ['Chat', 'Chat'],
   rd_gone: ['No longer there', 'Non c’è più'],
   // what a report points to, in the apps of the shared moderation (mod_route of identity/moderation.php)
   mk_form: ['Form', 'Modulo'], mk_event: ['Invitation', 'Invito'], mk_album: ['Album', 'Album'], mk_tracker: ['Tracker', 'Tracker'], mk_item: ['Item', 'Elemento'],
@@ -422,7 +423,7 @@ const APPS = [ // every app of the suite; basic: no administration of its own, o
   { key: 'savauthenticator', name: 'SavAuthenticator', tabs: ['overview', 'log'], basic: [['codes', 'key-round']] },
   { key: 'savbooks', name: 'SavBooks', kind: 'book', tabs: ['overview', 'books', 'reports', 'log'] },
   { key: 'savcalendar', name: 'SavCalendar', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['calendars', 'calendar'], ['events', 'calendar-days']] },
-  { key: 'savchats', name: 'SavChats', tabs: ['overview', 'log'], basic: [['items', 'lock'], ['envelopes', 'mail'], ['files', 'paperclip']] },
+  { key: 'savchats', name: 'SavChats', tabs: ['overview', 'reports', 'log'], mod: true, sus: 'rd_sus_chat', basic: [['items', 'lock'], ['envelopes', 'mail'], ['files', 'paperclip']] },
   { key: 'savclasses', name: 'SavClasses', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['classes', 'graduation-cap'], ['members', 'users'], ['posts', 'megaphone'], ['work', 'file-check'], ['files', 'paperclip']] },
   { key: 'savcompresser', name: 'SavCompresser', tabs: ['overview', 'log'], basic: [['jobs', 'archive']] },
   { key: 'savcontacts', name: 'SavContacts', tabs: ['overview', 'log'], basic: [['contacts', 'contact'], ['groups', 'users']] },
@@ -1281,7 +1282,7 @@ async function basicSection(content, x) {
 async function modReports(content, x) {
   const A = x.key;
   await decideBox(content, {
-    sus: 'rd_sus_any', note: true,
+    sus: x.sus || 'rd_sus_any', note: true,
     load: async (show) => (await call(A, 'master.reports', undefined, { show })).reports.map((r) => ({ id: r.id, open: r.open, at: r.at, reason: r.reason,
       title: `${t('mk_' + r.kind)} · ${r.gone ? t('rd_gone') : r.title}`, owner: r.email ? { name: r.owner, email: r.email } : null,
       note: r.note, by: r.by, suspended: r.suspended, look: r.gone ? null : r.look, kind: r.kind, cid: r.cid })),

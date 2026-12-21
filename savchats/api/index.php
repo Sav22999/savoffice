@@ -8,6 +8,8 @@
  * Archive:      ch.init, ch.setup, ch.put, ch.msgs, ch.get, ch.drop, ch.clear, ch.read, ch.forget
  * Messages:     ch.send, ch.poll, ch.ack, ch.lookup
  * Files:        ch.file.new, ch.file.part (the encrypted bytes of a piece), ch.file (GET: a piece), ch.file.unref
+ * Invitations:  ch.invite.new, ch.invites, ch.invite.drop, ch.invite.use (a link that starts a chat, for a while)
+ * Reports:      report.add, master.reports, master.report, master.suspend (mod_route() of ../../identity/moderation.php)
  *
  * Nothing here can be read by the server. The archive of an account (its settings, contacts, chats, messages) comes here
  * encrypted with a key the browser derives from the master key of the Vault of SavDrive (the same PIN,
@@ -22,6 +24,16 @@
  *
  * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
  * for the masters (master_emails) only; Settings of /admin/ asks it.
+ *
+ * Reports: nobody but the people of a chat can read it, so a report carries only what the person who reports chose to
+ * show: the messages their browser opened and they ticked, as plain text, with the names of files and (if they chose)
+ * the small previews of pictures (ch_disclosed). The window says so before anything is sent. Messages are franked
+ * (assets/crypto.js frankBody): ch.send keeps the commitment cm beside the envelope, ch.poll signs it with FRANK key of
+ * this server, who sent it, who got it and when (fr.tag); a reported message whose body, key and signed commitment check
+ * is shown to the master as verified, the others (an older SavChats, a changed body) as not verifiable. A master reads that and only
+ * that (../review.php), can block the account in every app (Admin) and stop it from writing to who reported it (the
+ * «suspension» of the shared moderation here: ch_stops). Blocking somebody without reporting stays in the browser (the
+ * contact, sealed in the archive): the server never knows.
  */
 
 
@@ -332,6 +344,12 @@ function inbox_due(): void
     q('INSERT INTO ' . t('meta') . ' (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [$k, (string)time()]);
     q('DELETE FROM ' . t('ch_inbox') . ' WHERE created_at < ?', [gmdate('Y-m-d H:i:s', time() - ENV_DAYS * 86400)]);
     q('DELETE FROM ' . t('ch_inbox') . ' WHERE eph = 1 AND created_at < ?', [gmdate('Y-m-d H:i:s', time() - EPH_SECONDS)]);
+    q('DELETE FROM ' . t('ch_invites') . ' WHERE expires_at < ?', [gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
+    // the messages shown with a report, REPORT_KEEP_DAYS after it was closed: only the decision stays (ch_reports)
+    try {
+        q('UPDATE ' . t('ch_disclosed') . ' d JOIN ' . mod_t('reports') . " r ON r.content_id = d.id AND r.content_kind = d.kind SET d.data = '' WHERE r.status = 'closed' AND r.resolved_at < ? AND d.data <> ''",
+            [gmdate('Y-m-d H:i:s', time() - REPORT_KEEP_DAYS * 86400)]);
+    } catch (PDOException $e) { /* no report here yet */ }
 }
 
 /** Everything SavChats keeps of an account (the export of its data): the archive stays encrypted, as it is here. */
@@ -340,7 +358,201 @@ function export_of(array $u): array
     $p = profile($u);
     return ['note' => 'Everything SavChats keeps is encrypted in the browser with the key of the Vault of SavDrive (the archive and the private key), or end to end between two people (the messages on their way): this server cannot read it.',
         'profile' => ['id' => $p['chat_id'], 'publicKey' => $p['pub'], 'privateKeyEncrypted' => $p['keybox']],
-        'archive' => array_map(function ($x) { $o = out_item($x); unset($o['rev'], $o['id']); return $o; }, q('SELECT * FROM ' . t('ch_items') . ' WHERE user_id = ? ORDER BY id', [$u['id']])->fetchAll())];
+        'archive' => array_map(function ($x) { $o = out_item($x); unset($o['rev'], $o['id']); return $o; }, q('SELECT * FROM ' . t('ch_items') . ' WHERE user_id = ? ORDER BY id', [$u['id']])->fetchAll()),
+        'invitationLinks' => invites_of((int)$u['id']),
+        'reportsSent' => array_map(fn($x) => ['at' => iso($x['created_at']), 'kind' => $x['kind'], 'shown' => json_decode((string)$x['data'], true)], q('SELECT * FROM ' . t('ch_disclosed') . ' WHERE reporter = ? ORDER BY id', [$u['id']])->fetchAll())];
+}
+
+// ---------- reports (the shared moderation of SavOffice) ----------
+
+require dirname(__DIR__, 2) . '/identity/moderation.php';
+
+/** A line of text a report shows: no control characters but new lines and tabs, at most $max characters. */
+function report_text($v, int $max): string
+{
+    $s = is_string($v) ? $v : '';
+    return mb_substr(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', str_replace("\r", '', $s)) ?? '', 0, $max);
+}
+
+/** A file named in a reported message: name, kind, size and, only when sent, its small preview (a picture as a data: URL). */
+function report_file($f): ?array
+{
+    if (!is_array($f)) return null;
+    $o = ['name' => report_text($f['name'] ?? '', 200), 'mime' => preg_match('#^[\w.+-]+/[\w.+-]+$#', (string)($f['mime'] ?? '')) ? (string)$f['mime'] : '', 'size' => max(0, (int)($f['size'] ?? 0))];
+    $th = (string)($f['thumb'] ?? '');
+    if ($th !== '' && strlen($th) <= 120000 && preg_match('#^data:image/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$#', $th)) $o['thumb'] = $th;
+    return $o['name'] !== '' || $o['mime'] !== '' ? $o : null;
+}
+
+/**
+ * What a report shows the administrators, as the browser of who reports sent it, cleaned: {v, kind, group, members, me (the
+ * ID of who reports), who (the ID reported), names {ID: the name who reports sees}, msgs [{from, at, text, edited, files}]}.
+ * Nothing in it can be checked here (the chat is encrypted end to end): the review page says so.
+ */
+function disclosure_of(array $b, string $kind, string $me, string $who, int $reporter): string
+{
+    $msgs = [];
+    foreach (array_slice(is_array($b['msgs'] ?? null) ? $b['msgs'] : [], 0, REPORT_MSGS) as $m) {
+        if (!is_array($m)) continue;
+        $x = ['from' => chat_id_of($m['from'] ?? ''), 'at' => max(0, (int)($m['at'] ?? 0)), 'text' => report_text($m['text'] ?? '', 20000)];
+        if (!empty($m['edited'])) $x['edited'] = 1;
+        $files = array_values(array_filter(array_map('report_file', array_slice(is_array($m['files'] ?? null) ? $m['files'] : [], 0, 20))));
+        // franked: the message as its sender sent it (ok), with only the previews whose SHA-256 it names; otherwise what the
+        // browser of who reports shows (not verifiable: an older SavChats, or a body that does not check)
+        $v = $x['from'] !== $me ? frank_check($m['fr'] ?? null, $reporter, $me) : null;
+        if ($v) {
+            $fb = $v['b'];
+            $x['ok'] = 1;
+            $x['from'] = chat_id_of($fb['from']);
+            $x['sent'] = max(0, (int)($fb['at'] ?? 0));
+            $x['ts'] = $v['ts'];
+            $x['t'] = report_text($fb['t'] ?? '', 10);
+            $shown = $x['text'];
+            $x['text'] = report_text($fb['text'] ?? '', 20000);
+            if ($x['t'] === 'text' && $shown !== '' && $shown !== $x['text']) $x['shown'] = $shown; // edited since, or as the app words it: not verifiable
+            foreach (['poll', 'loc', 'card', 'inv'] as $k) if (isset($fb[$k])) $x[$k] = $fb[$k];
+            $vf = [];
+            foreach (array_slice(is_array($fb['files'] ?? null) ? $fb['files'] : [], 0, 20) as $i => $f) {
+                $o = report_file(['name' => $f['name'] ?? '', 'mime' => $f['mime'] ?? '', 'size' => $f['size'] ?? 0]) ?? ['name' => '', 'mime' => '', 'size' => 0];
+                $th = $files[$i]['thumb'] ?? '';
+                if ($th !== '' && ($f['th'] ?? '') !== '' && hash_equals((string)$f['th'], b64u(hash('sha256', $th, true)))) $o['thumb'] = $th;
+                $vf[] = $o;
+            }
+            $files = $vf;
+            if (isset($x['poll'])) $x['poll'] = ['q' => report_text($x['poll']['q'] ?? '', 300), 'opts' => array_map(fn($o) => report_text($o, 100), array_slice(is_array($x['poll']['opts'] ?? null) ? $x['poll']['opts'] : [], 0, 12))];
+            if (isset($x['loc'])) $x['loc'] = ['lat' => (float)($x['loc']['lat'] ?? 0), 'lon' => (float)($x['loc']['lon'] ?? 0), 'name' => report_text($x['loc']['name'] ?? '', 120)];
+            foreach (['card', 'inv'] as $k) if (isset($x[$k])) $x[$k] = report_text($x[$k], 160);
+        } else $x['ok'] = 0;
+        if ($files) $x['files'] = $files;
+        if ($x['from'] === '' || ($x['text'] === '' && !$files && empty($x['poll']) && empty($x['loc']) && empty($x['card']) && empty($x['inv']))) continue;
+        $msgs[] = $x;
+    }
+    $names = [];
+    foreach (array_slice(is_array($b['names'] ?? null) ? $b['names'] : [], 0, GROUP_MAX, true) as $id => $n) {
+        $id = chat_id_of((string)$id);
+        $n = report_text($n, 60);
+        if ($id !== '' && $n !== '') $names[$id] = $n;
+    }
+    $d = ['v' => 1, 'kind' => $kind, 'group' => $kind === 'group' ? report_text($b['group'] ?? '', 80) : null, 'members' => $kind === 'group' ? min(GROUP_MAX, max(0, (int)($b['members'] ?? 0))) : 2,
+        'me' => $me, 'who' => $who, 'names' => (object)$names, 'msgs' => $msgs];
+    $json = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json === false || strlen($json) > REPORT_BYTES) fail('ch_report_big', 413);
+    return $json;
+}
+
+function b64u(string $raw): string
+{
+    return rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+}
+
+/** The secret this server signs the commitments of franked messages with (made once, kept in the meta table). */
+function frank_secret(): string
+{
+    static $k = null;
+    if ($k !== null) return $k;
+    $v = (string)q('SELECT v FROM ' . t('meta') . " WHERE k = 'ch_frank_key'")->fetchColumn();
+    if (!preg_match('/^[a-f0-9]{64}$/', $v)) {
+        q('INSERT IGNORE INTO ' . t('meta') . " (k, v) VALUES ('ch_frank_key', ?)", [bin2hex(random_bytes(32))]);
+        $v = (string)q('SELECT v FROM ' . t('meta') . " WHERE k = 'ch_frank_key'")->fetchColumn();
+    }
+    return $k = hex2bin($v);
+}
+
+/** The signature of a commitment: this server delivered cm from one account to another at that time ('Y-m-d H:i:s'). */
+function frank_tag(string $cm, int $from, int $to, string $ts): string
+{
+    return b64u(hash_hmac('sha256', "savchats-frank-v1|$cm|$from|$to|$ts", frank_secret(), true));
+}
+
+/**
+ * A reported message checked: {body, fk, cm, tag, ts} as the browser of who reports kept it. The body (frankBody of
+ * assets/crypto.js) gives the message back as it was sent, only when the key gives the commitment, the commitment carries
+ * this server's signature for that sender, this account and that time, and the body names them. null: not verifiable.
+ */
+function frank_check($fr, int $reporter, string $me): ?array
+{
+    if (!is_array($fr)) return null;
+    $body = (string)($fr['body'] ?? '');
+    $fk = (string)($fr['fk'] ?? '');
+    $cm = (string)($fr['cm'] ?? '');
+    $tag = (string)($fr['tag'] ?? '');
+    $ts = (string)($fr['ts'] ?? '');
+    if ($body === '' || strlen($body) > 60000 || !preg_match('/^[\w-]{43}$/', $fk) || !preg_match('/^[\w-]{43}$/', $cm) || !preg_match('/^[\w-]{43}$/', $tag)
+        || !preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $ts)) return null;
+    $b = json_decode($body, true);
+    if (!is_array($b) || ($b['to'] ?? '') !== $me) return null;
+    $from = chat_id_of($b['from'] ?? '');
+    $sender = $from !== '' ? (int)q('SELECT user_id FROM ' . t('ch_profiles') . ' WHERE chat_id = ?', [$from])->fetchColumn() : 0;
+    if (!$sender) return null;
+    $key = base64_decode(strtr($fk, '-_', '+/'), true);
+    if ($key === false || !hash_equals(b64u(hash_hmac('sha256', $body, $key, true)), $cm)) return null;
+    if (!hash_equals(frank_tag($cm, $sender, $reporter, $ts), $tag)) return null;
+    return ['b' => $b, 'ts' => $ts];
+}
+
+function disclosed_row(int $id): ?array
+{
+    return q('SELECT * FROM ' . t('ch_disclosed') . ' WHERE id = ?', [$id])->fetch() ?: null;
+}
+
+mod_setup('savchats', 'ch_');
+mod_route($r, [
+    'kinds' => ['chat', 'group'],
+    // {kind: chat | group, who: the SavChats ID reported (in a group: who wrote, or its owner), msgs, names, group, members,
+    // reason, note}: only an account of SavChats, with its Vault open (the proof), reports; never itself
+    'find' => function (array $b, ?array $u): ?array {
+        if (!$u) fail('unauthorized', 401);
+        member($u);
+        $p = proof_ok($u);
+        if (!in_array((string)($b['reason'] ?? ''), REPORT_REASONS, true)) fail('bad_request', 422);
+        $kind = in_array($b['kind'] ?? '', ['chat', 'group'], true) ? (string)$b['kind'] : '';
+        $acc = accounts_of([(string)($b['who'] ?? '')]);
+        if ($kind === '' || !$acc) return null;
+        $who = array_key_first($acc);
+        $whoUser = $acc[$who][0];
+        if ($whoUser === (int)$u['id']) fail('bad_request', 422);
+        $data = disclosure_of($b, $kind, (string)$p['chat_id'], $who, (int)$u['id']);
+        q('INSERT INTO ' . t('ch_disclosed') . ' (reporter, reported, kind, data, created_at) VALUES (?,?,?,?,?)', [$u['id'], $whoUser, $kind, $data, now_utc()]);
+        return ['kind' => $kind, 'id' => (int)db()->lastInsertId(), 'token' => null, 'owner_id' => $whoUser];
+    },
+    'describe' => function (array $x): ?array {
+        $d = $x['content_id'] !== null ? disclosed_row((int)$x['content_id']) : null;
+        if (!$d) return null;
+        $o = json_decode((string)$d['data'], true);
+        if (!is_array($o)) return ['title' => 'SavChats · —', 'look' => null];
+        $id = (string)($o['who'] ?? '');
+        $n = count($o['msgs'] ?? []);
+        $ok = count(array_filter($o['msgs'] ?? [], fn($m) => !empty($m['ok'])));
+        return ['title' => 'SavChats ' . substr($id, 0, 4) . ' ' . substr($id, 4) . (!empty($o['group']) ? ' · «' . $o['group'] . '»' : '') . ' · ' . $n . ' ✉' . ($n ? ' (' . $ok . ' ✓)' : ''),
+            'look' => '/' . OWN_FOLDER . '/review.php?id=' . (int)$x['id']];
+    },
+    'owner' => function (string $kind, int $id): ?int {
+        $d = disclosed_row($id);
+        return $d && $d['reported'] !== null ? (int)$d['reported'] : null;
+    },
+    // the «suspension» of a report of SavChats: the account reported can no longer write to who reported it
+    'suspended' => function (string $kind, int $id): bool {
+        $d = disclosed_row($id);
+        return $d && $d['reported'] !== null && $d['reporter'] !== null
+            && (bool)q('SELECT 1 FROM ' . t('ch_stops') . ' WHERE from_user = ? AND to_user = ?', [$d['reported'], $d['reporter']])->fetchColumn();
+    },
+    'suspend' => function (array $admin, string $kind, int $id, bool $on, string $note): void {
+        $d = disclosed_row($id);
+        if (!$d || $d['reported'] === null || $d['reporter'] === null) fail('not_found', 404);
+        if ($on) q('INSERT IGNORE INTO ' . t('ch_stops') . ' (from_user, to_user, disclosed, created_at) VALUES (?,?,?,?)', [$d['reported'], $d['reporter'], $id, now_utc()]);
+        else q('DELETE FROM ' . t('ch_stops') . ' WHERE from_user = ? AND to_user = ?', [$d['reported'], $d['reporter']]);
+        mod_audit($admin, $on ? 'suspend' : 'unsuspend', 'SavChats: user #' . $d['reported'] . ' → user #' . $d['reporter'] . ' (' . $kind . ' #' . $id . ')', $note);
+    },
+]);
+
+// ---------- invitation links ----------
+
+/** The invitation links of an account, as the app lists them (never their secret: only the browser that made one knows it). */
+function invites_of(int $uid): array
+{
+    return array_map(fn($x) => ['id' => (int)$x['id'], 'max' => (int)$x['max_uses'], 'uses' => (int)$x['uses'], 'expires' => iso($x['expires_at']), 'created' => iso($x['created_at']),
+        'live' => $x['expires_at'] > now_utc() && (!(int)$x['max_uses'] || (int)$x['uses'] < (int)$x['max_uses'])],
+        q('SELECT * FROM ' . t('ch_invites') . ' WHERE user_id = ? ORDER BY id DESC', [$uid])->fetchAll());
 }
 
 switch ($r) {
@@ -350,7 +562,7 @@ switch ($r) {
     case 'master.overview':
         // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
         if (!is_master(require_user())) fail('forbidden', 403);
-        send_json(['ok' => true] + admin_numbers(['users' => 'ch_profiles', 'items' => 'ch_items', 'envelopes' => 'ch_inbox', 'files' => 'ch_files']));
+        send_json(['ok' => true] + admin_numbers(['users' => 'ch_profiles', 'items' => 'ch_items', 'envelopes' => 'ch_inbox', 'files' => 'ch_files']) + ['reports' => mod_open_count()]);
 
     // ================================================================ accounts
 
@@ -640,14 +852,18 @@ switch ($r) {
         $sent = (int)q('SELECT COUNT(*) FROM ' . t('ch_inbox') . ' WHERE from_user = ? AND created_at > ?', [$u['id'], gmdate('Y-m-d H:i:s', time() - 60)])->fetchColumn();
         if ($sent + count($env) > SEND_PER_MINUTE) fail('rate_limited', 429);
         $acc = accounts_of(array_map(fn($e) => is_array($e) ? (string)($e['to'] ?? '') : '', $env));
+        // who a master stopped this account from writing to (it reported it): its envelopes for them go nowhere, as if sent
+        $stop = array_flip(array_map('intval', q('SELECT to_user FROM ' . t('ch_stops') . ' WHERE from_user = ?', [$u['id']])->fetchAll(PDO::FETCH_COLUMN)));
         $missing = $to = [];
         db()->beginTransaction();
         foreach ($env as $e) {
             if (!is_array($e)) continue;
             $id = chat_id_of($e['to'] ?? '');
             if ($id === '' || !isset($acc[$id])) { if ($id !== '') $missing[] = $id; continue; }
+            if (isset($stop[$acc[$id][0]])) continue;
             $data = data_of($e['data'] ?? '', ENV_MAX);
-            q('INSERT INTO ' . t('ch_inbox') . ' (to_user, from_user, data, eph, created_at) VALUES (?,?,?,?,?)', [$acc[$id][0], $u['id'], $data, empty($e['eph']) ? 0 : 1, now_utc()]);
+            $cm = is_string($e['cm'] ?? null) && preg_match('/^[\w-]{43}$/', $e['cm']) ? $e['cm'] : null; // a franked message (see frank_check)
+            q('INSERT INTO ' . t('ch_inbox') . ' (to_user, from_user, data, eph, cm, created_at) VALUES (?,?,?,?,?,?)', [$acc[$id][0], $u['id'], $data, empty($e['eph']) ? 0 : 1, $cm, now_utc()]);
             $to[$acc[$id][0]] = true;
         }
         $fids = uids_of($b['files'] ?? [], 20);
@@ -666,7 +882,7 @@ switch ($r) {
         // (the browser checks the key against the one it knows). They stay until ch.ack
         $u = member(writer());
         q('DELETE FROM ' . t('ch_inbox') . ' WHERE to_user = ? AND eph = 1 AND created_at < ?', [$u['id'], gmdate('Y-m-d H:i:s', time() - EPH_SECONDS)]);
-        $rows = q('SELECT x.id, x.data, x.eph, x.created_at, p.chat_id, p.pub FROM ' . t('ch_inbox') . ' x JOIN ' . t('ch_profiles') . ' p ON p.user_id = x.from_user
+        $rows = q('SELECT x.id, x.data, x.eph, x.cm, x.from_user, x.created_at, p.chat_id, p.pub FROM ' . t('ch_inbox') . ' x JOIN ' . t('ch_profiles') . ' p ON p.user_id = x.from_user
             WHERE x.to_user = ? ORDER BY x.id LIMIT 201', [$u['id']])->fetchAll();
         $more = count($rows) > 200;
         // {since}: what another session of this account wrote after it (another tab, the phone: an envelope goes to the
@@ -684,7 +900,9 @@ switch ($r) {
         }
         $gone = $seq > 0 ? array_map(fn($x) => ['uid' => $x['uid'], 'kind' => $x['kind'], 'conv' => $x['conv'], 'seq' => (int)$x['seq']],
             q('SELECT uid, kind, conv, seq FROM ' . t('ch_gone') . ' WHERE user_id = ? AND seq > ? ORDER BY seq LIMIT 500', [$u['id'], max(0, $seq - 5000000)])->fetchAll()) : [];
-        send_json(['ok' => true, 'items' => $news, 'marks' => (object)$marks, 'gone' => $gone, 'env' => array_map(fn($x) => ['id' => (int)$x['id'], 'from' => $x['chat_id'], 'pub' => $x['pub'], 'data' => $x['data'], 'eph' => (bool)$x['eph'], 'at' => iso($x['created_at'])], array_slice($rows, 0, 200)),
+        send_json(['ok' => true, 'items' => $news, 'marks' => (object)$marks, 'gone' => $gone, 'env' => array_map(fn($x) => ['id' => (int)$x['id'], 'from' => $x['chat_id'], 'pub' => $x['pub'], 'data' => $x['data'], 'eph' => (bool)$x['eph'], 'at' => iso($x['created_at'])]
+                // franked: the commitment, signed with who sent it, who gets it and when (frank_tag), kept by the browser for a report
+                + ($x['cm'] ? ['fr' => ['cm' => $x['cm'], 'tag' => frank_tag($x['cm'], (int)$x['from_user'], (int)$u['id'], $x['created_at']), 'ts' => $x['created_at']]] : []), array_slice($rows, 0, 200)),
             'more' => $more, 'now' => (int)round(microtime(true) * 1000)]);
 
     case 'ch.ack':
@@ -694,6 +912,52 @@ switch ($r) {
         $ids = array_values(array_unique(array_filter(array_map('intval', array_slice(is_array(body()['ids'] ?? null) ? body()['ids'] : [], 0, 500)))));
         if ($ids) q('DELETE FROM ' . t('ch_inbox') . ' WHERE to_user = ? AND ' . in_list($ids, 'id'), array_merge([$u['id']], $ids));
         send_json(['ok' => true]);
+
+    // ================================================================ invitation links
+
+    case 'ch.invites':
+        // the invitation links of this account (without their secret)
+        $u = member(reader());
+        send_json(['ok' => true, 'invites' => invites_of((int)$u['id'])]);
+
+    case 'ch.invite.new':
+        // {days: 1 | 7 | 30, uses: 1 | 10 | 0 (no limit)}: a link that starts a chat with this account, for a while. The secret
+        // is given once, here: only its SHA-256 is kept (the browser keeps the link in the archive, sealed)
+        $u = member(writer());
+        proof_ok($u);
+        $b = body();
+        $days = in_array((int)($b['days'] ?? 0), [1, 7, 30], true) ? (int)$b['days'] : 7;
+        $uses = in_array((int)($b['uses'] ?? -1), [0, 1, 10], true) ? (int)$b['uses'] : 1;
+        $live = (int)q('SELECT COUNT(*) FROM ' . t('ch_invites') . ' WHERE user_id = ? AND expires_at > ?', [$u['id'], now_utc()])->fetchColumn();
+        if ($live >= INVITES_MAX) fail('ch_invites_full', 409);
+        $token = rtrim(strtr(base64_encode(random_bytes(18)), '+/', '-_'), '=');
+        q('INSERT INTO ' . t('ch_invites') . ' (user_id, token_hash, max_uses, uses, expires_at, created_at) VALUES (?,?,?,0,?,?)',
+            [$u['id'], hash('sha256', $token), $uses, gmdate('Y-m-d H:i:s', time() + $days * 86400), now_utc()]);
+        $id = (int)db()->lastInsertId();
+        send_json(['ok' => true, 'token' => $token, 'id' => $id, 'invites' => invites_of((int)$u['id'])]);
+
+    case 'ch.invite.drop':
+        // {id}: a link that stops working now
+        $u = member(writer());
+        proof_ok($u);
+        q('DELETE FROM ' . t('ch_invites') . ' WHERE id = ? AND user_id = ?', [(int)(body()['id'] ?? 0), $u['id']]);
+        send_json(['ok' => true, 'invites' => invites_of((int)$u['id'])]);
+
+    case 'ch.invite.use':
+        // {token}: the link of somebody opened: their SavChats ID and public key (the browser checks the key against the
+        // hash the link carries), one use counted. Counted with the IDs looked up, so nobody can try secrets without end
+        $u = member(writer());
+        if (too_many_attempts('ch_lookup', LOOKUPS_PER_HOUR, 60)) fail('rate_limited', 429);
+        record_attempt('ch_lookup');
+        $token = (string)(body()['token'] ?? '');
+        if (!preg_match('/^[A-Za-z0-9_-]{16,64}$/', $token)) fail('ch_invite_gone', 410);
+        db()->beginTransaction();
+        $x = q('SELECT v.*, p.chat_id, p.pub FROM ' . t('ch_invites') . ' v JOIN ' . t('ch_profiles') . ' p ON p.user_id = v.user_id WHERE v.token_hash = ? FOR UPDATE', [hash('sha256', $token)])->fetch();
+        if (!$x || $x['expires_at'] <= now_utc() || ((int)$x['max_uses'] && (int)$x['uses'] >= (int)$x['max_uses']) || empty($x['pub'])) { db()->rollBack(); fail('ch_invite_gone', 410); }
+        $self = (int)$x['user_id'] === (int)$u['id'];
+        if (!$self) q('UPDATE ' . t('ch_invites') . ' SET uses = uses + 1 WHERE id = ?', [$x['id']]);
+        db()->commit();
+        send_json(['ok' => true, 'id' => $x['chat_id'], 'pub' => $x['pub'], 'me' => $self]);
 
     // ================================================================ files
 

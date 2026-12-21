@@ -5,7 +5,8 @@
  * this account in the same request (ch.send). Fetching: while the Vault is open the page asks the server for envelopes every
  * few seconds (more slowly when it is hidden), opens them, keeps what they carry in the archive and only then tells the
  * server it can forget them (ch.ack). The kinds of envelope:
- *   msg    a message {mid, at, g (the group), t, text, reply, file, ttl (seconds it lives), nick (the name of who sends, '' if not shared)}
+ *   msg    a message {mid, at, g (the group), t, text, reply, file, ttl (seconds it lives), nick (the name of who sends, '' if not shared),
+ *          fk (its franking key: crypto.js frankBody; the commitment travels beside the envelope, cm)}
  *   rcpt   got (s: d) or read (s: r) {mids}
  *   typ    writing now {g, on} (of the moment: gone from the server after 30 seconds)
  *   edit   {mid, text} · del {mid} (deleted for everybody) · react {mid, e}
@@ -19,7 +20,7 @@
  */
 import { S, api, now, tell } from './store.js';
 import { isOpen, awake, uidOf } from './vault.js';
-import { openFrom, sealFor, newId, fingerprint } from './crypto.js';
+import { openFrom, sealFor, newId, fingerprint, frankBody, frankCommit, frankKey } from './crypto.js';
 import { wordsOf } from './files.js';
 import { hideSpoilers, addMsg, cleanLoc, cleanPoll, locFallback, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead, wrote, openMsg, pending, holderOf, keepLook, SETTINGS_UID } from './data.js';
 import { newUid, seal } from './vault.js';
@@ -27,13 +28,19 @@ import { t } from './i18n.js';
 
 // ------------------------------------------------------------------ sending
 
-/** Envelopes for the people of a chat: [{to, data, eph}] (those without a known key are left out: missing). */
+/**
+ * Envelopes for the people of a chat: [{to, data, eph, cm}] (those without a known key are left out: missing). A message
+ * is franked (crypto.js frankBody): its key inside the envelope, the commitment cm beside it, for each person their own.
+ */
 async function envelopes(c, obj, o = {}) {
   const out = [], missing = [];
+  const fk = obj.k === 'msg' && !o.eph ? frankKey() : null;
   for (const id of o.to || others(c)) {
     const pub = pubOf(id, c);
     if (!pub || contact(id)?.blocked) { if (!pub) missing.push(id); continue; }
-    out.push({ to: id, data: await sealFor(id, pub, o.each ? o.each(id, obj) : obj), eph: o.eph ? 1 : undefined }); // each: what only this person gets
+    const x = o.each ? o.each(id, obj) : obj; // each: what only this person gets
+    const cm = fk ? await frankCommit(fk, await frankBody(x, S.me.id, id)) : undefined;
+    out.push({ to: id, data: await sealFor(id, pub, fk ? { ...x, fk } : x), eph: o.eph ? 1 : undefined, cm });
   }
   return { env: out, missing };
 }
@@ -723,6 +730,11 @@ async function onMsg(c, e, o, ctx) {
   if (o.lp && m.t === 'text' && m.text) { const { cleanPreview } = await import('./links.js'); const p = cleanPreview(o.lp, m.text); if (p) m.lp = p; } // the preview of its first link
   if (o.t === 'poll') { const p = cleanPoll(o.poll); if (p) { m.t = 'poll'; m.poll = p; m.votes = {}; m.text = ''; } } // a poll (its text is for an older SavChats: the question)
   if (o.spoiler && (m.file || m.album)) m.spoiler = 1; // pictures and videos hidden until pressed
+  // franked (crypto.js): what was sent, its key and the commitment signed by the server, kept for a report that can be checked
+  if (typeof o.fk === 'string' && /^[\w-]{43}$/.test(o.fk) && e.fr?.cm && e.fr.tag) {
+    const body = await frankBody(o, e.from, S.me.id);
+    if ((await frankCommit(o.fk, body).catch(() => '')) === e.fr.cm) m.fr = { body, fk: o.fk, cm: e.fr.cm, tag: e.fr.tag, ts: e.fr.ts };
+  }
   if (o.ttl) m.exp = m.rx + Math.min(31536000, +o.ttl) * 1000;
   if (!c.rev) await putConv(c, { now: true });
   if (c.archived && !c.muted) { c.archived = false; putConv(c); }

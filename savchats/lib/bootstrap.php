@@ -28,7 +28,7 @@ const AUTH_COOKIE = SUITE_COOKIE; // the session of the whole suite (../identity
 const SHARED_APPS = SUITE_APPS;
 const OWN_FOLDER = 'savchats';
 const SCHEMA_VERSION = 1;              // of the tables of SavSchedules (created here only if SavSchedules never ran)
-const CH_SCHEMA_VERSION = 3;           // of the tables of SavChats (2: ch_items.seq, what changed when; 3: ch_gone)
+const CH_SCHEMA_VERSION = 4;           // of the tables of SavChats (2: ch_items.seq, what changed when; 3: ch_gone; 4: ch_disclosed, ch_stops, ch_invites)
 const LANGS = ['en', 'it'];
 const MAX_ITEMS = 200000;              // things kept in the archive of one account (messages, chats, contacts)
 const ITEM_MAX = 200000;               // characters of one encrypted item (base64)
@@ -41,6 +41,10 @@ const FILE_MAX = 104857600;            // bytes of one encrypted file (100 MB), 
 const PART_MAX = 4194304;              // bytes of one piece (4 MB: under the usual post_max_size of PHP)
 const FILES_SPACE = 2147483648;        // bytes of files one account may have sent and still kept (2 GB)
 const LOOKUPS_PER_HOUR = 120;          // IDs one browser may look up in an hour
+const REPORT_MSGS = 200;                // messages one report may show the administrators
+const REPORT_BYTES = 2500000;          // bytes of what one report shows (texts, names of files, small previews)
+const REPORT_KEEP_DAYS = 90;           // the messages shown with a report go this long after it is closed
+const INVITES_MAX = 20;                // invitation links of one account still valid
 const EXPERIMENT_MASTERS_ONLY = false; // true: only the master admins may use it (ch.* routes; the app says so)
 
 

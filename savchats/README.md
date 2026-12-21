@@ -95,6 +95,25 @@ While the Vault is closed nothing can be read and nothing arrives: the envelopes
 made again or reset, the archive cannot be opened any more: the app says so and offers to start again (`ch.forget`),
 with the same ID and a new key.
 
+## Reports, franking, blocking, invitation links
+
+- **Report** (`assets/reports.js`, a message's menu, the info of a chat, the contact): the shared window of
+  `../assets/savoffice/report.js` with what the report carries (`extra`): the last 80 messages of the chat to tick, opened in
+  this browser, sent as plain text with `report.add` (`mod_route()` of `../identity/moderation.php`, kinds `chat` and
+  `group`); the previews of pictures only when chosen, never a file or its key; «Also block» in the same window. The server
+  keeps it in `ch_disclosed` (the text goes 90 days after the report is closed); a master reads it on `review.php` (only
+  that, the look written in the log), blocks the account in every app from Admin, or stops it from writing to who
+  reported it (the «suspension» of the shared moderation: `ch_stops`, its envelopes dropped by `ch.send`).
+- **Message franking** (`crypto.js` frankBody, as Messenger does it): a message carries its franking key `fk` inside the
+  envelope and the commitment `cm` = HMAC(fk, body) beside it (`ch_inbox.cm`); `ch.poll` gives it back signed
+  (`fr.tag` = HMAC of a secret of the server kept in `meta.ch_frank_key`, with the two accounts and the time); the browser
+  that gets it checks cm and keeps `m.fr` {body, fk, cm, tag, ts} sealed. A reported message whose proof checks
+  (`frank_check`) is shown as verified, with the body as it was sent; the others (older SavChats, one's own) as not verifiable.
+- **Block** stays in the browser (the contact, sealed): the server never knows.
+- **Invitation links** (`assets/invites.js`, My ID): `#/i/<secret>?k=<hash of the key>`, 1/7/30 days, for 1, 10 or anybody,
+  taken back at any moment (`ch.invite.new`, `ch.invites`, `ch.invite.drop`, `ch.invite.use`); the server keeps the SHA-256
+  of the secret (`ch_invites`), the browser that opens it checks the key against the hash.
+
 ## How it is made
 
 Same structure as SavAuthenticator and SavDiary, whose account, Vault and offline model it follows.
@@ -104,7 +123,8 @@ Same structure as SavAuthenticator and SavDiary, whose account, Vault and offlin
 | `index.php` | the page (CSP, SavComponents, the SavOffice button, SavAccount) |
 | `api/index.php` | JSON API: the accounts of SavSchedules (`auth.*`) and `ch.init`, `ch.setup`, `ch.put`, `ch.msgs`, `ch.get`, `ch.drop`, `ch.clear`, `ch.read`, `ch.forget`, `ch.lookup`, `ch.send`, `ch.poll`, `ch.ack`, `ch.file.new`, `ch.file.part`, `ch.file`, `ch.file.unref` |
 | `lib/bootstrap.php` | database, session (cookie shared with the other apps), limits |
-| `lib/schema.php` | tables `sch_ch_profiles`, `sch_ch_items`, `sch_ch_inbox`, `sch_ch_files`, `sch_ch_file_parts`, `sch_ch_file_refs`, created by the API the first time |
+| `lib/schema.php` | tables `sch_ch_profiles`, `sch_ch_items`, `sch_ch_inbox`, `sch_ch_files`, `sch_ch_file_parts`, `sch_ch_file_refs`, `sch_ch_disclosed`, `sch_ch_stops`, `sch_ch_invites` (and `sch_ch_reports`, `sch_ch_suspended` of the shared moderation), created by the API the first time |
+| `review.php` | what a report shows, for the masters (SavOffice Admin → SavChats → Reports) |
 | `assets/vault.js` | the keys of the Vault, sealing and opening the archive, the identity |
 | `assets/crypto.js` | the keys between two people, envelopes, files, fingerprints |
 | `assets/data.js` | the archive in memory: settings, contacts, chats, messages, writing in batches |

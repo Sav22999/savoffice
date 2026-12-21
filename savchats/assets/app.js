@@ -1,6 +1,7 @@
 /**
  * SavChats — the app: start and addresses.
  *   #/ the chats · #/c/<uid> a chat · #/archived[/<uid>] the chats put aside · #/trash the chats and contacts in the trash · #/contacts[/<ID>] · #/add/<ID>[?k=…] the link
+ *   · #/i/<secret>?k=… an invitation link (invites.js)
  *   (or the QR code) of somebody · #/settings[/<section>] · #/changelog · #/welcome, #/signin, #/signup, #/verify/<token>,
  *   #/reset/<token>
  *
@@ -125,6 +126,7 @@ async function route() {
     // the first time on a page of chats or contacts: the Vault asked at once (SavChats is closed without it)
     if (!isOpen() && !asked) { asked = true; const ok = await unlock(); if (n !== turn) return; if (ok) return route(); }
     if (a === 'add') { const { addFromLink } = await import('./contacts.js'); return addFromLink(b, new URLSearchParams(query).get('k') || ''); }
+    if (a === 'i') { const { openInvite } = await import('./invites.js'); return openInvite(b, new URLSearchParams(query).get('k') || ''); }
     let x;
     if (a === 'contacts') { const { contactsScreen } = await import('./contacts.js'); x = await contactsScreen(root, b ? decodeURIComponent(b) : null); }
     else { const { chatsScreen } = await import('./chats.js'); x = await chatsScreen(root, a === 'archived' || a === 'trash' ? a : 'chats', a === 'c' || a === 'archived' ? b || null : null); }
