@@ -75,6 +75,10 @@ const MAIL_TEXT = [
         'mine_keep' => 'Keep this email: the button opens your answer, so you can change or withdraw it.', 'mine_button' => 'Open my answer',
         'final_subject' => '“{title}”: the date is set', 'final_title' => 'The date is set', 'final_body' => '{by} chose the date of “{title}”:',
         'final_button' => 'Open the schedule',
+        'dg_share_subject' => '{by} shared “{title}” with you', 'dg_share_title' => 'A diagram for you',
+        'dg_share_body' => '{by} shared the diagram “{title}” with you. You can: {role}.',
+        'dg_share_signup' => 'Sign in, or create a SavOffice account with this email address, to open it.', 'dg_share_button' => 'Open the diagram',
+        'dg_roles' => ['viewer' => 'look at it', 'editor' => 'look at it and change it'],
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -88,6 +92,10 @@ const MAIL_TEXT = [
         'mine_keep' => 'Conserva questa email: il pulsante apre la tua risposta, così puoi cambiarla o ritirarla.', 'mine_button' => 'Apri la mia risposta',
         'final_subject' => '«{title}»: la data è decisa', 'final_title' => 'La data è decisa', 'final_body' => '{by} ha scelto la data di «{title}»:',
         'final_button' => 'Apri la pianificazione',
+        'dg_share_subject' => '{by} ha condiviso con te «{title}»', 'dg_share_title' => 'Un diagramma per te',
+        'dg_share_body' => '{by} ha condiviso con te il diagramma «{title}». Puoi: {role}.',
+        'dg_share_signup' => 'Accedi, o crea un account SavOffice con questo indirizzo email, per aprirlo.', 'dg_share_button' => 'Apri il diagramma',
+        'dg_roles' => ['viewer' => 'guardarlo', 'editor' => 'guardarlo e modificarlo'],
     ],
 ];
 

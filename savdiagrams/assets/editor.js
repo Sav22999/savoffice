@@ -7,8 +7,14 @@
  * and stay attached when the shapes move. Grid and snap, alignment guides, groups, order, locking, automatic layout of
  * trees. Moving: two fingers (pinch to zoom), the middle button, the space bar, the hand, or the wheel. Every change goes
  * into the history (undo/redo) and into the next save, which sends only what changed.
+ *
+ * Working together (as SavDocuments): the people the diagram is shared with, or anyone with its link, open it at the same
+ * time. What changes here leaves as operations on whole items, each with the version it started from (dg.sync of the API);
+ * what the others do comes back at every save and every few seconds, merged with what is being changed here (collab.js),
+ * so nobody's change is lost. Who can only look (viewer, a master reviewing a report, the owner of a suspended diagram)
+ * moves around and selects, never changes. The faces of the others are on the title bar, their selection on the diagram.
  */
-import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, fail, h, icon, iconBtn, K, menuAt, mobile, put, toast } from './ui.js';
+import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, menuAt, mobile, put, toast } from './ui.js';
 import { both, getLang, t } from './i18n.js';
 import { S, api, guests, isGuest } from './store.js';
 import { commands, go, prefs, ownShortcuts, setPrefs, userMenu } from './account.js';
@@ -16,6 +22,8 @@ import { BACKS, COMPART, CONTAINERS, UNDER, FILLS, FONTS, INKS, LIBRARIES, MAX_I
 import { NS, bounds, facing, gridPattern, hits, itemSVG, measure, overlaps, route, sample, shapeSVG, sidePoint, textLines, union } from './shapes.js';
 import { layoutTree, rootOf } from './layout.js';
 import { keep as keepOff, take as takeOff, drop as dropOff } from '../../assets/savoffice/offline-keep.js';
+import { reportDialog } from '../../assets/savoffice/report.js';
+import { merge3, moveIn, moves, same } from './collab.js';
 
 const R2 = (v) => Math.round(v * 100) / 100;
 const svgEl = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
@@ -30,29 +38,45 @@ const presetOf = (id) => PRESETS.get(id) || PRESETS.get('rect');
 const WIDTHS = [1, 2, 3, 5, 8];
 const FS = [12, 14, 16, 20, 24, 32, 48];
 
-export async function editorScreen(root, id) {
+/** opt.review: a master looks at a reported diagram (read only, written in the log of the administrators). */
+export async function editorScreen(root, id, opt = {}) {
   // guest-…: a diagram of a visit without an account (SavOffice.guest): it lives only in memory while the page is open,
   // nothing is saved (no server, nothing kept in this browser); «Download» keeps it
   const guest = isGuest(id);
   if (guest && S.user) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
   if (guest && !guests.has(id)) { const e = new Error('guest_gone'); e.code = 'guest_gone'; throw e; }
-  const D = guest ? { ...guests.get(id), version: 0 } : (await api('dg.get', undefined, { id })).diagram;
+  const D = guest ? { ...guests.get(id), version: 0, role: 'owner', mine: true } : (await api('dg.get', undefined, { id, review: opt.review ? 1 : undefined })).diagram;
+  // owner | editor | viewer; read only: who only looks, a master reviewing, the owner of a suspended diagram
+  const role = D.role || 'owner', ro = !guest && (role === 'viewer' || !!D.review || !!D.suspended), own = role === 'owner' && !D.review;
   let guestDirty = false;
   if (D.trashed) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
   // opened now: first in «Recent» of the home (the server keeps it too)
   if (!guest) { const c = S.diagrams?.find((x) => x.id === D.id); if (c) c.opened = new Date().toISOString(); }
   // changes made here without a network and kept in this browser (offline-keep.js): the diagram opens as it was left
-  if (window.SavOffice) window.SavOffice.offlineEdit = true;
-  // The copy was made over one version of what the server has. If that version is still there, the copy is the whole
-  // thing as it was left. If somebody saved meanwhile (another device, another person), only what was changed here goes
-  // over theirs: the copy used to replace everything, and what they had drawn in the meantime was deleted.
-  const kept = guest ? null : await takeOff('savdiagrams', D.id), newer = !!kept && Array.isArray(kept.dirty) && kept.version !== D.version, server = kept && !newer ? { list: D.list } : null;
-  if (kept && !newer) Object.assign(D, { list: kept.list, title: kept.title, settings: kept.settings });
-  if (newer) {
-    const mine = new Map(kept.list.map((i) => [i.id, i])), ids = new Set(kept.dirty), there = new Set(D.list.map((i) => i.id));
-    D.list = [...D.list.filter((i) => !ids.has(i.id) || mine.has(i.id)).map((i) => (ids.has(i.id) ? mine.get(i.id) : i)), ...kept.dirty.filter((id) => mine.has(id) && !there.has(id)).map((id) => mine.get(id))];
-    if (kept.titleDirty) D.title = kept.title;
-    if (kept.lookDirty) D.settings = kept.settings;
+  if (window.SavOffice && !ro) window.SavOffice.offlineEdit = true;
+  // the diagram as the server has it (base): each item with its version, their order, the title and the look; what is on
+  // screen starts the same (the same objects), and differs where this person changed something not yet sent
+  const lookOf = (s0) => ({ bg: s0.bg, grid: s0.grid, gs: s0.gs, snap: s0.snap });
+  const base = new Map(), vers = D.vers || {};
+  let baseOrder = [], baseTitle = D.title, rev = D.rev ?? D.version ?? 0;
+  for (const i of cleanItems(D.list || [])) { base.set(i.id, { i, v: vers[i.id] || 1 }); baseOrder.push(i.id); }
+  // The copy kept here has what was changed (dirty) and what each of those items was before (baseOf): each change goes
+  // over what is on the server now, merged with what others did meanwhile; an item deleted here but changed by someone
+  // else stays. A copy of an older page (no baseOf) is whole when the server did not change since, otherwise its items win.
+  const kept = guest || ro ? null : await takeOff('savdiagrams', D.id), fromKept = new Map(), keptDirty = new Set();
+  let keptTitle = null, keptLook = null, keptOrder = null;
+  if (kept && Array.isArray(kept.list)) {
+    const mine = new Map(cleanItems(kept.list).map((i) => [i.id, i])), unchanged = kept.version === rev;
+    const ids = Array.isArray(kept.dirty) ? kept.dirty : [...mine.keys()];
+    for (const k of ids) {
+      const m = mine.get(k) || null, sv = base.get(k)?.i || null, was = kept.baseOf ? kept.baseOf[k] ?? null : unchanged ? sv : undefined;
+      const v = m ? (sv ? merge3(was ?? undefined, m, sv) : m) : sv && was !== undefined && was !== null && !same(sv, was) ? sv : null;
+      if (same(v, sv)) continue;
+      fromKept.set(k, v); keptDirty.add(k);
+    }
+    if (kept.titleDirty && kept.title) keptTitle = kept.title;
+    if (kept.lookDirty && kept.settings) keptLook = lookOf(kept.settings);
+    if (kept.orderDirty ?? unchanged) keptOrder = kept.list.map((i) => i.id);
   }
   let P = prefs();
   const nodeStyle = () => ({ ...NODE_DEF, ...(P.node || {}) }), edgeStyle = () => ({ ...EDGE_DEF, ...(P.edge || {}) });
@@ -81,9 +105,11 @@ export async function editorScreen(root, id) {
   // ---------------------------------------------------------------- state
   const items = new Map(), els = new Map();
   let order = [];
-  for (const i of cleanItems(D.list)) { items.set(i.id, i); order.push(i.id); }
-  const settings = { ...D.settings };
-  let title = D.title, version = D.version, dark = isDark(settings.bg);
+  for (const k of baseOrder) { const v = fromKept.has(k) ? fromKept.get(k) : base.get(k).i; if (v) { items.set(k, v); order.push(k); } }
+  for (const [k, v] of fromKept) if (v && !items.has(k)) { items.set(k, v); order.push(k); }
+  if (keptOrder) { const at = new Map(keptOrder.map((k, n) => [k, n])); order = [...order.filter((k) => at.has(k)).sort((a, b) => at.get(a) - at.get(b)), ...order.filter((k) => !at.has(k))]; }
+  const settings = { ...D.settings, ...(keptLook || {}) };
+  let title = keptTitle || D.title, dark = isDark(settings.bg);
   const saved = settings.view ? { ...settings.view } : null;
   let V = { x: 0, y: 0, z: 1 };
   // shapeKind: the entry of the library the shape tool places (a kind of shape with its size, style and text); edgeKind:
@@ -177,31 +203,50 @@ export async function editorScreen(root, id) {
 
   // ---------------------------------------------------------------- changes, history, saving
   const dirty = new Set();
+  // orig: for each item changed here and not yet on the server, the item it was changed from (the base it derives from):
+  // if someone else changed it meanwhile, what leaves is the merge of the two (merge3), never this copy over theirs
+  const orig = new Map();
   let orderDirty = false, titleDirty = false, lookDirty = false;
   /** list: [[id, before | null, after | null]]; newOrder: the ids in a new order. */
   function change(list, newOrder = null, record = true) {
+    if (ro) return;
     list = list.filter(([, b, a]) => b || a);
     // a node that goes takes its connectors with it
     const goneIds = new Set(list.filter(([, , a]) => !a).map(([k]) => k));
     if (goneIds.size) for (const k of order) { const e = items.get(k); if (e?.t === 'edge' && !goneIds.has(k) && ((e.a.n && goneIds.has(e.a.n)) || (e.b.n && goneIds.has(e.b.n))) && !list.some(([x, , a]) => x === k && a)) { list.push([k, e, null]); goneIds.add(k); } }
     if (!list.length && !newOrder) return;
     const ob = order.slice();
-    for (const [k, , a] of list) { if (a) { if (!items.has(k)) order.push(k); items.set(k, a); } else items.delete(k); dirty.add(k); }
+    for (const [k, b, a] of list) { if (a) { if (!items.has(k)) order.push(k); items.set(k, a); } else items.delete(k); mark(k, b); }
     if (list.some(([, , a]) => !a)) order = order.filter((x) => items.has(x));
     if (newOrder) { order = newOrder.filter((x) => items.has(x)); orderDirty = true; }
     drawMany(list.map(([k]) => k));
     if (newOrder) restack();
-    if (record) { hist.push({ list, ob, oa: order.slice() }); if (hist.length > 300) hist.shift(); fut = []; }
+    if (record) { hist.push({ list, ob, oa: order.slice(), ord: !!newOrder }); if (hist.length > 300) hist.shift(); fut = []; }
     for (const x of [...sel]) if (!items.has(x)) sel.delete(x);
     queueSave();
     afterChange();
   }
+  /** An item changed here: it leaves with the next save (from: what it was before this change). */
+  function mark(k, from) { dirty.add(k); if (!orig.has(k)) orig.set(k, from ?? base.get(k)?.i ?? null); }
+  /** Undo and redo take back only what that step changed: what the others changed since stays. */
   function travel(from, to, back) {
+    if (ro) return;
     const e = from.pop();
     if (!e) return;
-    for (const [k, b, a] of e.list) { const v = back ? b : a; if (v) items.set(k, v); else items.delete(k); dirty.add(k); }
-    order = (back ? e.ob : e.oa).filter((x) => items.has(x));
-    for (const x of items.keys()) if (!order.includes(x)) order.push(x);
+    const snap = back ? e.ob : e.oa;
+    for (const [k, b, a] of e.list) {
+      const want = back ? b : a, was = back ? a : b, cur = items.get(k);
+      let v;
+      if (!want) v = null;
+      else if (!cur) { if (was) continue; v = want; } // deleted by someone else since: it stays deleted
+      else v = was ? merge3(was, want, cur) : want;
+      if (v) { if (!items.has(k)) { const at = snap.indexOf(k), prev = snap.slice(0, Math.max(0, at)).reverse().find((x) => items.has(x)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, k); } items.set(k, v); }
+      else if (cur) { items.delete(k); order = order.filter((x) => x !== k); }
+      else continue;
+      mark(k, cur);
+    }
+    // the order of before, only when that step changed it (bring to front…): the rest keeps the place it has now
+    if (e.ord) { const at = new Map(snap.map((k, n) => [k, n])); order = [...order.filter((k) => at.has(k)).sort((x, y) => at.get(x) - at.get(y)), ...order.filter((k) => !at.has(k))]; }
     orderDirty = true;
     redrawAll();
     to.push(e);
@@ -212,76 +257,236 @@ export async function editorScreen(root, id) {
   }
   const undo = () => { finishEdit(); travel(hist, fut, true); };
   const redo = () => { finishEdit(); travel(fut, hist, false); };
-  function afterChange() { undoB.button.disabled = !hist.length; redoB.button.disabled = !fut.length; drawOverlay(); buildProps(); drawMap(); }
+  function afterChange() { if (undoB) { undoB.button.disabled = !hist.length; redoB.button.disabled = !fut.length; } drawOverlay(); buildProps(); drawMap(); }
 
-  let saving = false, again = false, timer = 0, fails = 0, lastThumb = 0, thumbDirty = false;
-  const STATUS = { saved: ['cloud-check', 'saved'], saving: ['cloud-upload', 'saving'], wait: ['cloud-upload', 'saving'], error: ['cloud-off', 'not_saved'], offline: ['cloud-off', 'offline_wait'] };
+  let saving = false, again = false, timer = 0, fails = 0, lastThumb = 0, thumbDirty = false, stopped = false;
+  const STATUS = { saved: ['cloud-check', 'saved'], saving: ['cloud-upload', 'saving'], wait: ['cloud-upload', 'saving'], error: ['cloud-off', 'not_saved'], offline: ['cloud-off', 'offline_wait'], ro: ['eye', 'read_only'] };
   const setStatus = (k) => {
     if (guest) { status.dataset.k = 'guest'; status.replaceChildren(icon('cloud-off'), h('span.lbl', t('guest_note'))); status.title = t('guest_note_t'); return; }
+    if (ro && k !== 'offline' && k !== 'error') k = 'ro';
     status.dataset.k = k; status.replaceChildren(icon(STATUS[k][0]), h('span.lbl', t(STATUS[k][1]))); status.title = t(STATUS[k][1]); };
   const busy = () => dirty.size || orderDirty || titleDirty || lookDirty;
   function queueSave(delay = 900) {
     if (busy()) { thumbDirty = true; setStatus('wait'); }
     clearTimeout(timer);
-    timer = setTimeout(() => flush(), delay);
+    if (!stopped) timer = setTimeout(() => flush(), delay);
+  }
+
+  // ---------------------------------------------------------------- working together: dg.sync
+  const client = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
+  let peers = [];
+  const others = () => peers.filter((p) => !p.me);
+  // as SavDocuments: soon while something waits to leave, often with other people here, rarely alone or in the background
+  const nextPoll = () => (busy() ? 900 : document.hidden ? 40000 : others().length ? 1500 : 6000);
+  /** What leaves: the difference between the screen and the server, as operations (and what to put back if it fails). */
+  function buildOps() {
+    const list = [], sent = { dirty: new Set(dirty), order: orderDirty, title: titleDirty, look: lookDirty, put: new Map() }, merged = [];
+    const newIds = [], gone = new Set();
+    for (const x of dirty) {
+      let i = items.get(x);
+      const b = base.get(x), o = orig.get(x);
+      // someone else changed it after it was changed here: the two together
+      if (i && b && o && o !== b.i && !same(o, b.i)) { i = merge3(o, i, b.i); items.set(x, i); merged.push(x); }
+      if (i && (!b || !same(i, b.i))) { list.push({ t: 'put', i, v: b ? b.v : 0 }); sent.put.set(x, i); if (!b) newIds.push(x); orig.set(x, b ? b.i : null); }
+      else if (!i && b) { list.push({ t: 'del', id: x, v: b.v }); gone.add(x); orig.set(x, b.i); }
+      else orig.delete(x); // the same as on the server: nothing to send
+    }
+    if (merged.length) drawMany(merged);
+    // the order: as few moves as needed, over the order the server will have after the puts and deletions above
+    if (orderDirty) list.push(...moves([...baseOrder.filter((k) => !gone.has(k)), ...newIds], order));
+    if (titleDirty && title !== baseTitle) list.push({ t: 'title', title });
+    if (lookDirty) list.push({ t: 'settings', s: lookOf(settings) });
+    dirty.clear(); orderDirty = titleDirty = lookDirty = false;
+    return { list, sent };
+  }
+  function putBack(sent) {
+    for (const x of sent.dirty) dirty.add(x);
+    orderDirty ||= sent.order; titleDirty ||= sent.title; lookDirty ||= sent.look;
   }
   async function flush(leaving = false) {
     clearTimeout(timer);
+    if (stopped || (gone && !leaving)) return;
     if (saving) { again = true; return; }
-    if (!busy() && !viewDirty && !(leaving && thumbDirty)) { if (status.dataset.k !== 'error' && status.dataset.k !== 'offline') setStatus('saved'); return; }
     if (guest) { // as a guest nothing is saved: the diagram stays in memory (while the page is open) and «Download» keeps it
       if (busy()) { guestDirty = true; guests.set(D.id, { id: D.id, title, settings: { ...settings }, list: all() }); }
       dirty.clear(); orderDirty = titleDirty = lookDirty = viewDirty = thumbDirty = false;
       setStatus('guest');
       return;
     }
-    const put = [], del = [];
-    for (const x of dirty) { const i = items.get(x); if (i) put.push(i); else del.push(x); }
-    const body = { id: D.id, base: version, lang: getLang() };
-    if (put.length) body.put = put;
-    if (del.length) body.del = del;
-    if (orderDirty) body.order = order.slice();
-    if (titleDirty) body.title = title;
-    if (lookDirty || viewDirty) body.settings = { ...settings, view: { x: r2(V.x - size().w / 2), y: r2(V.y - size().h / 2), z: r2(V.z) } };
-    const sent = { dirty: new Set(dirty), orderDirty, titleDirty, lookDirty, viewDirty };
-    dirty.clear(); orderDirty = titleDirty = lookDirty = viewDirty = false;
+    // a master reviewing a report only looks: not among the people of the diagram, nothing asked again
+    if (D.review) return;
+    const ops = ro ? { list: [], sent: { dirty: new Set(), put: new Map() } } : buildOps();
+    const body = { id: D.id, client, rev, lang: getLang(), sel: [...sel].slice(0, 40) };
+    if (ops.list.length) body.ops = ops.list;
+    const sentView = viewDirty && !!S.user;
+    if (sentView) body.view = { x: r2(V.x - size().w / 2), y: r2(V.y - size().h / 2), z: r2(V.z) };
+    viewDirty = false;
     saving = true;
-    if (put.length || del.length || sent.orderDirty || sent.titleDirty || sent.lookDirty) setStatus('saving');
+    if (ops.list.length) setStatus('saving');
     try {
-      if (thumbDirty && (leaving || Date.now() - lastThumb > 12000)) { const { thumbnail } = await import('./files.js'); body.thumb = await thumbnail(all(), settings).catch(() => undefined); lastThumb = Date.now(); thumbDirty = false; }
-      const res = await api('dg.save', body);
-      version = res.version;
+      if (!ro && thumbDirty && (leaving || Date.now() - lastThumb > 12000)) { const { thumbnail } = await import('./files.js'); body.thumb = await thumbnail(all(), settings).catch(() => undefined); lastThumb = Date.now(); thumbDirty = false; }
+      // leaving with nothing to say: no request
+      if (leaving && !body.ops && body.thumb === undefined && !body.view) return;
+      const res = await api('dg.sync', body);
       fails = 0;
+      await receive(res, ops);
+      if (stopped) return;
       if (!busy()) dropOff('savdiagrams', D.id); // everything left
-      setStatus(dirty.size ? 'wait' : 'saved');
-      const card = S.diagrams.find((b) => b.id === D.id);
-      if (card) Object.assign(card, { title, version, items: items.size, bg: settings.bg, updated: res.updated || card.updated }, body.thumb !== undefined ? { thumb: body.thumb } : {});
-      if (res.stale && !dirty.size) await refresh();
+      setStatus(busy() ? 'wait' : 'saved');
+      const card = S.diagrams?.find((b) => b.id === D.id);
+      if (card && ops.list.length) Object.assign(card, { title, version: rev, items: items.size, bg: settings.bg, updated: new Date().toISOString() }, body.thumb ? { thumb: body.thumb } : {});
     } catch (e) {
-      for (const x of sent.dirty) dirty.add(x);
-      orderDirty ||= sent.orderDirty; titleDirty ||= sent.titleDirty; lookDirty ||= sent.lookDirty; viewDirty ||= sent.viewDirty;
+      putBack(ops.sent);
+      viewDirty ||= sentView;
       if (body.thumb !== undefined) thumbDirty = true;
       fails++;
-      setStatus(e.code === 'network' ? 'offline' : 'error');
-      if (e.code === 'network') keepHere(); // no network: a copy stays in this browser, even if the page is closed
-      if (e.code === 'diagram_big' || e.code === 'not_found' || e.code === 'unauthenticated') { fail(e); if (e.code !== 'diagram_big') return; }
+      if (e.code === 'network') { setStatus('offline'); keepHere(); } // no network: a copy stays in this browser, even if the page is closed
+      else {
+        setStatus('error');
+        if (!['server', 'rate_limited'].includes(e.code)) fail(e);
+        // the diagram is no longer there, or no longer to be changed from here (taken away, suspended, the writing ended):
+        // it opens again as it is now
+        if (['not_found', 'forbidden', 'diagram_suspended', 'unauthenticated', 'diagram_signin'].includes(e.code)) { stopped = true; if (e.code !== 'unauthenticated') reopen(); return; }
+      }
       if (!gone) timer = setTimeout(() => flush(), Math.min(30000, 1500 * 2 ** fails));
+      return;
     } finally {
       saving = false;
-      if (again) { again = false; flush(leaving); }
+      if (again && !stopped) { again = false; flush(leaving); }
     }
+    if (!gone && !stopped) timer = setTimeout(() => flush(), nextPoll());
   }
-  const keepHere = () => guest ? undefined : keepOff('savdiagrams', D.id, { title, settings: { ...settings }, list: all(), version, dirty: [...dirty], titleDirty, lookDirty });
-  /** Another window saved this diagram: its items come here (nothing is waiting to leave from this window). */
-  async function refresh() {
+  /** The editor opened again from the server (another permission, a diagram suspended or taken away). */
+  const reopen = () => { if (!gone) setTimeout(() => dispatchEvent(new HashChangeEvent('hashchange')), 50); };
+  /** Where an item that arrives goes in the order on screen: after the one before it on the server. */
+  function placeLocal(k) {
+    if (order.includes(k)) return;
+    const at = baseOrder.indexOf(k), prev = at > 0 ? baseOrder.slice(0, at).reverse().find((x) => items.has(x) && x !== k) : null;
+    order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, k);
+  }
+  /** The answer of dg.sync: the operations since the last one, in order (the own ones only for the base), what was refused. */
+  async function receive(res, ops) {
+    if (res.role && res.role !== role) { stopped = true; toast(t('role_changed'), 'neutral'); reopen(); return; }
+    peers = res.people || [];
+    drawPeople();
+    const pend = new Set([...dirty, ...ops.sent.dirty]), touched = new Set();
+    let restacked = false, looked = false, reload = !!res.reload;
+    const pendingTitle = () => titleDirty || ops.sent.title, pendingLook = () => lookDirty || ops.sent.look;
+    const theirs = (o) => {
+      if (o.t === 'put') {
+        const k = o.i.id, prev = base.get(k);
+        if (prev && prev.v >= o.v) return;
+        base.set(k, { i: o.i, v: o.v });
+        if (!prev) baseOrder.push(k);
+        const local = items.get(k);
+        if (pend.has(k)) {
+          // changed here too: both changes (this one wins where they touch the same thing)
+          if (local) { const m = merge3(orig.get(k) ?? prev?.i, local, o.i); items.set(k, m); orig.set(k, o.i); if (!same(m, o.i)) dirty.add(k); }
+          // deleted here, changed there: it comes back
+          else { items.set(k, o.i); placeLocal(k); dirty.delete(k); orig.delete(k); restacked = true; }
+        } else { if (!items.has(k)) restacked = true; items.set(k, o.i); placeLocal(k); }
+        touched.add(k);
+      } else if (o.t === 'del') {
+        if (!base.has(o.id)) return;
+        base.delete(o.id);
+        baseOrder = baseOrder.filter((x) => x !== o.id);
+        // changed here: it stays, and goes back to the server as a new item
+        if (pend.has(o.id) && items.has(o.id)) { dirty.add(o.id); orig.set(o.id, null); return; }
+        if (items.delete(o.id)) { order = order.filter((x) => x !== o.id); sel.delete(o.id); touched.add(o.id); if (editing?.id === o.id) { editor?.remove(); editor = null; editing = null; } }
+      } else if (o.t === 'mov') {
+        baseOrder = moveIn(baseOrder, o.id, o.after);
+        if (items.has(o.id) && (!o.after || items.has(o.after))) { order = moveIn(order, o.id, o.after); restacked = true; }
+      } else if (o.t === 'title') {
+        baseTitle = o.title;
+        if (!pendingTitle()) { title = o.title; titleIn.value = title; fitTitle(); document.title = title + ' – SavDiagrams'; }
+      } else if (o.t === 'settings') {
+        if (!pendingLook()) { Object.assign(settings, o.s); looked = true; }
+      } else if (o.t === 'reload') reload = true;
+    };
+    const mine = (o) => {
+      if (o.t === 'put') {
+        const k = o.i.id, prev = base.get(k);
+        base.set(k, { i: o.i, v: o.v });
+        if (!prev) baseOrder.push(k);
+        // as the server keeps it (cleaned), when nothing changed here since it left
+        if (items.get(k) === ops.sent.put.get(k)) items.set(k, o.i);
+        if (dirty.has(k)) orig.set(k, o.i); else orig.delete(k);
+      } else if (o.t === 'del') { base.delete(o.id); baseOrder = baseOrder.filter((x) => x !== o.id); if (!dirty.has(o.id)) orig.delete(o.id); }
+      else if (o.t === 'mov') baseOrder = moveIn(baseOrder, o.id, o.after);
+      else if (o.t === 'title') baseTitle = o.title;
+    };
+    if (!reload) {
+      for (const e of res.log || []) for (const o of e.ops || []) (e.mine ? mine : theirs)(o);
+      for (const x of res.refused || []) if (x.i) theirs({ t: 'put', i: x.i, v: x.v });
+    }
+    rev = res.rev ?? rev;
+    if (reload || (typeof res.n === 'number' && base.size !== res.n)) return resync();
+    // the order is the one of the server (two people moving things up and down at once: as the server put them), unless
+    // this person changed it again meanwhile; what was added here and not yet sent stays on top
+    if (!orderDirty && (res.log?.length || res.refused?.length)) {
+      const want = [...baseOrder.filter((k) => items.has(k)), ...order.filter((k) => !base.has(k) && items.has(k))];
+      if (want.length === order.length && want.some((k, n) => k !== order[n])) { order = want; restacked = true; }
+    }
+    if (looked) applyLook(); else if (touched.size) drawMany([...touched]);
+    if (restacked) restack();
+    if (touched.size || restacked || looked) { if ([...touched].some((k) => sel.has(k)) || !items.size) buildProps(); drawOverlay(); drawMap(); }
+    else if (others().length || peersShown) drawOverlay();
+  }
+  /** The diagram read again from the server (old operations no longer kept, a page of before working together saved it):
+   *  what waits to leave from here stays, merged over it. */
+  async function resync() {
     const x = (await api('dg.get', undefined, { id: D.id, quiet: 1 })).diagram;
-    version = x.version;
-    if (JSON.stringify(x.list) === JSON.stringify(all())) return;
-    items.clear(); order = [];
-    for (const i of cleanItems(x.list)) { items.set(i.id, i); order.push(i.id); }
+    if (x.role !== role) { stopped = true; reopen(); return; }
+    base.clear(); baseOrder = [];
+    for (const i of cleanItems(x.list)) { base.set(i.id, { i, v: x.vers?.[i.id] || 1 }); baseOrder.push(i.id); }
+    rev = x.rev; baseTitle = x.title;
+    const next = new Map([...base].map(([k, b]) => [k, b.i]));
+    for (const k of dirty) {
+      const mineNow = items.get(k), o = orig.get(k), sv = base.get(k)?.i;
+      if (mineNow) { next.set(k, sv ? merge3(o ?? undefined, mineNow, sv) : mineNow); orig.set(k, sv ?? null); }
+      else if (sv && o && !same(sv, o)) dirty.delete(k); // deleted here, changed there: theirs
+      else next.delete(k);
+    }
+    const at = new Map(order.map((k, n) => [k, n]));
+    order = orderDirty ? [...[...next.keys()].filter((k) => at.has(k)).sort((a, b) => at.get(a) - at.get(b)), ...baseOrder.filter((k) => next.has(k) && !at.has(k))]
+      : [...baseOrder.filter((k) => next.has(k)), ...[...next.keys()].filter((k) => !base.has(k))];
+    items.clear();
+    for (const k of order) items.set(k, next.get(k));
+    if (!titleDirty) { title = x.title; titleIn.value = title; fitTitle(); }
+    if (!lookDirty) Object.assign(settings, lookOf(x.settings));
     for (const k of [...sel]) if (!items.has(k)) sel.delete(k);
-    redrawAll(); afterChange();
-    toast(t('stale'), 'neutral');
+    applyLook(); afterChange();
+  }
+  /** A copy of what waits to leave, in this browser (offline-keep.js): with what each changed item was before, to merge. */
+  const keepHere = () => guest || ro ? undefined : keepOff('savdiagrams', D.id, { title, settings: { ...settings }, list: all(), version: rev, dirty: [...dirty], baseOf: Object.fromEntries([...dirty].map((k) => [k, orig.get(k) ?? base.get(k)?.i ?? null])), titleDirty, lookDirty, orderDirty });
+
+  // ---------------------------------------------------------------- the others: their faces on the title bar, their selection on the diagram
+  const people = h('div.people');
+  let peersShown = false;
+  function drawPeople() {
+    const seen = new Set(), list = others().filter((p) => !seen.has(p.name) && seen.add(p.name));
+    put(people, list.slice(0, 4).map((p) => face(p.name, p.hue, 28)), list.length > 4 ? h('span.pmore', '+' + (list.length - 4)) : null);
+    people.title = list.map((p) => p.name).join(', ');
+    people.hidden = !list.length;
+  }
+  /** The outlines of what the others selected, in their colour, with their name. */
+  function peerMarks(sc) {
+    const out = [];
+    peersShown = false;
+    for (const p of others()) {
+      let named = false;
+      for (const k of p.sel || []) {
+        const i = items.get(k);
+        if (!i) continue;
+        const col = `hsl(${p.hue} 70% 45%)`;
+        let bx;
+        if (i.t === 'node') { const b = bounds(i, get), [x, y] = sc(b.x, b.y); bx = [x, y]; out.push(`<rect class="peer" style="stroke:${col}" x="${r2(x - 5)}" y="${r2(y - 5)}" width="${r2(b.w * V.z + 10)}" height="${r2(b.h * V.z + 10)}" rx="4"/>`); }
+        else { const g = route(i, get); if (!g) continue; const pts = sample(g).map((q) => sc(...q)); bx = pts[0]; out.push(`<polyline class="peer" style="stroke:${col}" points="${pts.map((q) => q.join(',')).join(' ')}"/>`); }
+        if (!named && bx) { named = true; const nm = String(p.name).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]); out.push(`<text class="peername" style="fill:${col}" x="${r2(bx[0] - 5)}" y="${r2(bx[1] - 10)}">${nm}</text>`); }
+        peersShown = true;
+      }
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- selection and the overlay
@@ -293,12 +498,13 @@ export async function editorScreen(root, id) {
   const PORT_R = () => (matchMedia('(pointer: coarse)').matches ? 9 : 5.5);
   function drawOverlay() {
     const parts = [], list = selItems(), sc = (x, y) => toScreen(x, y).map(r2);
+    parts.push(...peerMarks(sc));
     for (const i of list) {
       if (i.t === 'node') { const b = bounds(i, get), [x, y] = sc(b.x, b.y); parts.push(`<rect class="selbox${i.lk ? ' lk' : ''}" x="${x - 3}" y="${y - 3}" width="${r2(b.w * V.z + 6)}" height="${r2(b.h * V.z + 6)}" rx="3"/>`); }
       else { const g = route(i, get); if (!g) continue; const pts = sample(g).map((p) => sc(...p).join(',')).join(' '); parts.push(`<polyline class="seledge" points="${pts}"/>`); }
     }
     const one = list.length === 1 ? list[0] : null;
-    if (one && one.t === 'node' && !one.lk && !editing) {
+    if (one && one.t === 'node' && !one.lk && !editing && !ro) {
       // 11 px squares, as the handles of SavPresentations (bigger for a finger)
       const [x, y] = sc(one.x, one.y), w = one.w * V.z, hh = one.h * V.z, r = matchMedia('(pointer: coarse)').matches ? 7 : 5.5;
       for (const [k, hx, hy] of [['nw', x, y], ['n', x + w / 2, y], ['ne', x + w, y], ['e', x + w, y + hh / 2], ['se', x + w, y + hh], ['s', x + w / 2, y + hh], ['sw', x, y + hh], ['w', x, y + hh / 2]]) {
@@ -307,12 +513,12 @@ export async function editorScreen(root, id) {
         parts.push(`<rect class="hd" data-h="${k}" x="${r2(hx - r)}" y="${r2(hy - r)}" width="${r * 2}" height="${r * 2}" rx="3"/>`);
       }
     }
-    if (one && one.t === 'edge' && !one.lk) {
+    if (one && one.t === 'edge' && !one.lk && !ro) {
       const g = route(one, get);
       if (g) for (const [k, p] of [['a', g.tipA[0]], ['b', g.tipB[0]]]) { const [x, y] = sc(...p), isN = one[k].n; parts.push(`<circle class="hd end${isN ? ' on' : ''}" data-end="${k}" cx="${x}" cy="${y}" r="${matchMedia('(pointer: coarse)').matches ? 9 : 6}"/>`); }
     }
     // the four dots to draw a connector out of a shape: on the shape under the pointer, or the one selected
-    const portNode = (tool === 'select' || tool === 'connect') && !editing && !action ? (hover && items.get(hover)?.t === 'node' ? items.get(hover) : one?.t === 'node' ? one : null) : null;
+    const portNode = !ro && (tool === 'select' || tool === 'connect') && !editing && !action ? (hover && items.get(hover)?.t === 'node' ? items.get(hover) : one?.t === 'node' ? one : null) : null;
     if (portNode && portNode.k !== 'text' && !portNode.lk && Math.min(portNode.w, portNode.h) * V.z > 22) for (const p of ['t', 'r', 'b', 'l']) { const [x, y] = sc(...sidePoint(portNode, p)), o = { t: [0, -1], r: [1, 0], b: [0, 1], l: [-1, 0] }[p], d = 14; parts.push(`<circle class="port" data-port="${p}" data-node="${portNode.id}" cx="${r2(x + o[0] * d)}" cy="${r2(y + o[1] * d)}" r="${PORT_R()}"/>`); }
     if (target) { const n = items.get(target.n); if (n) { const b = bounds(n, get), [x, y] = sc(b.x, b.y); parts.push(`<rect class="tgt" x="${x - 4}" y="${y - 4}" width="${r2(b.w * V.z + 8)}" height="${r2(b.h * V.z + 8)}" rx="5"/>`); if (target.p) { const [px, py] = sc(...sidePoint(n, target.p)); parts.push(`<circle class="tgtp" cx="${px}" cy="${py}" r="5"/>`); } } }
     for (const g of guides) { const [x1, y1] = sc(g[0], g[1]), [x2, y2] = sc(g[2], g[3]); parts.push(`<line class="guide" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`); }
@@ -508,7 +714,7 @@ export async function editorScreen(root, id) {
   let editor = null;
   function startEdit(item, typed) {
     finishEdit();
-    if (!item || item.lk) return;
+    if (!item || item.lk || ro) return;
     editing = { id: item.id, item };
     els.get(item.id)?.classList.add('editing');
     sel.clear(); sel.add(item.id); drawOverlay();
@@ -580,6 +786,8 @@ export async function editorScreen(root, id) {
     if (e.button === 1 || spaceDown || tool === 'hand') { e.preventDefault(); gesture = { kind: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY }; wrap.classList.add('panning'); return; }
     if (gesture) return;
     const [x, y] = toWorld(e.clientX, e.clientY), d = e.target?.dataset || {};
+    // who only looks: a click selects (to see it, to copy it), a drag on the empty page selects with a frame, a finger pans
+    if (ro) { const hit = topAt(x, y); if (hit) select([hit.id], e.shiftKey); else if (e.pointerType === 'touch') { select([]); gesture = { kind: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY }; } else action = marqueeAction(e, x, y); return; }
     if (d.h) { action = resizeAction(e, d.h); return; }
     if (d.end) { action = endAction(e, d.end); return; }
     if (d.port) { action = connectAction(e, { id: d.node, p: d.port }, x, y, true); return; }
@@ -644,7 +852,7 @@ export async function editorScreen(root, id) {
   svg.addEventListener('gesturestart', (e) => { e.preventDefault(); gsc = 1; });
   svg.addEventListener('gesturechange', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.scale / gsc); gsc = e.scale; });
   svg.addEventListener('dblclick', (e) => {
-    if (tool !== 'select') return;
+    if (tool !== 'select' || ro) return;
     const [x, y] = toWorld(e.clientX, e.clientY), hit = topAt(x, y);
     if (hit) return startEdit(hit);
     // on empty space: a new shape of the last kind, ready for its text
@@ -657,6 +865,7 @@ export async function editorScreen(root, id) {
     // on an empty spot: the menu of the canvas, not the one of what was chosen
     if (hit && !sel.has(hit.id)) select([hit.id]); else if (!hit && sel.size) select([]);
     const [x, y] = toWorld(cx, cy), list = selItems(), one = list.length === 1 ? list[0] : null;
+    if (ro) return ctxAt(cx, cy, [list.length ? ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }] : null, ['square-check', t('select_all'), () => select(order), { kbd: 'Mod+A', disabled: !order.length }], '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }]]);
     // (the line after «Edit the text» only when it is there: this menu is shown as it is, a line on top would stay)
     ctxAt(cx, cy, list.length ? [
       ...(one ? [['type', t('edit_text'), () => startEdit(one), { kbd: 'Enter' }], one.t === 'node' ? ['git-branch-plus', t('add_child'), () => addChild(one), { kbd: 'Tab' }] : null, '-'] : []),
@@ -1071,7 +1280,12 @@ export async function editorScreen(root, id) {
   const toggleMap = () => { showMap = !showMap; savePref({ map: showMap }); map.hidden = !showMap; drawMap(); };
 
   // ---------------------------------------------------------------- the bar on top
-  const undoB = iconBtn('undo-2', t('undo'), () => undo(), { kbd: 'Mod+Z' }), redoB = iconBtn('redo-2', t('redo'), () => redo(), { kbd: 'Mod+Shift+Z' });
+  const undoB = ro ? null : iconBtn('undo-2', t('undo'), () => undo(), { kbd: 'Mod+Z' }), redoB = ro ? null : iconBtn('redo-2', t('redo'), () => redo(), { kbd: 'Mod+Shift+Z' });
+  // Share (the owner), as in SavDocuments: people with a permission, anyone with the link, single-use links
+  const openShare = async () => { const { shareDialog } = await import('./share.js'); shareDialog({ id: D.id, title }); };
+  const shareB = own && !guest && !D.suspended ? btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', size: 'sm', class: 'shareb', onclick: () => openShare() }) : null;
+  // Report (DSA): whoever can open a diagram of someone else (../../assets/savoffice/report.js, report.add of the API)
+  const reportIt = () => reportDialog({ what: title, signedIn: !!S.user, send: (b) => api('report.add', { kind: 'diagram', id: D.id, ...b }) });
   const whole = () => ({ title, settings, items: all() });
   // SavDrive: the cloud next to the grid of the apps saves this diagram into the drive (../assets/savoffice/savoffice.js)
   // a .drawio (or the .xml of draw.io) opened from SavDrive goes back into it as draw.io writes it (drawio-write.js), never as
@@ -1096,28 +1310,29 @@ export async function editorScreen(root, id) {
   const insertFile = () => { const f = h('input', { type: 'file', accept: '.savdia,.drawio,.xml,.savwhi' }); f.addEventListener('change', async () => { if (!f.files[0]) return; try { const { readDiagramFile } = await import('./files.js'); pasteItems((await readDiagramFile(f.files[0])).items); } catch (e) { fail(e); } }); f.click(); };
   // Download from the menu: the formats where the menu is (the button of the bar may have been taken away)
   const downloadMenu = () => { const r = moreB.getBoundingClientRect(); ctxAt(Math.max(8, r.right - 240), r.bottom + 4, dlList, { label: t('download_as') }); };
-  const duplicateDiagram = async () => { await flush(); const r = await api('dg.duplicate', { id: D.id, lang: getLang() }); S.diagrams?.unshift(r.diagram); go('#/d/' + r.diagram.id); };
+  const duplicateDiagram = async () => { if (!ro) await flush(); const r = await api('dg.duplicate', { id: D.id, lang: getLang() }); S.diagrams?.unshift(r.diagram); go('#/d/' + r.diagram.id); };
   const trashDiagram = async () => { await flush(); await api('dg.trash', { ids: [D.id] }); const c = S.diagrams?.find((x) => x.id === D.id); if (c) c.trashed = new Date().toISOString(); toast(t('trashed'), 'neutral'); go('#/'); };
   // as in SavDocuments and SavPresentations: the copy in SavDrive first; Download, Duplicate, Copy the link; the bars and the
   // keys; Move to the trash last
   const moreList = () => [
     // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
-    mobile() ? ['palette', t('diagram_look'), () => lookB.button.click()] : null,
-    mobile() ? ['network', t('layout'), () => layoutB.querySelector('sav-button')?.click()] : null,
+    shareB ? ['user-plus', t('share'), () => openShare()] : null,
+    mobile() && !ro ? ['palette', t('diagram_look'), () => lookB.button.click()] : null,
+    mobile() && !ro ? ['network', t('layout'), () => layoutB.querySelector('sav-button')?.click()] : null,
     ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A' }],
-    ['clipboard-paste', t('paste'), () => pasteFromMenu(...toWorld(size().l + size().w / 2, size().t + size().h / 2)), { kbd: 'Mod+V' }],
-    ['whiteboard', t('from_board'), async () => { const { pickBoard } = await import('./home.js'); const d = await pickBoard(); if (d) pasteItems(d.items); }], // (a guest: the window that says an account is needed)
-    ['file-up', t('insert_file'), () => insertFile()],
+    ro ? null : ['clipboard-paste', t('paste'), () => pasteFromMenu(...toWorld(size().l + size().w / 2, size().t + size().h / 2)), { kbd: 'Mod+V' }],
+    ro ? null : ['whiteboard', t('from_board'), async () => { const { pickBoard } = await import('./home.js'); const d = await pickBoard(); if (d) pasteItems(d.items); }], // (a guest: the window that says an account is needed)
+    ro ? null : ['file-up', t('insert_file'), () => insertFile()],
     '-', ['map', t(showMap ? 'hide_map' : 'show_map'), () => toggleMap()], ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
-    '-', ['download', t('download'), () => downloadMenu()], guest ? null : ['copy-plus', t('duplicate'), () => duplicateDiagram()], guest ? null : ['link', t('copy_link'), () => copyText(location.href, t('link_copied'))],
+    '-', ['download', t('download'), () => downloadMenu()], guest || !S.user || D.review ? null : ['copy-plus', t('duplicate'), () => duplicateDiagram()], guest || D.review ? null : ['link', t('copy_link'), () => copyText(location.origin + location.pathname + '#/d/' + D.id, t('link_copied'))],
     '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
-    ...(guest ? [] : ['-', ['trash', t('to_trash'), () => trashDiagram(), { danger: true }]]),
+    ...(guest || D.review ? [] : own ? ['-', ['trash', t('to_trash'), () => trashDiagram(), { danger: true }]] : ['-', ['flag', t('report'), () => reportIt()]]),
   ];
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
   moreB.style.setProperty('--max-height', '40rem'); // every item in sight when the window is tall enough (as in SavWhiteboard)
 
-  const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false' });
+  const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false', readonly: ro || null });
   titleIn.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') titleIn.blur(); });
   const titleBox = h('div.wtitle', { 'data-so-name': '' }, titleIn);
   const fitTitle = () => { titleBox.style.width = Math.round(Math.min(352, Math.max(96, measure(titleIn.value || t('untitled'), '600 15.7px Inter, system-ui, sans-serif') + 30))) + 'px'; };
@@ -1129,9 +1344,10 @@ export async function editorScreen(root, id) {
   // the title bar: back, the logo and the title on the left, ⋮ and the account on the right (always); between them the list
   // the logo leads home; the arrow only where the logo is hidden (phones: app.css .mback)
   const backB = iconBtn('arrow-left', t('back_home'), () => go('#/')), brandA = h('a.wbrand', { href: '#/', title: 'SavDiagrams' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), accountEl = h('span.mhide', userMenu());
-  const T2 = { undo: undoB, redo: redoB, look: h('span.lookw', lookPop), layout: h('span.lookw', layoutB), download: downloadB };
-  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('diagram_look')], ['layout', 'network', t('layout')], ['download', 'download', t('download_as')]];
-  const TITLE_DEF = ['undo', 'redo', '~', 'look', 'layout', 'download']; // undo and redo by the title, as in SavDocuments and SavPresentations
+  const T2 = { undo: undoB, redo: redoB, look: ro ? null : h('span.lookw', lookPop), layout: ro ? null : h('span.lookw', layoutB), people, share: shareB, download: downloadB };
+  // (the people and Share are new: who had already chosen the bar finds Share in ⋮ too)
+  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('diagram_look')], ['layout', 'network', t('layout')], ['people', 'users', t('bar_people')], ['share', 'user-plus', t('share')], ['download', 'download', t('download_as')]];
+  const TITLE_DEF = ['undo', 'redo', '~', 'people', 'share', 'look', 'layout', 'download']; // undo and redo by the title, as in SavDocuments and SavPresentations
   const top = h('header.wtop');
   backB.classList.add('mback');
   const layoutTitle = () => put(top, backB, brandA, titleBox, status, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), moreB, h('span.tsep.mhide'), accountEl);
@@ -1147,10 +1363,15 @@ export async function editorScreen(root, id) {
   BARS?.attach?.({ title: top, tools }, barsDialog);
   // fit, −, the zoom, + (in this order, as in the status bar of SavDocuments and SavPresentations)
   const zoom = h('div.zoom', iconBtn('scan', t('zoom_fit'), () => fit(), { place: 'top', kbd: 'Shift+1' }), iconBtn('zoom-out', t('zoom_out'), () => zoomTo(V.z / 1.25), { place: 'top', kbd: '-' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => zoomTo(V.z * 1.25), { place: 'top', kbd: '+' }));
-  wrap.append(top, h('div.dock', props, tools), zoom, map);
+  // what only looks says so, and why: a master reviewing a report, the owner of a suspended diagram (with the reason), a viewer
+  const note = D.review ? h('sav-alert.robar', { variant: 'warning', open: true }, icon('flag', { slot: 'icon' }), t('review_bar'))
+    : D.suspended ? h('sav-alert.robar', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('dg_suspended')), ' ', t('dg_suspended_own'), D.suspended.note ? h('div', h('small', t('dg_suspended_why', { w: D.suspended.note }))) : null)
+      : ro ? h('sav-alert.robar', { variant: 'neutral', open: true }, icon('eye', { slot: 'icon' }), S.user ? t('ro_bar', { owner: D.owner || '' }) : [t('ro_bar_anon'), ' ', h('a', { href: '#/signin', onclick: () => sessionStorage.setItem('savdiagrams-next', '#/d/' + D.id) }, t('sign_in'))]) : null;
+  wrap.append(top, ro ? null : h('div.dock', props, tools), note, zoom, map);
   put(root, wrap);
   const asCmd = (list) => list.filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]);
-  commands([t('tools'), [['mouse-pointer-2', t('tool_select'), () => setTool('select'), 'Alt+Shift+V'], ['hand', t('tool_hand'), () => setTool('hand'), 'Alt+Shift+H'], ['connector', t('tool_connect'), () => setTool('connect'), 'Alt+Shift+C'], ['type', t('tool_text'), () => setTool('text'), 'Alt+Shift+T'], ...[...PRESETS.values()].filter((p) => p.k && p.k !== 'text').map((p) => [SHAPE_ICON[p.id] || SHAPE_ICON[p.k] || 'shapes', t('s_' + p.id), () => setTool('shape', p.id)]), ...RELATIONS.map((id) => ['connector', t('s_' + id), () => { edgeKind = PRESETS.get(id); setTool('connect'); edgeKind = PRESETS.get(id); }])]],
+  if (ro) commands([t('more_tools'), asCmd(moreList())], [t('download_as'), asCmd(dlList)]);
+  else commands([t('tools'), [['mouse-pointer-2', t('tool_select'), () => setTool('select'), 'Alt+Shift+V'], ['hand', t('tool_hand'), () => setTool('hand'), 'Alt+Shift+H'], ['connector', t('tool_connect'), () => setTool('connect'), 'Alt+Shift+C'], ['type', t('tool_text'), () => setTool('text'), 'Alt+Shift+T'], ...[...PRESETS.values()].filter((p) => p.k && p.k !== 'text').map((p) => [SHAPE_ICON[p.id] || SHAPE_ICON[p.k] || 'shapes', t('s_' + p.id), () => setTool('shape', p.id)]), ...RELATIONS.map((id) => ['connector', t('s_' + id), () => { edgeKind = PRESETS.get(id); setTool('connect'); edgeKind = PRESETS.get(id); }])]],
     [t('more_tools'), [['undo-2', t('undo'), () => undo(), 'Mod+Z'], ['redo-2', t('redo'), () => redo(), 'Mod+Shift+Z'], ['palette', t('diagram_look'), () => lookB.button.click()], ...asCmd(layoutList), ...asCmd(moreList())]],
     [t('download_as'), asCmd(dlList)]);
   document.title = title + ' – SavDiagrams';
@@ -1173,6 +1394,8 @@ export async function editorScreen(root, id) {
     if (gone || typing(e)) return;
     const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
     if (e.key === ' ' && !e.repeat) { spaceDown = true; wrap.classList.add('space'); e.preventDefault(); return; }
+    // who only looks: moving around, selecting and copying
+    if (ro && (mod ? !['a', 'c', 's', '0', '=', '+', '-'].includes(k) : !['Escape', '+', '=', '-', '_'].includes(e.key) && !(e.shiftKey && /^Digit[01]$/.test(e.code)))) return;
     if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && k === 'y') { e.preventDefault(); redo(); return; }
     if (mod && k === 'a') { e.preventDefault(); setTool('select'); select(order); return; }
@@ -1213,9 +1436,10 @@ export async function editorScreen(root, id) {
   }
   const onKeyUp = (e) => { if (e.key === ' ') { spaceDown = false; wrap.classList.remove('space'); } };
   const onCopy = (e) => { if (gone || typing(e) || !sel.size) return; const d = copySel(e.type === 'cut'); if (d) { e.clipboardData.setData('text/plain', d); e.preventDefault(); } };
-  const onPaste = (e) => { if (gone || typing(e)) return; const s = e.clipboardData?.getData('text/plain') || ''; if (!s) return; e.preventDefault(); pasteData(s); };
+  const onPaste = (e) => { if (gone || ro || typing(e)) return; const s = e.clipboardData?.getData('text/plain') || ''; if (!s) return; e.preventDefault(); pasteData(s); };
   const onDrop = async (e) => {
     e.preventDefault();
+    if (ro) return;
     const at = toWorld(e.clientX, e.clientY);
     for (const f of e.dataTransfer?.files || []) {
       if (/\.(savdia|drawio|xml|savwhi)$/i.test(f.name)) { try { const { readDiagramFile } = await import('./files.js'); pasteItems((await readDiagramFile(f)).items, at); } catch (x) { fail(x); } }
@@ -1225,20 +1449,14 @@ export async function editorScreen(root, id) {
   wrap.addEventListener('drop', onDrop);
   const onResize = () => { drawGrid(); drawOverlay(); drawMap(); };
   // (a guest: nothing to keep or send; leaving with changes is asked by SavOffice.guest)
-  const onHide = () => { if (guest) return; if (document.visibilityState === 'hidden') { if (busy()) keepHere(); flush(true); } };
+  // in the background: what waits leaves now (and the others are asked again less often); back: at once
+  const onHide = () => { if (guest) return; if (document.visibilityState === 'hidden') { if (busy()) keepHere(); flush(true); } else queueSave(300); };
   const onUnload = (e) => { if (!guest && busy()) { keepHere(); flush(true); e.preventDefault(); e.returnValue = ''; } };
-  if (newer) { // only what was changed here (see where the copy is taken)
-    for (const x of kept.dirty) dirty.add(x);
-    titleDirty = !!kept.titleDirty; lookDirty = !!kept.lookDirty;
+  // what was changed here without a network, kept in this browser (see where the copy is taken): it leaves now
+  if (keptDirty.size || keptTitle || keptLook || keptOrder) {
+    for (const k of keptDirty) { dirty.add(k); orig.set(k, base.get(k)?.i ?? null); }
+    titleDirty = !!keptTitle && keptTitle !== baseTitle; lookDirty = !!keptLook; orderDirty = !!keptOrder;
     toast(getLang() === 'it' ? 'Le modifiche fatte senza rete vengono salvate ora.' : 'The changes made without a network are being saved now.', 'neutral');
-    queueSave(400);
-  }
-  if (server) {
-    for (const x of items.keys()) dirty.add(x);
-    for (const i of server.list) if (!items.has(i.id)) dirty.add(i.id);
-    orderDirty = titleDirty = lookDirty = true;
-    toast(getLang() === 'it' ? 'Le modifiche fatte senza rete vengono salvate ora.' : 'The changes made without a network are being saved now.', 'neutral');
-    queueSave(400);
   }
   addEventListener('keydown', onKey);
   ownShortcuts(shortcuts); // the menu of the account and ? show the keys of the editor
@@ -1264,11 +1482,14 @@ export async function editorScreen(root, id) {
     else fit(undefined, false);
     viewDirty = false; clearTimeout(viewTimer);
     // a diagram made from a template, a file or a sketch has no small picture yet for the home: it gets one now
-    if (!guest && !D.thumb && items.size) { thumbDirty = true; viewDirty = true; queueSave(1500); }
+    if (!guest && !ro && !D.thumb && items.size) { thumbDirty = true; viewDirty = true; }
+    // the first save, and from then on the others every few seconds (dg.sync)
+    if (!guest) queueSave(busy() ? 400 : 1200);
   });
 
   // a test hook for the browser checks, and for whoever wants to drive the editor from the console
-  window.__savdia = { items, order, sel, change, select, autoLayout, addChild, startEdit, finishEdit, setTool, fit, get V() { return V; }, toScreen };
+  window.__savdia = { items, get order() { return order; }, sel, change, select, autoLayout, addChild, startEdit, finishEdit, setTool, fit, undo, redo, flush, get V() { return V; }, toScreen,
+    get rev() { return rev; }, base, get baseOrder() { return baseOrder; }, dirty, get peers() { return peers; }, role, ro };
 
   return () => {
     if (guest) window.SavOffice?.guest?.stop?.();
@@ -1276,6 +1497,7 @@ export async function editorScreen(root, id) {
     finishEdit();
     gone = true;
     flush(true);
+    clearTimeout(timer);
     delete window.__savdia;
     removeEventListener('keydown', onKey);
     ownShortcuts(null);

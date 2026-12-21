@@ -22,6 +22,8 @@ const SHARE_APPS = [
     'savdrive' => ['lib/bootstrap.php'],
     'savcalendar' => ['lib/bootstrap.php', '../savschedules/lib/sched.php', 'lib/ics.php', 'lib/cal.php'],
     'savwhiteboard' => ['lib/bootstrap.php', 'lib/boards.php'],
+    'savtasks' => ['lib/bootstrap.php', '../savschedules/lib/sched.php', 'lib/tasks.php'],
+    'savdiagrams' => ['lib/bootstrap.php', 'lib/diagrams.php'],
     'savforms' => ['lib/bootstrap.php', 'lib/forms.php', 'lib/collab.php'],
     'savinvites' => ['lib/bootstrap.php', 'lib/invites.php', '../identity/share-plans.php', 'lib/collab.php'],
 ];

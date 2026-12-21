@@ -1,7 +1,14 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.26';
+export const VERSION = '1.3.0';
 
 export const CHANGES = [
+  {
+    v: '1.3.0', date: '2026-12-21', items: [
+      ['Share a diagram as in SavDocuments: people by email who can look at it or edit it (editing until a date, or access only at some times), anyone with the link as viewer or editor (editing needs an account), and single-use invite links; shared diagrams are in «Shared with me»', 'Condividi un diagramma come in SavDocuments: persone per email che possono guardarlo o modificarlo (modifica fino a una data, o accesso solo in certi orari), chiunque abbia il link come lettore o editor (per modificare serve un account) e link d’invito monouso; i diagrammi condivisi sono in «Condivisi con me»'],
+      ['Several people can edit the same diagram at once: each shape and connector has its own version, so nobody loses another person’s changes (changes to different properties of the same shape are merged); faces and outlines show who is there and what they selected', 'Più persone possono modificare lo stesso diagramma insieme: ogni forma e connettore ha la sua versione, così nessuno perde le modifiche degli altri (le modifiche a proprietà diverse della stessa forma si uniscono); volti e contorni mostrano chi c’è e cosa ha selezionato'],
+      ['Report a diagram that is not yours from the ⋮ menu; reports are reviewed in Admin, and a suspended diagram opens only for its owner, who reads why', 'Segnala dal menu ⋮ un diagramma non tuo; le segnalazioni si esaminano in Admin, e un diagramma sospeso si apre solo per chi lo possiede, che ne legge il motivo'],
+    ],
+  },
   {
     v: '1.2.26', date: '2026-12-20', items: [
       ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],

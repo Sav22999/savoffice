@@ -5,7 +5,14 @@
  * Accounts:     the ones of SavSchedules (same users, same session): auth.config, auth.me, auth.register, auth.login
  *               (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
  *               auth.reset, auth.profile, auth.export, auth.delete
- * Diagrams:     dg.init, dg.prefs, dg.get, dg.create, dg.save, dg.duplicate, dg.star, dg.trash, dg.restore, dg.delete, dg.empty_trash
+ * Diagrams:     dg.init, dg.prefs, dg.get, dg.create, dg.sync, dg.rename, dg.save (the pages opened before dg.sync), dg.duplicate,
+ *               dg.star, dg.leave, dg.trash, dg.restore, dg.delete, dg.empty_trash
+ * Sharing:      share.get, share.visibility, share.add, share.role, share.until, share.window, share.remove, invite.create,
+ *               invite.remove, invite.accept, as in SavDocuments (roles: viewer, editor, owner; a person can get access from a
+ *               time and/or until a time; anyone with the link, without an account too, can look)
+ * Working together: dg.sync, the operations of each browser on the items, with the version of each (lib/diagrams.php)
+ * Abuse:        report.add, master.reports, master.report, master.suspend: the shared moderation of SavOffice (mod_route()
+ *               of ../../identity/moderation.php); a suspended diagram opens only for its owner (who reads why) and the masters
  *
  * SavDocuments and SavPresentations read dg.init and dg.get from their own pages ("Insert a diagram"): same site, and the
  * cookie of the session goes with every request to /savdiagrams/.
@@ -37,6 +44,10 @@ if (!credentials()) fail('not_installed', 503);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail('bad_request', 415);
 remember_app_url();
+require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+mod_setup('savdiagrams', 'dg_'); // its tables: sch_dg_reports, sch_dg_suspended (the routes are further down, mod_route())
+// access on a schedule: the people whose start has come get in, those whose end has come go (../../identity/share-plans.php)
+share_tick();
 
 function only(string $method): void
 {
@@ -141,6 +152,34 @@ function signed_in(int $uid): void
     send_json(['ok' => true, 'user' => public_user(user_row($uid)), 'csrf' => $csrf]);
 }
 
+/** The permission a person is given (viewer or editor); anything else is a bad request. */
+function dg_share_role($v): string
+{
+    if (!in_array($v, ['viewer', 'editor'], true)) fail('bad_request', 422);
+    return $v;
+}
+
+/** The window of sharing of the owner: general access, people (and who waits for a start), single-use links. */
+function dg_out_share(array $b): array
+{
+    $st = db()->prepare('SELECT s.id, s.email, s.role, s.write_until, s.ends_at, s.user_id, u.name FROM ' . t('dg_shares') . ' s LEFT JOIN ' . t('users') . ' u ON u.id = s.user_id WHERE s.diagram_id = ? ORDER BY s.id');
+    $st->execute([$b['id']]);
+    // until: the end of the writing (only for who can change it); ended: it is past, they now only look; ends: the end of the access
+    $people = array_map(fn($p) => ['id' => (int)$p['id'], 'email' => $p['email'], 'name' => $p['name'], 'role' => $p['role'], 'pending' => $p['user_id'] === null,
+        'until' => $p['role'] === 'editor' ? iso($p['write_until']) : null, 'ended' => dg_write_role((string)$p['role'], $p['write_until']) !== $p['role'], 'ends' => iso($p['ends_at'])], $st->fetchAll());
+    foreach (share_plans_of(t('dg_share_plans'), (string)$b['id']) as $p) {
+        $st = db()->prepare('SELECT name FROM ' . t('users') . ' WHERE email = ? AND email_verified_at IS NOT NULL');
+        $st->execute([$p['email']]);
+        $people[] = ['id' => $p['id'], 'plan' => true, 'scheduled' => !$p['ended'], 'expired' => $p['ended'] !== null, 'email' => $p['email'], 'name' => $st->fetchColumn() ?: null, 'role' => $p['role'], 'pending' => false,
+            'until' => $p['role'] === 'editor' && !empty($p['extra']['until']) ? iso($p['extra']['until']) : null, 'ended' => false, 'starts' => $p['starts'], 'ends' => $p['ends'], 'notify' => $p['notify']];
+    }
+    $o = user_row((int)$b['user_id']);
+    $st = db()->prepare('SELECT i.id, i.role, i.label, i.expires_at, i.used_at, u.name FROM ' . t('dg_invites') . ' i LEFT JOIN ' . t('users') . ' u ON u.id = i.used_by WHERE i.diagram_id = ? ORDER BY i.id DESC LIMIT 50');
+    $st->execute([$b['id']]);
+    $links = array_map(fn($l) => ['id' => (int)$l['id'], 'role' => $l['role'], 'label' => $l['label'] ?? '', 'expires' => iso($l['expires_at']), 'used' => $l['used_at'] ? iso($l['used_at']) : null, 'by' => $l['name']], $st->fetchAll());
+    return ['ok' => true, 'visibility' => $b['visibility'], 'linkRole' => $b['link_role'], 'owner' => ['name' => $o['name'], 'email' => $o['email']], 'people' => $people, 'links' => $links];
+}
+
 function require_master(): array
 {
     $u = require_user();
@@ -166,9 +205,28 @@ identity_setup([
     },
     'accepted' => fn(array $b) => !empty($b['acceptTerms']),
     'create' => fn(array $who, array $b) => new_user($who['name'] ?: explode('@', $who['email'])[0], $who['email'], '', null, ui_lang($b)),
+    'after' => function (int $uid, array $b): void {
+        dg_claim_shares(user_row($uid));
+    },
     'writer' => fn() => writer(),
 ]);
 identity_route($r);
+
+// Reports of a diagram by whoever can open it and is not its owner (shared, or its link), and their review by the
+// masters: the same routes in every app (../../identity/moderation.php). Suspended: only its owner opens it, and reads why.
+mod_route($r, [
+    'kinds' => ['diagram'],
+    'find' => function (array $b, ?array $u): ?array {
+        $d = diagram_by_did($b['id'] ?? '');
+        $role = $d ? dg_role($d, $u) : null;
+        return $d && $role !== null && $role !== 'owner' ? ['kind' => 'diagram', 'id' => (int)$d['id'], 'token' => null, 'owner_id' => (int)$d['user_id']] : null;
+    },
+    'describe' => function (array $x): ?array {
+        $d = q('SELECT title, did FROM ' . t('dg_diagrams') . ' WHERE id = ?', [(int)$x['content_id']])->fetch();
+        return $d ? ['title' => $d['title'], 'look' => '/savdiagrams/#/d/' . $d['did'] . '/review'] : null;
+    },
+    'owner' => fn(string $k, int $id) => ($o = q('SELECT user_id FROM ' . t('dg_diagrams') . ' WHERE id = ?', [$id])->fetchColumn()) !== false ? (int)$o : null,
+]);
 
 switch ($r) {
 
@@ -177,7 +235,7 @@ switch ($r) {
     case 'master.overview':
         // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
         if (!is_master(require_user())) fail('forbidden', 403);
-        send_json(['ok' => true] + admin_numbers(['users' => 'dg_profiles', 'diagrams' => 'dg_diagrams']));
+        send_json(['ok' => true] + admin_numbers(['users' => 'dg_profiles', 'diagrams' => 'dg_diagrams']) + ['reports' => mod_open_count()]);
 
     // ================================================================ accounts
 
@@ -341,11 +399,17 @@ switch ($r) {
     // ================================================================ diagrams
 
     case 'dg.init':
-        // Everything the home needs: the settings and the diagrams (without their items)
+        // Everything the home needs: the settings, the own diagrams (without their items) and the ones of other people
+        // this account can open (shared with it, or opened from their link)
         $u = reader();
         $p = profile($u);
+        dg_claim_shares($u);
         $stars = starred_diagrams((int)$u['id']);
-        send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'diagrams' => array_map(fn($b) => out_diagram_card($b) + ['starred' => isset($stars[(int)$b['id']])], diagrams_of($u['id'])), 'trashDays' => TRASH_DAYS]);
+        $own = diagrams_of($u['id']);
+        $sus = array_flip(mod_suspended_ids('diagram', array_column($own, 'id')));
+        $list = array_map(fn($b) => out_diagram_card($b) + ['starred' => isset($stars[(int)$b['id']]), 'mine' => true, 'role' => 'owner', 'people' => (int)$b['people'], 'suspended' => isset($sus[(int)$b['id']])], $own);
+        foreach (shared_diagrams_of($u) as $b) $list[] = out_diagram_card($b) + ['starred' => isset($stars[(int)$b['id']]), 'mine' => false, 'role' => dg_role($b, $u), 'owner' => $b['owner_name']];
+        send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'diagrams' => $list, 'trashDays' => TRASH_DAYS]);
 
     case 'dg.prefs':
         // Settings of the diagrams (last shape, styles, theme, home view…): read only by the app
@@ -357,10 +421,32 @@ switch ($r) {
         send_json(['ok' => true]);
 
     case 'dg.get':
-        $u = reader();
-        $b = own_diagram($u, $_GET['id'] ?? '', true);
-        if (empty($_GET['quiet'])) q('UPDATE ' . t('dg_diagrams') . ' SET opened_at = ? WHERE id = ?', [now_utc(), $b['id']]);
-        send_json(['ok' => true, 'diagram' => out_diagram($b)]);
+        // A diagram, for whoever can open it: its owner, the people it is shared with, anyone with its link (without an
+        // account too, only to look). role: owner | editor | viewer. A master looks at one with an open report (or
+        // suspended): ?review=1, written in the log of the administrators
+        only('GET');
+        $u = current_user();
+        if ($u && $u['status'] !== 'active') $u = null;
+        $b = diagram_by_did($_GET['id'] ?? '');
+        if ($b && $u && is_master($u) && isset($_GET['review']) && (dg_has_report((int)$b['id']) || dg_suspension($b))) {
+            admin_log('savdiagrams', $u, 'view', $b['did']);
+            send_json(['ok' => true, 'diagram' => out_diagram($b) + ['role' => 'viewer', 'mine' => false, 'review' => true, 'owner' => dg_names_of([$b['user_id']])[(int)$b['user_id']] ?? '', 'suspended' => dg_suspension($b)]]);
+        }
+        [$b, $role] = require_diagram($u, $_GET['id'] ?? '', 'viewer', false, true);
+        $mine = $role === 'owner';
+        if ($u) savspace_touch($u, SPACE_APP, fn() => space_bytes($u), fn() => office_catalog($u));
+        $view = null;
+        if ($u && !$mine) {
+            if (empty($_GET['quiet'])) q('INSERT INTO ' . t('dg_visits') . ' (user_id, diagram_id, opened_at) VALUES (?,?,?) ON DUPLICATE KEY UPDATE opened_at = VALUES(opened_at)', [$u['id'], $b['id'], now_utc()]);
+            $view = json_decode((string)q('SELECT view FROM ' . t('dg_visits') . ' WHERE user_id = ? AND diagram_id = ?', [$u['id'], $b['id']])->fetchColumn(), true);
+        } elseif ($mine && empty($_GET['quiet'])) q('UPDATE ' . t('dg_diagrams') . ' SET opened_at = ? WHERE id = ?', [now_utc(), $b['id']]);
+        $out = out_diagram($b);
+        // where each person was looking is their own: the one of the owner stays in the settings of the diagram
+        if (!$mine) { unset($out['settings']['view']); if (is_array($view)) $out['settings']['view'] = clean_settings(['view' => $view])['view']; }
+        $starred = $u ? (bool)q('SELECT 1 FROM ' . t('dg_stars') . ' WHERE user_id = ? AND diagram_id = ?', [$u['id'], $b['id']])->fetchColumn() : false;
+        $people = $mine ? (int)q('SELECT COUNT(*) FROM ' . t('dg_shares') . ' WHERE diagram_id = ?', [$b['id']])->fetchColumn() : 0;
+        send_json(['ok' => true, 'diagram' => $out + ['role' => $role, 'mine' => $mine, 'owner' => $mine ? (string)$u['name'] : (dg_names_of([$b['user_id']])[(int)$b['user_id']] ?? ''), 'starred' => $starred, 'people' => $people,
+            'suspended' => $mine ? dg_suspension($b) : null, 'signedIn' => (bool)$u]]);
 
     case 'dg.create':
         // A new diagram: empty, from a template, or opened from a .savdia or .drawio file (the items come cleaned)
@@ -368,59 +454,144 @@ switch ($r) {
         $b = body();
         $lang = ui_lang($b);
         $diagram = create_diagram($u, clean_title($b['title'] ?? '', $lang), is_array($b['settings'] ?? null) ? $b['settings'] : [], clean_items($b['items'] ?? []), (string)clean_thumb($b['thumb'] ?? ''));
-        send_json(['ok' => true, 'diagram' => out_diagram($diagram)]);
+        send_json(['ok' => true, 'diagram' => out_diagram($diagram) + ['role' => 'owner', 'mine' => true]]);
 
-    case 'dg.save':
-        // The changes of the editor: put (items new or changed), del (ids), order (ids), title, settings, thumb.
-        // base: the version the browser had; when another tab saved in between, stale tells it to read the diagram again.
+    case 'dg.sync':
+        // Working together (as doc.sync of SavDocuments): sends the own operations (if any, see dg_apply_ops in
+        // lib/diagrams.php) and receives what happened since `rev`, in order: log [{mine, ops}] (mine: sent by this browser,
+        // already on its screen). Polled every few seconds; also the small picture of the home (thumb), where the person
+        // was looking (view) and what they selected (sel, shown to the others).
+        only('POST');
+        $u = current_user();
+        // signed in, the account counts only with its CSRF token; without it the request is the one of anybody (who can
+        // only look, at a diagram with a link)
+        if ($u && ($u['status'] !== 'active' || !hash_equals((string)$u['csrf_token'], (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')))) $u = null;
+        $b = body();
+        $ops = is_array($b['ops'] ?? null) ? $b['ops'] : [];
+        $client = is_string($b['client'] ?? null) && preg_match('/^[a-z0-9]{12}$/', $b['client']) ? $b['client'] : '';
+        $since = (int)($b['rev'] ?? 0);
+        $refused = [];
+        if ($ops) {
+            if (!$u) fail('unauthenticated', 401);
+            if ($client === '') fail('bad_request', 422);
+            db()->beginTransaction();
+            [$row] = require_diagram($u, $b['id'] ?? '', 'editor', true);
+            $items = json_decode((string)$row['items'], true) ?: [];
+            $vers = dg_vers($row);
+            $title = (string)$row['title'];
+            $settings = clean_settings(json_decode((string)$row['settings'], true));
+            [$done, $refused] = dg_apply_ops($items, $vers, $title, $settings, $ops, ui_lang($b));
+            if ($done) {
+                // a diagram that grows counts in the space of its owner, also when someone else is drawing
+                $more = strlen(json_out($items)) - (int)$row['bytes'];
+                if ($more > 0 && !space_allows_id((int)$row['user_id'], $more)) fail('quota', 413);
+                dg_save_ops($row, $items, $vers, $title, $settings, $done, $client, (int)$u['id']);
+            }
+            db()->commit();
+        }
+        [$row, $role] = require_diagram($u, $b['id'] ?? '', 'viewer');
+        if ($u && dg_rank($role) >= dg_rank('editor') && !dg_suspension($row) && ($thumb = clean_thumb($b['thumb'] ?? null)) !== null) q('UPDATE ' . t('dg_diagrams') . ' SET thumb = ? WHERE id = ?', [$thumb, $row['id']]);
+        if ($u && is_array($b['view'] ?? null)) {
+            $view = clean_settings(['view' => $b['view']])['view'];
+            if ($role === 'owner') {
+                $s = clean_settings(json_decode((string)$row['settings'], true));
+                $s['view'] = $view;
+                q('UPDATE ' . t('dg_diagrams') . ' SET settings = ? WHERE id = ?', [json_out($s), $row['id']]);
+            } else q('INSERT INTO ' . t('dg_visits') . ' (user_id, diagram_id, view) VALUES (?,?,?) ON DUPLICATE KEY UPDATE view = VALUES(view)', [$u['id'], $row['id'], json_out($view)]);
+        }
+        $news = q('SELECT rev, client, ops FROM ' . t('dg_ops') . ' WHERE diagram_id = ? AND rev > ? ORDER BY rev', [$row['id'], $since])->fetchAll();
+        // (someone may have saved between the two reads: then the revision is the last one read, and the count of the
+        // items, which the browser compares with its own, is left out)
+        $last = $news ? (int)$news[count($news) - 1]['rev'] : 0;
+        $rev = max((int)$row['version'], $last);
+        $people = dg_presence($row, $u, $client, is_array($b['sel'] ?? null) ? $b['sel'] : []);
+        // a gap (saved by an older page, old operations already deleted): the browser reads the diagram again
+        if ($since < $rev && count($news) < $rev - $since) send_json(['ok' => true, 'reload' => true, 'rev' => $rev, 'refused' => $refused, 'role' => $role, 'people' => $people]);
+        $log = array_map(fn($n) => ['mine' => $client !== '' && $n['client'] === $client, 'ops' => json_decode($n['ops'], true) ?: []], $news);
+        send_json(['ok' => true, 'rev' => $rev, 'log' => $log, 'refused' => $refused, 'role' => $role, 'people' => $people, 'n' => $last > (int)$row['version'] ? null : (int)$row['n_items']]);
+
+    case 'dg.rename':
+        // The title, from the home (who can change the diagram): the people who have it open see it at once
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $row = own_diagram($u, $b['id'] ?? '', false, true);
-        $stale = (int)($b['base'] ?? 0) !== (int)$row['version'];
-        $sets = [];
-        $args = [];
-        $put = clean_items($b['put'] ?? []);
-        $del = array_values(array_filter(is_array($b['del'] ?? null) ? $b['del'] : [], fn($x) => is_string($x) && preg_match('/^[A-Za-z0-9_-]{1,24}$/', $x)));
-        $order = is_array($b['order'] ?? null) ? array_slice($b['order'], 0, DG_MAX_ITEMS) : null;
-        if ($put || $del || $order) {
-            $items = apply_changes(json_decode((string)$row['items'], true) ?: [], $put, $del, $order);
-            if (count($items) > DG_MAX_ITEMS) fail('diagram_big', 413);
-            $json = json_out($items);
-            if (strlen($json) > MAX_DIAGRAM_BYTES) fail('diagram_big', 413);
-            array_push($sets, 'items = ?', 'n_items = ?', 'bytes = ?');
-            array_push($args, $json, count($items), strlen($json));
-        }
-        if (array_key_exists('title', $b)) { $sets[] = 'title = ?'; $args[] = clean_title($b['title'], ui_lang($b)); }
-        if (is_array($b['settings'] ?? null)) { $sets[] = 'settings = ?'; $args[] = json_out(clean_settings($b['settings'])); }
-        $thumb = clean_thumb($b['thumb'] ?? null);
-        if ($thumb !== null) { $sets[] = 'thumb = ?'; $args[] = $thumb; }
-        if (!$sets) { db()->commit(); send_json(['ok' => true, 'version' => (int)$row['version'], 'stale' => $stale]); }
-        // the view alone (where the diagram was looked at) is not a change: the diagram keeps its place in the home
-        $onlyView = count($sets) === 1 && $sets[0] === 'settings = ?' && !$put && !$del && !$order && array_diff_key(clean_settings($b['settings']), ['view' => 1]) == array_diff_key(clean_settings(json_decode((string)$row['settings'], true)), ['view' => 1]);
-        if (!$onlyView) { $sets[] = 'updated_at = ?'; $args[] = now_utc(); }
-        $sets[] = 'version = version + 1';
-        $args[] = $row['id'];
-        q('UPDATE ' . t('dg_diagrams') . ' SET ' . implode(', ', $sets) . ' WHERE id = ?', $args);
+        [$row] = require_diagram($u, $b['id'] ?? '', 'editor', true);
+        $items = json_decode((string)$row['items'], true) ?: [];
+        $vers = dg_vers($row);
+        $title = (string)$row['title'];
+        $settings = clean_settings(json_decode((string)$row['settings'], true));
+        [$done] = dg_apply_ops($items, $vers, $title, $settings, [['t' => 'title', 'title' => $b['title'] ?? '']], ui_lang($b));
+        $rev = $done ? dg_save_ops($row, $items, $vers, $title, $settings, $done, '', (int)$u['id']) : (int)$row['version'];
         db()->commit();
-        send_json(['ok' => true, 'version' => (int)$row['version'] + 1, 'stale' => $stale, 'updated' => $onlyView ? iso($row['updated_at']) : gmdate('Y-m-d\TH:i:s\Z')]);
+        send_json(['ok' => true, 'version' => $rev, 'title' => $title]);
 
-    case 'dg.duplicate':
+    case 'dg.save':
+        // The saving of the pages opened before working together (put, del, order, title, settings, thumb): whatever
+        // they send is written over, and the pages open on the diagram read it all again (the operation 'reload')
         $u = writer();
         $b = body();
-        $src = own_diagram($u, $b['id'] ?? '');
+        db()->beginTransaction();
+        [$row, $role] = require_diagram($u, $b['id'] ?? '', 'editor', true);
+        $items = json_decode((string)$row['items'], true) ?: [];
+        $vers = dg_vers($row);
+        $put = clean_items($b['put'] ?? []);
+        $del = array_values(array_filter(is_array($b['del'] ?? null) ? $b['del'] : [], fn($x) => dg_id($x) !== ''));
+        $order = is_array($b['order'] ?? null) ? array_slice($b['order'], 0, DG_MAX_ITEMS) : null;
+        $changed = $put || $del || $order;
+        if ($changed) {
+            $items = apply_changes($items, $put, $del, $order);
+            if (count($items) > DG_MAX_ITEMS) fail('diagram_big', 413);
+            foreach ($put as $p) $vers[$p['id']] = (int)($vers[$p['id']] ?? 0) + 1;
+        }
+        $title = array_key_exists('title', $b) ? clean_title($b['title'], ui_lang($b)) : (string)$row['title'];
+        $settings = clean_settings(json_decode((string)$row['settings'], true));
+        if (is_array($b['settings'] ?? null)) {
+            $s = clean_settings($b['settings']);
+            if ($role !== 'owner') { unset($s['view']); if (isset($settings['view'])) $s['view'] = $settings['view']; }
+            $changed = $changed || array_diff_key($s, ['view' => 1]) != array_diff_key($settings, ['view' => 1]);
+            $settings = $s;
+        }
+        $changed = $changed || $title !== (string)$row['title'];
+        $thumb = clean_thumb($b['thumb'] ?? null);
+        if ($thumb !== null) q('UPDATE ' . t('dg_diagrams') . ' SET thumb = ? WHERE id = ?', [$thumb, $row['id']]);
+        if (!$changed) {
+            q('UPDATE ' . t('dg_diagrams') . ' SET settings = ? WHERE id = ?', [json_out($settings), $row['id']]);
+            db()->commit();
+            send_json(['ok' => true, 'version' => (int)$row['version'], 'stale' => false, 'updated' => iso($row['updated_at'])]);
+        }
+        $rev = dg_save_ops($row, $items, $vers, $title, $settings, [['t' => 'reload']], '', (int)$u['id']);
+        db()->commit();
+        send_json(['ok' => true, 'version' => $rev, 'stale' => false, 'updated' => gmdate('Y-m-d\TH:i:s\Z')]);
+
+    case 'dg.duplicate':
+        // A copy of its own, for whoever can open the diagram
+        $u = writer();
+        $b = body();
+        [$src] = require_diagram($u, $b['id'] ?? '', 'viewer');
         $title = s($b, 'title', 160) ?: mb_substr((ui_lang($b) === 'it' ? 'Copia di ' : 'Copy of ') . $src['title'], 0, 160);
-        $diagram = create_diagram($u, $title, json_decode((string)$src['settings'], true) ?: [], json_decode((string)$src['items'], true) ?: [], (string)$src['thumb']);
-        send_json(['ok' => true, 'diagram' => out_diagram_card($diagram)]);
+        $s = json_decode((string)$src['settings'], true) ?: [];
+        if ((int)$src['user_id'] !== (int)$u['id']) unset($s['view']);
+        $diagram = create_diagram($u, $title, $s, json_decode((string)$src['items'], true) ?: [], (string)$src['thumb']);
+        send_json(['ok' => true, 'diagram' => out_diagram_card($diagram) + ['mine' => true, 'role' => 'owner', 'starred' => false]]);
 
     case 'dg.star':
         // {id, on}: the star of a diagram, for this account (as in SavDocuments). Not a change of the diagram: it keeps its
         // place in the home and its version
         $u = writer();
         $b = body();
-        $row = own_diagram($u, $b['id'] ?? '');
+        [$row] = require_diagram($u, $b['id'] ?? '', 'viewer');
         if (!empty($b['on'])) q('INSERT IGNORE INTO ' . t('dg_stars') . ' (user_id, diagram_id, created_at) VALUES (?,?,?)', [$u['id'], $row['id'], now_utc()]);
         else q('DELETE FROM ' . t('dg_stars') . ' WHERE user_id = ? AND diagram_id = ?', [$u['id'], $row['id']]);
+        send_json(['ok' => true]);
+
+    case 'dg.leave':
+        // A diagram of someone else goes away from the own home (shared by name: the access goes too)
+        $u = writer();
+        $row = diagram_by_did(body()['id'] ?? '');
+        if (!$row || (int)$row['user_id'] === (int)$u['id']) fail('not_found', 404);
+        q('DELETE FROM ' . t('dg_shares') . ' WHERE diagram_id = ? AND user_id = ?', [$row['id'], $u['id']]);
+        q('DELETE FROM ' . t('dg_visits') . ' WHERE diagram_id = ? AND user_id = ?', [$row['id'], $u['id']]);
+        q('DELETE FROM ' . t('dg_stars') . ' WHERE diagram_id = ? AND user_id = ?', [$row['id'], $u['id']]);
         send_json(['ok' => true]);
 
     case 'dg.trash':
@@ -440,6 +611,123 @@ switch ($r) {
         $u = writer();
         q('DELETE FROM ' . t('dg_diagrams') . ' WHERE user_id = ? AND trashed_at IS NOT NULL', [$u['id']]);
         send_json(['ok' => true]);
+
+    // ================================================================ sharing (only the owner), as in SavDocuments
+
+    case 'share.get':
+        $u = reader();
+        [$row] = require_diagram($u, $_GET['id'] ?? '', 'owner');
+        send_json(dg_out_share($row));
+
+    case 'share.visibility':
+        $u = writer();
+        [$row] = require_diagram($u, body()['id'] ?? '', 'owner');
+        $v = body()['visibility'] ?? '';
+        if (!in_array($v, ['private', 'link'], true)) fail('bad_request', 422);
+        q('UPDATE ' . t('dg_diagrams') . ' SET visibility = ?, link_role = ? WHERE id = ?', [$v, dg_share_role(body()['role'] ?? 'viewer'), $row['id']]);
+        send_json(dg_out_share(diagram_by_did($row['did'])));
+
+    case 'share.add':
+        $u = writer();
+        [$row] = require_diagram($u, body()['id'] ?? '', 'owner');
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        $b = body();
+        $email = mb_strtolower(s($b, 'email', 190));
+        valid_email($email);
+        $role = dg_share_role($b['role'] ?? '');
+        $until = $role === 'editor' ? dg_clean_until($b['until'] ?? '') : null;
+        // on a schedule: from a time (then the person waits, and the email leaves at the start) and/or until a time
+        [$starts, $ends] = share_window($b);
+        if ($email === mb_strtolower((string)$u['email'])) fail('share_self', 422);
+        if ((int)q('SELECT (SELECT COUNT(*) FROM ' . t('dg_shares') . ' WHERE diagram_id = ?) + (SELECT COUNT(*) FROM ' . t('dg_share_plans') . ' WHERE item = ?)', [$row['id'], (string)$row['id']])->fetchColumn() >= 200) fail('too_many_people', 422);
+        record_attempt('share');
+        if ($starts !== null) {
+            // who already has access keeps it as it is: their end can be changed, a start to come would take it away now
+            if (q('SELECT 1 FROM ' . t('dg_shares') . ' WHERE diagram_id = ? AND email = ?', [$row['id'], $email])->fetchColumn()) fail('already_shared', 409);
+            share_plan_put(t('dg_share_plans'), (string)$row['id'], $email, $role, $until ? ['until' => $until] : null, !empty($b['notify']), $starts, $ends, (int)$u['id']);
+        } else dg_grant_share($row, $u, $email, $role, $until, $ends, !empty($b['notify']));
+        send_json(dg_out_share($row));
+
+    case 'share.role':
+        $u = writer();
+        [$row] = require_diagram($u, body()['id'] ?? '', 'owner');
+        // another permission: an end of the writing set before no longer holds
+        $role = dg_share_role(body()['role'] ?? '');
+        if (!empty(body()['plan'])) share_plan_role(t('dg_share_plans'), (string)$row['id'], (int)(body()['person'] ?? 0), $role, []);
+        else q('UPDATE ' . t('dg_shares') . ' SET role = ?, write_until = NULL WHERE id = ? AND diagram_id = ?', [$role, (int)(body()['person'] ?? 0), $row['id']]);
+        send_json(dg_out_share($row));
+
+    case 'share.until':
+        // Writing for a time: the end of the writing of a person who can change the diagram ('' = no end)
+        $u = writer();
+        [$row] = require_diagram($u, body()['id'] ?? '', 'owner');
+        $until = dg_clean_until(body()['until'] ?? '');
+        $pid = (int)(body()['person'] ?? 0);
+        if (!empty(body()['plan'])) {
+            $p = share_plan_get(t('dg_share_plans'), (string)$row['id'], $pid);
+            if ($p && $p['role'] === 'editor') share_plan_role(t('dg_share_plans'), (string)$row['id'], (int)$p['id'], 'editor', $until ? ['until' => $until] : []);
+        } else q('UPDATE ' . t('dg_shares') . ' SET write_until = ? WHERE id = ? AND diagram_id = ? AND role = \'editor\'', [$until, $pid, $row['id']]);
+        send_json(dg_out_share($row));
+
+    case 'share.window':
+        // Access on a schedule: {person, plan, starts, ends}. For who waits, a start now gives the access at once (email
+        // included, if chosen); for who is in, only the end ('' = no end)
+        $u = writer();
+        [$row] = require_diagram($u, body()['id'] ?? '', 'owner');
+        [$starts, $ends] = share_window(body());
+        $pid = (int)(body()['person'] ?? 0);
+        if (!empty(body()['plan'])) share_plan_window(t('dg_share_plans'), (string)$row['id'], $pid, $starts, $ends, 'dg_grant_planned');
+        else q('UPDATE ' . t('dg_shares') . ' SET ends_at = ? WHERE id = ? AND diagram_id = ?', [$ends, $pid, $row['id']]);
+        send_json(dg_out_share($row));
+
+    case 'share.remove':
+        $u = writer();
+        [$row] = require_diagram($u, body()['id'] ?? '', 'owner');
+        if (!empty(body()['plan'])) share_plan_remove(t('dg_share_plans'), (string)$row['id'], (int)(body()['person'] ?? 0));
+        else q('DELETE FROM ' . t('dg_shares') . ' WHERE id = ? AND diagram_id = ?', [(int)(body()['person'] ?? 0), $row['id']]);
+        send_json(dg_out_share($row));
+
+    case 'invite.create':
+        // A single-use link: whoever opens it first, signed in, gets access. A name (who it is for) is optional; it lasts
+        // 1 hour, 1 day, 7 or 30 days. Used and expired links stay listed for 30 days.
+        $u = writer();
+        [$row] = require_diagram($u, body()['id'] ?? '', 'owner');
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        record_attempt('share');
+        $b = body();
+        $hours = (int)($b['hours'] ?? 168);
+        if (!in_array($hours, [1, 24, 168, 720], true)) $hours = 168;
+        $token = bin2hex(random_bytes(20));
+        q('DELETE FROM ' . t('dg_invites') . ' WHERE COALESCE(used_at, expires_at) < ?', [gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
+        q('INSERT INTO ' . t('dg_invites') . ' (diagram_id, token_hash, role, label, created_at, expires_at) VALUES (?,?,?,?,?,?)',
+            [$row['id'], hash('sha256', $token), dg_share_role($b['role'] ?? ''), mb_substr(s($b, 'label', 60), 0, 60) ?: null, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
+        send_json(['url' => app_url() . '#/invite/' . $token] + dg_out_share($row));
+
+    case 'invite.remove':
+        $u = writer();
+        [$row] = require_diagram($u, body()['id'] ?? '', 'owner');
+        q('DELETE FROM ' . t('dg_invites') . ' WHERE id = ? AND diagram_id = ?', [(int)(body()['link'] ?? 0), $row['id']]);
+        send_json(dg_out_share($row));
+
+    case 'invite.accept':
+        $u = writer();
+        if (too_many_attempts('invite', 30, 15)) fail('rate_limited', 429);
+        $hash = hash('sha256', (string)(body()['token'] ?? ''));
+        db()->beginTransaction();
+        $i = q('SELECT i.*, d.did, d.user_id owner_id FROM ' . t('dg_invites') . ' i JOIN ' . t('dg_diagrams') . ' d ON d.id = i.diagram_id WHERE i.token_hash = ? AND i.expires_at > ? AND i.used_at IS NULL FOR UPDATE', [$hash, now_utc()])->fetch();
+        if (!$i) {
+            db()->rollBack();
+            record_attempt('invite');
+            fail('token_invalid', 410);
+        }
+        if ((int)$i['owner_id'] !== (int)$u['id']) {
+            $old = q('SELECT role FROM ' . t('dg_shares') . ' WHERE diagram_id = ? AND email = ?', [$i['diagram_id'], $u['email']])->fetchColumn();
+            if (!$old || dg_rank($i['role']) > dg_rank((string)$old))
+                q('INSERT INTO ' . t('dg_shares') . ' (diagram_id, user_id, email, role, created_at) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE role = VALUES(role), write_until = NULL, user_id = VALUES(user_id)', [$i['diagram_id'], $u['id'], $u['email'], $i['role'], now_utc()]);
+            q('UPDATE ' . t('dg_invites') . ' SET used_by = ?, used_at = ? WHERE id = ?', [$u['id'], now_utc(), $i['id']]);
+        }
+        db()->commit();
+        send_json(['ok' => true, 'diagram' => $i['did']]);
 
     default:
         fail('not_found', 404);

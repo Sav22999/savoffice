@@ -1,5 +1,6 @@
-/** Home: the templates to start a new diagram, the diagrams of the account (grid or list, search, sort), the starred ones and the trash. */
-import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, tile, toast } from './ui.js';
+/** Home: the templates to start a new diagram, the diagrams of the account (grid or list, search, sort), the starred ones, the ones other
+ *  people share with this account (Shared with me) and the trash. */
+import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, tile, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, guestId, guests } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -8,11 +9,15 @@ import { diagramSVG } from './shapes.js';
 import { layoutTree } from './layout.js';
 import { ACCEPT, readDiagramFile, saveSavdia } from './files.js';
 import { did, historyDialog, HISTORY_ICON, undoKeys, undoSetup, undoText } from '../../assets/savoffice/undo.js';
+import { reportDialog } from '../../assets/savoffice/report.js';
+import { shareLabel } from '../../assets/savoffice/levels.js';
 
 /** The home on screen draws itself again (an undo can come after it was left: then the next visit shows it). */
 let repaint = () => {};
 /** A diagram of the account by its id, as it is now in the page. */
 const byId = (id) => S.diagrams.find((x) => x.id === id);
+/** A diagram of this account (not one shared with it by someone else). */
+const own = (b) => b.mine !== false;
 
 /** The items of a template, laid out when it is a tree (org chart, mind map). */
 export function fromTemplate(k) {
@@ -112,7 +117,7 @@ export function newDiagram(start) {
 
 /** The sections of the home, in their own order (v: the address, #/<v>; short: the name in the bar at the bottom); Recent is
  *  not pinned at first (SavOffice.home). */
-export const sections = () => [['all', '', 'my_diagrams', 'layout-grid', 'nav_diagrams'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['templates', 'templates', 'nav_templates', 'layout-template'], ['trash', 'trash', 'trash', 'trash']]
+export const sections = () => [['all', '', 'my_diagrams', 'layout-grid', 'nav_diagrams'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['shared', 'shared', 'shared', 'users', 'shared_s'], ['templates', 'templates', 'nav_templates', 'layout-template'], ['trash', 'trash', 'trash', 'trash']]
   .map(([id, v, k, icon, s]) => ({ id, v, icon, label: t(k), short: s ? t(s) : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 /**
@@ -151,7 +156,7 @@ function templatesView(pickFile) {
 
 /** view: '' (every diagram) | 'recent' | 'starred' | 'templates' | 'trash'. Returns what to do when it is left. */
 export function homeScreen(root, view = '') {
-  const p = prefs(), trash = view === 'trash', tpls = view === 'templates', starred = view === 'starred', recent = view === 'recent';
+  const p = prefs(), trash = view === 'trash', tpls = view === 'templates', starred = view === 'starred', recent = view === 'recent', shared = view === 'shared';
   // undo in the home only (the editor has its own): «Undo» in the message, «Recent actions», ⌘/Ctrl+Z while the list is on
   // screen (as in SavWhiteboard and SavPresentations)
   undoSetup({ toast, fail });
@@ -197,32 +202,44 @@ export function homeScreen(root, view = '') {
       ['trash-2', t('delete_forever'), async () => { if (!(await confirm(t('delete_forever'), t('delete_forever_t'), t('delete_forever')))) return; await api('dg.delete', { ids: [b.id] }); S.diagrams = S.diagrams.filter((x) => x !== b); did(t('h_deleted', { name: b.title }), null, { variant: 'neutral', icon: 'trash-2' }); draw(); }, { danger: true }],
     ] : into(b, [
       ['folder-open', t('open'), () => go('#/d/' + b.id)],
-      ['pencil', t('rename'), async () => { const v = await ask(t('rename'), t('title_l'), b.title); if (!v || v === b.title) return; const was = b.title; await api('dg.save', { id: b.id, base: b.version, title: v, lang: getLang() }).then((r) => { b.version = r.version; b.title = v; draw(); });
-        did(t('h_renamed', { from: was, name: v }), async () => { const x = byId(b.id) || b; const r = await api('dg.save', { id: b.id, base: x.version, title: was, lang: getLang() }); x.version = r.version; x.title = was; repaint(); }, { icon: 'pencil' }); }],
+      // Share (the owner, as in SavDocuments): «Manage sharing» once somebody or a link has it
+      own(b) && !b.suspended ? ['user-plus', shareLabel((b.people || 0) + (b.visibility === 'link' ? 1 : 0)), async () => { const { shareDialog } = await import('./share.js'); shareDialog({ id: b.id, title: b.title, onChange: (d) => { b.people = d.people.length; b.visibility = d.visibility; } }); }] : null,
+      // the title, by whoever can change the diagram (dg.rename: the people who have it open see it at once)
+      b.role === 'owner' || b.role === 'editor' ? ['pencil', t('rename'), async () => { const v = await ask(t('rename'), t('title_l'), b.title); if (!v || v === b.title) return; const was = b.title; await api('dg.rename', { id: b.id, title: v, lang: getLang() }).then((r) => { b.version = r.version; b.title = r.title; draw(); });
+        did(t('h_renamed', { from: was, name: v }), async () => { const x = byId(b.id) || b; const r = await api('dg.rename', { id: b.id, title: was, lang: getLang() }); x.version = r.version; x.title = was; repaint(); }, { icon: 'pencil' }); }] : null,
       ['copy-plus', t('duplicate'), async () => { const r = await api('dg.duplicate', { id: b.id, lang: getLang() }); S.diagrams.unshift(r.diagram); did(t('h_copied', { name: r.diagram.title }), () => toTrash(r.diagram.id), { icon: 'copy-plus' }); draw(); }],
       // the star of the card, also from the menu (as in SavDocuments)
       ['star' + (b.starred ? '-off' : ''), t(b.starred ? 'unstar' : 'star'), () => setStar(b, !b.starred)],
       ['download', t('save_savdia'), async () => { const r = await api('dg.get', undefined, { id: b.id, quiet: 1 }); await saveSavdia({ title: r.diagram.title, settings: r.diagram.settings, items: r.diagram.list }); }],
-      '-', ['trash', t('to_trash'), async () => { await toTrash(b.id, false); did(t('h_trashed', { name: b.title }), async () => { await api('dg.restore', { ids: [b.id] }); const x = byId(b.id); if (x) x.trashed = null; repaint(); }, { variant: 'neutral', icon: 'trash' }); draw(); }, { danger: true }],
+      ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}#/d/${b.id}`, t('link_copied'))],
+      '-', own(b) ? ['trash', t('to_trash'), async () => { await toTrash(b.id, false); did(t('h_trashed', { name: b.title }), async () => { await api('dg.restore', { ids: [b.id] }); const x = byId(b.id); if (x) x.trashed = null; repaint(); }, { variant: 'neutral', icon: 'trash' }); draw(); }, { danger: true }]
+        // a diagram of someone else: Report (DSA, ../../assets/savoffice/report.js) and Remove from my list
+        : ['flag', t('report'), () => reportDialog({ what: b.title, signedIn: true, send: (x) => api('report.add', { kind: 'diagram', id: b.id, ...x }) })],
+      own(b) ? null : ['log-out', t('leave'), async () => { await api('dg.leave', { id: b.id }); S.diagrams = S.diagrams.filter((x) => x !== b); toast(t('h_left', { name: b.title }), 'neutral'); draw(); }, { danger: true }],
     ]), { placement: 'bottom-end', label: b.title });
-    const info = b.items === 0 ? t('items_0') : b.items === 1 ? t('items_1') : t('items_n', { n: b.items });
+    const info = [own(b) ? null : t('by_owner', { name: b.owner || '' }), b.items === 0 ? t('items_0') : b.items === 1 ? t('items_1') : t('items_n', { n: b.items })].filter(Boolean).join(' · ');
     const pic = h('div.thumbw', { style: `background:${b.bg}` }, b.thumb ? h('img', { src: b.thumb, alt: '', loading: 'lazy' }) : icon('workflow'));
+    // shared by its owner (people or the link), or suspended by the administrators: a mark on the picture
+    const mark = b.suspended ? h('sav-badge.cmark', { variant: 'danger', appearance: 'soft', pill: true }, icon('ban', { slot: 'prefix' }), t('suspended'))
+      : own(b) && (b.people || b.visibility === 'link') ? h('sav-badge.cmark', { variant: 'neutral', appearance: 'soft', pill: true, title: t('shared_badge') }, icon(b.visibility === 'link' ? 'globe' : 'users')) : null;
     return h('sav-card.card' + (trash ? '.away' : ''), { interactive: !trash || null, onclick: (e) => { if (!trash && !e.composedPath().some((x) => x.localName === 'sav-dropdown')) go('#/d/' + b.id); } },
-      h('div.cthumb', pic), h('div.cinfo', h('div', h('b', b.title), h('small', info + ' · ' + when(b.updated))), trash ? null : star(b), menu));
+      h('div.cthumb', pic, mark), h('div.cinfo', h('div', h('b', b.title), h('small', info + ' · ' + when(b.updated))), trash ? null : star(b), menu));
   };
 
   function draw() {
-    const starIt = menu.querySelector('sav-menu-item[value="starred"]');
+    const starIt = menu.querySelector('sav-menu-item[value="starred"]'), sharedIt = menu.querySelector('sav-menu-item[value="shared"]');
     if (starIt) count(starIt, S.diagrams.filter((b) => b.starred && !b.trashed).length);
+    if (sharedIt) count(sharedIt, S.diagrams.filter((b) => !own(b)).length);
     if (tpls) return void put(list, templatesView(pickFile));
-    let ds = S.diagrams.filter((b) => !!b.trashed === trash && (!starred || b.starred) && (!q || b.title.toLowerCase().includes(q)));
+    // My diagrams and the trash: the own ones; Shared with me: of the others; Recent, Starred and a search: both
+    let ds = S.diagrams.filter((b) => !!b.trashed === trash && (!starred || b.starred) && (shared ? !own(b) : trash || (!recent && !starred && !q) ? own(b) : true) && (!q || b.title.toLowerCase().includes(q)));
     // Recent: the latest opened first (or changed, when never opened), up to 50; no sort of its own
     if (recent) ds = ds.sort((a, b) => String(b.opened || b.updated || '').localeCompare(String(a.opened || a.updated || ''))).slice(0, 50);
     else ds = ds.sort(sort === 'title' ? (a, b) => a.title.localeCompare(b.title, getLang()) : sort === 'opened' ? (a, b) => String(b.opened || '').localeCompare(String(a.opened || '')) : (a, b) => String(b.updated).localeCompare(String(a.updated)));
     if (LS) ds = LS.pick(ds, !trash && !starred);
     // «Recent actions» (as in SavWhiteboard and SavPresentations), in the trash too: what was restored or deleted there
     const historyB = iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog());
-    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : starred ? t('starred') : recent ? t('recent') : t('my_diagrams')), h('span.spacer'),
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : starred ? t('starred') : recent ? t('recent') : shared ? t('shared') : t('my_diagrams')), h('span.spacer'),
       trash ? [historyB, ds.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t'), t('delete_forever')))) return; await api('dg.empty_trash', {}); S.diagrams = S.diagrams.filter((b) => !b.trashed); did(t('h_emptied'), null, { variant: 'neutral', icon: 'trash-2' }); draw(); } }) : null]
         : [LS?.button(), historyB, recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
           iconBtn(asList ? 'layout-grid' : 'list', t(asList ? 'as_grid' : 'as_list'), () => { asList = !asList; setPrefs({ list: asList }).catch(() => {}); draw(); }),
@@ -230,9 +247,9 @@ export function homeScreen(root, view = '') {
     commands([t('new_l'), [['plus', t('new_diagram'), () => newDiagram()], ...TEMPLATES.map(([k, ic]) => [ic, t('t_' + k), () => fromTpl(k).catch(fail)]), ['whiteboard', t('from_board'), () => fromBoardScreen().catch(fail)], ['file-up', t('open_file'), () => pickFile()]]],
       [t('home'), sections().map((d) => [d.icon, d.label, '#/' + d.v])],
       [t('recent'), (LS ? LS.out(S.diagrams) : S.diagrams).filter((b) => !b.trashed).slice(0, 80).map((b) => ['workflow', b.title, '#/d/' + b.id])]);
-    put(list, head, LS?.only() || trash || starred || recent || q ? null : starts, !LS?.only() && !trash && !starred && !recent && !q && ds.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
+    put(list, head, LS?.only() || trash || starred || recent || shared || q ? null : starts, !LS?.only() && !trash && !starred && !recent && !shared && !q && ds.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
       ds.length ? h('div.' + (asList ? 'rows' : 'grid'), ds.map(card))
-        : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : empty('workflow', t('none_yet'), t('none_yet_t')));
+        : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : shared ? empty('users', t('empty_shared'), t('empty_shared_t')) : empty('workflow', t('none_yet'), t('none_yet_t')));
   }
 
   // the sections of the home: which are pinned and in which order is chosen in Settings (SavOffice.home,
@@ -248,7 +265,7 @@ export function homeScreen(root, view = '') {
   const nav = h('nav.hside', { 'aria-label': t('my_diagrams') }, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newDiagram() }), menu);
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
     h('div.hbody', nav, h('main.hmain', list)), credit(), bottomNav(place)));
-  document.title = (trash ? t('trash') + ' – ' : tpls ? t('nav_templates') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : '') + 'SavDiagrams';
+  document.title = (trash ? t('trash') + ' – ' : tpls ? t('nav_templates') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : shared ? t('shared') + ' – ' : '') + 'SavDiagrams';
   repaint = () => { if (list.isConnected) draw(); };
   // the sections pinned, or their order, chosen again (here, in another tab, from the account): the side menu drawn again
   // (the bar at the bottom draws itself again: bottomNav)

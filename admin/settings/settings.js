@@ -427,7 +427,7 @@ const APPS = [ // every app of the suite; basic: no administration of its own, o
   { key: 'savcompresser', name: 'SavCompresser', tabs: ['overview', 'log'], basic: [['jobs', 'archive']] },
   { key: 'savcontacts', name: 'SavContacts', tabs: ['overview', 'log'], basic: [['contacts', 'contact'], ['groups', 'users']] },
   { key: 'savconverter', name: 'SavConverter', tabs: ['overview', 'log'], basic: [['jobs', 'refresh-cw']] },
-  { key: 'savdiagrams', name: 'SavDiagrams', tabs: ['overview', 'log'], basic: [['diagrams', 'workflow']] },
+  { key: 'savdiagrams', name: 'SavDiagrams', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['diagrams', 'workflow']] },
   { key: 'savdiary', name: 'SavDiary', tabs: ['overview', 'log'], basic: [['entries', 'book-open'], ['photos', 'image']] },
   { key: 'savdocuments', name: 'SavDocuments', kind: 'doc', tabs: ['overview', 'docs', 'reports', 'log'] },
   { key: 'savdrive', name: 'SavDrive', tabs: ['overview', 'reports', 'log'] },
@@ -445,7 +445,7 @@ const APPS = [ // every app of the suite; basic: no administration of its own, o
   { key: 'savscores', name: 'SavScores', tabs: ['overview', 'catalog', 'reports', 'log'], mod: true },
   { key: 'savsplits', name: 'SavSplits', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['groups', 'users'], ['expenses', 'receipt']] },
   { key: 'savspreadsheets', name: 'SavSpreadsheets', kind: 'sheet', tabs: ['overview', 'sheets', 'reports', 'log'] },
-  { key: 'savtasks', name: 'SavTasks', tabs: ['overview', 'log'], basic: [['lists', 'list'], ['tasks', 'list-checks']] },
+  { key: 'savtasks', name: 'SavTasks', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['lists', 'list'], ['tasks', 'list-checks']] },
   { key: 'savtrackers', name: 'SavTrackers', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['trackers', 'layout-grid'], ['items', 'list'], ['photos', 'image']] },
   { key: 'savwhiteboard', name: 'SavWhiteboard', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['boards', 'presentation'], ['media', 'images']] },
 ];
