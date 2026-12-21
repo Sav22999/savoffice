@@ -173,7 +173,7 @@ export function homeScreen(root, wantNew = false, view = '') {
     return tile(e.title || t('untitled'), (x) => { if (!inMenu(x)) go((e.status === 'draft' ? '#/e/' : '#/g/') + e.id); }, { class: 'card invc' + (e.archived ? ' away' : ''), style: `--c:${e.color}`, 'data-id': e.id },
       h('div.cthumb', thumb(e), h('div.cbadges', stateBadge(e), e.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: e.new })) : null,
         // of someone else, who made this account a co-host
-        e.shared ? h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true, title: t(e.role === 'viewer' ? 'ch_by_view' : 'ch_by_edit', { n: e.owner || '' }) }, icon('users-round', { style: 'margin-right:.25rem' }), e.owner || '') : null)),
+        e.shared ? h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true, title: t(e.role === 'viewer' ? 'ch_by_view' : e.role === 'commenter' ? 'ch_by_cm' : 'ch_by_edit', { n: e.owner || '' }) }, icon('users-round', { style: 'margin-right:.25rem' }), e.owner || '') : null)),
       h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', line)),
         star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(eventMenu(e, draw)(), e.id, e.title || t('untitled')) : eventMenu(e, draw)()), { caret: false, placement: 'bottom-end' })));
   };

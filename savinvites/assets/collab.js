@@ -106,7 +106,7 @@ export const listOf = (E, l) => (l === 'parts' ? E.parts : l === 'questions' ? E
 const byTime = (a, b) => ((a.time || '') < (b.time || '') ? -1 : (a.time || '') > (b.time || '') ? 1 : 0);
 
 export class Sync {
-  /** E: the invitation (with E.items, E.rev, E.vers); on: {state, remote, people, brief, weather, role, reload, gone, bad} */
+  /** E: the invitation (with E.items, E.rev, E.vers); on: {state, remote, people, brief, weather, role, reload, gone, bad, comments (their stamp)} */
   constructor(E, on) {
     this.E = E;
     this.on = on;
@@ -185,7 +185,8 @@ export class Sync {
     this.timer = null;
     if (this.stopped || this.busy) return;
     this.busy = true;
-    const ops = this.role === 'viewer' ? [] : this.diff();
+    // who only looks or comments sends no change of the invitation (the server would refuse it)
+    const ops = this.role === 'editor' || this.role === 'owner' ? this.diff() : [];
     this.flying = ops.length ? ops : null;
     if (ops.length) this.on.state('saving');
     try {
@@ -215,6 +216,7 @@ export class Sync {
       this.people = d.people || [];
       this.on.people(this.people);
       this.on.brief(d.brief);
+      this.on.comments?.(d.comments);
       if (d.weather) this.on.weather(d.weather);
       if (touched.size) this.on.remote(touched);
       for (const c of new Set([...bad, ...(d.errors || [])])) this.on.bad(c);

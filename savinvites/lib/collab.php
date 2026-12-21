@@ -3,9 +3,12 @@
  * SavInvites — co-hosts and editing together, as in SavDocuments.
  *
  * Co-hosts: the owner shares an invitation by email with a role (or with a single-use link):
- *   viewer  sees the invitation, its guests and their answers, the things to bring and the board; changes nothing
- *   editor  as viewer, and changes the invitation, answers for guests, puts answers in the trash, posts news, reminds
- *   owner   everything, also sharing, the trash of the invitation and deleting it for good
+ *   viewer     sees the invitation, its guests and their answers, the things to bring and the board; changes nothing;
+ *              reads the comments of the hosts
+ *   commenter  as viewer, and writes comments (and replies) on the parts of the invitation; changes nothing else
+ *   editor     as commenter, and changes the invitation, answers for guests, puts answers in the trash, posts news,
+ *              reminds, resolves any thread
+ *   owner      everything, also sharing, the trash of the invitation and deleting it for good (and any comment)
  * Writing can last until a time (write_until: then the editor only reads), the access can be on a schedule (starts, ends:
  * ../../identity/share-plans.php). A suspended invitation (../../identity/moderation.php) opens only for its owner (and the
  * masters): the co-hosts lose it while it is suspended.
@@ -24,7 +27,7 @@
 
 declare(strict_types=1);
 
-const INV_ROLES = ['viewer', 'editor', 'owner'];
+const INV_ROLES = ['viewer', 'commenter', 'editor', 'owner'];
 const INV_KEEP_OPS = 400;          // operations kept per invitation (older ones: who is that far behind reloads)
 const INV_LISTS = ['parts', 'questions', 'items'];
 
@@ -40,7 +43,7 @@ function inv_write_role(string $role, ?string $until): string
     return $role === 'editor' && $until !== null && $until <= now_utc() ? 'viewer' : $role;
 }
 
-/** The role of a person on an invitation (owner, editor, viewer), or null when they cannot open it as a host. */
+/** The role of a person on an invitation (owner, editor, commenter, viewer), or null when they cannot open it as a host. */
 function event_role(array $e, ?array $u): ?string
 {
     if (!$u || ($u['status'] ?? '') !== 'active' || empty($u['email_verified_at'])) return null;
@@ -74,9 +77,10 @@ function client_id($v): string
     return is_string($v) && preg_match('/^[a-z0-9]{12}$/', $v) ? $v : '';
 }
 
+/** The permission a co-host is given (viewer, commenter or editor); anything else is a bad request. */
 function share_role_of($v): string
 {
-    if (!in_array($v, ['viewer', 'editor'], true)) fail('bad_request', 422);
+    if (!in_array($v, ['viewer', 'commenter', 'editor'], true)) fail('bad_request', 422);
     return $v;
 }
 
@@ -415,4 +419,63 @@ function presence(array $e, array $u, string $client, string $part): array
     return array_map(fn($p) => ['client' => $p['client'], 'name' => $p['name'], 'part' => $p['part'], 'hue' => ((int)$p['user_id'] * 137) % 360],
         q('SELECT p.client, p.part, p.user_id, u.name FROM ' . t('inv_presence') . ' p JOIN ' . t('users') . ' u ON u.id = p.user_id WHERE p.event_id = ? AND p.seen_at > ? AND p.user_id <> ?',
             [$e['id'], gmdate('Y-m-d H:i:s', time() - 25), $u['id']])->fetchAll());
+}
+
+// ------------------------------------------------------------------ comments of the hosts (as in SavDiagrams)
+
+/** The parts of the invitation a comment can be on (the parts of the editor's outline, and the guests). */
+const INV_CM_PARTS = ['cover', 'title', 'when', 'where', 'parts', 'descr', 'style', 'answers', 'bring', 'guests'];
+
+/** What a comment is on: a part, an element of a list ('parts:<id>', 'questions:<id>', 'items:<id>'), or '' (the whole invitation). */
+function inv_comment_anchor($v): string
+{
+    if (!is_string($v)) return '';
+    if (in_array($v, INV_CM_PARTS, true)) return $v;
+    return preg_match('/^(parts|questions|items):[a-z0-9]{3,12}$/', $v) ? $v : '';
+}
+
+/** The comments of an invitation, oldest first, for the panel. a: what they are on ('' = the whole invitation). */
+function inv_comments(array $e): array
+{
+    $st = q('SELECT c.*, u.name FROM ' . t('inv_comments') . ' c JOIN ' . t('users') . ' u ON u.id = c.user_id WHERE c.event_id = ? ORDER BY c.id LIMIT 2000', [$e['id']]);
+    return array_map(fn($c) => ['id' => (int)$c['id'], 'parent' => $c['parent_id'] ? (int)$c['parent_id'] : null, 'user' => (int)$c['user_id'], 'name' => $c['name'],
+        'hue' => ((int)$c['user_id'] * 137) % 360, 'a' => $c['anchor'], 'body' => $c['body'], 'resolved' => $c['resolved_at'] !== null, 'edited' => $c['edited_at'] !== null, 'at' => iso($c['created_at'])], $st->fetchAll());
+}
+
+/** A mark that changes with every new, changed, resolved or deleted comment: the polling (inv.sync) reads the comments again. */
+function inv_comments_stamp(array $e): string
+{
+    try {
+        $r = q('SELECT COUNT(*), COALESCE(MAX(id), 0), COUNT(resolved_at), COALESCE(SUM(CRC32(body)), 0), COUNT(edited_at) FROM ' . t('inv_comments') . ' WHERE event_id = ?', [$e['id']])->fetch(PDO::FETCH_NUM);
+    } catch (PDOException $x) {
+        return ''; // the table of version 5 is not there yet
+    }
+    return implode('.', $r);
+}
+
+/** The text of a comment: up to 2000 characters, its lines kept. */
+function inv_comment_text(array $src): string
+{
+    $v = is_string($src['body'] ?? null) ? str_replace(["\r\n", "\r"], "\n", $src['body']) : '';
+    $v = trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/u', '', $v) ?? '');
+    return mb_substr(preg_replace("/\n{3,}/", "\n\n", $v), 0, 2000);
+}
+
+/** A new comment: an email to the owner and, for a reply, to who started the thread (never to its writer; unless they turned it off). */
+function inv_comment_mail(array $e, array $by, string $text, int $starter): void
+{
+    foreach (array_unique([(int)$e['user_id'], $starter]) as $to) {
+        if (!$to || $to === (int)$by['id']) continue;
+        $row = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$to])->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        $p = q('SELECT prefs FROM ' . t('inv_profiles') . ' WHERE user_id = ?', [$to])->fetchColumn();
+        if ((profile_prefs(['prefs' => $p ?: ''])['mailComments'] ?? true) === false) continue;
+        // who can no longer open the invitation as a host is not told what is said in it
+        if (event_role($e, $row) === null) continue;
+        $lang = ($row['ui_lang'] ?? '') === 'it' ? 'it' : 'en';
+        $T = mail_t($lang);
+        $v = ['by' => $by['name'], 'title' => title_or($e, $T)];
+        send_message((string)$row['email'], (string)$row['name'], $lang, fill($T['cm_subject'], $v), $T['cm_title'],
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['cm_body'], $v)], app_url() . '#/e/' . $e['eid'], $T['cm_button'], '', mb_substr($text, 0, 500));
+    }
 }

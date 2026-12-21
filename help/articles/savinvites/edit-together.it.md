@@ -45,7 +45,8 @@ Non si perde niente:
 - Una cosa che uno ha tolto mentre l’altro la stava cambiando resta, con la modifica.
 - Solo quando due persone cambiano proprio le stesse parole nello stesso momento resta l’ultima modifica.
 
-Chi ha **Sola lettura** vede le modifiche degli altri arrivare, ma non ne fa: per lui la barra non mostra il salvataggio.
+Chi ha **Sola lettura** o **Commento** vede le modifiche degli altri arrivare, ma non ne fa: per lui la barra non mostra il salvataggio.
+Anche i commenti degli organizzatori arrivano da soli ([Commenti tra organizzatori](help:savinvites/comments)).
 
 ## Se l’accesso cambia mentre lavori
 

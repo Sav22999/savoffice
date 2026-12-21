@@ -1,13 +1,14 @@
 ---
 title: Organise with others (co-hosts)
-summary: Share an invitation with the people who organise it with you, by email or with a single-use link, as Read only or Write, also for a time or on a schedule.
+summary: Share an invitation with the people who organise it with you, by email or with a single-use link, as Read only, Comment or Write, also for a time or on a schedule.
 category: share
 order: 40
-keywords: co-hosts, co-host, share, organise together, permissions, read only, write, single-use link, scheduled access, writing for a time, couple, parents, collaborate
+keywords: co-hosts, co-host, share, organise together, permissions, read only, comment, comments, write, single-use link, scheduled access, writing for a time, couple, parents, collaborate
 ---
 
 A wedding invitation is prepared by two, a class party by several parents. **Co-hosts** work on the invitation with you:
-with their own account they see it, see the guests and the answers and, if they can write, change it.
+with their own account they see it, see the guests and the answers, comment on it if they can comment and, if they can
+write, change it.
 
 They are not the guests. Guests get the link of the invitation from [[share]] and answer without an account
 ([Publish and share](help:savinvites/publish-share)); co-hosts do not need that link.
@@ -25,7 +26,7 @@ Only the person who created the invitation chooses its co-hosts. The **Co-hosts 
 ## Add a person
 
 1. Under **People** write the **Email address**.
-2. Choose the **Permission**: **Write** or **Read only** (see the table).
+2. Choose the **Permission**: **Write**, **Comment** or **Read only** (see the table).
 3. Leave **Send them an email** ticked to tell them: they get **You are a co-host**, with a button to open the invitation.
 4. Press [[share]].
 
@@ -38,19 +39,22 @@ between co-hosts and scheduled accesses.
 
 ## Who can do what
 
-| | Read only | Write | Who created it |
-|---|---|---|---|
-| See the invitation, the guests, the answers, what they bring and the board | yes | yes | yes |
-| Download the CSV, split the costs, write to a guest in SavMail | yes | yes | yes |
-| Duplicate the invitation (the copy is theirs) and download the .savinv | yes | yes | yes |
-| Change text, look, answers and things to bring | no | yes | yes |
-| Publish, put back to draft, cancel the event | no | yes | yes |
-| Add and change answers, move them to the trash, restore them | no | yes | yes |
-| Post news, delete messages of the board, remind who said maybe | no | yes | yes |
-| Delete answers for good, empty the trash of the guests | no | no | yes |
-| Choose the co-hosts, move the invitation to the trash | no | no | yes |
+| | Read only | Comment | Write | Who created it |
+|---|---|---|---|---|
+| See the invitation, the guests, the answers, what they bring and the board | yes | yes | yes | yes |
+| Download the CSV, split the costs, write to a guest in SavMail | yes | yes | yes | yes |
+| Duplicate the invitation (the copy is theirs) and download the .savinv | yes | yes | yes | yes |
+| Read the comments of the hosts | yes | yes | yes | yes |
+| Write comments and replies, resolve their own | no | yes | yes | yes |
+| Change text, look, answers and things to bring | no | no | yes | yes |
+| Publish, put back to draft, cancel the event | no | no | yes | yes |
+| Add and change answers, move them to the trash, restore them | no | no | yes | yes |
+| Post news, delete messages of the board, remind who said maybe | no | no | yes | yes |
+| Delete answers for good, empty the trash of the guests | no | no | no | yes |
+| Choose the co-hosts, move the invitation to the trash | no | no | no | yes |
 
-The email at every answer goes only to the person who created the invitation.
+The email at every answer goes only to the person who created the invitation. Only the hosts see the comments, never the
+guests: see [Comments between hosts](help:savinvites/comments).
 
 ## Change or remove access
 

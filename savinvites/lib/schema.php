@@ -23,11 +23,16 @@
  * inv_claims    who brings what: a guest takes some of a thing
  * inv_posts     the board: news of the hosts (host = 1, also sent by email when asked) and messages of the guests
  * inv_shares    the co-hosts of an invitation (lib/collab.php): who (email, the account once it exists), the role (viewer,
- *               editor), writing until a time, the end of the access, and their own star, archive and last look at the answers
+ *               commenter, editor), writing until a time, the end of the access, and their own star, archive and last look at the answers
  * inv_share_plans  the co-hosts whose access starts later (../../identity/share-plans.php)
  * inv_invites   single-use links that make who opens them a co-host
  * inv_ops       the changes of the editors, one revision each (the others receive them), with inv_events.rev and .vers
  * inv_presence  who has the invitation open now
+ * version 5, comments of the hosts (as SavDiagrams): the role commenter (inv_shares, inv_invites: role is a VARCHAR(10),
+ *               nothing to change) and
+ * inv_comments  threads of the owner and the co-hosts on a part of the invitation (anchor: e.g. 'when', 'parts:<id>',
+ *               'questions:<id>', 'items:<id>', 'guests'; '' = the whole invitation), with their replies (parent_id). Only
+ *               for the hosts: the guests never see them (the board, inv_posts, is theirs)
  */
 
 declare(strict_types=1);
@@ -210,6 +215,22 @@ function install_inv_schema(PDO $pdo, string $prefix): void
         PRIMARY KEY (`event_id`, `client`),
         KEY `ix_seen` (`seen_at`),
         CONSTRAINT `fk_{$p}invpr_event` FOREIGN KEY (`event_id`) REFERENCES `{$p}inv_events` (`id`) ON DELETE CASCADE
+    ) $e");
+    // version 5: the comments of the hosts, threads on a part of the invitation with their replies
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}inv_comments` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `event_id` INT UNSIGNED NOT NULL,
+        `parent_id` INT UNSIGNED NULL,
+        `user_id` INT UNSIGNED NOT NULL,
+        `anchor` VARCHAR(24) CHARACTER SET ascii NOT NULL DEFAULT '',
+        `body` VARCHAR(2000) NOT NULL,
+        `resolved_at` DATETIME NULL,
+        `edited_at` DATETIME NULL,
+        `created_at` DATETIME NOT NULL,
+        KEY `ix_event` (`event_id`),
+        CONSTRAINT `fk_{$p}invcm_event` FOREIGN KEY (`event_id`) REFERENCES `{$p}inv_events` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$p}invcm_parent` FOREIGN KEY (`parent_id`) REFERENCES `{$p}inv_comments` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$p}invcm_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
     ) $e");
     require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
     share_plans_install($pdo, $p . 'inv_share_plans', $p . 'inv_shares');

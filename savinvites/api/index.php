@@ -11,9 +11,11 @@
  *               inv.guest.trash, inv.guest.restore, inv.guest.delete, inv.guest.empty_trash, inv.items (the things to bring), inv.post (news of the hosts, also by email),
  *               inv.post.delete, inv.remind (to who said "maybe"), inv.csv
  * Co-hosts:    share.get, share.add, share.role, share.until, share.window, share.remove (the owner shares by email, with a
- *               role: viewer or editor), invite.create, invite.remove (single-use links), invite.accept, inv.leave (lib/collab.php)
+ *               role: viewer, commenter or editor), invite.create, invite.remove (single-use links), invite.accept, inv.leave (lib/collab.php)
  * Together:    inv.sync {id, client, rev, ops, part}: the own operations on the parts of the invitation, and the ones of the
- *               others since `rev`, with who else has it open (lib/collab.php)
+ *               others since `rev`, with who else has it open and the stamp of the comments (lib/collab.php)
+ * Comments:    comment.list, comment.add, comment.edit, comment.delete, comment.resolve (as in SavDiagrams): threads of the
+ *               hosts on a part of the invitation, or on the whole of it; never shown to the guests (their board is inv_posts)
  * Reports:     report.add {kind: 'event', id} (anyone with the link), master.reports, master.report, master.suspend: the
  *               shared moderation of SavOffice (mod_route() of ../../identity/moderation.php); a suspended invitation
  *               opens only for its hosts (who read why) and the masters, and takes no answers
@@ -497,7 +499,8 @@ switch ($r) {
         if (!$e) fail('not_found', 404);
         $rev = (int)$e['rev'];
         $news = $since < $rev ? q('SELECT rev, client, ops FROM ' . t('inv_ops') . ' WHERE event_id = ? AND rev > ? ORDER BY rev', [$e['id'], $since])->fetchAll() : [];
-        $out = ['ok' => true, 'rev' => $rev, 'applied' => $applied, 'refused' => $refused, 'errors' => $errors, 'role' => $e['my_role'], 'brief' => out_brief($e)];
+        // comments: when their stamp changes, the browser reads them again (comment.list)
+        $out = ['ok' => true, 'rev' => $rev, 'applied' => $applied, 'refused' => $refused, 'errors' => $errors, 'role' => $e['my_role'], 'brief' => out_brief($e), 'comments' => inv_comments_stamp($e)];
         // a gap (a change made outside the operations, or operations already deleted): the browser loads it again
         if ($since < $rev && count($news) < $rev - $since) send_json($out + ['reload' => true]);
         $others = [];
@@ -680,6 +683,66 @@ switch ($r) {
         }
         db()->commit();
         send_json(['ok' => true, 'event' => out_event(event_by_eid($eid)), 'guests' => $n]);
+
+    // ================================================================ comments of the hosts (as in SavDiagrams; lib/collab.php)
+    // only the owner and the co-hosts (event_of: a guest, or anyone without a share, gets not_found): all of them read them;
+    // Comment and Write add them and answer; their writer edits them; the writer of a thread and Write resolve it; the
+    // writer and the owner delete them. anchor: a part of the invitation (inv_comment_anchor; '' = the whole of it); a
+    // comment stays when its moment, question or thing to bring is deleted (the panel says so)
+
+    case 'comment.list':
+        $u = reader();
+        $e = event_of($u, $_GET['id'] ?? '', false, false, 'viewer');
+        if (!$e) fail('not_found', 404);
+        send_json(['ok' => true, 'comments' => inv_comments($e), 'stamp' => inv_comments_stamp($e)]);
+
+    case 'comment.add':
+        $u = writer();
+        $b = body();
+        $e = event_of($u, $b['id'] ?? '', false, false, 'commenter');
+        if (!$e) fail('not_found', 404);
+        if (too_many_attempts('comment', 60, 10)) fail('rate_limited', 429);
+        $text = inv_comment_text($b);
+        if ($text === '') fail('text_required', 422);
+        $parent = null;
+        $starter = 0;
+        $anchor = '';
+        if (!empty($b['parent'])) {
+            $th = q('SELECT id, user_id, anchor FROM ' . t('inv_comments') . ' WHERE id = ? AND event_id = ? AND parent_id IS NULL', [(int)$b['parent'], $e['id']])->fetch();
+            if (!$th) fail('comment_not_found', 404);
+            [$parent, $starter, $anchor] = [(int)$th['id'], (int)$th['user_id'], (string)$th['anchor']];
+        } else $anchor = inv_comment_anchor($b['a'] ?? '');
+        if ((int)q('SELECT COUNT(*) FROM ' . t('inv_comments') . ' WHERE event_id = ?', [$e['id']])->fetchColumn() >= 2000) fail('too_many_comments', 422);
+        record_attempt('comment');
+        q('INSERT INTO ' . t('inv_comments') . ' (event_id, parent_id, user_id, anchor, body, created_at) VALUES (?,?,?,?,?,?)', [$e['id'], $parent, $u['id'], $anchor, $text, now_utc()]);
+        $cid = (int)db()->lastInsertId();
+        inv_comment_mail($e, $u, $text, $starter);
+        send_json(['ok' => true, 'id' => $cid, 'comments' => inv_comments($e), 'stamp' => inv_comments_stamp($e)]);
+
+    case 'comment.edit':
+    case 'comment.delete':
+    case 'comment.resolve':
+        $u = writer();
+        $b = body();
+        $e = event_of($u, $b['id'] ?? '', false, false, 'commenter');
+        if (!$e) fail('not_found', 404);
+        $c = q('SELECT * FROM ' . t('inv_comments') . ' WHERE id = ? AND event_id = ?', [(int)($b['cid'] ?? 0), $e['id']])->fetch();
+        if (!$c) fail('comment_not_found', 404);
+        $own = (int)$c['user_id'] === (int)$u['id'];
+        if ($r === 'comment.edit') {
+            if (!$own) fail('forbidden', 403);
+            $text = inv_comment_text($b);
+            if ($text === '') fail('text_required', 422);
+            q('UPDATE ' . t('inv_comments') . ' SET body = ?, edited_at = ? WHERE id = ?', [$text, now_utc(), $c['id']]);
+        } elseif ($r === 'comment.delete') {
+            if (!$own && $e['my_role'] !== 'owner') fail('forbidden', 403);
+            q('DELETE FROM ' . t('inv_comments') . ' WHERE id = ?', [$c['id']]);
+        } else {
+            if ($c['parent_id'] !== null) fail('bad_request', 422);
+            if (!$own && inv_rank($e['my_role']) < inv_rank('editor')) fail('forbidden', 403);
+            q('UPDATE ' . t('inv_comments') . ' SET resolved_at = ? WHERE id = ?', [empty($b['on']) ? null : now_utc(), $c['id']]);
+        }
+        send_json(['ok' => true, 'comments' => inv_comments($e), 'stamp' => inv_comments_stamp($e)]);
 
     // ================================================================ co-hosts (only the owner shares; lib/collab.php)
 

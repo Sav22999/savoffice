@@ -1,7 +1,14 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.3';
+export const VERSION = '1.2.0';
 
 export const CHANGES = [
+  {
+    v: '1.2.0', date: '2026-12-21', items: [
+      ['Comments for the hosts: on a part of the invitation (title, when, where, a moment, a question, a thing to bring, the look, the guests…) or on the whole of it, with replies, in a panel on the right; resolve, edit and delete them. A small yellow mark with how many are open shows on the parts and cards that have some, the button in the top bar shows how many are open, and new ones arrive by themselves. Only the owner and the co-hosts see them, never the guests', 'Commenti per gli organizzatori: su una parte dell’invito (titolo, quando, dove, un momento, una domanda, una cosa da portare, l’aspetto, gli ospiti…) o su tutto l’invito, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. Un piccolo segno giallo con quanti sono aperti compare sulle parti e sulle schede che ne hanno, il pulsante nella barra in alto mostra quanti sono aperti, e i nuovi arrivano da soli. Li vedono solo chi ha creato l’invito e i co-organizzatori, mai gli ospiti'],
+      ['Co-hosts have the Comment permission too (by email and with single-use links): they see the invitation and the guests and comment, without changing anything', 'I co-organizzatori hanno anche il permesso Commento (per email e con i link monouso): vedono l’invito e gli ospiti e commentano, senza modificare nulla'],
+      ['An email for each new comment (it can be turned off in Settings)', 'Un’email per ogni nuovo commento (si può disattivare nelle Impostazioni)'],
+    ],
+  },
   {
     v: '1.1.3', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

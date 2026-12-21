@@ -164,7 +164,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .dtitle { width: 100%; min-width: 0; --sav-color-input-bg: transparent; } .dtitle::part(base) { border-color: transparent; background: none; box-shadow: none; } .dtitle::part(input) { font-weight: 600; font-size: 1rem; text-overflow: ellipsis; } .dtitle:hover::part(base), .dtitle:focus-within::part(base) { border-color: var(--sav-color-border-strong); }
 .emeta { display: flex; align-items: center; gap: .5rem; padding-left: .65rem; font-size: .74rem; min-width: 0; white-space: nowrap; } .ebadge sav-badge { --sav-badge-font-size: .68rem; } .savest { color: var(--sav-color-text-muted); } .savest[data-s="not_saved"] { color: var(--sav-color-danger); }
 .tcount { margin-left: .35rem; padding: 0 .4rem; border-radius: 99px; font-size: .72rem; background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); }
-.emain { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; min-height: 0; }
+.emain { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; min-height: 0; } /* outline, invitation, panel, comments, rail */
 .eleft { width: 0; overflow: hidden; background: var(--sav-color-surface); border-right: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .left-open .eleft { width: 15.5rem; border-right-width: 1px; }
 .lhead, .phead { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .6rem .4rem .4rem 1rem; } .lhead h2, .phead h2 { font-size: 1rem; margin: 0; white-space: nowrap; }
 .outl { flex: 1; overflow: auto; scrollbar-width: thin; display: grid; align-content: start; gap: .15rem; padding: .2rem .5rem 1.5rem; }
@@ -414,3 +414,35 @@ body.inviting { background: var(--sav-color-bg); }
 .ronote { margin: 0 0 .8rem; } .roform { opacity: .92; }
 .eshared { font-size: .74rem; color: var(--sav-color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) { .etop .epeople, .etop .cbtn { display: none; } } /* phones: the co-hosts are in ⋮, the title keeps its room */
+/* comments of the hosts (comments.js): their panel on the right, next to the panel of the part (on phones a sheet from the
+   bottom, as the panels); the yellow marks with how many threads are open, on the parts of the outline, the cards of the
+   panel and the guests; the count on the button of the title bar. Never on the invitation itself (the guests' page) */
+.cpanel { display: none; width: 0; min-height: 0; flex-direction: column; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); }
+.cm-open .cpanel { display: flex; width: 340px; }
+.cpanel .cmhint { display: flex; align-items: center; gap: .35rem; margin: 0 0 .7rem; } .cpanel .cmhint sav-icon { --size: 13px; font-size: 13px; flex: none; }
+.cmk { display: inline-flex; align-items: center; gap: .15rem; height: 1.3rem; padding: 0 .35rem; border: 0; border-radius: 999px 999px 999px 3px; background: #f2b33d; color: #3d2a00; font: 600 .72rem/1 Inter, system-ui, sans-serif; box-shadow: 0 1px 3px rgb(0 0 0 / .25); cursor: pointer; }
+.cmk[hidden] { display: none; } .cmk sav-icon { --size: 11px; font-size: 11px; } .cmk:hover { background: #f5c060; } .cmk:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 2px; }
+.owrap { position: relative; } .owrap > .cmk { position: absolute; right: .45rem; top: 50%; transform: translateY(-50%); } .owrap:has(> .cmk) .oitem { padding-right: 2.8rem; }
+.epart, .eitem, .qcard { position: relative; } .epart > .cmk, .eitem > .cmk { position: absolute; top: -.55rem; right: .7rem; z-index: 1; }
+/* (a card clips what goes out of it: the mark inside, over a little room of its own) */
+.qcard > .cmk { position: absolute; top: .4rem; right: .7rem; z-index: 1; } .qcard:has(> .cmk) > .stack { padding-top: 1.2rem; }
+.roform .cmk { pointer-events: none; } /* who only looks: the form is inert, the panel finds the mark by its place */
+.cmbw { position: relative; display: inline-flex; flex: none; } .cmbw > .cmk-g { position: absolute; top: -.25rem; right: -.35rem; height: 1.1rem; padding: 0 .3rem; font-size: .65rem; }
+.cmcount { position: absolute; top: -.15rem; right: -.2rem; min-width: 1rem; height: 1rem; padding: 0 .25rem; border-radius: 999px; background: #f2b33d; color: #3d2a00; font-size: .65rem; line-height: 1rem; text-align: center; pointer-events: none; } .cmcount[hidden] { display: none; }
+.cmts { display: grid; gap: .8rem; } .cmts .cmnew { display: grid; gap: .45rem; } .cmts .cmrow { display: flex; align-items: center; gap: .5rem; } .cmts .spacer { flex: 1; }
+.cmts .cmf { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.cmts .cml { display: grid; gap: .55rem; } .cmts .cmempty { margin: .4rem 0; }
+.cmts .cmt { display: grid; gap: .5rem; padding: .6rem .7rem; border: 1px solid var(--sav-color-border); border-radius: 10px; background: var(--sav-color-surface); cursor: pointer; }
+.cmts .cmt.on { border-color: var(--sav-color-primary); box-shadow: 0 0 0 1px var(--sav-color-primary); cursor: default; } .cmts .cmt.done { opacity: .7; }
+.cmts .cmw { justify-self: start; font: inherit; font-size: .78rem; color: var(--sav-color-text-muted); background: var(--sav-color-surface-2); border: 0; border-radius: 999px; padding: .1rem .55rem; cursor: pointer; } .cmts .cmw:disabled { cursor: default; text-decoration: line-through; }
+.cmts .cm { display: flex; gap: .55rem; align-items: flex-start; } .cmts .cmb { flex: 1; min-width: 0; }
+.cmts .cmh { display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; } .cmts .cmh b { font-size: .88rem; } .cmts .cmh small, .cmts .cmn { color: var(--sav-color-text-muted); font-size: .76rem; }
+.cmts .cm p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
+.cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }
+/* not much room: a narrower panel (editor.js also closes the outline when it opens, it can be opened again) */
+@media (max-width: 1100px) { .cm-open .cpanel { width: 300px; } }
+@media (max-width: 900px) {
+  .cpanel { grid-row: 1; grid-column: 1; z-index: 21; }
+  .cm-open .cpanel { width: auto; align-self: end; height: min(78%, 40rem); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .22); }
+}
+@media print { .cpanel, .cmk, .cmcount { display: none !important; } }

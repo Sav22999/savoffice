@@ -1,6 +1,6 @@
 ---
 title: Invitations shared with you
-summary: When someone makes you a co-host: where you find the invitation, what you can do with Read only or Write, your own star and archive, leaving the invitation.
+summary: When someone makes you a co-host: where you find the invitation, what you can do with Read only, Comment or Write, your own star and archive, leaving the invitation.
 category: share
 order: 50
 keywords: shared with me, co-host, someone else’s invitation, read only, write, leave, single-use link, you are a co-host
@@ -24,14 +24,17 @@ An invitation that its creator moves to the trash, or that the administrators su
 
 ## In the editor
 
-Under the title you read whose invitation it is and what you can do: **From Anna · you can edit** or **From Anna · you
-can look**.
+Under the title you read whose invitation it is and what you can do: **From Anna · you can edit**, **From Anna · you can
+comment** or **From Anna · you can look**.
 
 - With **Write** you work as its creator does: you change the invitation, publish it, write answers for the guests and
   post news. You cannot choose the co-hosts or move the invitation to the trash.
 - With **Read only** you see the invitation, the panels and the guests, but the fields are locked: at the top of the
   panels you read **You can look at this invitation of …**. You can still download the CSV, duplicate the invitation (the
   copy is yours) or download the .savinv.
+- With **Comment** you see everything as with Read only (**You can look at this invitation of … and comment on it**) and
+  you also write comments for the other hosts: the [[icon:message-square|Comments]] panel opens by itself on the right
+  ([Comments between hosts](help:savinvites/comments)). With Read only you can only read the comments.
 
 The full table is in [Organise with others](help:savinvites/cohosts). The creator can give you writing only for a time:
 when it ends you go back to **Read only** and the editor reloads by itself.

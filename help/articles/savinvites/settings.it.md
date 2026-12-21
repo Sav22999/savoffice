@@ -24,6 +24,7 @@ Come partono i nuovi inviti (ogni invito può poi cambiare le sue scelte):
 | **Un’email a ogni risposta** | I nuovi inviti ti avvisano di ogni risposta, al tuo indirizzo (spento all’inizio) |
 | **Eventi in SavCalendar** | I nuovi inviti compaiono nel tuo calendario |
 | **Meteo nei nuovi inviti** | Le previsioni del giorno compaiono sull’invito quando il luogo è sulla mappa |
+| **Avvisami via email dei nuovi commenti** | Un’email per ogni nuovo commento degli organizzatori, sui tuoi inviti e nelle discussioni che hai iniziato ([Commenti tra organizzatori](help:savinvites/comments)) |
 | **Ordine degli inviti** | **Data dell’evento**, **Ultima modifica**, **Titolo** o **Più risposte** |
 
 ## Con SavOffice

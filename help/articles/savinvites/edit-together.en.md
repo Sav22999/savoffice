@@ -45,7 +45,8 @@ Nothing is lost:
 - Something one person removed while the other was changing it stays, with the change.
 - Only when two people change exactly the same words at the same moment does the last change stay.
 
-Someone with **Read only** sees the changes of the others arrive, but makes none: for them the bar shows no saving.
+Someone with **Read only** or **Comment** sees the changes of the others arrive, but makes none: for them the bar shows no saving.
+The comments of the hosts arrive by themselves too ([Comments between hosts](help:savinvites/comments)).
 
 ## When your access changes while you work
 

@@ -39,6 +39,8 @@ export function settingsScreen(root, want = '') {
     sw('notifyNew', t('notify_default'), S.config.mailReady === false ? t('mail_off') : t('notify_default_t', { e: u.email }), false),
     sw('calNew', t('cal_default'), t('cal_default_t')),
     sw('weatherNew', t('weather_default'), t('weather_default_t')),
+    // the email about a new comment of the hosts (comment.add in api/index.php)
+    sw('mailComments', t('mail_cm'), S.config.mailReady === false ? t('mail_off') : t('mail_cm_t')),
     row(t('sort_invites'), null, select(null, [['date', t('sort_date')], ['updated', t('sort_updated')], ['title', t('sort_title')], ['answers', t('sort_answers')]], p.sort || 'date', (v) => save({ sort: v }), { ...md, 'aria-label': t('sort_invites') })));
 
   const office = () => section(t('with_office'), t('with_office_t'),

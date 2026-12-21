@@ -2,8 +2,8 @@
  * The guests of an invitation, for its hosts: how many are coming (people, with who comes along), maybe, not coming and
  * waiting; every answer with its note and the answers to the questions; an answer written by hand (who answered by
  * phone), a reminder to who said "maybe", the CSV for a spreadsheet; who brings what; the board, where the hosts write
- * news (also by email to the guests who left an address). A co-host who only looks (o.role 'viewer') sees all of it and
- * changes nothing; deleting answers for good is for the owner.
+ * news (also by email to the guests who left an address). A co-host who only looks or comments (o.role 'viewer',
+ * 'commenter') sees all of it and changes nothing; deleting answers for good is for the owner.
  */
 import { btn, confirm, dialog, dropBtn, empty, fail, h, icon, iconBtn, num, put, segmented, select, toast } from './ui.js';
 import { t, when } from './i18n.js';
@@ -18,7 +18,7 @@ export async function guestsView(box, E, o = {}) {
   put(box, skeleton('rows', { n: 6, head: false }));
   let R = await api('inv.guests', undefined, { id: E.id });
   let filter = 'all', query = '';
-  const can = o.role !== 'viewer', own = !o.role || o.role === 'owner';
+  const own = !o.role || o.role === 'owner', can = own || o.role === 'editor';
   const apply = (res) => { R = { ...R, ...res }; if (res.event) { Object.assign(E, { counts: res.event.counts, state: res.event.state }); keep(res.event); o.refreshHead?.(); } draw(); };
   const qs = () => R.event.settings.questions;
   const answerText = (q, v) => (v == null ? '' : q.t === 'single' ? q.opts.find((x) => x.id === v)?.label || '' : q.t === 'multi' ? v.map((id) => q.opts.find((x) => x.id === id)?.label).filter(Boolean).join(', ') : String(v));

@@ -3,14 +3,20 @@
  * bring; next to it the invitation as the guests will see it, drawn again at every change. It saves by itself while one
  * works, together with its co-hosts: only the parts that changed leave, and the changes of the others come in while one
  * works (collab.js, inv.sync). Its guests, things to bring and board are the other tab (guests.js). A draft is seen only
- * by its hosts: "Publish" gives it its link. A co-host who can only look sees everything and changes nothing.
+ * by its hosts: "Publish" gives it its link. A co-host who can only look (or only comment) sees everything and changes nothing.
+ *
+ * Comments of the hosts (comments.js, as in SavDiagrams): threads on a part of the invitation (a part of the outline, a
+ * moment, a question, a thing to bring, the guests) or on the whole of it, in a panel on the right; a small yellow mark
+ * with how many are open on each part and card that has some. Only the owner and the co-hosts see them: never the guests,
+ * whose messages are the board (guests.js), another thing.
  */
 import '../../assets/savoffice/report.js'; // the icon of a suspended item (ban), where the icons of savcomponents.com are kept out
 import { btn, colorPop, confirm, copyText, dialog, dropBtn, errText, face, fail, field, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { t } from './i18n.js';
 import { S, api, drop, inviteHash, keep, shareLink, toTrash } from './store.js';
-import { Sync, itemCode } from './collab.js';
+import { Sync, itemCode, listOf } from './collab.js';
+import { comments } from './comments.js';
 import { commands, go, prefs, setPrefs, userMenu } from './account.js';
 import { ANIMS, ANIM_AMOUNT, ANIM_LEN, ANIM_WHEN, FONTS, FONT_STACK, FRAMES, GROUPS, KINDS, PALETTES, PATTERNS, STYLES, applyLook, kindIcon, lookOf, patternCss, styleOf } from './themes.js';
 import { animOpts, celebrate } from './anim.js';
@@ -66,7 +72,7 @@ export async function editorScreen(root, id, tab = 'edit') {
   // the things to bring are part of the invitation for editing together (E.items): the same array all along
   E.items = r.items.map((i) => ({ id: i.id, label: i.label, qty: i.qty, link: i.link }));
   const items = E.items;
-  const ro = E.role === 'viewer'; // a co-host who only looks
+  const ro = E.role === 'viewer' || E.role === 'commenter'; // a co-host who only looks (or only comments)
   let gone = false;
   const status = h('span.savest', { 'aria-live': 'polite' });
   const setStatus = (k) => { status.textContent = k ? t(k) : ''; status.dataset.s = k; };
@@ -84,6 +90,8 @@ export async function editorScreen(root, id, tab = 'edit') {
     // the access ended, or the invitation went (its owner removed this person, put it in the trash, it was suspended)
     gone: (e) => { if (gone) return; toast(['not_found', 'forbidden', 'suspended'].includes(e.code) ? t('ch_gone') : errText(e), 'danger'); if (['not_found', 'forbidden', 'suspended'].includes(e.code)) { drop(E.id); go('#/'); } },
     bad: (c) => toast(errText({ code: c }), 'danger'),
+    // the comments changed (someone wrote, resolved, deleted): read again
+    comments: (stamp) => { if (cm && !gone && stamp && stamp !== cm.stamp()) cm.load().catch(() => {}); },
   });
   const flush = () => sync.flush();
   const save = (part, now = false) => { if (ro) return; sync.changed(now); paintPreview(); };
@@ -149,7 +157,8 @@ export async function editorScreen(root, id, tab = 'edit') {
   const openCohosts = async () => { await flush(); (await import('./cohosts.js')).cohostsDialog(E, (n) => { E.people = n; refreshHead(); }); };
   coB?.addEventListener('click', openCohosts);
   // a co-host sees whose it is and what they can do
-  const sharedNote = E.role !== 'owner' ? h('span.eshared', { title: t(ro ? 'ch_you_view' : 'ch_you_edit') }, icon('users-round'), ' ', t(ro ? 'ch_by_view' : 'ch_by_edit', { n: E.owner || '' })) : null;
+  const RW = { viewer: 'view', commenter: 'cm' }[E.role] || 'edit';
+  const sharedNote = E.role !== 'owner' ? h('span.eshared', { title: t('ch_you_' + RW) }, icon(E.role === 'commenter' ? 'message-square' : 'users-round'), ' ', t('ch_by_' + RW, { n: E.owner || '' })) : null;
   const leaveIt = async () => {
     if (!(await confirm(t('ch_leave'), t('ch_leave_t'), t('ch_leave')))) return;
     await flush(); sync.stop(); gone = true;
@@ -167,6 +176,112 @@ export async function editorScreen(root, id, tab = 'edit') {
   const openPreview = () => { flush(); window.open(inviteHash(E.id), '_blank', 'noopener'); };
   const downloadInv = async () => { await flush(); (await import('./files.js')).saveSavinv(E.id, false); };
   const duplicate = async () => { await flush(); const x = await api('inv.duplicate', { id: E.id }); keep(x.event); go('#/e/' + x.event.id); };
+  // ---------------------------------------------------------------- comments of the hosts (comments.js)
+  // on a part of the invitation: one of the outline on the left (cover, title, when, where, parts, descr, style, answers,
+  // bring), a moment, a question or a thing to bring ('parts:<id>', 'questions:<id>', 'items:<id>'), the guests; '' = the
+  // whole invitation. «Here» is the part last chosen: in the outline, in the panel (a field, a card) or the guests. Only for
+  // the hosts with an account (inv.get already refuses anyone else), in a panel on the right next to the panel of the part
+  const CM_LIST = { parts: ['event', 'cm_moment', 'cm_moment_n', (x) => x.title], questions: ['answers', 'cm_question', 'cm_question_n', (x) => x.title], items: ['bring', 'cm_item', 'cm_item_n', (x) => x.label] };
+  const CM_OUTLINE = { parts: 'parts', questions: 'answers', items: 'bring' }; // the part of the outline that holds each list
+  let cmAt = '', cmOpenP = false, cmOpen = new Map();
+  const clip = (v) => { const x = String(v || '').trim().split('\n')[0]; return x.length > 28 ? x.slice(0, 27) + '…' : x; };
+  const cm = !S.user ? null : comments({
+    id: E.id, role: () => (E.suspended ? 'viewer' : E.role),
+    here: () => cmAt,
+    label: (a) => {
+      if (!a) return '';
+      const [l, id] = a.split(':');
+      if (id) {
+        const x = CM_LIST[l] && listOf(E, l).find((y) => y.id === id);
+        if (!x) return null;
+        const v = clip(CM_LIST[l][3](x));
+        return v ? t(CM_LIST[l][1], { x: v }) : t(CM_LIST[l][2]);
+      }
+      if (a === 'guests') return t('tab_guests');
+      return PARTS().find((p) => p[0] === a)?.[2] ?? null;
+    },
+    // on phones the panel covers the invitation: there a thread opened only chooses its part (its name closes the panel first)
+    go: (a) => (mobile() && cmOpenP ? cmPick(a) : cmGo(a)),
+    onChange: (list) => { cmOpen = new Map(); for (const c of list) if (!c.parent && !c.resolved) cmOpen.set(c.a, (cmOpen.get(c.a) || 0) + 1); markCm(); },
+  });
+  const cpanel = h('aside.cpanel', { 'aria-label': t('comments') });
+  // phones: the name of the part a thread is on closes the panel, then shows the part (cmGo)
+  cpanel.addEventListener('click', (e) => { if (mobile() && e.target.closest?.('.cmw')) toggleComments(false); }, true);
+  const cmCount = h('b.cmcount', { hidden: true }), cmB = cm ? iconBtn('message-square', t('comments'), () => toggleComments(), { size: 'md' }) : null;
+  const cmBox = cm ? h('span.cmbw', cmB, cmCount) : null;
+  // the guests: their mark next to the button of the guests
+  const cmGuests = h('button.cmk.cmk-g', { type: 'button', hidden: true, onclick: (e) => { e.stopPropagation(); openCmOn('guests'); } });
+  const guestsBox = h('span.cmbw', guestsB, cmGuests);
+  /** Open threads on a part: its own, and for a part of the outline also those of its moments, questions or things to bring. */
+  const cmN = (a, roll) => (cmOpen.get(a) || 0) + (roll ? [...cmOpen].filter(([k]) => k.startsWith(Object.keys(CM_OUTLINE).find((l) => CM_OUTLINE[l] === a) + ':')).reduce((n, [, v]) => n + v, 0) : 0);
+  const cmLabel = (n) => t(n === 1 ? 'cm_open_1' : 'cm_open_n', { n });
+  /** A small yellow mark with how many threads are open (null with none). */
+  const cmMark = (a, n, fn) => (n ? h('button.cmk', { type: 'button', 'data-a': a, title: cmLabel(n), 'aria-label': cmLabel(n), onclick: (e) => { e.preventDefault(); e.stopPropagation(); fn(); } }, icon('message-square'), String(n)) : null);
+  /** The marks: the count on the button of the title bar, the guests, the outline (drawn with it) and the cards of the panel. */
+  function markCm() {
+    const n = cm?.count() || 0;
+    cmCount.hidden = !n; cmCount.textContent = String(n);
+    cmB?.button?.setAttribute('icon', n ? 'message-square-text' : 'message-square');
+    const g = cmOpen.get('guests') || 0;
+    cmGuests.hidden = !g; put(cmGuests, icon('message-square'), String(g)); cmGuests.title = cmLabel(g); cmGuests.setAttribute('aria-label', cmLabel(g));
+    drawOutline();
+    markCards();
+  }
+  /** The marks on the moments, questions and things to bring of the panel (made again when the panel is drawn again). */
+  let cmObs = null;
+  function markCards() {
+    cmObs?.disconnect();
+    for (const c of panel.querySelectorAll('[data-cm*=":"]')) {
+      const a = c.dataset.cm, n = cmOpen.get(a) || 0, old = c.querySelector(':scope > .cmk');
+      if (old && old.textContent === String(n)) continue;
+      old?.remove();
+      const m = cmMark(a, n, () => openCmOn(a));
+      if (m) c.append(m);
+    }
+    cmObs?.observe(panel, { childList: true, subtree: true });
+  }
+  if (cm) cmObs = new MutationObserver(() => requestAnimationFrame(markCards));
+  /** Where a comment is: the part of the outline, the card in its panel, or the guests. */
+  function cmGo(a) {
+    cmAt = a;
+    if (a === 'guests') { if (mode !== 'guests') show('guests'); return; }
+    const [l, id] = a.split(':');
+    if (id && CM_LIST[l]) {
+      if (mode !== 'edit') show('edit');
+      if (panelTab !== CM_LIST[l][0]) setTab(CM_LIST[l][0], true);
+      focusK = CM_OUTLINE[l];
+      drawOutline();
+      requestAnimationFrame(() => { const c = panel.querySelector(`[data-cm="${a}"]`); if (c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1400); } });
+      return;
+    }
+    const p = PARTS().find((x) => x[0] === a);
+    if (p) goPart(p[0], p[4], p[5]);
+  }
+  /** The comments of a part, from one of its marks: the part shown, the panel open on its threads. */
+  function openCmOn(a) {
+    if (!cm) return;
+    // a part of the outline with no thread of its own: the first of its moments, questions or things that has one
+    const l = Object.keys(CM_OUTLINE).find((x) => CM_OUTLINE[x] === a);
+    const to = !cmOpen.get(a) && l ? listOf(E, l).map((x) => l + ':' + x.id).find((k) => cmOpen.get(k)) || a : a;
+    if (!mobile()) cmGo(to);
+    cmAt = to;
+    toggleComments(true);
+  }
+  /** The part chosen here (a field or a card of the panel, a part of the outline): new comments go on it. */
+  function cmPick(a) { if (!cm || a === cmAt) return; cmAt = a; if (cmOpenP) cm.draw(); }
+  /** The panel of the comments: open (on the part chosen) or closed. */
+  function toggleComments(v = !cmOpenP) {
+    if (!cm) return;
+    cmOpenP = v;
+    frame.classList.toggle('cm-open', v);
+    cmB?.on?.(v);
+    if (!v) return;
+    // not much room: the outline makes way (it can be opened again)
+    if (!mobile() && innerWidth <= 1360) toggleLeft(false);
+    put(cpanel, h('div.phead', h('h2', t('comments')), iconBtn('x', t('close'), () => toggleComments(false))), h('div.pbody', h('p.muted.small.cmhint', icon('lock'), ' ', t('cm_hosts')), cm.el));
+    cm.open(cm.here());
+  }
+
   const moreList = () => [
     ['eye', t('preview'), openPreview],
     E.status !== 'draft' ? ['link', t('copy_link'), () => copyText(shareLink(E.id), t('link_copied'))] : null,
@@ -178,17 +293,19 @@ export async function editorScreen(root, id, tab = 'edit') {
     ['download', t('download_savinv'), downloadInv],
     ['printer', t('print_invite'), openPreview],
     E.role === 'owner' ? ['users-round', t('cohosts'), openCohosts] : null,
+    cm ? ['message-square', t('comments'), () => toggleComments()] : null,
     // the trash is the owner's; a co-host takes it away from their own list
     '-', E.role === 'owner' ? ['trash', t('to_trash'), async () => { await flush(); sync.stop(); gone = true; await toTrash(E); go('#/'); }, { danger: true }] : ['log-out', t('ch_leave'), leaveIt, { danger: true }],
   ];
   // the title bar, as in SavForms and the other editors of SavOffice: the logo and the title on the left, ⋮ and the account on
   // the right (always); between them the buttons each person chooses, in their order (⋮ → Customise the bars, kept with the account)
-  const T2 = { preview: iconBtn('eye', t('preview'), openPreview, { size: 'md' }), guests: guestsB, share: pubBtn,
+  const T2 = { preview: iconBtn('eye', t('preview'), openPreview, { size: 'md' }), guests: guestsBox, share: pubBtn, comments: cmBox,
     download: iconBtn('download', t('download_savinv'), () => downloadInv(), { size: 'md' }), duplicate: iconBtn('copy-plus', t('duplicate'), () => duplicate().catch(fail), { size: 'md' }),
     print: iconBtn('printer', t('print_invite'), openPreview, { size: 'md' }) };
   // the guests are the other page of the invitation (the tabs of SavForms): always in the bar
-  const TITLE_ITEMS = [['preview', 'eye', t('preview')], ['guests', 'users', t('tab_guests'), { lock: true }], ['share', 'user-plus', t('share')], ['download', 'download', t('download_savinv')], ['duplicate', 'copy-plus', t('duplicate')], ['print', 'printer', t('print_invite')]];
-  const TITLE_DEF = ['~', 'preview', 'guests', 'share', 'download'];
+  const TITLE_ITEMS = [['preview', 'eye', t('preview')], ['guests', 'users', t('tab_guests'), { lock: true }], ['comments', 'message-square', t('comments')], ['share', 'user-plus', t('share')], ['download', 'download', t('download_savinv')], ['duplicate', 'copy-plus', t('duplicate')], ['print', 'printer', t('print_invite')]];
+  // (Comments is new: who had already chosen the bar finds it in ⋮ too)
+  const TITLE_DEF = ['~', 'preview', 'guests', 'comments', 'share', 'download'];
   const BARS = window.SavOffice?.bars;
   // phones: no room for the buttons that are also in ⋮
   const barPick = () => { const l = BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF; return mobile() ? l.filter((k) => !['download', 'duplicate', 'print'].includes(k)) : l; };
@@ -208,7 +325,7 @@ export async function editorScreen(root, id, tab = 'edit') {
   const left = h('aside.eleft'), center = h('section.ecenter'), panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
   // suspended by the administrators after a report: the host keeps it and reads why (DSA art. 17); nobody else opens it
   const susNote = E.suspended ? h('sav-alert.esus', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('inv_suspended')), ' ', t('inv_suspended_own'), E.suspended.note ? h('div', h('small', t('inv_suspended_why', { w: E.suspended.note }))) : null) : null;
-  const frame = h('div.editor' + (mobile() ? '' : '.left-open'), susNote ? h('div', top, susNote) : top, h('div.emain', left, center, panel, rail));
+  const frame = h('div.editor' + (mobile() ? '' : '.left-open'), susNote ? h('div', top, susNote) : top, h('div.emain', left, center, panel, cm ? cpanel : null, rail));
   put(root, frame);
 
   // ---------------------------------------------------------------- the invitation in the middle, and its status bar
@@ -241,13 +358,15 @@ export async function editorScreen(root, id, tab = 'edit') {
     ['bring', 'gift', t('p_bring'), E.settings.bring ? t(items.length === 1 ? 'o_1_items' : 'o_n_items', { n: items.length }) : t('o_off'), 'bring', null],
   ];
   function drawOutline() {
+    // each part with the mark of its open comments (those of its moments, questions or things to bring too)
     put(left, h('div.lhead', h('h2', t('parts_panel')), iconBtn('panel-left-close', t('close'), () => toggleLeft(false))),
-      h('nav.outl', { 'aria-label': t('parts_panel') }, PARTS().map(([k, ic, label, sub, tabK, sel]) => h('button.oitem' + (focusK === k ? '.on' : ''), { type: 'button', onclick: () => goPart(k, tabK, sel) },
-        h('span.oic', icon(ic)), h('span.otx', h('b', label), h('small', sub))))));
+      h('nav.outl', { 'aria-label': t('parts_panel') }, PARTS().map(([k, ic, label, sub, tabK, sel]) => h('div.owrap', h('button.oitem' + (focusK === k ? '.on' : ''), { type: 'button', onclick: () => goPart(k, tabK, sel) },
+        h('span.oic', icon(ic)), h('span.otx', h('b', label), h('small', sub))), cm ? cmMark(k, cmN(k, true), () => openCmOn(k)) : null))));
   }
   let focusK = '';
   function goPart(k, tabK, sel) {
     focusK = k;
+    cmPick(k);
     // the title is written in the title bar: there, with what it says selected
     if (k === 'title') { if (mode !== 'edit') show('edit'); drawOutline(); title.focus(); title.select?.(); const p = prevPage.querySelector(sel); if (p) { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); p.classList.add('iflash'); setTimeout(() => p.classList.remove('iflash'), 1400); } if (mobile()) toggleLeft(false); return; }
     if (mode !== 'edit') show('edit');
@@ -280,7 +399,7 @@ export async function editorScreen(root, id, tab = 'edit') {
   function eventTab() {
     const box = h('div.stack');
     const draw = () => put(box,
-      text(t('f_hosts'), E.hosts, (v) => { E.hosts = v; save({ hosts: v }); }, { max: 200, ph: t('f_hosts_ph'), help: t('f_hosts_t'), get: () => E.hosts }),
+      h('div', { 'data-cm': 'title' }, text(t('f_hosts'), E.hosts, (v) => { E.hosts = v; save({ hosts: v }); }, { max: 200, ph: t('f_hosts_ph'), help: t('f_hosts_t'), get: () => E.hosts })),
       h('div.grid2', { 'data-k': 'when' }, datePick(t('f_starts'), E.starts, (v) => { E.starts = v; save({ starts: v }); }), datePick(t('f_ends'), E.ends, (v) => { E.ends = v; save({ ends: v }); }, { clear: true, redraw: draw })),
       select(t('timezone'), ZONES.map((z) => [z, z.replace(/_/g, ' ')]), E.tz || LOCAL_TZ, (v) => { E.tz = v; save({ tz: v }); draw(); }, { searchable: true }),
       h('sav-divider'),
@@ -297,7 +416,7 @@ export async function editorScreen(root, id, tab = 'edit') {
   }
   function partsBox() {
     const box = h('div.stack');
-    const draw = () => put(box, E.parts.map((p, i) => h('div.epart', h('div.grow.stack', h('div.grid2', text(t('part_title'), p.title, (v) => { p.title = v; save({ parts: E.parts }); }, { max: 120, ph: t('part_title_ph'), size: 'sm', get: () => p.title }),
+    const draw = () => put(box, E.parts.map((p, i) => h('div.epart', { 'data-cm': 'parts:' + p.id }, h('div.grow.stack', h('div.grid2', text(t('part_title'), p.title, (v) => { p.title = v; save({ parts: E.parts }); }, { max: 120, ph: t('part_title_ph'), size: 'sm', get: () => p.title }),
       datePick(t('part_time'), p.time, (v) => { p.time = v; save({ parts: E.parts }); })), text(t('part_place'), p.place, (v) => { p.place = v; save({ parts: E.parts }); }, { max: 200, size: 'sm', ph: t('part_place_ph'), get: () => p.place })),
     iconBtn('trash', t('remove'), () => { const k = E.parts.indexOf(p); if (k >= 0) E.parts.splice(k, 1); save({ parts: E.parts }); draw(); }))),
     E.parts.length < 8 ? btn(t('add_part'), { icon: 'plus', size: 'sm', appearance: 'outline', onclick: () => { E.parts.push({ id: uid(), title: '', time: E.starts || null, place: '' }); save({ parts: E.parts }); draw(); } }) : null);
@@ -326,7 +445,7 @@ export async function editorScreen(root, id, tab = 'edit') {
 
   // ---------------------------------------------------------------- Look
   function lookTab() {
-    const box = h('div.stack');
+    const box = h('div.stack', { 'data-cm': 'style' });
     const th = E.theme;
     const draw = () => {
       // the occasion: one choice among many, in their groups and with a search (a sav-select, as the other panels of SavOffice)
@@ -368,7 +487,7 @@ export async function editorScreen(root, id, tab = 'edit') {
 
   // ---------------------------------------------------------------- Answers: who, how many, until when, questions
   function answersTab() {
-    const st = E.settings, box = h('div.stack');
+    const st = E.settings, box = h('div.stack', { 'data-cm': 'answers' });
     const draw = () => {
       const cap = num(null, st.capacity || '', (v) => { st.capacity = Math.max(0, Math.round(+v || 0)); saveSettings(); draw(); }, { min: 0, max: 5000, empty: true, placeholder: t('no_limit'), 'aria-label': t('capacity') });
       const inCal = h('sav-switch', { checked: E.inCalendar || null, 'aria-label': t('in_calendar') });
@@ -404,7 +523,7 @@ export async function editorScreen(root, id, tab = 'edit') {
         h('div.grow', text(null, o.label, (v) => { o.label = v; saveSettings(); }, { max: 200, size: 'sm', ph: t('option_n', { n: j + 1 }), get: () => o.label })),
         iconBtn('x', t('remove'), () => { const k = q.opts.indexOf(o); if (k >= 0) q.opts.splice(k, 1); saveSettings(); draw(); }))),
       btn(t('add_option'), { icon: 'plus', size: 'sm', appearance: 'ghost', onclick: () => { q.opts.push({ id: uid(), label: '' }); saveSettings(); draw(); } })) : null;
-      return h('sav-card.qcard', { appearance: 'outlined' }, h('div.stack',
+      return h('sav-card.qcard', { appearance: 'outlined', 'data-cm': 'questions:' + q.id }, h('div.stack',
         h('div.prow', h('div.grow', text(null, q.title, (v) => { q.title = v; saveSettings(); }, { max: 300, ph: t('q_title_ph'), size: 'sm', get: () => q.title })),
           select(null, [['short', t('qt_short')], ['long', t('qt_long')], ['single', t('qt_single')], ['multi', t('qt_multi')]], q.t, (v) => { q.t = v; if ((v === 'single' || v === 'multi') && !q.opts?.length) q.opts = [{ id: uid(), label: '' }, { id: uid(), label: '' }]; saveSettings(); draw(); }, { 'aria-label': t('q_type') })),
         opts,
@@ -420,12 +539,12 @@ export async function editorScreen(root, id, tab = 'edit') {
 
   // ---------------------------------------------------------------- Things to bring (or gifts)
   function bringTab() {
-    const st = E.settings, box = h('div.stack');
+    const st = E.settings, box = h('div.stack', { 'data-cm': 'bring' });
     const draw = () => put(box,
       group(null, setSw('bring', t('s_bring'), t('s_bring_t'), { then: () => draw() }),
         st.bring ? row(t('s_bring_title'), null, text(null, st.bringTitle, (v) => { st.bringTitle = v; saveSettings(); }, { max: 80, ph: t('bring_title'), size: 'sm', get: () => st.bringTitle })) : null,
         st.bring ? setSw('bringHide', t('s_bring_hide'), t('s_bring_hide_t')) : null),
-      st.bring ? h('div.osec', h('h3', t('items')), h('div.stack', items.map((it, i) => h('div.eitem', h('div.grow.stack', h('div.prow', h('div.grow', text(null, it.label, (v) => { it.label = v; saveItems(); }, { max: 200, ph: t('item_ph'), size: 'sm', get: () => it.label })),
+      st.bring ? h('div.osec', h('h3', t('items')), h('div.stack', items.map((it, i) => h('div.eitem', { 'data-cm': 'items:' + it.id }, h('div.grow.stack', h('div.prow', h('div.grow', text(null, it.label, (v) => { it.label = v; saveItems(); }, { max: 200, ph: t('item_ph'), size: 'sm', get: () => it.label })),
           num(null, it.qty, (v) => { it.qty = Math.max(1, Math.round(v)); saveItems(); }, { min: 1, max: 999, 'aria-label': t('item_qty'), style: 'max-width:7.5rem' })),
         text(null, it.link, (v) => { it.link = v; saveItems(); }, { max: 500, ph: t('item_link_ph'), size: 'sm', get: () => it.link })),
         // what can be done to a thing of the list: one ⋮, not a row of bare icons
@@ -444,7 +563,7 @@ export async function editorScreen(root, id, tab = 'edit') {
     queueMicrotask(() => window.SavOffice?.railMore?.(rail));
     put(rail, TABS.map(([k, ic, l]) => h('sav-bottom-nav-item', { label: t(k === 'bring' ? 'p_bring_rail' : l), title: t(l), icon: ic, value: k, badge: k === 'answers' && E.settings.questions.length ? E.settings.questions.length : null, current: mode === 'edit' && panelTab === k })));
   }
-  rail.addEventListener('sav-select', (e) => { e.stopPropagation(); if (mode !== 'edit') { show('edit'); setTab(e.detail.value, true); } else setTab(e.detail.value); });
+  rail.addEventListener('sav-select', (e) => { e.stopPropagation(); if (mobile() && cmOpenP) toggleComments(false); /* phones: the panel of the comments covered it */ if (mode !== 'edit') { show('edit'); setTab(e.detail.value, true); } else setTab(e.detail.value); });
   function setTab(name, force) { panelTab = force ? name : panelTab === name ? '' : name; drawSide(); }
   function drawSide() {
     frame.classList.toggle('has-panel', mode === 'edit' && !!panelTab);
@@ -454,14 +573,28 @@ export async function editorScreen(root, id, tab = 'edit') {
     if (mode !== 'edit' || !panelTab) return put(panel);
     const [, , l, make] = TABS.find((x) => x[0] === panelTab);
     put(panel, h('div.phead', h('h2', t(l)), iconBtn('x', t('close'), () => setTab(panelTab))),
-      h('div.pbody', ro ? [h('sav-alert.ronote', { variant: 'neutral', appearance: 'soft', open: true }, icon('eye', { slot: 'icon' }), t('ch_ro_note', { n: E.owner || '' })), h('div.roform', { inert: true }, make())] : make()));
+      h('div.pbody', ro ? [h('sav-alert.ronote', { variant: 'neutral', appearance: 'soft', open: true }, icon(E.role === 'commenter' ? 'message-square' : 'eye', { slot: 'icon' }), t(E.role === 'commenter' ? 'ch_ro_note_cm' : 'ch_ro_note', { n: E.owner || '' })), h('div.roform', { inert: true }, make())] : make()));
     return undefined;
   }
+  // the part chosen in the panel (a field, a card) is where a new comment goes; for who only looks the form is inert (no
+  // clicks inside it), so what is under the pointer is found by its place, the marks on the cards too
+  const under = (sel, e) => [...panel.querySelectorAll(sel)].findLast((n) => { const r = n.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+  const partOf = (n) => n && (n.dataset.cm || n.dataset.k);
+  panel.addEventListener('focusin', (e) => cmPick(partOf(e.target.closest?.('[data-cm], [data-k]')) || cmAt));
+  panel.addEventListener('click', (e) => {
+    if (!cm) return;
+    const mk = ro ? under('.cmk', e) : null;
+    if (mk) { openCmOn(mk.dataset.a); return; }
+    const a = partOf(e.target.closest?.('[data-cm], [data-k]') || (ro ? under('[data-cm], [data-k]', e) : null));
+    if (a) cmPick(a);
+  });
   // a field left: what the others changed meanwhile is drawn now
   panel.addEventListener('focusout', () => setTimeout(() => { if (stale && !gone && !panel.matches(':focus-within')) { stale = false; redrawPanel(); } }, 60));
   async function show(v) {
     leaveGuests?.(); leaveGuests = null;
     mode = v;
+    // the guests are a part of their own for the comments
+    if (v === 'guests') cmPick('guests'); else if (cmAt === 'guests') cmPick(focusK || '');
     history.replaceState(null, '', (v === 'guests' ? '#/g/' : '#/e/') + E.id);
     frame.classList.toggle('guests-on', v === 'guests');
     refreshHead();
@@ -482,12 +615,21 @@ export async function editorScreen(root, id, tab = 'edit') {
   }
   commands([t('tab_edit'), [ro && E.status === 'draft' ? null : [E.status === 'draft' ? 'send' : 'user-plus', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : share())], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
     coB ? ['users-round', t('cohosts'), openCohosts] : null,
+    cm ? ['message-square', t('comments'), () => toggleComments()] : null,
     ...TABS.map(([k, ic, l]) => [ic, t(l), () => { show('edit'); setTab(k, true); }]), ['panel-left', t('parts_panel'), () => toggleLeft()]]],
     // what ⋮ does, as in SavForms
     [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ...moreList().filter((x) => Array.isArray(x) && x[0] !== 'eye').map(([ic, l, fn]) => [ic, l, fn]), BARS && !mobile() ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['arrow-left', t('back_invites'), '#/']].filter(Boolean)]);
   toggleLeft(frame.classList.contains('left-open'));
   await show(tab === 'guests' ? 'guests' : 'edit');
-  return () => { const was = gone; gone = true; leaveGuests?.(); if (!was) flush().finally(() => sync.stop()); else sync.stop(); removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); };
+  // the comments: who can only comment finds them open (and who only reads, when there are some); not on phones, where
+  // the panel covers the invitation
+  if (cm) {
+    markCards();
+    cm.load().then(() => { if (!gone && ro && !E.suspended && !mobile() && (E.role === 'commenter' || cm.count())) toggleComments(true); }).catch(() => {});
+  }
+  // a test hook for the browser checks
+  window.__savinv = { E, get cmAt() { return cmAt; }, cm, toggleComments, openCmOn, cmGo, ro };
+  return () => { cmObs?.disconnect(); const was = gone; gone = true; leaveGuests?.(); if (!was) flush().finally(() => sync.stop()); else sync.stop(); removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); };
 }
 
 export { kindIcon };

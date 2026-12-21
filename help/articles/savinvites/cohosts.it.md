@@ -1,13 +1,14 @@
 ---
 title: Organizzare con altri (co-organizzatori)
-summary: Condividi un invito con chi lo organizza con te, per email o con un link monouso, in Sola lettura o Scrittura, anche a tempo o con l’accesso programmato.
+summary: Condividi un invito con chi lo organizza con te, per email o con un link monouso, in Sola lettura, Commento o Scrittura, anche a tempo o con l’accesso programmato.
 category: share
 order: 40
-keywords: co-organizzatori, co-organizzatore, condividere, organizzare insieme, permessi, sola lettura, scrittura, link monouso, accesso programmato, scrittura a tempo, sposi, genitori, collaborare
+keywords: co-organizzatori, co-organizzatore, condividere, organizzare insieme, permessi, sola lettura, commento, commenti, scrittura, link monouso, accesso programmato, scrittura a tempo, sposi, genitori, collaborare
 ---
 
 Un invito di nozze lo preparano in due, una festa di classe più genitori. I **co-organizzatori** lavorano sull’invito con
-te: con il loro account lo vedono, vedono gli ospiti e le risposte e, se possono scrivere, lo cambiano.
+te: con il loro account lo vedono, vedono gli ospiti e le risposte, lo commentano se possono commentare e, se possono
+scrivere, lo cambiano.
 
 Sono una cosa diversa dagli ospiti. Gli ospiti ricevono il link dell’invito da [[share]] e rispondono senza account
 ([Pubblicare e condividere](help:savinvites/publish-share)); ai co-organizzatori quel link non serve.
@@ -25,7 +26,7 @@ Solo chi ha creato l’invito sceglie i co-organizzatori. La finestra **Co-organ
 ## Aggiungere una persona
 
 1. Sotto **Persone** scrivi l’**Indirizzo email**.
-2. Scegli il **Permesso**: **Scrittura** o **Sola lettura** (vedi la tabella).
+2. Scegli il **Permesso**: **Scrittura**, **Commento** o **Sola lettura** (vedi la tabella).
 3. Lascia scelto **Invia un’email alla persona** per avvisarla: riceve **Organizzi anche tu**, con il pulsante per aprire l’invito.
 4. Premi [[share]].
 
@@ -38,19 +39,22 @@ co-organizzatori e accessi programmati.
 
 ## Cosa può fare chi
 
-| | Sola lettura | Scrittura | Chi l’ha creato |
-|---|---|---|---|
-| Vedere l’invito, gli ospiti, le risposte, cosa portano e la bacheca | sì | sì | sì |
-| Scaricare il CSV, dividere le spese, scrivere a un ospite in SavMail | sì | sì | sì |
-| Duplicare l’invito (la copia è sua) e scaricare il .savinv | sì | sì | sì |
-| Modificare testo, aspetto, risposte e cose da portare | no | sì | sì |
-| Pubblicare, rimettere in bozza, annullare l’evento | no | sì | sì |
-| Aggiungere e cambiare risposte, spostarle nel cestino, ripristinarle | no | sì | sì |
-| Pubblicare novità, eliminare messaggi della bacheca, ricordare a chi ha detto forse | no | sì | sì |
-| Eliminare per sempre le risposte, svuotare il cestino degli ospiti | no | no | sì |
-| Scegliere i co-organizzatori, spostare l’invito nel cestino | no | no | sì |
+| | Sola lettura | Commento | Scrittura | Chi l’ha creato |
+|---|---|---|---|---|
+| Vedere l’invito, gli ospiti, le risposte, cosa portano e la bacheca | sì | sì | sì | sì |
+| Scaricare il CSV, dividere le spese, scrivere a un ospite in SavMail | sì | sì | sì | sì |
+| Duplicare l’invito (la copia è sua) e scaricare il .savinv | sì | sì | sì | sì |
+| Leggere i commenti degli organizzatori | sì | sì | sì | sì |
+| Scrivere commenti e risposte, risolvere i propri | no | sì | sì | sì |
+| Modificare testo, aspetto, risposte e cose da portare | no | no | sì | sì |
+| Pubblicare, rimettere in bozza, annullare l’evento | no | no | sì | sì |
+| Aggiungere e cambiare risposte, spostarle nel cestino, ripristinarle | no | no | sì | sì |
+| Pubblicare novità, eliminare messaggi della bacheca, ricordare a chi ha detto forse | no | no | sì | sì |
+| Eliminare per sempre le risposte, svuotare il cestino degli ospiti | no | no | no | sì |
+| Scegliere i co-organizzatori, spostare l’invito nel cestino | no | no | no | sì |
 
-L’email a ogni risposta arriva solo a chi ha creato l’invito.
+L’email a ogni risposta arriva solo a chi ha creato l’invito. I commenti li vedono solo gli organizzatori, mai gli ospiti: vedi
+[Commenti tra organizzatori](help:savinvites/comments).
 
 ## Cambiare o togliere l’accesso
 

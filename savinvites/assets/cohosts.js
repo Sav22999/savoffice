@@ -6,11 +6,11 @@
 import { btn, copyText, dialog, errText, face, fail, h, icon, iconBtn, put, select, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { api } from './store.js';
-import { confirmRemove, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
+import { confirmRemove, shareLevels, DOC_LEVELS } from '../../assets/savoffice/levels.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
 
-// the permissions of SavOffice, with the words of every app: Read only (viewer) and Write (editor)
-const L = shareLevels(VIEWER_EDITOR);
+// the permissions of SavOffice, with the words of every app: Read only (viewer), Comment (commenter) and Write (editor)
+const L = shareLevels(DOC_LEVELS);
 const roleSel = (value, onChange, o = {}) => L.select(value, onChange, { 'aria-label': t('ch_role'), class: 'rolesel', ...o });
 const HOURS = () => [['1', t('exp_h1')], ['24', t('exp_h24')], ['168', t('exp_d7')], ['720', t('exp_d30')]];
 

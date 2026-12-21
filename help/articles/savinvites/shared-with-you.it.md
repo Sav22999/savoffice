@@ -1,6 +1,6 @@
 ---
 title: Gli inviti condivisi con te
-summary: Quando qualcuno ti fa co-organizzatore: dove trovi l’invito, cosa puoi fare con Sola lettura o Scrittura, la tua stella e il tuo archivio, lasciare l’invito.
+summary: Quando qualcuno ti fa co-organizzatore: dove trovi l’invito, cosa puoi fare con Sola lettura, Commento o Scrittura, la tua stella e il tuo archivio, lasciare l’invito.
 category: share
 order: 50
 keywords: condivisi con me, co-organizzatore, invito di altri, sola lettura, scrittura, lascia, link monouso, organizzi anche tu
@@ -24,13 +24,17 @@ Un invito che chi l’ha creato sposta nel cestino, o che gli amministratori sos
 
 ## Nell’editor
 
-Sotto il titolo leggi di chi è l’invito e cosa puoi fare: **Di Anna · puoi modificare** o **Di Anna · puoi guardare**.
+Sotto il titolo leggi di chi è l’invito e cosa puoi fare: **Di Anna · puoi modificare**, **Di Anna · puoi commentare** o
+**Di Anna · puoi guardare**.
 
 - Con **Scrittura** lavori come chi l’ha creato: modifichi l’invito, lo pubblichi, scrivi le risposte per gli ospiti e
   mandi novità. Non puoi scegliere i co-organizzatori né spostare l’invito nel cestino.
 - Con **Sola lettura** vedi l’invito, i pannelli e gli ospiti, ma i campi sono bloccati: in cima ai pannelli leggi
   **Puoi guardare questo invito di …**. Puoi comunque scaricare il CSV, duplicare l’invito (la copia è tua) o scaricare
   il .savinv.
+- Con **Commento** vedi tutto come con Sola lettura (**Puoi guardare questo invito di … e commentarlo**) e in più scrivi
+  commenti per gli altri organizzatori: il pannello [[icon:message-square|Commenti]] si apre da solo a destra
+  ([Commenti tra organizzatori](help:savinvites/comments)). Con Sola lettura i commenti li leggi soltanto.
 
 La tabella completa è in [Organizzare con altri](help:savinvites/cohosts). Chi l’ha creato può darti la scrittura solo
 per un periodo: finito quello, torni a **Sola lettura** e l’editor si ricarica da solo.

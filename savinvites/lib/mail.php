@@ -87,7 +87,10 @@ const MAIL_TEXT = [
         'share_subject' => '{by} added you as a co-host of “{title}”', 'share_title' => 'You are a co-host',
         'share_body' => '{by} added you as a co-host of the invitation “{title}” on SavInvites ({role}).',
         'share_viewer' => 'You can see the invitation, the guests and their answers.', 'share_editor' => 'You can change the invitation, answer for guests and post news to them.',
-        'role_viewer' => 'can look', 'role_editor' => 'can edit',
+        'share_commenter' => 'You can see the invitation, the guests and their answers, and comment on it with the other hosts.',
+        'role_viewer' => 'can look', 'role_commenter' => 'can comment', 'role_editor' => 'can edit',
+        'cm_subject' => '{by} commented on “{title}”', 'cm_title' => 'A new comment',
+        'cm_body' => '{by} wrote a comment on the invitation “{title}” (only its hosts see it):', 'cm_button' => 'Open the comments',
         'share_signup' => 'To open it, sign in to SavOffice with this email address (or create an account with it: it is free).', 'share_button' => 'Open the invitation',
     ],
     'it' => [
@@ -111,7 +114,10 @@ const MAIL_TEXT = [
         'share_subject' => '{by} ti ha aggiunto tra chi organizza «{title}»', 'share_title' => 'Organizzi anche tu',
         'share_body' => '{by} ti ha aggiunto tra chi organizza l’invito «{title}» su SavInvites ({role}).',
         'share_viewer' => 'Puoi vedere l’invito, gli ospiti e le loro risposte.', 'share_editor' => 'Puoi modificare l’invito, rispondere per gli ospiti e mandare loro novità.',
-        'role_viewer' => 'può guardare', 'role_editor' => 'può modificare',
+        'share_commenter' => 'Puoi vedere l’invito, gli ospiti e le loro risposte, e commentarlo con gli altri organizzatori.',
+        'role_viewer' => 'può guardare', 'role_commenter' => 'può commentare', 'role_editor' => 'può modificare',
+        'cm_subject' => '{by} ha commentato «{title}»', 'cm_title' => 'Un nuovo commento',
+        'cm_body' => '{by} ha scritto un commento sull’invito «{title}» (lo vedono solo gli organizzatori):', 'cm_button' => 'Apri i commenti',
         'share_signup' => 'Per aprirlo, accedi a SavOffice con questo indirizzo email (o crea un account con questo indirizzo: è gratis).', 'share_button' => 'Apri l’invito',
     ],
 ];

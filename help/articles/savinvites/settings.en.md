@@ -24,6 +24,7 @@ How new invitations start (each invitation can then change its own choices):
 | **An email at every answer** | New invitations tell you about every answer, at your address (off at first) |
 | **Events in SavCalendar** | New invitations show in your calendar |
 | **Weather on new invitations** | The forecast of the day shows on the invitation when the place is on the map |
+| **Email me about new comments** | An email for each new comment of the hosts, on your invitations and in the threads you started ([Comments between hosts](help:savinvites/comments)) |
 | **Order of the invitations** | **Date of the event**, **Last changed**, **Title** or **Most answers** |
 
 ## With SavOffice
