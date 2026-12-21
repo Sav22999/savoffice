@@ -8,7 +8,7 @@ keywords: privacy, data, download, export, delete account, tracking, ads
 
 ## What SavPodcasts keeps
 
-Besides your SavOffice account, SavPodcasts keeps: the podcasts you follow (and when you opened each), where you stopped in each episode, which ones you played, starred episodes, the queue, your settings and your listening history.
+Besides your SavOffice account, SavPodcasts keeps: the podcasts you follow (and when you opened each), where you stopped in each episode, which ones you played, favourite episodes, the queue, your settings and your listening history.
 
 No ads, no profiles, no third-party statistics.
 
@@ -22,7 +22,7 @@ No ads, no profiles, no third-party statistics.
 ## Download your data
 
 1. Open [[settings]] and go to [[your-data]].
-2. Press [[download-data]]: `savpodcasts-data.json` downloads, with the podcasts you follow, where you stopped in each episode, starred episodes and queue.
+2. Press [[download-data]]: `savpodcasts-data.json` downloads, with the podcasts you follow, where you stopped in each episode, favourite episodes and queue.
 
 To get only the list of podcasts, to open it in another app, use [[icon:download|Export OPML]] (see [Import and export your podcasts](help:savpodcasts/opml)).
 

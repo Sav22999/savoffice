@@ -1,6 +1,6 @@
 ---
 title: SavPhotos keyboard shortcuts
-summary: All the keys of SavPhotos: choose, delete, move between photos, details, stars, names on faces, the map.
+summary: All the keys of SavPhotos: choose, delete, move between photos, details, favourites, names on faces, the map.
 category: interface
 order: 40
 keywords: shortcuts, keyboard, keys, hotkeys, arrows, Delete, Esc

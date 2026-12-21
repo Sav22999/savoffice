@@ -1,9 +1,9 @@
 ---
 title: Organise your invitations
-summary: The sections of the home, search, order, starred, the archive, duplicating an invitation and the trash.
+summary: The sections of the home, search, order, favourites, the archive, duplicating an invitation and the trash.
 category: organise
 order: 10
-keywords: home, sections, coming up, drafts, past, starred, archived, archive, sort, search, duplicate, delete, trash, restore, hide
+keywords: home, sections, coming up, drafts, past, favourites, star, archived, archive, sort, search, duplicate, delete, trash, restore, hide
 ---
 
 ## The sections
@@ -21,7 +21,7 @@ section as a bookmark.
 | **Drafts** | Invitations not published yet |
 | **Past** | Events that are over or cancelled |
 | **Shared with me** | Other people’s invitations of which you are a co-host ([Invitations shared with you](help:savinvites/shared-with-you)) |
-| **Starred** | Invitations with the star |
+| **Favourites** | Invitations with the star |
 | **Archived** | Invitations put away without deleting them |
 | **Trash** | Invitations moved to the trash, for 30 days (it is the last section, with their number) |
 
@@ -43,14 +43,14 @@ A card opens with a click: a draft opens the editor, a published invitation open
 - [[icon:link|Copy the link]], for an invitation already published.
 - [[icon:copy-plus|Duplicate]] makes a copy as a draft (**Copy made**), with the things to bring but without guests or board.
 - [[icon:download|Download .savinv]] saves the invitation as a file ([SavInvites and the other apps](help:savinvites/with-other-apps)).
-- [[star]] puts it in **Starred** ([[icon:star-off|Unstar]] takes it out).
+- [[star]] puts it in **Favourites** ([[icon:star-off|Remove from favourites]] takes it out).
 - [[archive]] puts it in **Archived**; from its menu, **Take out of the archive** brings it back with the others.
 - [[icon:users-round|Co-hosts]] chooses who prepares it with you ([Organise with others](help:savinvites/cohosts)).
 - [[to-trash]] moves it to the trash, without asking: **Undo** in the message brings it straight back.
 
 On an invitation shared with you there are no **Co-hosts** and **Move to the trash**: in their place there is [[icon:log-out|Leave]]. The star and the archive are yours only.
 
-The star on the card ([[star]]) puts it in **Starred**. From the menu you can also take it out of the lists without
+The star on the card ([[star]]) puts it in **Favourites**. From the menu you can also take it out of the lists without
 deleting it: see [Hide from the lists](help:savoffice/hidden-items).
 
 ## The trash

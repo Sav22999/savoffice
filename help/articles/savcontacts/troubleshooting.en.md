@@ -35,7 +35,7 @@ do. It is shown only once: if you no longer have it, delete it with [[delete]] a
 - **Contacts made on the phone do not arrive**: on the phone choose the SavContacts account as the default account for
   new contacts ([iPhone and iPad](help:savcontacts/sync-iphone)). A contact saved in iCloud or Google does not arrive.
 - **The phone does not show the groups**: groups travel as *categories*, which not every phone shows. In SavContacts the
-  contact stays in its groups, and starred.
+  contact stays in its groups and in your favourites.
 - **On Android** let DAVx⁵ skip battery optimisation, otherwise it stops syncing in the background
   ([Android](help:savcontacts/sync-android)).
 - **Changes arrive late**: the phone syncs at its own pace. SavContacts open in the browser shows the changes from the

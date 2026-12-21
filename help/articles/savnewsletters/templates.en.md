@@ -16,7 +16,7 @@ SavNewsletters has 15, ready to use: **Blank**, **Announcement**, **Digest**, **
 
 A press on a card creates a new newsletter from that template at once and opens it in the editor. Next to its name:
 
-- the star [[icon:star|Star]] adds it to your starred templates: they come first, here and in the **New newsletter** window. The stars are yours, not the group's;
+- the star [[icon:star|Add to favourites]] adds it to your favourite templates: they come first, here and in the **New newsletter** window. The favourites are yours, not the group's;
 - [[more]]: [[icon:plus|Use]] (the same as the press on the card), [[icon:palette|Customise]] (a copy among the group's templates, opened in the template editor) and the star.
 
 ## Create a group template

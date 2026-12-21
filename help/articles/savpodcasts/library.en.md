@@ -1,9 +1,9 @@
 ---
 title: The Library
-summary: The podcasts you follow, the episodes in progress, the starred ones and the listening history.
+summary: The podcasts you follow, the episodes in progress, the favourites and the listening history.
 category: organise
 order: 40
-keywords: library, podcasts followed, in progress, starred, favourites, history, sort
+keywords: library, podcasts followed, in progress, star, favourites, history, sort
 ---
 
 The [[icon:library|Library]] gathers everything that is yours. Open it from the side menu (on a phone, from the bar at the bottom).
@@ -14,7 +14,7 @@ The [[icon:library|Library]] gathers everything that is yours. Open it from the 
 
 - [[icon:podcast|Podcasts]]: the covers of the podcasts you follow, with the number of new episodes; the [[more]] next to the name of each has the same items as its right click. You can sort them by **Latest episode**, **By title** or **Followed lately**; the choice is kept.
 - [[icon:circle-play|In progress]]: the episodes you started and did not finish.
-- [[starred]]: the episodes you starred.
+- [[starred]]: the episodes you added to your favourites.
 - [[icon:history|History]]: the episodes you listened to.
 
 In the tabs of episodes, press **Load more** at the bottom to see more.

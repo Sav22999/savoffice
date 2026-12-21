@@ -3,7 +3,7 @@ title: The SavDiary interface
 summary: The bar at the top with the search, the side menu with Write, the sections and the state of the Vault, the menu of the pages, the keyboard shortcuts and What’s new.
 category: interface
 order: 10
-keywords: interface, screen, side menu, write, sections, diary, calendar, statistics, starred, trash, bottom bar, shortcuts, keyboard, keys, right click, what's new, version
+keywords: interface, screen, side menu, write, sections, diary, calendar, statistics, favourites, star, trash, bottom bar, shortcuts, keyboard, keys, right click, what's new, version
 ---
 
 SavDiary has the same shape as the other apps of SavOffice: the bar at the top, the side menu on the left and the page in the middle.
@@ -20,31 +20,31 @@ SavDiary has the same shape as the other apps of SavOffice: the bar at the top, 
 ## The side menu
 
 - **Write**, at the top: it opens today’s page. See [Write a page](help:savdiary/write-page).
-- The sections: **Diary**, **Calendar**, **Statistics**, **Starred** and **Trash**. Next to Diary and Starred, how many pages they have.
+- The sections: **Diary**, **Calendar**, **Statistics**, **Favourites** and **Trash**. Next to Diary and Favourites, how many pages they have.
 - At the bottom, the state of the Vault: **Vault open** (it locks by itself after a while) with [[lock-vault]], or **Vault locked** (your diary is encrypted). See [The Vault and the PIN](help:savdiary/vault-pin).
 
 Which sections stay pinned, and in which order, you choose in [[menu:Settings > Look > Sections of the home]] ([The sections of the home](help:savoffice/home-sections)). **Diary** always stays.
 
 ## The page
 
-At the top there is the title of the section and, on the right, what is needed there: [[icon:sliders-horizontal|Filters]] in the diary and in Starred, the periods in the statistics, [[empty-trash]] in the trash. Next to them there is also [[lock-vault]], while the Vault is open.
+At the top there is the title of the section and, on the right, what is needed there: [[icon:sliders-horizontal|Filters]] in the diary and in Favourites, the periods in the statistics, [[empty-trash]] in the trash. Next to them there is also [[lock-vault]], while the Vault is open.
 
 When there is no connection, above the pages you read **No connection: you can read your diary, but writing waits until it comes back.** See [Phone, installing and offline](help:savdiary/phone-offline).
 
 ## The menu of a page
 
-In the diary and in Starred every page has its [[more]] menu, which also opens with a right click on the page (on a phone, with a long press where the phone allows it):
+In the diary and in Favourites every page has its [[more]] menu, which also opens with a right click on the page (on a phone, with a long press where the phone allows it):
 
 - [[open]];
 - [[favourite]] or [[unfavourite]];
 - **See in the calendar**: the calendar of the month of that page;
 - [[to-trash]].
 
-In the trash the menu has [[restore]] and [[delete-forever]]. See [Starred and trash](help:savdiary/favourites-trash).
+In the trash the menu has [[restore]] and [[delete-forever]]. See [Favourites and trash](help:savdiary/favourites-trash).
 
 ## On a phone or a tablet
 
-The sections move to the bar at the bottom. To write there is the round button above the bar, in the diary, the calendar and Starred. [[lock-vault]] is next to the title of every section. The filters and the menus open from the bottom. See [Phone, installing and offline](help:savdiary/phone-offline).
+The sections move to the bar at the bottom. To write there is the round button above the bar, in the diary, the calendar and Favourites. [[lock-vault]] is next to the title of every section. The filters and the menus open from the bottom. See [Phone, installing and offline](help:savdiary/phone-offline).
 
 ## Keyboard shortcuts
 

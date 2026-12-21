@@ -6,7 +6,7 @@ order: 10
 keywords: podcast, start, first podcast, player, feed, rss, listen
 ---
 
-SavPodcasts is the podcast player of SavOffice. Podcasts come from their **public RSS feeds**, found in open catalogues (fyyd or Podcast Index) or added by the address of the feed: never from the big platforms. New episodes arrive in one list, you have a queue in your order, starred episodes and the history, and where you stopped follows you on every device.
+SavPodcasts is the podcast player of SavOffice. Podcasts come from their **public RSS feeds**, found in open catalogues (fyyd or Podcast Index) or added by the address of the feed: never from the big platforms. New episodes arrive in one list, you have a queue in your order, favourite episodes and the history, and where you stopped follows you on every device.
 
 ![The home of SavPodcasts on a computer](shot:savpodcasts/d1.jpg "The home: Continue listening, then the New episodes of the podcasts you follow")
 

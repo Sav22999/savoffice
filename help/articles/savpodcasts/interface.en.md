@@ -38,7 +38,7 @@ On the right: [[icon:timer|Sleep timer]], [[icon:list-music|Queue]], [[icon:chev
 
 ## The ⋮ menus and the right click
 
-Every episode has its own [[more]] menu on the right, with the queue, played, starred, the details, the podcast and the audio (see [Played and starred episodes](help:savpodcasts/played-starred)).
+Every episode has its own [[more]] menu on the right, with the queue, played, favourites, the details, the podcast and the audio (see [Played and favourite episodes](help:savpodcasts/played-starred)).
 
 The **right click** (on a phone, a **long press**) opens a menu also where there is no button:
 

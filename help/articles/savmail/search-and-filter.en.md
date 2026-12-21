@@ -1,9 +1,9 @@
 ---
 title: Search and filter
-summary: Find a message by sender, recipient, subject or text, and show only the unread, starred, with attachments or with a Gmail label.
+summary: Find a message by sender, recipient, subject or text, and show only the unread, the favourites, those with attachments or with a Gmail label.
 category: features
 order: 10
-keywords: search, find, look for, filter, unread, starred, attachments, label, Gmail
+keywords: search, find, look for, filter, unread, favourites, star, attachments, label, Gmail
 ---
 
 ## Search
@@ -31,7 +31,7 @@ Press [[filter]], at the top of the list, and under **Show** choose:
 | **All** | Every message (no filter) |
 | **Unread** | Only the unread ones |
 | **Read** | Only the ones already read |
-| **Starred** | Only the ones with the star |
+| **Favourites** | Only the ones with the star |
 | **With attachments** | Only the ones with attached files |
 
 The active choice has a tick. While a filter is on, the [[filter]] button stays coloured and the name of the filter shows next to the number of messages. Choose **All** to remove it.

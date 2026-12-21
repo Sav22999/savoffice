@@ -9,4 +9,4 @@
 - bars-dialog: Customise the bars: In the reader on a computer, ⋮ › Customise the bars (asked by reader-bar)
 - settings: The settings: Account menu › Settings › Reading, with the tabs on the left (asked by settings)
 - feed-menu: The menu of a feed: A feed open, ⋮ at the top: Rename, Move to a folder, Open the site, Copy the address of the feed, Unfollow; the folders in the side menu (asked by manage-feeds)
-- article-menu: The menu of an article: To read › the ⋮ of an article, whole: Open, Open the original, Copy the link, Share, Star, Archive, Tags, Rename, the SavOffice part (SavTasks, SavNotebooks) and Delete forever (asked by send-to-apps)
+- article-menu: The menu of an article: To read › the ⋮ of an article, whole: Open, Open the original, Copy the link, Share, Add to favourites, Archive, Tags, Rename, the SavOffice part (SavTasks, SavNotebooks) and Delete forever (asked by send-to-apps)

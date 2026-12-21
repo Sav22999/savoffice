@@ -1,6 +1,6 @@
 ---
 title: Organise your forms
-summary: Find, sort, star, archive, copy, move to the trash, restore and delete your forms.
+summary: Find, sort, add to your favourites, archive, copy, move to the trash, restore and delete your forms.
 category: organise
 order: 10
 keywords: organise, search, sort, star, favourite, archive, duplicate, copy, delete, trash, restore, empty the trash, rename, hide, remove from the list, hidden
@@ -11,7 +11,7 @@ Your forms are on the home ([The home of SavForms](help:savforms/home-screen)).
 ## Find a form
 
 - [[search]] **Search forms** at the top: the forms whose title holds what you write.
-- The sections on the side: **Open**, **Closed**, **Starred**, **Archived**, **Recent**.
+- The sections on the side: **Open**, **Closed**, **Favourites**, **Archived**, **Recent**.
 - [[sort]] above the list: **Last changed**, **Newest first**, **Title**, **Most answers**. The order is kept with your
   account (also in [[settings]] → **Forms** → **Order of the forms**).
 
@@ -21,9 +21,9 @@ Your forms are on the home ([The home of SavForms](help:savforms/home-screen)).
 
 [[more]] on its card → [[rename]], or open it and write in the title, in the bar on top or in the first card of the form.
 
-## Star a form
+## Add a form to your favourites
 
-Press [[star]] on its card: the star fills at once and the form is also in **Starred**. Press it again to take it
+Press [[star]] on its card: the star fills at once and the form is also in **Favourites**. Press it again to take it
 away.
 
 ## Archive a form

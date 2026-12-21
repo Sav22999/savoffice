@@ -24,7 +24,7 @@ No. The server cannot open your mailboxes without your device, because the key l
 
 ## Can I make rules that move messages by themselves?
 
-Not in SavMail. Create the rules (or filters) in your provider’s webmail: messages moved there show in the right folders in SavMail too. In SavMail you can filter the list by unread, starred, with attachments or with a Gmail label ([Search and filter](help:savmail/search-and-filter)).
+Not in SavMail. Create the rules (or filters) in your provider’s webmail: messages moved there show in the right folders in SavMail too. In SavMail you can filter the list by unread, favourites, with attachments or with a Gmail label ([Search and filter](help:savmail/search-and-filter)).
 
 ## Does SavMail have an address book?
 

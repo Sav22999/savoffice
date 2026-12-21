@@ -1,9 +1,9 @@
 ---
 title: Organise your books
-summary: Folders, starred books, search and order, the trash, and how to undo what you did in the list.
+summary: Folders, favourite books, search and order, the trash, and how to undo what you did in the list.
 category: organise
 order: 10
-keywords: folder, folders, star, starred, search, sort, trash, restore, delete, rename, move, copy, hide, remove from the list, hidden
+keywords: folder, folders, star, favourites, search, sort, trash, restore, delete, rename, move, copy, hide, remove from the list, hidden
 ---
 
 On the home every book is a card with its cover. Here is how to keep them in order.
@@ -18,9 +18,9 @@ On the home every book is a card with its cover. Here is how to keep them in ord
 
 The [[more]] of a folder (or the right click on it in the menu) has [[rename]] and [[delete]]. Deleting a folder does not delete its books: they stay, out of any folder.
 
-## Starred
+## Favourites
 
-Press [[icon:star|Starred]] on a card, or [[star]] in its menu: the book appears in the [[starred]] section. Press it again to remove it.
+Press the star on a card, or [[star]] in its menu: the book appears in the [[starred]] section. Press it again to remove it.
 
 ## Find a book
 
@@ -53,7 +53,7 @@ Nothing is deleted. What you took out is under **Hidden**, next to the title of 
 
 ## Undo what you did
 
-[[icon:history|Recent actions]] at the top of the list shows what you did (moved, renamed, starred, put in the trash…) and lets you take it back. See [Undo and recent actions](help:savoffice/undo-recent).
+[[icon:history|Recent actions]] at the top of the list shows what you did (moved, renamed, added to favourites, put in the trash…) and lets you take it back. See [Undo and recent actions](help:savoffice/undo-recent).
 
 ## Books on this device
 

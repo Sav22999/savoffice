@@ -1,9 +1,9 @@
 ---
 title: The places of the side menu
-summary: My drive, Recent, Starred, Shared with me, Shared by link, Temporary, Vault and Trash, and how to choose which ones are pinned.
+summary: My drive, Recent, Favourites, Shared with me, Shared by link, Temporary, Vault and Trash, and how to choose which ones are pinned.
 category: interface
 order: 20
-keywords: side menu, sections, my drive, recent, starred, favourites, shared, temporary, vault, trash, pin, more sections
+keywords: side menu, sections, my drive, recent, star, favourites, shared, temporary, vault, trash, pin, more sections
 ---
 
 The side menu (the bar at the bottom on phones) takes you to the places of SavDrive.
@@ -23,9 +23,9 @@ The side menu (the bar at the bottom on phones) takes you to the places of SavDr
 
 Recent stays up to date by itself: a file opened or changed in another tab appears at once, one changed in another app or device within a few seconds. The files you open in their preview, in SavPdfs or in an app of SavOffice are there too.
 
-## Starred
+## Favourites
 
-To find something again quickly, press the star on its card or row, or choose [[star]] in its [[more]] menu. Press the star again (or choose **Unstar**) to take it away. You can star many things at once from the bar of the chosen ones. Only the owner can star a file or folder.
+To find something again quickly, press the star on its card or row, or choose [[star]] in its [[more]] menu. Press the star again (or choose **Remove from favourites**) to take it away. You can add many things to your favourites at once from the bar of the chosen ones. Only the owner can add a file or folder to the favourites.
 
 ## Choose which places are pinned
 

@@ -3,7 +3,7 @@ title: The home of SavDiagrams
 summary: The side menu, the search, the sort order, the grid or list view and the menu of each diagram.
 category: interface
 order: 10
-keywords: home, list of diagrams, my diagrams, search, sort, grid, list, starred, recent
+keywords: home, list of diagrams, my diagrams, search, sort, grid, list, favourites, star, recent
 ---
 
 The home is the page you see when you open SavDiagrams: the templates to start with and all your diagrams.
@@ -36,7 +36,7 @@ Above the diagrams, on the right:
 - [[view-list]] / [[view-grid]] (**Show as a list** / **Show as a grid**);
 - [[open-file]]: opens a .savdia file, diagrams.net (.drawio) or a SavWhiteboard board (.savwhi) as a new diagram.
 
-Each card shows a small picture of the diagram, its title, how many items it has and when it was last changed. Press the card to open it. The star [[star]] adds it to your starred ones; [[more]] opens the menu of the diagram:
+Each card shows a small picture of the diagram, its title, how many items it has and when it was last changed. Press the card to open it. The star [[star]] adds it to your favourites; [[more]] opens the menu of the diagram:
 
 | Item | What it does |
 |---|---|
@@ -52,4 +52,4 @@ For everything you can do with your diagrams see [Manage your diagrams](help:sav
 
 ![The home on a phone](shot:savdiagrams/1.jpg "On a phone: the bar at the bottom instead of the side menu")
 
-Instead of the side menu there is a bar at the bottom: **Diagrams**, **Starred**, **Templates**, **Trash** and [[settings]]. The sections that don’t fit are under **More**. The templates box shows a few templates in two columns; **All templates** has all of them.
+Instead of the side menu there is a bar at the bottom: **Diagrams**, **Favourites**, **Templates**, **Trash** and [[settings]]. The sections that don’t fit are under **More**. The templates box shows a few templates in two columns; **All templates** has all of them.

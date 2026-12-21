@@ -24,7 +24,7 @@ Besides the SavOffice account (name, email, sign-in), shared by every app:
 
 - **the classes**: name, section, subject, room, description, colour, the codes and links (on or off, and until when), who is in them, with which role and, if a teacher chose so, from when and until when;
 - **what is written and handed in**: announcements, assignments and materials with their files and links, the comments, the work handed in, the grades and the teachers’ comments, the private comments;
-- **the settings**: the emails you want, the theme, the time zone (for the times in the emails), the stars, the order and the view of the page of the classes, the classes opened recently;
+- **the settings**: the emails you want, the theme, the time zone (for the times in the emails), the favourites, the order and the view of the page of the classes, the classes opened recently;
 - **for security**: against repeated attempts (wrong codes too), the IP address, deleted within 48 hours; while a class is open, who is looking at it, deleted after about an hour.
 
 No advertising, no profiling; the data stays in the European Union.

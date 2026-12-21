@@ -26,7 +26,7 @@ The due day, time, start, repetition and reminder are explained in [Due days, ti
 ## Priority and star
 
 - **Priority**: **None**, **Low**, **Medium** or **High**. The circle of the task takes the colour of the priority (blue, amber, red).
-- **Starred**: the switch puts the task in the [[icon:star|Starred]] view.
+- **Favourites**: the switch puts the task in the [[icon:star|Favourites]] view.
 
 ## Labels
 

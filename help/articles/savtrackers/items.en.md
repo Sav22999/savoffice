@@ -62,7 +62,7 @@ The others are in [Keyboard shortcuts](help:savtrackers/keyboard-shortcuts).
 
 ## The More menu
 
-[[more]] at the top: [[icon:plus|New]], **Edit**/**Read**, [[star]] or **Unstar**, **Share**, [[duplicate]] (a copy with “(copy)” in
+[[more]] at the top: [[icon:plus|New]], **Edit**/**Read**, [[star]] or **Remove from favourites**, **Share**, [[duplicate]] (a copy with “(copy)” in
 the title, opened to write), [[print]] ([Print a tracker or an item](help:savtrackers/print)), the other apps of SavOffice
 ([SavTrackers and the other apps](help:savtrackers/with-other-apps)), **Fields and settings**, **Customise the bars**
 ([Customise the bars](help:savtrackers/customise-bars)) and [[to-trash]].

@@ -1,6 +1,6 @@
 ---
 title: Select several contacts
-summary: Choose several contacts at once to put them in a group or star them, merge, export or delete them.
+summary: Choose several contacts at once to put them in a group or in your favourites, merge, export or delete them.
 category: organise
 order: 30
 keywords: select, selection, several contacts, all, bulk, at once
@@ -27,7 +27,7 @@ When you have chosen some contacts, **N selected** appears in place of the title
 
 - [[clear-selection]]: ends the selection (also [[key:Esc]]).
 - [[merge]]: when you chose at least two, merges them into one contact (see [Find and merge duplicates](help:savcontacts/duplicates)).
-- [[star]]: stars them all.
+- [[star]]: adds them all to your favourites.
 - [[icon:tag|Add to a group]]: puts them in a group, or in a new one with **New group…**. Inside a group there is also [[icon:tag|Remove from this group]].
 - [[export]]: downloads only the chosen ones (see [Export and print contacts](help:savcontacts/export-print)).
 - [[to-trash]]: moves them to the [trash](help:savcontacts/trash) (also [[key:Delete]]).

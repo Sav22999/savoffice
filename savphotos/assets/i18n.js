@@ -146,7 +146,7 @@ const T = {
   fav: ['Add to favourites', 'Aggiungi ai preferiti'],
   unfav: ['Remove from favourites', 'Togli dai preferiti'],
   faved_n: ['{n} in favourites', '{n} nei preferiti'],
-  unfaved_n: ['{n} unstarred', '{n} tolte dai preferiti'],
+  unfaved_n: ['{n} removed from favourites', '{n} tolte dai preferiti'],
   delete_q: ['Move {n} to the trash?', 'Spostare {n} nel cestino?'],
   delete_t: ['They go to the trash of SavDrive, where they stay 30 days before going for ever; you can put them back from there.', 'Vanno nel cestino di SavDrive, dove restano 30 giorni prima di sparire per sempre; da lì puoi rimetterle a posto.'],
   deleted_n: ['{n} moved to the trash of SavDrive', '{n} spostate nel cestino di SavDrive'], deleted_1: ['1 moved to the trash of SavDrive', '1 spostata nel cestino di SavDrive'],

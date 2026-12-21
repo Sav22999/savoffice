@@ -1,28 +1,28 @@
 ---
 title: Manage your PDFs
-summary: Rename, star, move to the trash, restore and delete PDFs, and find them in SavDrive.
+summary: Rename, add to your favourites, move to the trash, restore and delete PDFs, and find them in SavDrive.
 category: organise
 order: 10
-keywords: rename, starred, favourites, star, unstar, trash, delete, restore, sort, savdrive, hide, remove from the list, hidden
+keywords: rename, favourites, star, unstar, trash, delete, restore, sort, savdrive, hide, remove from the list, hidden
 ---
 
-Your PDFs live in SavDrive: SavPdfs keeps their list, the page you got to, the stars and the bookmarks. What you do here to a PDF (rename it, trash it, restore it) also happens to its file in SavDrive.
+Your PDFs live in SavDrive: SavPdfs keeps their list, the page you got to, the favourites and the bookmarks. What you do here to a PDF (rename it, trash it, restore it) also happens to its file in SavDrive.
 
 ## Rename
 
 - From the home: [[more]] on the card → [[rename]], write the name and confirm.
 - From the viewer: press the name at the top, type and press [[key:Enter]] ([[key:Esc]] cancels).
 
-![The menu of a PDF](img:savpdfs/card-menu "The ⋮ menu of a PDF in the home, with Rename, Star, Remove from the list and Move to the trash")
+![The menu of a PDF](img:savpdfs/card-menu "The ⋮ menu of a PDF in the home, with Rename, Add to favourites, Remove from the list and Move to the trash")
 
 If SavDrive cannot be reached you see **Renamed here; SavDrive could not be reached to rename its file.**
 
-## Starred
+## Favourites
 
 - Press the star on the card, or [[more]] → [[star]].
-- In the viewer press [[icon:star|Star]] in the bar.
+- In the viewer press [[icon:star|Add to favourites]] in the bar.
 
-The starred PDFs are in the section [[starred]]. To take one out press the star again or **Unstar**.
+The favourite PDFs are in the section [[starred]]. To take one out press the star again or **Remove from favourites**.
 
 ## Sort and view
 

@@ -3,7 +3,7 @@ title: The home of SavSpreadsheets
 summary: The list of your spreadsheets: side menu, sections, folders, search, sorting, the cards and their ⋮ menu.
 category: interface
 order: 10
-keywords: home, list, my spreadsheets, recent, starred, shared with me, search, sort, grid, list view, folders
+keywords: home, list, my spreadsheets, recent, favourites, star, shared with me, search, sort, grid, list view, folders
 ---
 
 The home is the first page you see: all your spreadsheets, those shared with you, and the templates to start a new one.
@@ -30,7 +30,7 @@ The home is the first page you see: all your spreadsheets, those shared with you
 - **Folders**: your folders, with [[new-folder]] next to the heading; a right click (a long press) on a folder opens it, renames it or deletes it. See [Organise your spreadsheets](help:savspreadsheets/organise).
 - Under the folders, **Space of SavOffice (shared with SavDrive)**: how much of your space is used, the same in every app of SavOffice.
 
-Next to **Starred**, **Shared with me** and **Trash** a number says how many spreadsheets they hold.
+Next to **Favourites**, **Shared with me** and **Trash** a number says how many spreadsheets they hold.
 
 ## Above the list
 
@@ -47,14 +47,14 @@ In **My spreadsheets**, the box **Start a spreadsheet** shows a few templates: o
 
 Each card shows a preview of the first sheet, the title, when it last changed and how many cells it has. A small globe means anyone with the link can open it; two figures, that it is shared with people. Press the card to open it.
 
-- The star adds it to **Starred**, or takes it away.
+- The star adds it to **Favourites**, or takes it away.
 - [[more]] opens its menu:
   - [[open]];
   - [[share]] (or **Manage sharing** when it is already shared): see [Share a spreadsheet](help:savspreadsheets/share);
   - [[rename]];
   - [[duplicate]];
   - [[move]]: into a folder;
-  - [[star]] / **Unstar**;
+  - [[star]] / **Remove from favourites**;
   - **Use as a template** / **Remove from my templates**;
   - [[download]]: as Excel, OpenDocument, Excel 97, .savspr, CSV or HTML, without opening it;
   - [[copy-link]];

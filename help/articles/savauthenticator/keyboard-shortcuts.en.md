@@ -29,7 +29,7 @@ To see the list in the app press [[key:Mod+?]], or open your picture at the top 
 |---|---|
 | [[key:Tab]] | Moves from one card to the next |
 | [[key:Enter]] or [[key:Space]] | Copies the code of the card |
-| [[key:Space]] on the handle [[grip]], then the arrows | Moves the code, with the order **By hand** ([Order and starred codes](help:savauthenticator/order-favourites)) |
+| [[key:Space]] on the handle [[grip]], then the arrows | Moves the code, with the order **By hand** ([Order and favourite codes](help:savauthenticator/order-favourites)) |
 
 ## In the windows
 
@@ -41,6 +41,6 @@ To see the list in the app press [[key:Mod+?]], or open your picture at the top 
 [[key:Mod+J]], or the [[commands]] button in the bar at the top, opens the search of actions: type what you want to do and press [[key:Enter]]. In SavAuthenticator you find:
 
 - on the pages of the codes: [[scan-qr-code]], [[from-picture]], [[type-key]], [[import-app]], and [[lock-vault]] or [[unlock]];
-- everywhere: **Codes**, **Starred**, **Trash**, [[settings]], [[whats-new]] and [[sign-out]].
+- everywhere: **Codes**, **Favourites**, **Trash**, [[settings]], [[whats-new]] and [[sign-out]].
 
 See [Search a command](help:savoffice/command-search).

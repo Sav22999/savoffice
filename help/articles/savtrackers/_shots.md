@@ -1,4 +1,4 @@
-- home: The home of SavTrackers: The home (All the trackers) with New tracker, the sections and the two numbers on the left, Start a tracker with the templates and a few made-up trackers as cards (Trips, Recipes, Films), one starred (asked by getting-started, home)
+- home: The home of SavTrackers: The home (All the trackers) with New tracker, the sections and the two numbers on the left, Start a tracker with the templates and a few made-up trackers as cards (Trips, Recipes, Films), one of them a favourite (asked by getting-started, home)
 - new-tracker-dialog: The New tracker window: New tracker on the home: the Name of the tracker and the templates, Trips chosen, Open a backup below (asked by templates)
 - tracker-page: The page of a tracker: A made-up Trips tracker open (#/t/…) in Covers: the bar of the views, My trackers on the left, a few trips with their photos, the status bar and the Details panel on the right (asked by tracker-page)
 - map-view: The Map view: The same Trips tracker in the Map view: places and GPS tracks of several trips, the countries visited coloured and the line of the countries under it (asked by views)

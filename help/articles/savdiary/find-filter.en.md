@@ -11,7 +11,7 @@ keywords: search, find, look for, filters, filter, mood, emotions, colour, body,
 The **Diary** section shows every page, the newest first, grouped by month; on the same day, the one with the latest time first. Each page has the day, the face of the mood, the title (or the first line), the start of the text, the emotions, and in small weather, energy, sleep, places, people, tags, body and the first photos. The edge has the colour of the day.
 
 - Press a page to open it.
-- The [[more]] menu of the page, or a right click, offers [[open]], [[favourite]], **See in the calendar** and [[to-trash]]. See [Starred and trash](help:savdiary/favourites-trash).
+- The [[more]] menu of the page, or a right click, offers [[open]], [[favourite]], **See in the calendar** and [[to-trash]]. See [Favourites and trash](help:savdiary/favourites-trash).
 - Pages come 40 at a time: at the bottom, **Show 40 more** loads the next ones.
 
 While today has no page, at the top there is **How are you today?**: press a face to begin ([Write a page](help:savdiary/write-page)).
@@ -20,13 +20,13 @@ While today has no page, at the top there is **How are you today?**: press a fac
 
 Type in the **Search the diary** box, at the top. SavDiary looks in the title and the text, but also in the emotions, places, people, tags, parts of the body and the name of the mood (“great”), ignoring capitals and accents. As you type the pages narrow down, and above them you read how many were found.
 
-- The search works in the diary, in **Starred** and in the **Trash**. If you use it from the calendar or the statistics, it takes you to the diary.
+- The search works in the diary, in **Favourites** and in the **Trash**. If you use it from the calendar or the statistics, it takes you to the diary.
 - The × in the box clears it.
 - It happens entirely in your browser, on the pages already decrypted: the server does not see what you search for.
 
 ## Filter
 
-Press [[icon:sliders-horizontal|Filters]] next to the **Diary** (or **Starred**) title and choose:
+Press [[icon:sliders-horizontal|Filters]] next to the **Diary** (or **Favourites**) title and choose:
 
 - the **Mood**: one or more of the five faces;
 - the **Emotions** you have used, your own words too;

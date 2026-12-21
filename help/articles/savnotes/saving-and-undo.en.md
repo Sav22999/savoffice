@@ -35,7 +35,7 @@ If the notebook was changed in another window or on another device, SavNotebooks
 - **By hand** you can undo up to **300 steps**: every line, shape, move or change of colour; a pass of the eraser counts as one step.
 - **Typed**, undo is the browser’s own and covers the text.
 
-In the home, the actions on notebooks (trash, rename, copy, starred, tags) are undone with **Undo** in the message, with [[key:Mod+Z]] or with [[icon:history|Recent actions]]: see [Undo recent actions](help:savoffice/undo-recent).
+In the home, the actions on notebooks (trash, rename, copy, favourites, tags) are undone with **Undo** in the message, with [[key:Mod+Z]] or with [[icon:history|Recent actions]]: see [Undo recent actions](help:savoffice/undo-recent).
 
 > [!note]
 > As a guest nothing is saved: see [Use SavNotebooks without an account](help:savnotes/guest-mode).

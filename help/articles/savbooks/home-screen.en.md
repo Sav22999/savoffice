@@ -45,7 +45,7 @@ In **My books**, the **Start a book** box shows some templates: press one and th
 Each card shows the cover, the title, when it changed and how many words it has. A [[icon:globe|Anyone with the link]] says the book is open to whoever has the link, a [[icon:users|People]] that it is shared with someone.
 
 - Press the card to open it.
-- [[icon:star|Starred]] on the card adds it to or removes it from the starred ones.
+- The star on the card adds it to your favourites or removes it.
 - Its [[more]] (or the right click, or a long press on a phone) opens: [[open]], [[icon:book-open|Read]], [[share]], [[rename]], [[duplicate]], [[move]], [[star]], **Use as a template**, [[download]], [[copy-link]], [[report]] (on books of others) and [[to-trash]] (or **Remove from my list** for a book shared with you).
 - Drag a card onto a folder of the menu to move it there.
 

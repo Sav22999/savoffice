@@ -1,9 +1,9 @@
 ---
-title: Folders, starred presentations, templates and trash
+title: Folders, favourite presentations, templates and trash
 summary: Keep your presentations in order: folders and subfolders, the star, your own templates, the trash and undo.
 category: organise
 order: 10
-keywords: folders, organise, starred, favourites, star, unstar, templates, trash, restore, delete, sort, search, move, hide, remove from the list, hidden
+keywords: folders, organise, favourites, star, unstar, templates, trash, restore, delete, sort, search, move, hide, remove from the list, hidden
 ---
 
 ![The home on a tablet](shot:savpresentations/t2.jpg "The side menu with the sections and the folders")
@@ -16,9 +16,9 @@ keywords: folders, organise, starred, favourites, star, unstar, templates, trash
 
 Only presentations you own go into folders.
 
-## Starred
+## Favourites
 
-Press the star on a card (or [[more]] > [[star]]): the presentation shows in **Starred**. Press it again to take it away.
+Press the star on a card (or [[more]] > [[star]]): the presentation shows in **Favourites**. Press it again to take it away.
 
 ## Search and sort
 
@@ -53,6 +53,6 @@ A presentation in the trash does not open: restore it first. A presentation **sh
 
 ## Undo on the home
 
-What you just did (moved, renamed, into the trash, starred…) can be undone from the message that appears, or with [[key:Mod+Z]]. **Recent actions**, the clock above the list, shows everything you did in this visit. See [Undo and recent changes](help:savoffice/undo-recent).
+What you just did (moved, renamed, into the trash, added to favourites…) can be undone from the message that appears, or with [[key:Mod+Z]]. **Recent actions**, the clock above the list, shows everything you did in this visit. See [Undo and recent changes](help:savoffice/undo-recent).
 
 The sections of the side menu (which are pinned and in what order) are chosen in [The sections of the home](help:savoffice/home-sections). See also [The home](help:savpresentations/home-screen).

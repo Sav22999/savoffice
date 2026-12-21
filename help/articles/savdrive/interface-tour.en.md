@@ -17,7 +17,7 @@ keywords: interface, screen, layout, side menu, top bar, header, cards, list, si
 ## The side menu
 
 - [[new]]: a new folder, files or a folder to upload, a temporary file, and the files of SavOffice. See [Upload files and folders](help:savdrive/upload-files).
-- The places: **My drive**, **Recent**, **Starred**, **Shared with me**, **Shared by link**, **Temporary**, **Vault** and **Trash**. See [The places of the side menu](help:savdrive/places).
+- The places: **My drive**, **Recent**, **Favourites**, **Shared with me**, **Shared by link**, **Temporary**, **Vault** and **Trash**. See [The places of the side menu](help:savdrive/places).
 - **Space**: a bar with how much of your space is used and, under it, how much each app of SavOffice takes. See [Your space](help:savdrive/space).
 
 Files dragged onto **My drive** in the side menu move there.
@@ -49,7 +49,7 @@ In My drive you see, from the top:
 2. **SavOffice apps**: a folder for each app of SavOffice that keeps something for you (SavDocuments, SavNotebooks, SavPhotos…). It folds away too.
 3. **Folders** and **Files**: yours.
 
-Each card has a star (to add it to Starred), the [[more]] button with everything you can do with it, and a small mark when it is shared: [[icon:users]] with people, [[icon:link]] with a link. Press the mark to open its window.
+Each card has a star (to add it to Favourites), the [[more]] button with everything you can do with it, and a small mark when it is shared: [[icon:users]] with people, [[icon:link]] with a link. Press the mark to open its window.
 
 ## On phones
 

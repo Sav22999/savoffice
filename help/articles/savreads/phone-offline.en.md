@@ -13,7 +13,7 @@ SavReads works in the browser of your phone and tablet. Installed as an app, it 
 ## What changes on a phone
 
 - The search sits under the logo, [[icon:plus|New]] above the list.
-- The places are in the **bar at the bottom** (four at most, usually To read, Feeds, Starred and Archive); [[icon:ellipsis|More]] opens the others, the feeds and the tags.
+- The places are in the **bar at the bottom** (four at most, usually To read, Feeds, Favourites and Archive); [[icon:ellipsis|More]] opens the others, the feeds and the tags.
 - The **long press** does what the right click does on a computer: the menu of an article, a feed, a tag.
 - In the reader the [[more]] menu and the panel of highlights rise from the bottom; to highlight, select the words with your finger (see [Highlights and notes](help:savreads/highlights)).
 - The bar of the reader cannot be customised.

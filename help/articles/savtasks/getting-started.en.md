@@ -50,6 +50,6 @@ Press the circle on the left of a task: it is done, and a message offers **Undo*
 ## Next
 
 - [The parts of the screen](help:savtasks/interface-tour)
-- [The views: Today, Upcoming, Starred, Done](help:savtasks/smart-views)
+- [The views: Today, Upcoming, Favourites, Done](help:savtasks/smart-views)
 - [Due days, times and reminders](help:savtasks/due-dates-reminders)
 - [What is SavOffice](help:savoffice/what-is-savoffice)

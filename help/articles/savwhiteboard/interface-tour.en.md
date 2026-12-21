@@ -11,7 +11,7 @@ SavWhiteboard has two screens: the **home**, with your boards, and the open **bo
 ## The home
 
 - **At the top**: the logo, **Search boards** and, on the right, [[apps]] and your picture (with [[settings]], [[shortcuts]] and [[sign-out]]).
-- **On the left**: [[new]] **New** and the sections **My boards**, **Starred**, **Templates** (every paper on one page), **Trash** and, if you pin it, **Recent**. On phones the sections are in the bar at the bottom.
+- **On the left**: [[new]] **New** and the sections **My boards**, **Favourites**, **Templates** (every paper on one page), **Trash** and, if you pin it, **Recent**. On phones the sections are in the bar at the bottom.
 - **In the middle**: **Start a board** with a few papers and **All templates**, then your boards and, below, the ones **Shared with me**.
 
 See [Find and organise your boards](help:savwhiteboard/manage-boards).

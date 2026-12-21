@@ -10,7 +10,7 @@
 - heads-panel: The Arrow heads window: A connector selected, Arrow heads pressed in its panel: the window and the panel under it (asked by connector-style)
 - alignment-guides: An alignment guide: A shape being dragged under another one: the alignment guide through their middles (asked by select-and-move)
 - fill-colours: The fill colours: A shape selected, Fill pressed in its panel: the colours and the panel under them (asked by shape-style)
-- diagram-menu: The menu of a diagram on the home: The home, My diagrams (Shared with me in the side menu), with two starred diagrams and the ⋮ menu of a card open, Share and Copy the link included (asked by manage-diagrams)
+- diagram-menu: The menu of a diagram on the home: The home, My diagrams (Shared with me in the side menu), with two favourite diagrams and the ⋮ menu of a card open, Share and Copy the link included (asked by manage-diagrams)
 - map-zoom: The map of the diagram: A network diagram zoomed in: the map of the diagram and the zoom at the bottom right (asked by move-and-zoom)
 - pasted-list: A pasted list: Five lines of plain text pasted into an empty diagram: five shapes in a row, connected and selected (asked by copy-paste-undo)
 - board-picker: The From a SavWhiteboard sketch window: The window From a SavWhiteboard sketch (home, Start a diagram, last item) with four boards (asked by from-whiteboard)

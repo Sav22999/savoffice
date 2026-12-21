@@ -1,9 +1,9 @@
 ---
 title: Find and organise your boards
-summary: Search, sort and see boards as a grid or a list, starred and recent boards, rename, duplicate and undo what you did in the home.
+summary: Search, sort and see boards as a grid or a list, favourite and recent boards, rename, duplicate and undo what you did in the home.
 category: organise
 order: 10
-keywords: home, search, sort, starred, star, favourites, recent, rename, duplicate, copy, list, grid, recent actions, hide, remove from the list, hidden
+keywords: home, search, sort, star, favourites, recent, rename, duplicate, copy, list, grid, recent actions, hide, remove from the list, hidden
 ---
 
 The home shows all your boards, with a small preview, the number of items and when they changed.

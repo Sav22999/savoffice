@@ -12,7 +12,7 @@ SavDiagrams works in the browser of your phone and tablet, with the same diagram
 
 ![The home on a phone](shot:savdiagrams/1.jpg "On a phone: the bar at the bottom instead of the side menu")
 
-Instead of the side menu there is a bar at the bottom with the pinned sections (**Diagrams**, **Starred**, **Templates**,
+Instead of the side menu there is a bar at the bottom with the pinned sections (**Diagrams**, **Favourites**, **Templates**,
 **Trash**…) and **More**, where you find the sections that do not fit and the [[settings]]. Which sections are in the bar is chosen in **Sections of
 the home** ([The settings of SavDiagrams](help:savdiagrams/settings)).
 

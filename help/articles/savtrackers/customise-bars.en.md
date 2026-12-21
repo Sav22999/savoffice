@@ -20,7 +20,7 @@ On phones [[more]] does not offer it: the buttons stay as they are, and whatever
 
 | The bar of… | Buttons | At first |
 |---|---|---|
-| A tracker | **Starred** (the star), [[icon:user-plus|Share]], [[icon:plus|New]], [[icon:download|Download]], [[print]] | Starred, Share, Download |
+| A tracker | **Favourites** (the star), [[icon:user-plus|Share]], [[icon:plus|New]], [[icon:download|Download]], [[print]] | Favourites, Share, Download |
 | An item | **Favourite** (the star), **Cooking mode** (recipes only), [[icon:user-plus|Share]], [[duplicate]], [[print]] | Favourite, Cooking mode, Share |
 
 The two bars are kept apart: a button added to the bar of the items does not appear in the bar of the trackers. The name,

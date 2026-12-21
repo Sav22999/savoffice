@@ -24,7 +24,7 @@ It is your SavOffice account, the same in every app:
 ## Tasks
 
 - **Time zone**: times of tasks and reminders are on this clock.
-- **When it opens**: the view shown first (**Today**, **Upcoming**, **Inbox** or **Starred**).
+- **When it opens**: the view shown first (**Today**, **Upcoming**, **Inbox** or **Favourites**).
 - **New tasks go to**: the list of tasks added from the views that are not a list.
 - **The week starts on**: Monday or Sunday.
 - **Show done tasks**: at the end of each list, and in the column of done tasks of the boards.

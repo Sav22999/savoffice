@@ -19,7 +19,7 @@ Always in this order; each app shows only the ones it can take:
 | **Picture** | a picture dropped here or chosen **From this device**; plus what the app has of its own: **Search the web**, **My pictures**, **From an address** |
 | **Video** | a video, only in the apps that take them: from the device, **My videos** or **From an address** |
 | **SavDrive** | a file from your drive |
-| **SavPhotos** | a photo or video: **Photos**, **Starred**, **Albums**, with **Search by file name…** |
+| **SavPhotos** | a photo or video: **Photos**, **Favourites**, **Albums**, with **Search by file name…** |
 | **SavDiagrams** and **SavWhiteboard** | a diagram or a whiteboard, as a picture |
 | **SavSpreadsheets** | cells or a chart of a sheet |
 

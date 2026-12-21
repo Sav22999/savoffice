@@ -38,7 +38,7 @@ Under the head are the episodes, 100 at a time: press **Load more** at the botto
 2. To change the order, choose **Newest first** or **Oldest first**.
 3. To see only the ones left to hear, choose **Not played** instead of **All episodes**.
 
-Each row shows the date, the length or how much is left, and the marks for played, starred ([[icon:star]]) and queued ([[icon:list-music]]). On the right are [[play]] and the [[more]] menu of the episode.
+Each row shows the date, the length or how much is left, and the marks for played, favourite ([[icon:star]]) and queued ([[icon:list-music]]). On the right are [[play]] and the [[more]] menu of the episode.
 
 > [!note]
 > If the feed did not answer the last time it was read, a warning says so: you see the episodes known so far, and the new ones will arrive when the feed answers again.

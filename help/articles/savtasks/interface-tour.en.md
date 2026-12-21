@@ -23,7 +23,7 @@ The screen of SavTasks has three parts: the bar at the top, the side menu on the
 From top to bottom:
 
 1. The [[new]] button, to make a task or a list ([Create a list](help:savtasks/create-a-list)).
-2. The views: [[icon:sun|Today]], [[icon:calendar-days|Upcoming]], [[icon:inbox|Inbox]], [[icon:star|Starred]], [[icon:circle-check|Done]], [[icon:vote|From SavSchedules]] and [[icon:timer|Time]]. The number next to them counts the tasks to do; on **Today** it turns red when something is late. You choose which views stay pinned and in which order: the others go under **More sections** (see [The sections of the home](help:savoffice/home-sections)).
+2. The views: [[icon:sun|Today]], [[icon:calendar-days|Upcoming]], [[icon:inbox|Inbox]], [[icon:star|Favourites]], [[icon:circle-check|Done]], [[icon:vote|From SavSchedules]] and [[icon:timer|Time]]. The number next to them counts the tasks to do; on **Today** it turns red when something is late. You choose which views stay pinned and in which order: the others go under **More sections** (see [The sections of the home](help:savoffice/home-sections)).
 3. **My lists**: your lists, with an icon that tells their type (board, matrix, table, Gantt, habits) and how many things they have to do. Drag them to change their order. The [[add]] next to the title offers **New list…** and [[open-file]].
 4. **Archived (n)**: the archived lists, folded until you open them.
 5. **Labels**: the labels used by the tasks to do, with how many there are.

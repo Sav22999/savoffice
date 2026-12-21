@@ -8,12 +8,12 @@ keywords: edit, rename, name, note, key, qr code, show, move, delete, remove, tr
 
 Each card has its own [[more]] menu (with the right click too; on a phone it opens from the bottom).
 
-![The menu of a code](img:savauthenticator/card-menu "The menu of a card, with Copy the code, Edit, Star, Show the QR code and Move to the trash")
+![The menu of a code](img:savauthenticator/card-menu "The menu of a card, with Copy the code, Edit, Add to favourites, Show the QR code and Move to the trash")
 
 ## Edit a code
 
 1. In the [[more]] menu choose [[edit]]: the **The code** window opens.
-2. Change **Site or service**, **Account**, the **Note** or **Starred**. In **Advanced** there are the kind, algorithm, digits, period and counter ([Add a code](help:savauthenticator/add-code#advanced)).
+2. Change **Site or service**, **Account**, the **Note** or **Favourite**. In **Advanced** there are the kind, algorithm, digits, period and counter ([Add a code](help:savauthenticator/add-code#advanced)).
 3. Press [[save]]: you read **«Northwind Mail» saved**.
 
 The **Key** stays hidden behind dots: renaming a code does not need it. If you want to see it, press the eye in the field. Change it only if the site gave you a new one.

@@ -44,7 +44,7 @@ keywords: problems, help, frequently asked questions, FAQ, not working, error, p
 
 ## Account and access
 
-**"This presentation is in the trash".** Restore it from the [[trash]] to open and edit it. See [Folders, starred presentations, templates and trash](help:savpresentations/organise-presentations).
+**"This presentation is in the trash".** Restore it from the [[trash]] to open and edit it. See [Folders, favourite presentations, templates and trash](help:savpresentations/organise-presentations).
 
 **"You do not have access: ask its owner"** or **"It is shared only with some people".** Ask the owner to invite you, with the email of your account.
 

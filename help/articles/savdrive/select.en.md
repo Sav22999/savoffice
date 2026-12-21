@@ -29,7 +29,7 @@ The head of the folder turns into a bar that says how many are chosen, with the 
 | [[icon:user-plus]] **Share with people** | Only when one thing is chosen. |
 | [[icon:link]] **Share with a link** | Only when one thing is chosen. |
 | [[move]] | Opens the window to choose where. |
-| [[star]] | Adds them all to Starred, or takes them away. |
+| [[star]] | Adds them all to Favourites, or takes them away. |
 | [[to-trash]] | Moves them to the trash. |
 | [[more]] | The rest: [[icon:send|Temporary link]] (one link for all of them), [[icon:copy-plus|Duplicate]], [[copy]], [[cut]], [[convert-savconverter]], [[compress-savcompresser]], **Send in SavChats**. |
 

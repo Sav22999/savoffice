@@ -1,9 +1,9 @@
 ---
 title: The page of the classes
-summary: The cards of your classes, the sections of the side menu, search, order, templates, stars and the menu of each class.
+summary: The cards of your classes, the sections of the side menu, search, order, templates, favourites and the menu of each class.
 category: interface
 order: 10
-keywords: home, page of the classes, my classes, cards, sections, all classes, recent, starred, teaching, enrolled, archived, search, sort, list, grid, templates, star, menu of the class, what's new
+keywords: home, page of the classes, my classes, cards, sections, all classes, recent, favourites, teaching, enrolled, archived, search, sort, list, grid, templates, star, menu of the class, what's new
 ---
 
 The page of the classes is the first one you see when you open SavClasses, and you go back to it from any page with the SavClasses icon at the top left.
@@ -47,18 +47,18 @@ A class suspended by the administrators shows **Suspended** to its owner ([Repor
 
 Press a card to go into the class: see [The space of a class](help:savclasses/class-space).
 
-## Stars
+## Favourites
 
-The star of a card ([[star]]) puts the class in **Starred**; pressing it again ([[unfavourite]]) takes it away. Stars are yours: nobody else sees them.
+The star of a card ([[star]]) puts the class in **Favourites**; pressing it again ([[unfavourite]]) takes it away. Your favourites are yours: nobody else sees them.
 
 ## The menu of a class
 
 The [[more]] menu of a card also opens with a right click on the card, or with a long press on phones.
 
-![The menu of a class](img:savclasses/home-card-menu "The menu of a card: open the class or one of its sections, star it, the code, the link, edit, save, archive or delete")
+![The menu of a class](img:savclasses/home-card-menu "The menu of a card: open the class or one of its sections, add it to your favourites, the code, the link, edit, save, archive or delete")
 
 - [[open]], [[new-tab]], **Classwork**, **People** and, for teachers, **Grades**;
-- **Star** or **Unstar**;
+- **Add to favourites** or **Remove from favourites**;
 - for teachers: **Copy the code** and **Copy the invite link** (when the code is on), **Edit the class** and **Save as a .savcla file**;
 - **Archive** or **Restore** and **Delete the class** for the owner, **Leave the class** for the others.
 

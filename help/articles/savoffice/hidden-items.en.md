@@ -27,7 +27,7 @@ A message confirms it, with [[undo]] to go back at once.
 
 ## Where it holds
 
-- A hidden item is not in the main list, in **Recent**, in the folders, in the search of the home and in the search of the commands. The starred ones and the trash always show everything.
+- A hidden item is not in the main list, in **Recent**, in the folders, in the search of the home and in the search of the commands. The favourites and the trash always show everything.
 - It holds only for you: the other people see it as before.
 - The choice is in your account, so you find it on every device.
 

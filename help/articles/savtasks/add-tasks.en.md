@@ -17,11 +17,11 @@ There are four ways to add a task. Choose the handiest for where you are.
 5. Tick **Open its details after** if you want to add more at once (subtasks, notes, reminder).
 6. Press **Create**.
 
-The window already suggests the list you have open, today if you are in **Today**, the star if you are in **Starred**.
+The window already suggests the list you have open, today if you are in **Today**, the star if you are in **Favourites**.
 
 ## With the box of the views
 
-In **Today**, **Upcoming**, **Inbox**, **Starred** and the labels, write one line in **Add a task…** and press [[key:Enter]]. SavTasks understands the day, time, priority, labels and list: see [Add tasks with one line](help:savtasks/quick-add).
+In **Today**, **Upcoming**, **Inbox**, **Favourites** and the labels, write one line in **Add a task…** and press [[key:Enter]]. SavTasks understands the day, time, priority, labels and list: see [Add tasks with one line](help:savtasks/quick-add).
 
 ## With “Add” in a list
 

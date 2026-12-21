@@ -12,8 +12,8 @@ The diary is the same on every device where you sign in and open the Vault: a pa
 
 SavDiary works in the browser of the phone and of the tablet:
 
-- the sections **Diary**, **Calendar**, **Statistics**, **Starred** and **Trash** are in the bar at the bottom ([which ones and in which order](help:savoffice/home-sections));
-- to write there is the round button above the bar, in the diary, the calendar and Starred;
+- the sections **Diary**, **Calendar**, **Statistics**, **Favourites** and **Trash** are in the bar at the bottom ([which ones and in which order](help:savoffice/home-sections));
+- to write there is the round button above the bar, in the diary, the calendar and Favourites;
 - [[lock-vault]] is next to the title of every section;
 - the search **Search the diary** is at the top, under the logo;
 - the filters, the menus and the choice of language open from the bottom;

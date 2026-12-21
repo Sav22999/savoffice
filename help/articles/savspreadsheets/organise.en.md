@@ -1,21 +1,21 @@
 ---
 title: Organise your spreadsheets
-summary: Rename, copy, star, put in folders, move to the trash and restore your spreadsheets.
+summary: Rename, copy, add to your favourites, put in folders, move to the trash and restore your spreadsheets.
 category: organise
 order: 10
-keywords: folders, rename, copy, duplicate, starred, favourites, move, trash, restore, delete forever, empty trash, hide, remove from the list, hidden
+keywords: folders, rename, copy, duplicate, star, favourites, move, trash, restore, delete forever, empty trash, hide, remove from the list, hidden
 ---
 
 Everything is done from [the home](help:savspreadsheets/home-screen), with the [[more]] menu of a card (on a phone: long press on the card).
 
-![The menu of a spreadsheet](img:savspreadsheets/card-menu "The ⋮ menu of a card of the home: rename, copy, move, star, hide, trash")
+![The menu of a spreadsheet](img:savspreadsheets/card-menu "The ⋮ menu of a card of the home: rename, copy, move, add to favourites, hide, trash")
 
 ## Rename and copy
 
 - [[rename]]: also inside the spreadsheet, by pressing the title at the top.
 - [[duplicate]]: a copy, called “Copy of…”, with all the sheets. Inside the spreadsheet it is also in [[menu:⋮ > Duplicate]].
 
-## Starred
+## Favourites
 
 Press the star on the card (or [[star]] in the menu): the spreadsheet goes into [[starred]]. Press it again to take it out.
 

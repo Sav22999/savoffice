@@ -36,7 +36,7 @@ From the weakest:
 
 **What each permission allows**, folded at the bottom of the window, says the same in the app.
 
-Only you, the owner, manage people, links, stars and the trash. What people create in your folder is yours and counts in your space; what they delete goes to your trash.
+Only you, the owner, manage people, links, favourites and the trash. What people create in your folder is yours and counts in your space; what they delete goes to your trash.
 
 ## Folders: levels inside levels
 

@@ -3,7 +3,7 @@ title: Views, search and filters
 summary: Covers, list, timeline, map, statistics and progress; search, filter and sort the items of a tracker, and the menu of the right click on an item.
 category: organise
 order: 10
-keywords: views, covers, cards, list, table, timeline, map, countries visited, statistics, progress, filters, search, sort, order, starred, favourites, right click
+keywords: views, covers, cards, list, table, timeline, map, countries visited, statistics, progress, filters, search, sort, order, star, favourites, right click
 ---
 
 The views are in the bar above the items. A tracker shows only those that make sense for its fields; the one it opens on is
@@ -39,7 +39,7 @@ you read how many countries and which ([Places, maps and GPS tracks](help:savtra
 ## The menu of an item
 
 The right click on an item in Covers, List or Timeline (a long press on phones) opens its menu: **Open**, **Edit**,
-[[star]] or **Unstar**, and **Move to the trash** ([The trash](help:savtrackers/trash)).
+[[star]] or **Remove from favourites**, and **Move to the trash** ([The trash](help:savtrackers/trash)).
 
 ## Search
 
@@ -50,7 +50,7 @@ clear it.
 
 [[icon:list-filter|Filters]] opens the menu of the filters:
 
-- **Starred only**;
+- **Favourites only**;
 - the options of the choice fields (the first four), for example **Status: Watched**;
 - the tags, up to twenty, in alphabetical order;
 - **At least 3 ★**, **At least 4 ★**, **At least 5 ★**, if the tracker has a rating.

@@ -6,7 +6,7 @@ order: 10
 keywords: sections, home, side menu, bottom bar, pin, more sections, recent, customise the home
 ---
 
-The side menu of every app (the bar at the bottom on phones) shows the sections of the home: **Recent**, **Starred**, **Shared**… You choose which stay pinned and in which order; the others are always there, under **More sections**, at the end of the menu.
+The side menu of every app (the bar at the bottom on phones) shows the sections of the home: **Recent**, **Favourites**, **Shared**… You choose which stay pinned and in which order; the others are always there, under **More sections**, at the end of the menu.
 
 ![Customise the home](img:savoffice/home-sections "The Customise the home window, with the pinned sections")
 

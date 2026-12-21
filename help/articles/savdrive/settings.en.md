@@ -65,7 +65,7 @@ The server, the user name and the passwords of the devices, to open My drive as 
 - [[theme]]: light, dark or automatic ([Theme and language](help:savoffice/theme-language)).
 - [[language]]: Italian or English.
 - **Sections of the home**: press **Customise** to choose which places stay pinned in the side menu (and in the bar at
-  the bottom on phones) and in which order: Recent, Starred, Shared… The others go under **More sections**
+  the bottom on phones) and in which order: Recent, Favourites, Shared… The others go under **More sections**
   ([The sections of the home](help:savoffice/home-sections)).
 
 ## Your data

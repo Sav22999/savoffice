@@ -30,7 +30,7 @@ The menus show only what your level allows. See [Share with people](help:savdriv
 - Things can only move inside the drive of their owner: you cannot move them into your own drive. To keep a copy, [[download]] it and upload it.
 - The details of an item show its **Owner** and your **Level**.
 
-Sharing, links, stars and the trash stay with the owner.
+Sharing, links, favourites and the trash stay with the owner.
 
 > [!note]
 > The search and WebDAV (Finder, File Explorer) show only your own drive, not what is shared with you.

@@ -3,7 +3,7 @@ title: The home and your notebooks
 summary: A tour of the home: the side menu, the search, the order, the covers, the ⋮ menu of each notebook and the bar at the bottom on phones.
 category: interface
 order: 10
-keywords: home, list of notebooks, search, sort, starred, recent, covers, grid, list, hide, remove from the list, hidden
+keywords: home, list of notebooks, search, sort, favourites, star, recent, covers, grid, list, hide, remove from the list, hidden
 ---
 
 The home shows all your notebooks as covers on a shelf.
@@ -13,7 +13,7 @@ The home shows all your notebooks as covers on a shelf.
 ## The parts of the home
 
 - **At the top**: the logo, the box [[search]] **Search notebooks**, the grid [[apps]] and your [[account]].
-- **On the left**: the button [[new]] and the sections **My notebooks**, **Starred** and **Trash** (and **Recent**, if you pin it); below them, your **Tags**.
+- **On the left**: the button [[new]] and the sections **My notebooks**, **Favourites** and **Trash** (and **Recent**, if you pin it); below them, your **Tags**.
 - **In the middle**: the title of the section, the box **Start a notebook** (in **My notebooks**) and the notebooks.
 
 Next to the title you find:
@@ -37,7 +37,7 @@ The order and the view stay saved in your account.
 
 - **My notebooks**: every notebook, with **Start a notebook** at the top.
 - **Recent**: the last 50 notebooks you opened, the latest first. At first it is not pinned in the menu: you find it under **More sections**.
-- **Starred**: the notebooks with the star. Press [[star]] under the cover to add one; the number next to **Starred** says how many there are.
+- **Favourites**: the notebooks with the star. Press [[star]] under the cover to add one; the number next to **Favourites** says how many there are.
 - **Trash**: see [The trash](help:savnotes/trash).
 - **Tags**: each tag opens the notebooks that have it; see [Use tags](help:savnotes/tags).
 
@@ -51,7 +51,7 @@ Press a notebook to open it. The button [[more]] next to its title (or the right
 - [[rename]]
 - [[icon:tag|Tags]]: see [Use tags](help:savnotes/tags)
 - [[icon:copy-plus|Duplicate]]: a copy of the notebook
-- [[star]] **Star** / **Unstar**
+- [[star]] / **Remove from favourites**
 - [[icon:download|Download]]: the notebook as a `.savnot` file
 - [[icon:trash|Move to the trash]]
 

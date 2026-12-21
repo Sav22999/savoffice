@@ -3,7 +3,7 @@ title: The home
 summary: The sections, the search, the order, the cards of the schedules and their ⋮ menu.
 category: interface
 order: 10
-keywords: home, sections, polls, bookings, assignments, starred, answered by me, card, sort, list, grid
+keywords: home, sections, polls, bookings, assignments, favourites, star, answered by me, card, sort, list, grid
 ---
 
 The home gathers all your schedules. It opens when you sign in, and you go back to it by pressing the SavSchedules logo at the top left.
@@ -55,7 +55,7 @@ Each card shows the day of the first date, and then:
 
 Labels can show above: **2 new** (answers you have not seen yet), **Date chosen** or **Slots given**, **Closed**, **Suspended**. Under the title you read the kind and the deadline, the last answer or when it was created.
 
-A click on the card opens the answers. The star [[star]] adds it to the starred ones.
+A click on the card opens the answers. The star [[star]] adds it to your favourites.
 
 ## The ⋮ menu of a card
 

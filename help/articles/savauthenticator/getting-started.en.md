@@ -36,7 +36,7 @@ The codes of Google Authenticator, Aegis, 2FAS, Bitwarden, andOTP and other apps
 ## The parts of the app
 
 - **Codes**: all your codes, each on its own card. See [Use and copy the codes](help:savauthenticator/use-codes).
-- **Starred**: the ones you use most. See [Order and starred codes](help:savauthenticator/order-favourites).
+- **Favourites**: the ones you use most. See [Order and favourite codes](help:savauthenticator/order-favourites).
 - **Trash**: the deleted codes, for 30 days. See [The trash](help:savauthenticator/trash).
 - **Settings**: how the codes are shown, the lock of the Vault, the backup. See [SavAuthenticator settings](help:savauthenticator/settings).
 

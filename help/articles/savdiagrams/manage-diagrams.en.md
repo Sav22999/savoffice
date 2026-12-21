@@ -1,9 +1,9 @@
 ---
 title: Manage your diagrams
-summary: Rename, copy, star, search, sort, delete and restore diagrams.
+summary: Rename, copy, add to your favourites, search, sort, delete and restore diagrams.
 category: organise
 order: 40
-keywords: rename, duplicate, copy, starred, star, search, sort, trash, delete, restore, empty, hide, remove from the list, hidden
+keywords: rename, duplicate, copy, favourites, star, search, sort, trash, delete, restore, empty, hide, remove from the list, hidden
 ---
 
 All the diagrams of your account are on the home, in **My diagrams**. Each card has the star [[star]] and the [[more]] menu.
@@ -19,7 +19,7 @@ All the diagrams of your account are on the home, in **My diagrams**. Each card 
 
 [[more]] → [[duplicate]] (**Duplicate**): the copy appears at the top of the list. Handy to start from a diagram you already have, without touching it.
 
-## Starred
+## Favourites
 
 Press the star [[star]] of a diagram: the star fills and the diagram shows up in [[starred]], in the side menu. Press it again to take it out.
 

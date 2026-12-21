@@ -13,9 +13,9 @@ Press the title of an episode to open its page. From the [[more]] menu of a row 
 ## What you find
 
 - **The podcast** (press its name to open it), the title, the date, the length and the season and episode number.
-- **How much is left**, when you started it, or **Played**, when you finished it; **Starred**, when you starred it.
+- **How much is left**, when you started it, or **Played**, when you finished it; **Favourites**, when you added it to your favourites.
 - [[play]], or **Resume** when you already started it: it goes on from where you stopped.
-- [[more]]: the same menu of the episode as in the lists (queue, played, starred, download the audio…).
+- [[more]]: the same menu of the episode as in the lists (queue, played, favourites, download the audio…).
 - [[icon:plus|Follow]], when you do not follow the podcast yet.
 - [[icon:external-link|Page of the episode]], when the publisher has one on its website.
 - **Notes of the episode**: the description written by the publisher, with its links.

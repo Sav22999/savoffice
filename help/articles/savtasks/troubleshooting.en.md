@@ -43,7 +43,7 @@ See [Due days, times and reminders](help:savtasks/due-dates-reminders).
 ## I cannot see a task
 
 - **Today** and **Upcoming** show only tasks with a due day
-  ([The views: Today, Upcoming, Starred, Done](help:savtasks/smart-views)).
+  ([The views: Today, Upcoming, Favourites, Done](help:savtasks/smart-views)).
 - **It was done**: ticked tasks are hidden if **Show done tasks** is off ([Mark tasks as done](help:savtasks/complete-tasks)).
 - **The list is archived**: its tasks leave the views. You find it under **Archived** in the side menu
   ([Organise your lists](help:savtasks/manage-lists)).

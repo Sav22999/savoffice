@@ -18,7 +18,7 @@ keywords: interface, menu, bar, places, tour, right click, long press
 ## The side menu
 
 - [[icon:plus|New]]: [[icon:bookmark-plus|Save an article]], [[icon:rss|Add a feed]] and [[icon:file-up|Import]].
-- The places, with their numbers: [[icon:inbox|To read]], [[icon:star|Starred]], [[icon:archive|Archive]], [[icon:highlighter|Highlights]] and [[icon:rss|All feeds]] (with the unread).
+- The places, with their numbers: [[icon:inbox|To read]], [[icon:star|Favourites]], [[icon:archive|Archive]], [[icon:highlighter|Highlights]] and [[icon:rss|All feeds]] (with the unread).
 - **Feeds**: the feeds you follow, in their folders, each with its unread. Open or close a folder with the arrow next to it.
 - **Tags**: your tags, with how many articles they have.
 
@@ -26,7 +26,7 @@ Which places stay pinned, and in which order, is up to you; the others go under 
 
 ## The middle
 
-The middle shows the open list. At the top are **Select** and **Order** ([The lists of articles](help:savreads/lists)). Each row shows the site, when you saved it, the title, the start of the text, the reading time, how much you read, the highlights and the tags; on the right [[icon:star|Star]], [[archive]] and [[more]].
+The middle shows the open list. At the top are **Select** and **Order** ([The lists of articles](help:savreads/lists)). Each row shows the site, when you saved it, the title, the start of the text, the reading time, how much you read, the highlights and the tags; on the right [[icon:star|Add to favourites]], [[archive]] and [[more]].
 
 An article opens in the **reader**, full page: see [Read an article](help:savreads/reader).
 
@@ -47,4 +47,4 @@ The right click (on a phone, a **long press**) opens a menu:
 
 ![The list on a phone](shot:savreads/2.jpg "On a phone: New above the list and the places in the bar at the bottom")
 
-The search sits under the logo, [[icon:plus|New]] above the list, and the places in the **bar at the bottom** (four at most, usually To read, Feeds, Starred and Archive); [[icon:ellipsis|More]] opens the others and the tags. See [SavReads on a phone and offline](help:savreads/phone-offline).
+The search sits under the logo, [[icon:plus|New]] above the list, and the places in the **bar at the bottom** (four at most, usually To read, Feeds, Favourites and Archive); [[icon:ellipsis|More]] opens the others and the tags. See [SavReads on a phone and offline](help:savreads/phone-offline).

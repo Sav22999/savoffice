@@ -6,7 +6,7 @@ order: 30
 keywords: quick add, natural language, type, tomorrow, priority, label, repeat
 ---
 
-In the views **Today**, **Upcoming**, **Inbox**, **Starred** and the labels, there is the box **Add a task…** at the top. Write the task as you would say it: SavTasks takes out of the title what it recognises and puts it in the right place.
+In the views **Today**, **Upcoming**, **Inbox**, **Favourites** and the labels, there is the box **Add a task…** at the top. Write the task as you would say it: SavTasks takes out of the title what it recognises and puts it in the right place.
 
 ![The quick add while typing](img:savtasks/quick-add-hints "Under the box, “Understood:” shows what was recognised")
 
@@ -37,7 +37,7 @@ It works in English and Italian.
 ## Where it goes
 
 - Into the list written with `@`; otherwise into the list chosen in [[settings]] for new tasks (at first, **Inbox**).
-- In **Today** it gets today as its due day, in **Starred** the star, in the view of a label that label.
+- In **Today** it gets today as its due day, in **Favourites** the star, in the view of a label that label.
 - With a due day it also gets the automatic reminder, when that is on (see [Due days, times and reminders](help:savtasks/due-dates-reminders)).
 
 When the task goes into a list you cannot see, a message says **Added to …**.

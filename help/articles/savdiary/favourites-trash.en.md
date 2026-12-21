@@ -1,24 +1,24 @@
 ---
-title: Starred and trash
-summary: Star a page and find it again in Starred; move it to the trash, restore it or delete it for good, with its photos.
+title: Favourites and trash
+summary: Add a page to your favourites and find it again in Favourites; move it to the trash, restore it or delete it for good, with its photos.
 category: organise
 order: 20
-keywords: starred, star, favourite, mark, find again, trash, bin, delete, remove, restore, recover, undo, empty, delete forever, 30 days
+keywords: favourites, star, favourite, mark, find again, trash, bin, delete, remove, restore, recover, undo, empty, delete forever, 30 days
 ---
 
-## Starred pages
+## Favourite pages
 
 The pages you want to come back to: a special day, a letter, a memory.
 
 - In an open page, press the star next to **Saved**, at the top: it turns yellow.
 - In the diary, open the [[more]] menu of the page (or right click it) and choose [[favourite]].
 
-Starred pages are in **Starred**, in the side menu (on a phone, in the bar at the bottom), the newest first; in the diary they have a small star next to the title. There too you can [search and filter](help:savdiary/find-filter). To take the star away press it again, or choose [[unfavourite]] in the menu of the page.
+Favourite pages are in **Favourites**, in the side menu (on a phone, in the bar at the bottom), the newest first; in the diary they have a small star next to the title. There too you can [search and filter](help:savdiary/find-filter). To take the star away press it again, or choose [[unfavourite]] in the menu of the page.
 
 ## Move a page to the trash
 
 - In an open page: the [[more]] menu at the top › [[to-trash]].
-- In the diary or in Starred: the [[more]] menu of the page, or a right click on it, › [[to-trash]].
+- In the diary or in Favourites: the [[more]] menu of the page, or a right click on it, › [[to-trash]].
 
 The page goes to the **Trash** with its photos, and you see **Moved to the trash: it stays there 30 days.** with **Undo**, in case of a mistake. While it is in the trash it does not show in the diary, the calendar, the statistics or the backups.
 

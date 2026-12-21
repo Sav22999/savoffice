@@ -3,7 +3,7 @@ title: The home of SavPresentations
 summary: The list of your presentations: side menu, sections, search, sorting, the cards and their ⋮ menu.
 category: interface
 order: 10
-keywords: home, list, my presentations, recent, starred, favourites, shared with me, search, sort, grid, list view
+keywords: home, list, my presentations, recent, star, favourites, shared with me, search, sort, grid, list view
 ---
 
 The home is the first page you see: all your presentations, those shared with you, the templates to start a new one.
@@ -22,7 +22,7 @@ The home is the first page you see: all your presentations, those shared with yo
 - [[new]]: a new presentation (see [Get started](help:savpresentations/getting-started)).
 - The sections:
   - **My presentations**: the presentations you own, outside any folder;
-  - **Starred**: the ones you marked with the star;
+  - **Favourites**: the ones you marked with the star;
   - **Shared with me**: the ones other people share with you;
   - [[templates]]: the ready presentations, and your own templates (see [Templates](help:savpresentations/organise-presentations));
   - [[icon:hard-drive|On this device]]: the presentations kept only in this browser (see [Offline and without an account](help:savpresentations/offline-device));
@@ -47,14 +47,14 @@ In **My presentations**, the box **Start a new presentation** shows a few templa
 
 Each card shows the first slide, the title, how many slides it has and when it last changed. A small globe means anyone with the link can open it; two figures, that it is shared with people. Press the card to open it.
 
-- The star adds it to **Starred**, or takes it away.
+- The star adds it to **Favourites**, or takes it away.
 - [[more]] opens its menu:
   - [[open]];
   - [[share]] (or **Manage sharing** when it is already shared): see [Share a presentation](help:savpresentations/share);
   - [[rename]];
   - [[duplicate]];
   - [[move]]: into a folder;
-  - [[star]] / **Unstar**;
+  - [[star]] / **Remove from favourites**;
   - **Use as a template** / **Remove from my templates**;
   - [[download]]: as PDF, PowerPoint, OpenDocument or .savpre, without opening it;
   - [[copy-link]];

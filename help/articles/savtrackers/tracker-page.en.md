@@ -23,7 +23,7 @@ A tracker opens with a click on its card in the home. The page is laid out like 
 
 | Panel | What it holds |
 |---|---|
-| [[icon:info|Details]] | How many items, starred, average rating, how many with photos, the last change; the template and how many fields; a button for the [statistics](help:savtrackers/statistics) |
+| [[icon:info|Details]] | How many items, favourites, average rating, how many with photos, the last change; the template and how many fields; a button for the [statistics](help:savtrackers/statistics) |
 | [[icon:list|Fields]] | The fields of the items: add, change, move, delete them ([The fields of a tracker](help:savtrackers/fields)) |
 | [[icon:palette|Look]] | The colour and icon of the tracker, on the home and on its page; under them **Opening**: **Opens on**, the view shown first, and **Date for the order and the timeline**, which date counts (at first **The first date**) |
 | [[icon:shopping-basket|Shopping]] | Recipes only: the **Shopping list**, what they added, to tick off at the shop ([Recipes](help:savtrackers/recipes)) |
@@ -34,7 +34,7 @@ Changes in the panels are saved at once.
 
 ## The More menu
 
-[[more]] at the top: [[icon:plus|New]], **Recipe from a link** (for recipes), the **Fields**, **Look** and **Shopping list** panels, **Share the tracker**, [[star]] or **Unstar**, [[icon:download|Download]], [[print]] ([Print a tracker or an item](help:savtrackers/print)), **Customise the bars** ([Customise the bars](help:savtrackers/customise-bars)) and **Move to the trash**.
+[[more]] at the top: [[icon:plus|New]], **Recipe from a link** (for recipes), the **Fields**, **Look** and **Shopping list** panels, **Share the tracker**, [[star]] or **Remove from favourites**, [[icon:download|Download]], [[print]] ([Print a tracker or an item](help:savtrackers/print)), **Customise the bars** ([Customise the bars](help:savtrackers/customise-bars)) and **Move to the trash**.
 
 > [!note]
 > **Move to the trash** takes the tracker to the **Trash** of the home, with **Undo** in the message. It stays there for 30 days (its links stop working meanwhile), then it is deleted with its items and photos ([The trash](help:savtrackers/trash)).

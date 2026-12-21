@@ -1,9 +1,9 @@
 ---
 title: Keyboard shortcuts
-summary: The keys to add a task, search and move between Today, Upcoming, Inbox and Starred without a mouse, and to move the bars of a Gantt chart.
+summary: The keys to add a task, search and move between Today, Upcoming, Inbox and Favourites without a mouse, and to move the bars of a Gantt chart.
 category: interface
 order: 30
-keywords: shortcuts, keys, keyboard, alt, shift, quick add, search, today, upcoming, inbox, starred, gantt
+keywords: shortcuts, keys, keyboard, alt, shift, quick add, search, today, upcoming, inbox, favourites, star, gantt
 ---
 
 On a computer you can use much of SavTasks from the keyboard. The list of keys opens with [[key:Mod+?]] or from the
@@ -23,7 +23,7 @@ fire by mistake while you type.
 | [[key:Alt+Shift+T]] | **Today** |
 | [[key:Alt+Shift+U]] | **Upcoming** |
 | [[key:Alt+Shift+I]] | **Inbox** |
-| [[key:Alt+Shift+S]] | **Starred** |
+| [[key:Alt+Shift+S]] | **Favourites** |
 
 In the quick add you can write the day, the time and more in the title itself: “tomorrow”, “friday 3pm”,
 “every monday”, “!high”, “#label”, “@list”, and “*” for the star. Press [[key:Enter]] to add the task.

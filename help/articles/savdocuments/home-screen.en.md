@@ -3,7 +3,7 @@ title: The home
 summary: The side menu, the box to start a document, the cards of your documents and what each one can do.
 category: interface
 order: 10
-keywords: home, list of documents, my documents, starred, shared with me, trash, folders, search, space
+keywords: home, list of documents, my documents, favourites, star, shared with me, trash, folders, search, space
 ---
 
 The home is the first screen after you sign in: all your documents, and the ones shared with you.

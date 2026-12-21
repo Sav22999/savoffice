@@ -1,9 +1,9 @@
 ---
 title: Find and organise your groups
-summary: The sections of the home, search and sort groups, starred groups, archive, leave a group and delete it.
+summary: The sections of the home, search and sort groups, favourite groups, archive, leave a group and delete it.
 category: organise
 order: 10
-keywords: home, groups, search, sort, starred, favourites, archive, delete group, leave, to get back, to pay, hide, remove from the list, hidden
+keywords: home, groups, search, sort, star, favourites, archive, delete group, leave, to get back, to pay, hide, remove from the list, hidden
 ---
 
 The home shows your groups: the ones you made and the ones where you are among the people. Each group shows how many people it has, when it changed and your balance.
@@ -31,7 +31,7 @@ Next to the sections a number says how many groups they hold. Which sections sta
 - The sort menu chooses **Last change**, **Balance** or **Name**.
 - [[view-list]] **As a list** and [[view-grid]] **As a grid** change the view.
 
-## Starred
+## Favourites
 
 Press the [[star]] of a group to find it in [[starred]]. The star is only yours: the others in the group do not see it.
 

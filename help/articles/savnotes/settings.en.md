@@ -37,7 +37,7 @@ See also [Phone, tablet and stylus](help:savnotes/phone-and-stylus).
 
 - **Theme**: light, dark or automatic (see [Theme and language](help:savoffice/theme-language));
 - **Language**: Italian or English;
-- **Sections of the home** → **Customise**: which sections (My notebooks, Recent, Starred, Trash) are pinned in the menu and in the bar at the bottom, and in which order. See [Sections of the home](help:savoffice/home-sections).
+- **Sections of the home** → **Customise**: which sections (My notebooks, Recent, Favourites, Trash) are pinned in the menu and in the bar at the bottom, and in which order. See [Sections of the home](help:savoffice/home-sections).
 
 ## Your data
 

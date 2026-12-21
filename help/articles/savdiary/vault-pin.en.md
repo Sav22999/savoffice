@@ -35,7 +35,7 @@ When you open the app, the **Open the Vault** window asks for the PIN: the last 
 
 Locked, the Vault takes the pages and photos off the page: only encrypted blocks stay. It locks:
 
-- when you press [[lock-vault]]: next to the title of Diary, Calendar, Statistics, Starred and Trash, in the side menu next to **Vault open**, or with [[key:Alt+L]];
+- when you press [[lock-vault]]: next to the title of Diary, Calendar, Statistics, Favourites and Trash, in the side menu next to **Vault open**, or with [[key:Alt+L]];
 - by itself, when you do nothing in the page for a few minutes: choose how many in [[menu:Settings > Security > Lock by itself]] (5, 10, 15, 30 or 60; 15 at the start). You read **The Vault locked itself: nothing was done for a while.**
 - when you reload or close the page, and when you sign out.
 

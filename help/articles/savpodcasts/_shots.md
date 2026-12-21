@@ -5,6 +5,6 @@
 - library: the Library on a computer, Podcasts tab with the covers (each with its ⋮), the sort menu and the ⋮ at the top (Import OPML, Export OPML); side menu > Library
 - settings: the Settings page on a computer, section Listening selected; account menu > Settings > Listening
 - podcast-followed: A podcast you follow: The page of a followed podcast on a computer: Following under the title, the side menu with the followed podcasts and their counts of new episodes (asked by follow)
-- episode-menu: The menu of an episode: On the page of a podcast, the ⋮ menu of an episode marked as played and starred (Mark as not played, Unstar), with Played and the star on the rows (asked by played-starred)
+- episode-menu: The menu of an episode: On the page of a podcast, the ⋮ menu of an episode marked as played and added to favourites (Mark as not played, Remove from favourites), with Played and the star on the rows (asked by played-starred)
 - opml-imported: After the import: Library › Import OPML with a file of five podcasts: the message “3 podcasts added…”, the ⋮ at the top that holds Import OPML and Export OPML (asked by opml)
 - guest-podcast: A podcast as a guest: Without an account: Use it without an account, open a podcast and press Follow; the guest bar at the bottom (asked by guest)

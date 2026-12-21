@@ -3,7 +3,7 @@ title: The home
 summary: The side menu, Start a score, the cards of your scores with their menu, the order, the search and the trash.
 category: interface
 order: 10
-keywords: home, my scores, list of scores, starred, recent, templates, trash, search, sort, grid, list, rename, duplicate
+keywords: home, my scores, list of scores, favourites, star, recent, templates, trash, search, sort, grid, list, rename, duplicate
 ---
 
 The home is the first screen after signing in: all your scores, the templates to start one and the door to the Catalogue.

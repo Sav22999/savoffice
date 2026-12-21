@@ -14,9 +14,9 @@ Every file and folder has a [[more]] button on its card or row. The right click 
 
 In groups, as in the other apps of SavOffice:
 
-- **Open**: **Open** a folder; [[preview]] a file; [[icon:external-link|Open in SavDocuments]] (or another app) for the files of SavOffice; [[icon:external-link|View or edit in SavPdfs]] for a PDF; **Show in its folder**, in Recent, Starred and the search results.
+- **Open**: **Open** a folder; [[preview]] a file; [[icon:external-link|Open in SavDocuments]] (or another app) for the files of SavOffice; [[icon:external-link|View or edit in SavPdfs]] for a PDF; **Show in its folder**, in Recent, Favourites and the search results.
 - **Share**: [[icon:user-plus|Share with people]] (or **Manage people and levels**), [[icon:link|Share with a link]] (or **Manage the link**), [[icon:send|Temporary link]], [[comments]].
-- **Change and organise**: [[rename]], [[icon:sliders-horizontal|Edit the picture]] or **Edit the video** (see [Edit pictures and videos](help:savdrive/edit-media)), [[icon:palette|Colour]] (folders), [[icon:copy-plus|Duplicate]] (files), [[move]], [[copy]], [[cut]], **Paste here** (on a folder, after a copy or a cut), [[star]] or **Unstar**.
+- **Change and organise**: [[rename]], [[icon:sliders-horizontal|Edit the picture]] or **Edit the video** (see [Edit pictures and videos](help:savdrive/edit-media)), [[icon:palette|Colour]] (folders), [[icon:copy-plus|Duplicate]] (files), [[move]], [[copy]], [[cut]], **Paste here** (on a folder, after a copy or a cut), [[star]] or **Remove from favourites**.
 - **With other apps**: [[icon:file-archive|Extract here]] and [[icon:folder-output|Extract to…]] (ZIP, see [Extract a ZIP](help:savdrive/extract-zip)), [[convert-savconverter]], [[compress-savcompresser]], **Send in SavChats**.
 - [[download]] (a folder: **Download (ZIP)**), [[icon:file-clock|Versions]], [[details]].
 - [[to-trash]], last.

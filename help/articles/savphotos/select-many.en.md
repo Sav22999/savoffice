@@ -6,7 +6,7 @@ order: 30
 keywords: select, choose, multiple selection, many photos, all, rectangle, Shift, Ctrl, long press
 ---
 
-To move many photos to the trash, add them to an album or star them in one go, you choose them first. It works as in SavDrive.
+To move many photos to the trash, add them to an album or to your favourites in one go, you choose them first. It works as in SavDrive.
 
 ## On a computer
 
@@ -30,7 +30,7 @@ The header gives way to the bar with the count (*12 chosen*) and the buttons:
 - [[download]]: only with one photo chosen (to download many, put them in an album: see [Download photos and albums](help:savphotos/download)).
 - [[icon:album|Add to an album]]: see [Albums](help:savphotos/albums).
 - [[icon:lock|Move to Vault album…]]: see [Vault albums](help:savphotos/vault).
-- [[star]] or [[icon:star-off|Unstar]]: see [Starred](help:savphotos/favourites).
+- [[star]] or [[icon:star-off|Remove from favourites]]: see [Favourites](help:savphotos/favourites).
 - [[to-trash]] (or [[key:Delete]]): see [Delete and recover photos](help:savphotos/trash).
 
 On some pages the bar has one more button:

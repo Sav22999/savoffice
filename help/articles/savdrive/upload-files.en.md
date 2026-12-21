@@ -76,6 +76,6 @@ answer once for all of them.
 ## Where files go
 
 - In your folders, and in a folder somebody shares with you with a level of **Add only** or higher. What you add there belongs to its owner and counts in their space.
-- Not in Recent, Starred, Shared by link or the Trash: there, uploads go nowhere.
+- Not in Recent, Favourites, Shared by link or the Trash: there, uploads go nowhere.
 
 If there is not enough space, the file stops with **Not enough space: … left**. See [Your space](help:savdrive/space).

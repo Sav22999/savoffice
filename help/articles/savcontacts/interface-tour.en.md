@@ -18,7 +18,7 @@ keywords: interface, menu, bar, screen, list, right click, long press, phone, to
 ## The side menu
 
 - [[new]]: opens a menu with **New contact**, **New group** and **Import a file**.
-- **The places**: [[icon:contact|Contacts]] (all of them), [[icon:star|Starred]], [[icon:cake|Birthdays]] (with the number of birthdays coming), [[icon:merge|Duplicates]] and [[trash]].
+- **The places**: [[icon:contact|Contacts]] (all of them), [[icon:star|Favourites]], [[icon:cake|Birthdays]] (with the number of birthdays coming), [[icon:merge|Duplicates]] and [[trash]].
 - **Groups**: your groups, each with its colour and the number of people. The [[icon:plus|New group]] next to the title makes one.
 
 You can choose which places stay pinned in the menu and in which order; the others go under **More sections**, at the end. **Contacts** is always pinned. See [Sections of the home](help:savoffice/home-sections).
@@ -45,8 +45,8 @@ The **right click** (on a phone, a **long press**) opens a menu with what can be
 
 | Where | What you find |
 |---|---|
-| A contact in the list | Open, Open in a new tab, Edit, Write an email, Call, This is me, Star, groups, Merge (when you chose more than one), Export, Move to the trash |
-| The open card | Edit, This is me, Plan a party in SavInvites (with a birthday), Star, groups, Export, Copy, Print, Move to the trash |
+| A contact in the list | Open, Open in a new tab, Edit, Write an email, Call, This is me, Add to favourites, groups, Merge (when you chose more than one), Export, Move to the trash |
+| The open card | Edit, This is me, Plan a party in SavInvites (with a birthday), Add to favourites, groups, Export, Copy, Print, Move to the trash |
 | A field of the card (email, phone, address…) | Copy, and depending on the field Write an email, Write with SavMail, Call, Open the link, Open the map |
 | The empty space of the list | New contact, Select all, Import a file, Export, the order |
 | A place or a group in the side menu | Open, Open in a new tab; for a group Rename, Export, Delete the group; for the Trash Empty the trash |
@@ -55,7 +55,7 @@ The **right click** (on a phone, a **long press**) opens a menu with what can be
 
 ![SavContacts on a phone](shot:savcontacts/1.jpg "On a phone: the search under the logo, New and the bar at the bottom")
 
-On a phone the search sits under the logo and [[new]] above the list. The side menu gives way to a **bar at the bottom** with **Contacts**, **Starred** and **Birthdays**; the last button, [[icon:ellipsis|More]], opens a sheet with the groups, the other places (**Duplicates**, **Trash**) and **New group**.
+On a phone the search sits under the logo and [[new]] above the list. The side menu gives way to a **bar at the bottom** with **Contacts**, **Favourites** and **Birthdays**; the last button, [[icon:ellipsis|More]], opens a sheet with the groups, the other places (**Duplicates**, **Trash**) and **New group**.
 
 ![The More sheet on a phone](img:savcontacts/phone-more "More: the groups, the places that do not fit in the bar, and New group")
 

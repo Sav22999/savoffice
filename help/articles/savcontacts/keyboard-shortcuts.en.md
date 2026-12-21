@@ -18,7 +18,7 @@ To see the shortcuts in the app press [[key:Mod+?]], or open the menu of your pi
 | [[key:/]] | Search the contacts |
 | [[key:Up]] / [[key:Down]] | Previous / next contact |
 | [[key:Alt+Shift+E]] | Edit the open contact |
-| [[key:Alt+Shift+S]] | Stars or unstars the open contact |
+| [[key:Alt+Shift+S]] | Adds the open contact to your favourites, or removes it |
 | [[key:Delete]] | Deletes the open contact, or the selected ones (they go to the trash) |
 | [[key:Mod+A]] | Select all |
 | [[key:Esc]] | Clear the selection |

@@ -1,9 +1,9 @@
 ---
-title: "The views: Today, Upcoming, Starred, Done, Trash"
+title: "The views: Today, Upcoming, Favourites, Done, Trash"
 summary: What each view of the side menu shows, how to search your tasks and how to use labels.
 category: interface
 order: 20
-keywords: today, upcoming, inbox, starred, done, trash, restore, empty the trash, search, labels, tags, views
+keywords: today, upcoming, inbox, favourites, star, done, trash, restore, empty the trash, search, labels, tags, views
 ---
 
 The views gather the tasks of all your lists by one thing: the due day, the star, the label. Archived lists do not show in the views.
@@ -29,9 +29,9 @@ When there is nothing, it says **All clear for today**.
 
 [[icon:inbox|Inbox]] is the list SavTasks makes for you: tasks added without choosing a list go there. It cannot be archived or moved to the trash. It starts in the brown of SavTasks. In [[settings]] you can choose another list for new tasks (see [SavTasks settings](help:savtasks/settings)).
 
-## Starred
+## Favourites
 
-[[icon:star|Starred]] gathers the tasks to do that you gave a star. Press the star on the right of a task, or use [[star]] in its right click. A task written in this view gets the star by itself.
+[[icon:star|Favourites]] gathers the tasks to do that you gave a star. Press the star on the right of a task, or use [[star]] in its right click. A task written in this view gets the star by itself.
 
 ## Done
 

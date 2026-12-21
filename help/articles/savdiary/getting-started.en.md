@@ -30,7 +30,7 @@ See [Write a page](help:savdiary/write-page).
 - **Diary**: every page, the newest first, grouped by month, with search and filters. See [Search and filter the pages](help:savdiary/find-filter).
 - **Calendar**: the days of the month in the colours you chose. See [The calendar](help:savdiary/calendar).
 - **Statistics**: mood over time, emotions, body, sleep, people and places. See [The statistics](help:savdiary/statistics).
-- **Starred** and **Trash**: the pages with a star, and the deleted ones, for 30 days. See [Starred and trash](help:savdiary/favourites-trash).
+- **Favourites** and **Trash**: the pages with a star, and the deleted ones, for 30 days. See [Favourites and trash](help:savdiary/favourites-trash).
 - **Settings**: the fields to show, the week, security and backups. See [SavDiary settings](help:savdiary/settings).
 
 ## Read next

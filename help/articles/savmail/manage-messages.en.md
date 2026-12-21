@@ -1,6 +1,6 @@
 ---
 title: Manage your messages
-summary: Choose several messages, mark them as read or unread, star them, archive them, delete them and get them back from the trash.
+summary: Choose several messages, mark them as read or unread, add them to your favourites, archive them, delete them and get them back from the trash.
 category: organise
 order: 20
 keywords: select, choose several messages, read, unread, star, flag, favourites, archive, delete, trash, empty the trash, recover, restore
@@ -29,7 +29,7 @@ A message becomes read when you open it. To change that:
 
 ## The star
 
-Press [[icon:star]] on the right of a row, or [[star]] in the open message: the star fills in. Press it again to take it away (**Unstar**). To see only starred messages use the **Starred** filter ([Search and filter](help:savmail/search-and-filter)).
+Press [[icon:star]] on the right of a row, or [[star]] in the open message: the star fills in. Press it again to take it away (**Remove from favourites**). To see only your favourite messages use the **Favourites** filter ([Search and filter](help:savmail/search-and-filter)).
 
 The star is your mailbox’s own: in Gmail it matches the “Starred” messages, with other providers the flagged messages.
 

@@ -28,7 +28,7 @@ Where you stop counts only during the visit: it is neither sent nor kept.
 
 ## What needs an account
 
-The **Library**, the **Queue**, marking episodes as played, starred episodes, importing OPML and the settings need an account. If you press one of them, a window says so and offers to sign in.
+The **Library**, the **Queue**, marking episodes as played, favourite episodes, importing OPML and the settings need an account. If you press one of them, a window says so and offers to sign in.
 
 ## Bring what you followed into your account
 

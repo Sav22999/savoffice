@@ -28,7 +28,7 @@ If you already follow every podcast of the file, the message is “You already f
 Open it in any other podcast app to follow the same podcasts.
 
 > [!note]
-> The OPML holds only the podcasts you follow. To also get where you stopped, the starred episodes, the queue and the history, use **Download my data**: see [Your data in SavPodcasts](help:savpodcasts/your-data).
+> The OPML holds only the podcasts you follow. To also get where you stopped, the favourite episodes, the queue and the history, use **Download my data**: see [Your data in SavPodcasts](help:savpodcasts/your-data).
 
 ## If the import fails
 

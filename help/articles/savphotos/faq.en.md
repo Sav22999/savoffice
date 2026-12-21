@@ -9,7 +9,7 @@ keywords: problems, questions, FAQ, help, not working, error, missing photos, ba
 ## I cannot see some photos I have in SavDrive
 
 - By default SavPhotos shows only **My drive › SavPhotos**. To see everything choose **All of SavDrive** in [[menu:Settings > Photos > Which photos]].
-- Check the [[filter]]: if its button is in colour, something is left out (videos only, starred only, some kinds of file). Look also at **Kinds of file** in the [settings](help:savphotos/settings).
+- Check the [[filter]]: if its button is in colour, something is left out (videos only, favourites only, some kinds of file). Look also at **Kinds of file** in the [settings](help:savphotos/settings).
 - Photos in the trash, those in [Vault albums](help:savphotos/vault) and folders shared by other people do not show.
 - SVG pictures are not counted as photos.
 

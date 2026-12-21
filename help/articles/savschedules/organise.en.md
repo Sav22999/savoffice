@@ -1,9 +1,9 @@
 ---
 title: Organise your schedules
-summary: Search, sort, star, duplicate and move to the trash; restore or delete forever.
+summary: Search, sort, add to your favourites, duplicate and move to the trash; restore or delete forever.
 category: organise
 order: 10
-keywords: organise, search, sort, starred, star, duplicate, copy, trash, restore, delete, empty, hide, remove from the list, hidden
+keywords: organise, search, sort, favourites, star, duplicate, copy, trash, restore, delete, empty, hide, remove from the list, hidden
 ---
 
 ## Search and sort
@@ -18,7 +18,7 @@ The order and the view are kept in your account.
 
 **Polls**, **Bookings** and **Assignments** show one kind only; **Recent** the ones changed lately. See [The home](help:savschedules/home).
 
-## Starred
+## Favourites
 
 Press the star [[star]] on a card: the schedule shows up in [[starred]]. A second click removes it.
 

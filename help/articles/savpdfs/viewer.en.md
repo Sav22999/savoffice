@@ -26,7 +26,7 @@ In the middle and on the right, at first:
 - [[icon:chevron-up|Previous page]] and [[icon:chevron-down|Next page]], with the page number between them: type a number and press [[key:Enter]] to go there.
 - [[zoom-out]], the zoom (with its menu) and [[zoom-in]]. See [Read: pages, zoom and scrolling](help:savpdfs/read-and-zoom).
 - [[icon:search|Find]]: searches the text. See [Find and copy the text](help:savpdfs/find-and-copy).
-- [[icon:star|Star]]: adds the PDF to **Starred**.
+- [[icon:star|Add to favourites]]: adds the PDF to **Favourites**.
 - [[icon:bookmark|Bookmark this page]]: puts a bookmark on the page.
 - [[edit]]: opens the edit mode. See [Edit a PDF](help:savpdfs/edit-mode).
 - [[more]]: the menu with everything else.

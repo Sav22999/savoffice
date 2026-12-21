@@ -24,7 +24,7 @@ template opens on it.
 | How many times | Each log: “I made it · 12 times” ([Logs, episodes and progress](help:savtrackers/logs-and-episodes)) |
 | **Episodes watched** | “86 / 120” of all the series |
 | **Days** | The days of the periods (a trip from 3 to 9 August counts 7) |
-| **Starred** | How many items have the star |
+| **Favourites** | How many items have the star |
 
 ## The charts
 
@@ -53,7 +53,7 @@ The statistics count **only the items you see**: with a search or a filter on, t
 
 - **Status: Watched** in [[icon:list-filter|Filters]]: the ratings of the films seen;
 - “2024” in **Search in…**: the items that say 2024;
-- **Starred only**: your favourites.
+- **Favourites only**: your favourites.
 
 The filters on are in the status bar, each with its × ([Views, search and filters](help:savtrackers/views)). The items in
 the trash never count ([The trash](help:savtrackers/trash)).

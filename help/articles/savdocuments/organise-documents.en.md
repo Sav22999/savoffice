@@ -26,7 +26,7 @@ keywords: folders, organise, star, favourites, search, sort, rename, move, copy,
 
 In the [[more]] menu of a card: [[rename]], [[duplicate]] (**Copy of …**), [[download]] (Word, .savdoc, EPUB, web page, Markdown, text: see [Download and print](help:savdocuments/download-print)), [[copy-link]].
 
-![The menu of a document](img:savdocuments/card-menu "The ⋮ menu of a card of the home: rename, copy, move, star, hide, trash")
+![The menu of a document](img:savdocuments/card-menu "The ⋮ menu of a card of the home: rename, copy, move, add to favourites, hide, trash")
 
 ## Take a document out of the list without deleting it
 
@@ -48,7 +48,7 @@ A document of someone else is not deleted: **Remove from my list** takes it away
 
 ## Take an action back
 
-[[icon:history|Recent actions]], at the top of the list, shows what you did (moved to the trash, renamed, moved, starred, copied…) and takes it back. [[key:Mod+Z]] on the home takes back the last one. See [Undo and the recent changes](help:savoffice/undo-recent).
+[[icon:history|Recent actions]], at the top of the list, shows what you did (moved to the trash, renamed, moved, added to favourites, copied…) and takes it back. [[key:Mod+Z]] on the home takes back the last one. See [Undo and the recent changes](help:savoffice/undo-recent).
 
 > [!note]
 > Deleting forever and emptying the trash cannot be undone.

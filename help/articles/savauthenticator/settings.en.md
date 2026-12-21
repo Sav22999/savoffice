@@ -18,7 +18,7 @@ Your name, the password, the ways to sign in, **Two-step verification** for sign
 
 How the codes are shown, on every device.
 
-- **Order**: **By hand**, **Name, A–Z**, **Name, Z–A**, **Newest first**, **Oldest first** or **Used most** ([Order and starred codes](help:savauthenticator/order-favourites)).
+- **Order**: **By hand**, **Name, A–Z**, **Name, Z–A**, **Newest first**, **Oldest first** or **Used most** ([Order and favourite codes](help:savauthenticator/order-favourites)).
 - **Hide the codes**: dots until you press a code, which stays visible for 15 seconds.
 - **Show the next code**: in the last seconds of a code, the one that follows (on at the start).
 - **Forget what was used most** › **Reset**: clears the count of the order **Used most**, which is kept only in this browser.
