@@ -212,6 +212,18 @@ function catalog_page(array $g, bool $it): ?array
     $lic = 'https://creativecommons.org/publicdomain/zero/1.0/';
     $link = static fn(array $p): string => '<li><a href="?c=' . $p['pid'] . '">' . $e($p['title']) . '</a>' . ($p['composer'] !== '' ? ' — ' . $e($p['composer']) : '') . '</li>';
     $name = $it ? 'Catalogo di SavScores' : 'SavScores Catalogue';
+    // a score of an external source (OpenScore): its words and picture for link previews only (never indexed: index.php)
+    if (!empty($g['x']) && function_exists('ext_find')) {
+        $s = ext_find((string)$g['x']);
+        if (!$s) return null;
+        $x = ext_card($s);
+        $desc = $it ? 'Lo spartito di «' . $x['title'] . '»' . ($x['composer'] !== '' ? ' di ' . $x['composer'] : '') . ', da ' . $x['source']['name'] . ', nel Catalogo di SavScores: guardalo, ascoltalo e aprilo in SavScores (CC0).'
+            : 'The score of “' . $x['title'] . '”' . ($x['composer'] !== '' ? ' by ' . $x['composer'] : '') . ', from ' . $x['source']['name'] . ', in the SavScores Catalogue: look at it, listen to it and open it in SavScores (CC0).';
+        $url = $base . '?x=' . $x['id'];
+        return ['title' => $x['title'] . ($x['composer'] !== '' ? ' – ' . $x['composer'] : '') . ' · ' . $name, 'desc' => $desc, 'url' => $url, 'og' => 'x=' . $x['id'],
+            'alt' => $x['title'] . ($x['composer'] !== '' ? ' – ' . $x['composer'] : ''), 'ld' => ['@context' => 'https://schema.org', '@type' => 'MusicComposition', 'name' => $x['title'], 'url' => $url],
+            'html' => '<p><a href="?catalog">' . $e($name) . '</a></p><h1>' . $e($x['title']) . '</h1>' . ($x['composer'] !== '' ? '<p>' . $e($x['composer']) . '</p>' : '') . '<p>' . $e($desc) . '</p>'];
+    }
     if (!empty($g['c'])) {
         $p = pub_row((string)$g['c']);
         if (!$p || $p['status'] !== 'active') return null;
@@ -229,7 +241,8 @@ function catalog_page(array $g, bool $it): ?array
             . ($p['composer'] !== '' ? '<p>' . $e($p['composer']) . ($p['era'] !== '' ? ' (' . $e($p['era']) . ')' : '') . '</p>' : '')
             . ($p['about'] !== '' ? '<p>' . nl2br($e($p['about'])) . '</p>' : '')
             . '<p>' . ($it ? 'Pubblicato da ' : 'Published by ') . $e($p['byname']) . ' · <a href="' . $lic . '" rel="license">CC0</a></p></article>';
-        return ['title' => $p['title'] . ($who !== '' ? ' – ' . $who : '') . ' · ' . $name, 'desc' => $desc, 'url' => pub_url($p['pid']), 'image' => $thumb ? $base . $thumb : null, 'ld' => $ld, 'html' => $html];
+        return ['title' => $p['title'] . ($who !== '' ? ' – ' . $who : '') . ' · ' . $name, 'desc' => $desc, 'url' => pub_url($p['pid']), 'og' => 'c=' . $p['pid'] . '&v=' . strtotime($p['updated_at'] . ' UTC'),
+            'alt' => $p['title'] . ($who !== '' ? ' – ' . $who : ''), 'ld' => $ld, 'html' => $html];
     }
     if (!empty($g['collection'])) {
         $cid = valid_code($g['collection']);
@@ -237,7 +250,7 @@ function catalog_page(array $g, bool $it): ?array
         if (!$c) return null;
         $rows = q('SELECT p.pid, p.title, p.composer FROM ' . t('sc_col_items') . ' i JOIN ' . t('sc_pubs') . " p ON p.id = i.pub_id WHERE i.col_id = ? AND p.status = 'active' ORDER BY i.pos, i.added_at LIMIT 300", [$c['id']])->fetchAll();
         $desc = $c['about'] !== '' ? mb_substr(preg_replace('/\s+/', ' ', $c['about']), 0, 250) : ($it ? 'Una raccolta di ' . count($rows) . ' spartiti gratuiti del Catalogo di SavScores.' : 'A collection of ' . count($rows) . ' free scores from the SavScores Catalogue.');
-        return ['title' => $c['title'] . ' · ' . $name, 'desc' => $desc, 'url' => $base . '?collection=' . $c['cid'], 'image' => null,
+        return ['title' => $c['title'] . ' · ' . $name, 'desc' => $desc, 'url' => $base . '?collection=' . $c['cid'], 'og' => 'collection=' . $c['cid'] . '&n=' . count($rows), 'alt' => $c['title'],
             'ld' => ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $c['title'], 'description' => $desc, 'url' => $base . '?collection=' . $c['cid']],
             'html' => '<p><a href="?catalog">' . $e($name) . '</a></p><h1>' . $e($c['title']) . '</h1><p>' . $e($desc) . '</p><ul>' . implode('', array_map($link, $rows)) . '</ul>'];
     }
@@ -249,7 +262,7 @@ function catalog_page(array $g, bool $it): ?array
         : ($it ? 'Spartiti gratuiti per tutti: cerca per titolo, compositore, strumento e difficoltà, ascoltali e scaricali in PDF, MusicXML o MIDI. Pubblico dominio (CC0).' : 'Free sheet music for everyone: search by title, composer, instrument and level, listen and download as PDF, MusicXML or MIDI. Public domain (CC0).');
     $url = $base . '?catalog' . ($comp !== '' ? '&composer=' . rawurlencode($comp) : '');
     $composers = $comp === '' ? q('SELECT composer FROM ' . t('sc_pubs') . " WHERE status = 'active' AND composer <> '' GROUP BY composer ORDER BY COUNT(*) DESC LIMIT 60")->fetchAll(PDO::FETCH_COLUMN) : [];
-    return ['title' => $title . ($comp !== '' ? ' · ' . $name : ''), 'desc' => $desc, 'url' => $url, 'image' => null,
+    return ['title' => $title . ($comp !== '' ? ' · ' . $name : ''), 'desc' => $desc, 'url' => $url, 'og' => 'catalog' . ($comp !== '' ? '&composer=' . rawurlencode($comp) : '') . '&n=' . count($rows), 'alt' => $title,
         'ld' => ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $title, 'description' => $desc, 'url' => $url, 'license' => $lic],
         'html' => ($comp !== '' ? '<p><a href="?catalog">' . $e($name) . '</a></p>' : '') . '<h1>' . $e($title) . '</h1><p>' . $e($desc) . '</p><ul>' . implode('', array_map($link, $rows)) . '</ul>'
             . ($composers ? '<h2>' . ($it ? 'Compositori' : 'Composers') . '</h2><ul>' . implode('', array_map(fn($x) => '<li><a href="?catalog&amp;composer=' . $e(rawurlencode($x)) . '">' . $e($x) . '</a></li>', $composers)) . '</ul>' : '')];

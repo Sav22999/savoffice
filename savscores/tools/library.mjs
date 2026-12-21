@@ -217,7 +217,11 @@ function buildImported(p) {
   return { key: p.key, title: p.title, composer: p.composer, era: p.era, genre: 'classical', level: p.level, about: text, settings, items };
 }
 
-const out = [...PIECES.map(build), ...IMPORTED.map(buildImported)];
+// the picture of each piece in the Catalogue and in its link previews (og.php): the top of its first page, as the app makes
+// it (thumbnail() of assets/files.js, run in a browser on lib/library/<key>.json), kept in tools/library-src/thumbs/<key>.txt
+const THUMBS = path.join(path.dirname(new URL(import.meta.url).pathname), 'library-src', 'thumbs');
+const thumbOf = (key) => { const f = path.join(THUMBS, key + '.txt'); const u = fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : ''; return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(u) ? u : undefined; };
+const out = [...PIECES.map(build), ...IMPORTED.map(buildImported)].map((x) => ({ ...x, thumb: thumbOf(x.key) }));
 // one file a piece (the server reads one at a time: a quartet is megabytes), and an index of their keys and hashes, for
 // the server to know which pieces there are, and which changed, without reading them (lib/library.php)
 fs.mkdirSync(PIECE_DIR, { recursive: true });

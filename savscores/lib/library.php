@@ -113,13 +113,13 @@ function library_publish(array $admin, array $done = []): array
         $level = sc_int($p['level'] ?? 0, 0, 3, 0);
         $genre = in_array($p['genre'] ?? '', PUB_GENRES, true) ? $p['genre'] : 'classical';
         $vals = [sc_text($p['title'] ?? '', 120), sc_text($p['composer'] ?? '', 120), sc_text($p['era'] ?? '', 40), LIBRARY_BY, LIBRARY_KIND, $genre, $level,
-            multiline($p, 'about', 4000), implode(',', pub_instruments($settings)), $key, $time, json_out($settings), $json, count_measures($items), strlen($json), now_utc()];
+            multiline($p, 'about', 4000), implode(',', pub_instruments($settings)), $key, $time, json_out($settings), $json, count_measures($items), strlen($json), (string)clean_thumb($p['thumb'] ?? ''), now_utc()];
         $id = $there;
         if ($id) {
-            q('UPDATE ' . t('sc_pubs') . ' SET title = ?, composer = ?, era = ?, byname = ?, kind = ?, genre = ?, level = ?, about = ?, ins = ?, key_sig = ?, time_sig = ?, settings = ?, items = ?, n_measures = ?, bytes = ?, updated_at = ? WHERE id = ?', array_merge($vals, [$id]));
+            q('UPDATE ' . t('sc_pubs') . ' SET title = ?, composer = ?, era = ?, byname = ?, kind = ?, genre = ?, level = ?, about = ?, ins = ?, key_sig = ?, time_sig = ?, settings = ?, items = ?, n_measures = ?, bytes = ?, thumb = ?, updated_at = ? WHERE id = ?', array_merge($vals, [$id]));
             $updated++;
         } else {
-            q('INSERT INTO ' . t('sc_pubs') . ' (title, composer, era, byname, kind, genre, level, about, ins, key_sig, time_sig, settings, items, n_measures, bytes, updated_at, pid, user_id, score_id, thumb, published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,\'\',?)',
+            q('INSERT INTO ' . t('sc_pubs') . ' (title, composer, era, byname, kind, genre, level, about, ins, key_sig, time_sig, settings, items, n_measures, bytes, thumb, updated_at, pid, user_id, score_id, published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,?)',
                 array_merge($vals, [$pid, $admin['id'], now_utc()]));
             $added++;
         }

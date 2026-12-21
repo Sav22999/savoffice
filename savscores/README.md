@@ -68,6 +68,14 @@ pictures, `api/?r=pub.thumb`).
   `hreflang` alternates (`&lang=it|en`, which the app honours) of every page of the Catalogue (index.php, catalog_page),
   and `llms.php` at `/savscores/llms.txt` (.htaccess): every published score with its composer and description, linked
   from the `llms.txt` of SavOffice.
+- **Link previews** — every page of the Catalogue, the external scores (`?x=`) too, has its own picture (og:image,
+  1200×630): `og.php?c=|x=|collection=|catalog[&composer=]&lang=it|en` draws with GD, on the picture of the app without its
+  words (`og/base-<lang>.png`, and `og/base-<lang>-icon.png` with the icon where the score would go; both drawn by
+  `tools/og-base.sh` from `tools/og-base.php`, the template of `../tools/og.php` of SavOffice), the title, the composer, the
+  stroke, the details as pills and the top of the first page (the thumbnail of the publication; for the library the one in
+  `tools/library-src/thumbs/<key>.txt`, made with `thumbnail()` of assets/files.js), turned, with a blurred shadow. The words
+  go to GD as numeric entities (`&#252;`: not every GD reads UTF-8); Lora and Inter in `fonts/og/` (OFL). Each picture is
+  made once and kept in the temporary folder until the score changes; without FreeType, the picture of the app.
 - **External sources** — the Catalogue also searches the two collections of OpenScore (CC0 MusicXML on GitHub: Lieder
   and String Quartets), in a section of their own marked «External». `tools/openscore.mjs` writes their index
   (`lib/openscore.json`: titles, composers, paths, pinned to a commit; only composers who died more than 70 years ago);

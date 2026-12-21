@@ -14,17 +14,20 @@ if (isset($_GET['x'])) header('X-Robots-Tag: noindex');
 // A page of the Catalogue (?catalog, ?c=<id>, ?collection=<id>): its own title, words and picture for search engines and
 // link previews, and its words and links as plain HTML until the app draws the page (lib/catalog.php, catalog_page)
 $cat = null;
-if (isset($_GET['catalog']) || isset($_GET['c']) || isset($_GET['collection'])) {
+$catIt = false;
+if (isset($_GET['catalog']) || isset($_GET['c']) || isset($_GET['collection']) || isset($_GET['x'])) {
     try {
         require __DIR__ . '/lib/bootstrap.php';
         require __DIR__ . '/lib/scores.php';
         require __DIR__ . '/lib/catalog.php';
-        $cat = credentials() ? catalog_page($_GET, ($_GET['lang'] ?? '') === 'it' || (!isset($_GET['lang']) && stripos((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), 'it') === 0)) : null;
+        require __DIR__ . '/lib/external.php';
+        $catIt = ($_GET['lang'] ?? '') === 'it' || (!isset($_GET['lang']) && stripos((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), 'it') === 0);
+        $cat = credentials() ? catalog_page($_GET, $catIt) : null;
     } catch (Throwable $err) {
         error_log('SavScores catalogue page: ' . $err->getMessage());
         $cat = null;
     }
-    if (!$cat) header('X-Robots-Tag: noindex');
+    if (!$cat && !isset($_GET['x'])) header('X-Robots-Tag: noindex');
 }
 $x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 ?><!doctype html>
@@ -45,8 +48,16 @@ $x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5
     <meta property="og:title" content="<?= $x($cat['title']) ?>">
     <meta property="og:description" content="<?= $x($cat['desc']) ?>">
     <meta property="og:url" content="<?= $x($cat['url']) ?>">
-    <meta property="og:image" content="<?= $x($cat['image'] ?: 'https://www.savoffice.eu/savscores/icons/icon-512.png') ?>">
-    <meta name="twitter:card" content="<?= $cat['image'] ? 'summary_large_image' : 'summary' ?>">
+    <meta property="og:locale" content="<?= $catIt ? 'it_IT' : 'en_GB' ?>">
+    <!-- the picture of the link: the title, the composer and the top of the first page, on the picture of the app (og.php) -->
+    <meta property="og:image" content="<?= $x(app_url() . 'og.php?' . $cat['og'] . '&lang=' . ($catIt ? 'it' : 'en')) ?>">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="<?= $x('SavScores: ' . $cat['alt']) ?>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= $x($cat['title']) ?>">
+    <meta name="twitter:description" content="<?= $x($cat['desc']) ?>">
     <script type="application/ld+json"><?= json_encode($cat['ld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php else: ?>
     <title>SavScores</title>

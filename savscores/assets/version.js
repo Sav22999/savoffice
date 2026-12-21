@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.4';
+export const VERSION = '1.7.0';
 
 export const CHANGES = [
+  {
+    v: '1.7.0', date: '2026-12-21', items: [
+      ['Links to the Catalogue have their own picture, like the one of the app: the title of the piece, the composer and the details, with the top of its first page (a score of an external source, a collection and the Catalogue too)', 'I link al Catalogo hanno un’immagine tutta loro, come quella dell’app: il titolo del brano, il compositore e i dettagli, con l’inizio della sua prima pagina (anche uno spartito di una fonte esterna, una raccolta e il Catalogo)'],
+      ['The pieces of the SavScores library have the picture of their first page in the Catalogue, at once', 'I brani della libreria di SavScores hanno subito l’immagine della prima pagina nel Catalogo'],
+    ],
+  },
   {
     v: '1.6.4', date: '2026-12-21', items: [
       ['Note input is easier to see: its name is written on the button (on phones the pencil, outlined), the button is solid while it is on and a line runs under the bar of the notes; typing a note or playing the piano keyboard with it off and nothing selected says how to write, and so does the line at the bottom', 'Inserimento note si vede meglio: il nome è scritto sul pulsante (sui telefoni la matita, con il bordo), il pulsante è pieno quando è attivo e una linea corre sotto la barra delle note; scrivere una nota o suonare la tastiera quando è spento e non c’è niente di selezionato dice come scrivere, e lo dice anche la riga in basso'],
