@@ -112,7 +112,7 @@ function pub_fields(array $b, string $lang): array
     if (mb_strlen($by) < 2) fail('byname_required', 422);
     return ['title' => clean_title($b['title'] ?? '', $lang), 'composer' => s($b, 'composer', 120), 'era' => s($b, 'era', 40), 'byname' => $by,
         'kind' => in_array($b['kind'] ?? '', PUB_KINDS, true) ? $b['kind'] : 'own', 'genre' => in_array($b['genre'] ?? '', PUB_GENRES, true) ? $b['genre'] : '',
-        'level' => sc_int($b['level'] ?? 0, 0, 3, 0), 'about' => multiline($b, 'about', 1000)];
+        'level' => sc_int($b['level'] ?? 0, 0, 3, 0), 'about' => multiline($b, 'about', 4000)];
 }
 
 /**

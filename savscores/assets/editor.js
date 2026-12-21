@@ -240,7 +240,7 @@ export async function editorScreen(root, id) {
     closeText();
     if (guest) return window.SavOffice?.guest?.need?.(t('pub_menu'));
     const { publishDialog } = await import('./catalog.js');
-    await publishDialog({ id: D.id, title, composer: settings.composer, save: saveNow });
+    await publishDialog({ id: D.id, title, composer: settings.composer, desc: settings.desc, save: saveNow });
   };
   /** Another window saved this score: its measures come here (nothing waits to leave from this one). */
   async function refresh() {

@@ -205,6 +205,8 @@ function clean_settings($s): array
     $page = ['size' => in_array($pg['size'] ?? null, ['a4', 'letter'], true) ? $pg['size'] : 'a4', 'sp' => is_numeric($pg['sp'] ?? null) ? round(max(1, min(3, (float)$pg['sp'])), 2) : 1.75];
     if (!empty($pg['land'])) $page['land'] = 1;
     $out = ['sub' => sc_text($s['sub'] ?? '', 160), 'composer' => sc_text($s['composer'] ?? '', 120), 'lyricist' => sc_text($s['lyricist'] ?? '', 120), 'copy' => sc_text($s['copy'] ?? '', 200), 'parts' => $parts, 'page' => $page];
+    $desc = multiline($s, 'desc', 4000); // the description of the piece (model.js)
+    if ($desc !== '') $out['desc'] = $desc;
     if (in_array($s['nl'] ?? null, SC_NOTE_LANGS, true)) $out['nl'] = $s['nl'];
     if (!empty($s['nshow'])) $out['nshow'] = 1;
     if (is_array($s['view'] ?? null)) $out['view'] = ['z' => is_numeric($s['view']['z'] ?? null) ? round(max(.25, min(4, (float)$s['view']['z'])), 2) : 1];

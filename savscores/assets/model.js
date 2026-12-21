@@ -1,7 +1,7 @@
 /**
  * The score and what it may contain. A score is {title, settings, items}:
  *
- * settings  {sub, composer, lyricist, copy, parts, page, view}
+ * settings  {sub, composer, lyricist, copy, desc, parts, page, view} (desc: the description of the piece, what it is and means)
  *   parts   [{id, name, abbr, ins, staves: [{clef}], tr, vol, mute}]: ins the instrument (INSTRUMENTS), tr the transposition
  *           in semitones from what is written to what sounds (a clarinet in B♭: -2), vol 0…1
  *   page    {size: a4 | letter, sp: the staff space in mm, land: landscape}
@@ -271,6 +271,9 @@ export function cleanSettings(s) {
   const pg = s.page && typeof s.page === 'object' ? s.page : {};
   const out = { sub: str(s.sub, 160), composer: str(s.composer, 120), lyricist: str(s.lyricist, 120), copy: str(s.copy, 200), parts: parts.length ? parts : [cleanPart({ ins: 'piano' }, 0)],
     page: { size: pick(pg.size, ['a4', 'letter'], 'a4'), sp: isNum(pg.sp) ? Math.max(1, Math.min(3, Math.round(pg.sp * 100) / 100)) : 1.75, ...(pg.land ? { land: 1 } : {}) } };
+  // the description of the piece (its story, what it means, how to play it): shown in the Catalogue when it is published
+  const desc = str(s.desc, 4000).trim();
+  if (desc) out.desc = desc;
   // the names of the notes written under them (nshow), in a language (nl)
   if (NOTE_LANGS.some((x) => x[0] === s.nl)) out.nl = s.nl;
   if (s.nshow) out.nshow = 1;

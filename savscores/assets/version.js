@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.1';
+export const VERSION = '1.3.0';
 
 export const CHANGES = [
+  {
+    v: '1.3.0', date: '2026-12-21', items: [
+      ['Every score can have a description of the piece (its story, what it means, how to play it): in Page › Title and credits; when the score is published, the Catalogue shows it on its page, under «About the piece»', 'Ogni spartito può avere una descrizione del brano (la sua storia, che cosa significa, come suonarlo): in Pagina › Titolo e crediti; quando lo spartito è pubblicato, il Catalogo la mostra nella sua pagina, sotto «Il brano»'],
+      ['The SavScores library has four new pieces (the opening of Beethoven’s Fifth Symphony and of Mozart’s Eine kleine Nachtmusik, Greensleeves, Satie’s first Gymnopédie), and every piece of it now explains its story and meaning', 'La biblioteca di SavScores ha quattro nuovi brani (l’inizio della Quinta sinfonia di Beethoven e di Eine kleine Nachtmusik di Mozart, Greensleeves, la prima Gymnopédie di Satie), e ogni suo brano ora ne spiega la storia e il significato'],
+    ],
+  },
   {
     v: '1.2.1', date: '2026-12-21', items: [
       ['The scores of the SavScores library are in the Catalogue from the start, without waiting for an administrator to publish them', 'Gli spartiti della biblioteca di SavScores sono nel Catalogo da subito, senza aspettare che un amministratore li pubblichi'],

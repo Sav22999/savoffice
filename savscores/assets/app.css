@@ -355,3 +355,4 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 
 .ecard .cthumb { aspect-ratio: auto; height: 6.5rem; }
 .grid.egrid { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.pdesc { margin: 1.2rem 0 .4rem; } .pdesc h2 { font-size: 1rem; margin: 0 0 .5rem; } .pdesc .pabout + .pabout { margin-top: .7rem; }

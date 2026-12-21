@@ -316,8 +316,8 @@ async function scorePage(main, id) {
     h('div.pplay', playB, speedSel),
     h('div.pacts', copyB, dlB, h('span.plike', likeB, likeN), colB, shareB, reportB),
     own,
-    p.about ? h('p.pabout', p.about) : null,
     h('dl.pdl', row('info_ins', insList(p.ins)), row('info_key', keyName(p.key, it())), row('info_time', p.time), row('info_measures', String(p.measures)), row('info_genre', p.genre ? t('g_' + p.genre) : ''), row('info_level', p.level ? t('lvl_' + p.level) : '')),
+    p.about ? h('section.pdesc', h('h2', t('pub_desc_h')), p.about.split(/\n\s*\n/).map((x) => h('p.pabout', x.trim()))) : null,
     p.origin ? h('p.small', icon('git-branch'), ' ', link('a', '?c=' + p.origin.id, t('based_on', { x: p.origin.title, y: p.origin.by }))) : null,
     h('div.plic', h('sav-badge', { appearance: 'soft', variant: 'primary', pill: true }, t(p.kind === 'own' ? 'kind_own' : 'kind_pd')), h('a', { href: 'https://creativecommons.org/publicdomain/zero/1.0/' + (it() ? 'deed.it' : ''), target: '_blank', rel: 'license noopener' }, 'CC0'),
       h('p.muted.small', t('cc0_t'))),
@@ -483,7 +483,8 @@ export async function publishedView(box) {
 
 /**
  * The window that publishes a score, or publishes it again, or takes it out. o: {id: the score, title, composer, save: a
- * function that saves what is still to save (the Catalogue copies the score as the server has it)}.
+ * function that saves what is still to save (the Catalogue copies the score as the server has it), desc: the description
+ * written in the score}.
  */
 export async function publishDialog(o) {
   const r = await api('pub.of', undefined, { id: o.id });
@@ -495,7 +496,8 @@ export async function publishDialog(o) {
   const kind = h('sav-radio-group', { label: t('pub_kind'), value: was?.kind || 'own' }, h('sav-radio', { value: 'own' }, t('pub_kind_own_t')), h('sav-radio', { value: 'pd' }, t('pub_kind_pd_t')));
   const genre = select(t('info_genre'), [['', t('pub_not_said')], ...GENRES.map((g) => [g, t('g_' + g)])], was?.genre || '');
   const level = select(t('info_level'), [['0', t('pub_not_said')], ...[1, 2, 3].map((l) => [String(l), t('lvl_' + l)])], String(was?.level || 0));
-  const about = h('sav-textarea', { label: t('pub_about'), value: was?.about || '', rows: 3, maxlength: 1000 });
+  // the description of the piece: what was published, or the one written in the score (Title and credits)
+  const about = h('sav-textarea', { label: t('pub_about'), value: was?.about || o.desc || '', rows: 5, maxlength: 4000, resize: 'auto', help: t('pub_about_t') });
   const agree = h('sav-checkbox', { checked: !!was || null }, t('pub_agree'), ' ', h('a', { href: 'terms.html#catalog', target: '_blank' }, t('pub_rules')));
   const suspended = was?.status === 'suspended';
   const state = was ? h('sav-alert', { variant: suspended ? 'danger' : 'success', open: true }, suspended ? [t('pub_suspended_t'), was.note ? h('div.small', was.note) : null] : [t('pub_since', { d: new Date(was.published).toLocaleDateString(it() ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) }), ' ', h('a', { href: '?c=' + was.id, target: '_blank' }, t('pub_open'))]) : null;

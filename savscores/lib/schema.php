@@ -77,7 +77,7 @@ function sc_schema_statements(string $p): array
             `kind` VARCHAR(8) NOT NULL DEFAULT 'own',
             `genre` VARCHAR(16) NOT NULL DEFAULT '',
             `level` TINYINT UNSIGNED NOT NULL DEFAULT 0,
-            `about` VARCHAR(1000) NOT NULL DEFAULT '',
+            `about` TEXT NOT NULL,
             `ins` VARCHAR(400) NOT NULL DEFAULT '',
             `key_sig` TINYINT NOT NULL DEFAULT 0,
             `time_sig` VARCHAR(8) NOT NULL DEFAULT '',
@@ -153,5 +153,9 @@ function install_sc_schema(PDO $pdo, string $prefix): void
 {
     foreach (sc_schema_statements($prefix) as $sql) $pdo->exec($sql);
     sc_add_column($pdo, $prefix, 'sc_scores', 'origin', 'INT UNSIGNED NULL');
+    // 3: the description of a published score is a long text (the explanation of the piece), no longer 1000 letters
+    $st = $pdo->prepare("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'about'");
+    $st->execute([$prefix . 'sc_pubs']);
+    if (strtolower((string)$st->fetchColumn()) === 'varchar') $pdo->exec("ALTER TABLE `{$prefix}sc_pubs` MODIFY `about` TEXT NOT NULL");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('sc_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)SC_SCHEMA_VERSION]);
 }

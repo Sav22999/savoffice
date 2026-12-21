@@ -79,7 +79,7 @@ function library_publish(array $admin): array
         $level = sc_int($p['level'] ?? 0, 0, 3, 0);
         $genre = in_array($p['genre'] ?? '', PUB_GENRES, true) ? $p['genre'] : 'classical';
         $vals = [sc_text($p['title'] ?? '', 120), sc_text($p['composer'] ?? '', 120), sc_text($p['era'] ?? '', 40), LIBRARY_BY, LIBRARY_KIND, $genre, $level,
-            sc_text($p['about'] ?? '', 1000), implode(',', pub_instruments($settings)), $key, $time, json_out($settings), $json, count_measures($items), strlen($json), now_utc()];
+            multiline($p, 'about', 4000), implode(',', pub_instruments($settings)), $key, $time, json_out($settings), $json, count_measures($items), strlen($json), now_utc()];
         $pid = library_pid((string)$p['key']);
         $id = q('SELECT id FROM ' . t('sc_pubs') . ' WHERE pid = ?', [$pid])->fetchColumn();
         if ($id) {

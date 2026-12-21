@@ -146,6 +146,13 @@ const fixLater = (ed, list) => fixAll(list, ed.settings);
 
 const sec = (title, ...kids) => h('section.psec', title ? h('h3.psh', title) : null, kids);
 /** An input of a panel: its keys stay in it (not the shortcuts of the editor); onchange when it is left. */
+/** The description of the piece: a few paragraphs, never printed on the pages; the Catalogue shows it. */
+const descInput = (value, onchange) => {
+  const i = h('sav-textarea', { label: t('desc_l'), value: value || '', maxlength: 4000, rows: 5, size: 'sm', resize: 'auto', help: t('desc_t') });
+  i.addEventListener('keydown', (e) => e.stopPropagation());
+  i.addEventListener('change', () => onchange(i.value.trim()));
+  return i;
+};
 const panelInput = (label, value, max, onchange) => {
   const i = h('sav-input', { label, value: value || '', maxlength: max, size: 'sm' });
   i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') i.blur(); });
@@ -169,7 +176,7 @@ export function pagePanel(ed, title, setTitle) {
     sec(t('note_names'), show, nl, h('p.muted.small', t('note_names_page_t'))),
     sec(t('score_info'), panelInput(t('title_l'), title, 160, (v) => v && setTitle(v)), panelInput(t('subtitle'), s.sub, 160, (v) => ed.setSettings({ sub: v })),
       panelInput(t('composer'), s.composer, 120, (v) => ed.setSettings({ composer: v })), panelInput(t('lyricist'), s.lyricist, 120, (v) => ed.setSettings({ lyricist: v })),
-      panelInput(t('copyright'), s.copy, 200, (v) => ed.setSettings({ copy: v }))));
+      panelInput(t('copyright'), s.copy, 200, (v) => ed.setSettings({ copy: v })), descInput(s.desc, (v) => ed.setSettings({ desc: v || undefined }))));
 }
 
 /** Instruments: the parts of the score, top to bottom; each change goes into the score at once. */
