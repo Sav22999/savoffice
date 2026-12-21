@@ -12,7 +12,7 @@
  * Coordinates of a sheet are units of the page (see model.js); the view has one zoom z: a unit is z pixels on screen.
  * Every change of the ink goes into the history (undo/redo) and into the next save, which sends only what changed.
  */
-import { btn, colorPop, colorRow, confirm, dialog, drop, fail, h, icon, iconBtn, K, keepCaret, mobile, put, tile, toast } from './ui.js';
+import { btn, colorPop, colorRow, confirm, dialog, drop, face, fail, h, icon, iconBtn, K, keepCaret, mobile, put, tile, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { linkOf } from '../../assets/savoffice/links.js';
 import { getLang, t } from './i18n.js';
@@ -52,6 +52,10 @@ export async function notebookScreen(root, id) {
   const N = guest ? { ...guests.get(id), version: 0 } : (await api('nb.get', undefined, { id })).notebook;
   let guestDirty = false;
   if (N.trashed) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
+  // shared by somebody else (share.js): mine is false; ro (Read only, or Write that ended): the sheets without the tools,
+  // nothing to change and nothing saved
+  const mine = guest || N.mine !== false;
+  let ro = !guest && N.role === 'viewer';
   // opened now: first in «Recent» of the home (the server keeps it too)
   if (!guest) { const c = S.notebooks?.find((x) => x.id === N.id); if (c) c.opened = new Date().toISOString(); }
   // changes made here without a network and kept in this browser (offline-keep.js): the notebook opens as it was left,
@@ -80,7 +84,7 @@ export async function notebookScreen(root, id) {
   // ---------------------------------------------------------------- the stage: a column of sheets that scrolls
   const stack = h('div.col');
   const scroller = h('div.scroller', stack);
-  const wrap = h('div.nb', scroller);
+  const wrap = h('div.nb' + (ro ? '.ro' : ''), scroller);
   /** How the sheets follow one another: one under the other ('v') or side by side, turned like the pages of a book ('h'). */
   const flowH = () => settings.flow === 'h';
   /** How scrolling stops: where the finger or the wheel leaves it ('free'), or on a whole sheet ('snap', CSS scroll snap). */
@@ -211,7 +215,7 @@ export async function notebookScreen(root, id) {
     const box = h('div.swrap', el, num);
     sh.dom = { box, el, style, paper, doc, ink, itemsG, liveG, over, cursor, num };
     sh.els = new Map();
-    doc.contentEditable = mode === 'doc' ? 'true' : 'false';
+    doc.contentEditable = !ro && mode === 'doc' ? 'true' : 'false';
     paintPaper(sh);
     redrawAll(sh);
     return box;
@@ -340,6 +344,7 @@ export async function notebookScreen(root, id) {
     if (guest) { status.dataset.k = 'guest'; status.replaceChildren(icon('cloud-off'), h('span.lbl', t('guest_note'))); status.title = t('guest_note_t'); return; }
     status.dataset.k = k; status.replaceChildren(icon({ saved: 'cloud-check', saving: 'cloud-upload', wait: 'cloud-upload', error: 'cloud-off', offline: 'cloud-off' }[k]), h('span.lbl', t({ saved: 'saved', saving: 'saving', wait: 'saving', error: 'not_saved', offline: 'offline_wait' }[k]))); status.title = t({ saved: 'saved', saving: 'saving', wait: 'saving', error: 'not_saved', offline: 'offline_wait' }[k]); };
   function queueSave(delay = 900) {
+    if (ro) return;
     if (pending()) setStatus('wait');
     clearTimeout(timer);
     timer = setTimeout(() => flush(), delay);
@@ -398,8 +403,9 @@ export async function notebookScreen(root, id) {
   }
   /** The notebook as it is here, kept in this browser until it can be saved. */
   const keepHere = () => guest ? undefined : keepOff('savnotes', N.id, { title, settings: { ...settings }, list: sheets.map(dataOf) });
-  /** Another window saved this notebook: its sheets come here (nothing is waiting to leave from this window). */
-  async function refresh() {
+  /** Another window, or another person, saved this notebook: its sheets come here (nothing is waiting to leave from this
+   *  window). quiet: from the polling of working together, without a message each time. */
+  async function refresh(quiet) {
     const x = await api('nb.get', undefined, { id: N.id, quiet: 1 });
     const b = x.notebook;
     version = b.version;
@@ -414,11 +420,40 @@ export async function notebookScreen(root, id) {
     renderAll();
     scroller.scrollTop = top;
     afterChange();
-    toast(t('stale'), 'neutral');
+    if (!quiet) toast(t('stale'), 'neutral');
+  }
+
+  // ---------------------------------------------------------------- working together (nb.poll)
+  // While other people can change the notebook (it is shared with somebody, or it is somebody else's), every few seconds:
+  // its version (newer: what they saved comes here, when nothing of this window waits to leave) and who else has it open,
+  // at which sheet. Write that ended: the notebook stays open without the tools.
+  const client = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6).padStart(6, '0');
+  const hereBox = h('span.here', { hidden: true });
+  let peers = [], pollT = 0, polling = false;
+  const together = () => !guest && (!mine || (N.people || 0) > 0);
+  async function poll() {
+    clearTimeout(pollT);
+    if (gone || !together()) return;
+    if (!document.hidden && !polling) {
+      polling = true;
+      try {
+        const r = await api('nb.poll', { id: N.id, client, sheet: sheets[cur]?.id || '' });
+        if (r.role === 'viewer' && !ro && !mine) { ro = true; wrap.classList.add('ro'); for (const sh of sheets) sh.dom.doc.contentEditable = 'false'; toast(t('sh_lost'), 'warning'); }
+        // each person once (the same account in two windows: the first one)
+        peers = r.here.filter((p, i, all) => all.findIndex((q) => q.name === p.name && q.hue === p.hue) === i);
+        const at = (p) => { const i = sheets.findIndex((x) => x.id === p.sheet); return i >= 0 ? t('sh_here_at', { x: p.name, n: i + 1 }) : p.name; };
+        put(hereBox, peers.slice(0, 4).map((p) => h('span', { title: at(p) }, face(p.name, p.hue, 26))));
+        hereBox.hidden = !peers.length;
+        if (r.version > version && !pending() && !saving) await refresh(true);
+      } catch {}
+      polling = false;
+    }
+    pollT = setTimeout(poll, peers.length ? 4000 : 8000);
   }
 
   // ---------------------------------------------------------------- sheets: add, move, remove
   function addSheet(at = sheets.length, data = null, scroll = true) {
+    if (ro) return;
     const sh = fromData(data || newSheet(settings.paper));
     sheets.splice(at, 0, sh);
     const box = renderSheet(sh);
@@ -434,6 +469,7 @@ export async function notebookScreen(root, id) {
     return sh;
   }
   async function removeSheet(sh) {
+    if (ro) return;
     const empty = !sh.items.size && docEmpty(sh.dom.doc.innerHTML);
     if (!empty && !(await confirm(t('sheet_delete'), t('sheet_delete_t'), t('delete')))) return;
     const n = idx(sh);
@@ -450,6 +486,7 @@ export async function notebookScreen(root, id) {
     onScroll();
   }
   function moveSheet(sh, d) {
+    if (ro) return;
     const n = idx(sh), m = n + d;
     if (m < 0 || m >= sheets.length) return;
     sheets.splice(n, 1);
@@ -483,7 +520,7 @@ export async function notebookScreen(root, id) {
         ['arrow-up', t('sheet_up'), () => moveSheet(sh, -1), { disabled: idx(sh) === 0 }], ['arrow-down', t('sheet_down'), () => moveSheet(sh, 1), { disabled: idx(sh) === sheets.length - 1 }],
         '-', ['trash', t('sheet_delete'), () => removeSheet(sh), { danger: true }],
       ], { placement: 'bottom-start', label: t('sheet_n', { n: idx(sh) + 1 }) });
-      const tile = h('div.thumb', { 'data-id': sh.id, draggable: 'true', tabindex: '0', role: 'button', 'aria-label': t('sheet_n', { n: n + 1 }) }, pic, h('div.tfoot', h('span', String(n + 1)), menu));
+      const tile = h('div.thumb', { 'data-id': sh.id, draggable: ro ? 'false' : 'true', tabindex: '0', role: 'button', 'aria-label': t('sheet_n', { n: n + 1 }) }, pic, h('div.tfoot', h('span', String(n + 1)), menu));
       tile.addEventListener('click', (e) => { if (e.composedPath().some((x) => x.localName === 'sav-dropdown')) return; goSheet(idx(sh)); if (mobile()) toggleSide(false); });
       tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goSheet(idx(sh)); } });
       // dragging a small sheet over another moves it there
@@ -639,6 +676,7 @@ export async function notebookScreen(root, id) {
     else ul.querySelectorAll(':scope>li').forEach((x) => { if (!x.hasAttribute('data-checked')) x.setAttribute('data-checked', '0'); });
   }
   function onDocKey(e) {
+    if (ro) return;
     const d = e.currentTarget, sh = sheetOfDoc(d);
     if (!sh) return;
     if (e.key === 'Backspace' && !e.metaKey && !e.ctrlKey && !e.altKey) joinBack(sh, e);
@@ -985,6 +1023,7 @@ export async function notebookScreen(root, id) {
   let lastType = 'mouse';
   const isField = (el) => (el?.nodeType === 3 ? el.parentElement : el)?.closest?.('input, textarea, [contenteditable="true"], sav-input, sav-textarea');
   function onDown(e) {
+    if (ro) return;
     lastType = e.pointerType || 'mouse';
     if (mode === 'ink' && e.pointerType === 'pen' && !isField(e.target)) e.preventDefault();
     if (mode !== 'ink' || e.button === 2 || !e.target.closest?.('.ink')) return;
@@ -1283,7 +1322,7 @@ export async function notebookScreen(root, id) {
     if (modeSel.value !== mode) modeSel.value = mode;
     wrap.dataset.mode = mode;
     markDraw();
-    for (const sh of sheets) sh.dom.doc.contentEditable = mode === 'doc' ? 'true' : 'false';
+    for (const sh of sheets) sh.dom.doc.contentEditable = !ro && mode === 'doc' ? 'true' : 'false';
     if (mode === 'doc') { cancelAction(); sel.clear(); selSheet = null; eraserAt = null; }
     tools.hidden = mode !== 'ink';
     docbar.hidden = mode !== 'doc';
@@ -1433,15 +1472,25 @@ export async function notebookScreen(root, id) {
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
     ['file-plus', t('add_sheet_after'), () => addSheet(cur + 1)], ['copy-plus', t('sheet_dup'), () => dupSheet(sheets[cur])],
     mobile() ? ['notebook', t('sheet_paper'), () => paperB.button.click()] : null,
-    ['settings', t('nb_settings'), () => notebookSettings()],
+    mine && !guest ? ['user-plus', t('share') + '…', () => openShare()] : null,
+    ro ? null : ['settings', t('nb_settings'), () => notebookSettings()],
     guest ? null : ['tag', t('tags'), () => tagsDialog([N])],
     // (on phones the button Download is not in the bar: its choices are here)
     '-', mobile() ? ['download', t('save_savnot'), () => exp(saveSavnot)] : null, mobile() ? ['printer', t('save_pdf'), () => exp(printNotebook)] : null, mobile() ? ['image', t('save_png'), () => exp(savePng, cur)] : null,
     ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
-    guest ? null : '-', guest ? null : ['copy-plus', t('duplicate'), () => duplicateNb().catch(fail)],
+    guest || !mine ? null : '-', guest || !mine ? null : ['copy-plus', t('duplicate'), () => duplicateNb().catch(fail)],
     '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
-    ...(guest ? [] : ['-', ['trash', t('to_trash'), () => trashNb().catch(fail), { danger: true }]]),
+    ...(guest || !mine ? [] : ['-', ['trash', t('to_trash'), () => trashNb().catch(fail), { danger: true }]]),
   ];
+  /** «Share» (share.js): people with Read only or Write, single-use links. What it shows is what is saved: what waits leaves first. */
+  const openShare = async () => {
+    await flush().catch(() => {});
+    const { shareDialog } = await import('./share.js');
+    shareDialog({ id: N.id, title, onChange: (people) => { const was = together(); N.people = people; const c = S.notebooks?.find((x) => x.id === N.id); if (c) c.people = people; syncShare(); if (!was && together()) poll(); } });
+  };
+  const shareB = h('sav-button', { icon: 'user-plus', label: t('share'), title: t('share'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true, onclick: () => openShare() });
+  const syncShare = () => { shareB.setAttribute('icon', N.people ? 'users' : 'user-plus'); shareB.hidden = guest || !mine; };
+  syncShare();
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
 
   const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false' });
@@ -1451,13 +1500,13 @@ export async function notebookScreen(root, id) {
   // the title bar: back, the logo, the sheets and the title on the left, ⋮ and the account on the right (always); between them the list
   // the logo leads home; the arrow only where the logo is hidden (phones: app.css .mback)
   const backB = iconBtn('arrow-left', t('back_home'), () => go('#/'), { kbd: '' }), brandA = h('a.wbrand.mhide', { href: '#/', title: 'SavNotebooks' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), titleEl = h('div.wtitle', titleIn), accountEl = h('span.mhide', userMenu());
-  const T2 = { undo: undoB, redo: redoB, paper: h('span.mhide', paperPop), download: h('span.mhide', downloadB) };
-  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['paper', 'notebook', t('sheet_paper')], ['download', 'download', t('download_as')]];
+  const T2 = { undo: undoB, redo: redoB, paper: h('span.mhide', paperPop), download: h('span.mhide', downloadB), share: shareB };
+  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['paper', 'notebook', t('sheet_paper')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]];
   // undo and redo beside «Saved», as in SavWhiteboard and SavDiagrams
-  const TITLE_DEF = ['undo', 'redo', '~', 'paper', 'download'];
+  const TITLE_DEF = ['undo', 'redo', '~', 'paper', 'download', 'share'];
   const top = h('header.wtop');
   backB.classList.add('mback');
-  const layoutTitle = () => put(top, backB, brandA, sideB, titleEl, status, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), moreB, h('span.tsep.mhide'), accountEl);
+  const layoutTitle = () => put(top, backB, brandA, sideB, titleEl, status, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), hereBox, moreB, h('span.tsep.mhide'), accountEl);
   layoutTitle();
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice, a tab for each bar. */
   function barsDialog() {
@@ -1535,6 +1584,7 @@ export async function notebookScreen(root, id) {
   }
   const onCopy = (e) => { if (gone || mode !== 'ink' || typing(e) || !sel.size) return; const d = copySel(e.type === 'cut'); if (d) { e.clipboardData.setData('text/plain', d); e.preventDefault(); } };
   const onPaste = (e) => {
+    if (ro) return;
     if (gone || mode !== 'ink' || typing(e)) return;
     const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
     if (files.length) { e.preventDefault(); files.forEach((f) => addImage(f)); return; }
@@ -1542,6 +1592,7 @@ export async function notebookScreen(root, id) {
     try { const j = JSON.parse(s); if (j?.[CLIP]) { e.preventDefault(); pasteItems(sheets[cur], cleanItems(j[CLIP])); } } catch { /* a text */ }
   };
   const onDrop = async (e) => {
+    if (ro) return;
     const files = [...(e.dataTransfer?.files || [])].filter((f) => f.type.startsWith('image/'));
     if (!files.length) return;
     e.preventDefault();
@@ -1598,10 +1649,14 @@ export async function notebookScreen(root, id) {
     sheets.forEach((sh) => reflowLater(sh));
   });
 
+  if (ro) titleIn.setAttribute('readonly', '');
+  poll();
+
   return () => {
     if (guest) window.SavOffice?.guest?.stop?.();
     window.SavOffice?.exporter?.(null);
     gone = true;
+    clearTimeout(pollT);
     stopLinks();
     flush(true);
     removeEventListener('keydown', onKey);

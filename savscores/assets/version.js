@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.10.0';
+export const VERSION = '1.10.1';
 
 export const CHANGES = [
+  {
+    v: '1.10.1', date: '2026-12-21', items: [
+      ['Who else is in the score shows once, also with the score open in two windows', 'Chi altro è nello spartito compare una volta sola, anche con lo spartito aperto in due finestre'],
+    ],
+  },
   {
     v: '1.10.0', date: '2026-12-21', items: [
       ['Write a score together: Share › People, with the email address and Write or Read only, as in the other apps of SavOffice (an email to the person, access on a schedule, writing until a time, single-use links)', 'Scrivi uno spartito insieme: Condividi › Persone, con l’indirizzo email e Scrittura o Sola lettura, come nelle altre app di SavOffice (un’email alla persona, accesso programmato, scrittura fino a un’ora, link usa e getta)'],

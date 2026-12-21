@@ -331,7 +331,7 @@ function out_notebook(array $b): array
 
 function notebooks_of(int $uid): array
 {
-    return q('SELECT id, nid, title, settings, n_sheets, bytes, version, tags, trashed_at, opened_at, created_at, updated_at FROM ' . t('nb_notebooks') . ' WHERE user_id = ? ORDER BY updated_at DESC', [$uid])->fetchAll();
+    return q('SELECT id, nid, title, settings, n_sheets, bytes, version, tags, trashed_at, opened_at, created_at, updated_at, (SELECT COUNT(*) FROM ' . t('nb_shares') . ' sh WHERE sh.notebook_id = n.id) people FROM ' . t('nb_notebooks') . ' n WHERE user_id = ? ORDER BY updated_at DESC', [$uid])->fetchAll();
 }
 
 /** The notebooks this account starred: their ids (of the table) as keys. */
@@ -404,4 +404,178 @@ function apply_changes(array $sheets, array $metas, array $drop, ?array $order, 
     }
     if (!$sheets) $sheets = [['id' => substr(bin2hex(random_bytes(8)), 0, 12)] + clean_paper([]) + ['doc' => '', 'items' => []]];
     return $sheets;
+}
+
+// ------------------------------------------------------------------ working together (as in SavDiagrams and SavScores)
+
+const NB_ROLES = ['viewer', 'editor', 'owner'];
+
+function nb_rank(?string $r): int
+{
+    $i = $r === null ? false : array_search($r, NB_ROLES, true);
+    return $i === false ? -1 : (int)$i;
+}
+
+/** The shared moderation of SavOffice with the tables of the notebooks (also from index.php, og.php and cron). */
+function nb_mod(): void
+{
+    if (!function_exists('mod_is_suspended')) require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+    if (mod_setup()[0] === null) mod_setup('savnotes', 'nb_');
+}
+
+/** A notebook by its nid (trashed ones too), with its owner's name and status; null when there is none. */
+function notebook_by_nid($nid, bool $lock = false): ?array
+{
+    $nid = valid_code($nid);
+    if ($nid === '') return null;
+    $b = q('SELECT s.*, u.name AS owner, u.status AS ustatus FROM ' . t('nb_notebooks') . ' s JOIN ' . t('users') . ' u ON u.id = s.user_id WHERE s.nid = ?' . ($lock ? ' FOR UPDATE' : ''), [$nid])->fetch();
+    if (!$b) return null;
+    nb_mod();
+    $b['suspended'] = mod_is_suspended('sharednotebook', (int)$b['id']);
+    return $b;
+}
+
+/** Writing for a time: once write_until is past, who could change the notebook can only look at it. */
+function nb_write_role(string $role, ?string $until): string
+{
+    return $role === 'editor' && $until !== null && $until <= now_utc() ? 'viewer' : $role;
+}
+
+/** The end of the writing of a person: '' or nothing = no end; otherwise a time to come (at most 5 years away), in UTC. */
+function nb_clean_until($v): ?string
+{
+    if (!is_string($v) || trim($v) === '') return null;
+    $ts = strtotime($v);
+    if ($ts === false || $ts <= time() || $ts > time() + 5 * 366 * 86400) fail('bad_until', 422);
+    return gmdate('Y-m-d H:i:s', $ts);
+}
+
+/**
+ * The role of a person (null: not signed in) on a notebook: owner, editor or viewer; null when it cannot open it. The
+ * people it is shared with, and anybody with its link (only to look). A suspended link stops both: the notebook opens only
+ * for its owner, and for the masters to judge a report (as viewers).
+ */
+function nb_role(array $b, ?array $u): ?string
+{
+    if ($u && ($u['status'] !== 'active' || empty($u['email_verified_at']))) $u = null;
+    if ($u && (int)$b['user_id'] === (int)$u['id']) return 'owner';
+    if ($u && is_master($u) && $b['suspended']) return 'viewer';
+    if ($b['ustatus'] !== 'active' || $b['trashed_at'] || $b['suspended']) return null;
+    $role = null;
+    if ($u) {
+        $row = q('SELECT role, write_until FROM ' . t('nb_shares') . ' WHERE notebook_id = ? AND user_id = ?', [$b['id'], $u['id']])->fetch();
+        $role = $row ? nb_write_role((string)$row['role'], $row['write_until']) : null;
+    }
+    if ($role === null && $u && is_master($u)) $role = 'viewer';
+    return $role;
+}
+
+/** The notebook and the role of the person, or a 404 that does not say whether it exists; $min: the least role needed. */
+function require_notebook(?array $u, $nid, string $min, bool $lock = false): array
+{
+    $b = notebook_by_nid($nid, $lock);
+    $role = $b ? nb_role($b, $u) : null;
+    if (!$b || $role === null || $b['trashed_at']) fail('not_found', 404);
+    if (nb_rank($role) < nb_rank($min)) fail('forbidden', 403);
+    return [$b, $role];
+}
+
+/** The notebooks of other people this account can open: shared with it by name. Not the trashed or suspended ones. */
+function shared_notebooks_of(array $u): array
+{
+    $rows = q('SELECT s.id, s.nid, s.title, s.settings, s.n_sheets, s.bytes, s.version, s.tags, s.user_id, s.trashed_at, sh.opened_at, s.created_at, s.updated_at, sh.role, sh.write_until, o.name owner_name
+        FROM ' . t('nb_shares') . ' sh JOIN ' . t('nb_notebooks') . ' s ON s.id = sh.notebook_id JOIN ' . t('users') . ' o ON o.id = s.user_id
+        WHERE sh.user_id = ? AND s.user_id <> ? AND s.trashed_at IS NULL AND o.status = \'active\' ORDER BY s.updated_at DESC LIMIT 500', [$u['id'], $u['id']])->fetchAll();
+    nb_mod();
+    $sus = array_flip(mod_suspended_ids('sharednotebook', array_column($rows, 'id')));
+    return array_values(array_filter($rows, fn($b) => !isset($sus[(int)$b['id']])));
+}
+
+/** Shares sent to an address become those of the account that confirms it. */
+function nb_claim_shares(array $u): void
+{
+    if (empty($u['email_verified_at'])) return;
+    q('UPDATE ' . t('nb_shares') . ' SET user_id = ? WHERE email = ? AND user_id IS NULL', [$u['id'], $u['email']]);
+}
+
+function nb_prefs_of(int $uid): array
+{
+    $p = q('SELECT prefs FROM ' . t('nb_profiles') . ' WHERE user_id = ?', [$uid])->fetchColumn();
+    return json_decode((string)$p, true) ?: [];
+}
+
+/**
+ * A person gets access to a notebook now: the sharing of the window, and the start of an access on a schedule. $until:
+ * the end of the writing (editors), $ends: the end of the access. $notify: the email (unless they turned it off).
+ */
+function nb_grant_share(array $b, array $by, string $email, string $role, ?string $until, ?string $ends, bool $notify): void
+{
+    require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+    $row = q('SELECT id, name, ui_lang FROM ' . t('users') . ' WHERE email = ? AND email_verified_at IS NOT NULL', [$email])->fetch() ?: null;
+    $new = !q('SELECT 1 FROM ' . t('nb_shares') . ' WHERE notebook_id = ? AND email = ?', [$b['id'], $email])->fetchColumn();
+    q('INSERT INTO ' . t('nb_shares') . ' (notebook_id, user_id, email, role, write_until, ends_at, created_at) VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE role = VALUES(role), write_until = VALUES(write_until), ends_at = VALUES(ends_at), user_id = COALESCE(user_id, VALUES(user_id))',
+        [$b['id'], $row ? $row['id'] : null, $email, $role, $until, $ends, now_utc()]);
+    share_plan_drop_email(t('nb_share_plans'), (string)$b['id'], $email);
+    if ($new && $notify && !($row && (nb_prefs_of((int)$row['id'])['mailShare'] ?? true) === false)) {
+        require_once __DIR__ . '/mail.php';
+        $lang = $row ? (string)$row['ui_lang'] : (string)$by['ui_lang'];
+        $T = mail_t($lang);
+        $vars = ['by' => $by['name'], 'title' => $b['title'], 'role' => $T['nb_roles'][$role]];
+        send_notice($email, $row ? (string)$row['name'] : '', $lang, fill($T['nb_share_subject'], $vars), $T['nb_share_title'],
+            [$row ? fill($T['hello'], ['name' => $row['name']]) : $T['hello_plain'], fill($T['nb_share_body'], $vars), share_ends_line($ends, $lang), $row ? '' : $T['nb_share_signup']], app_url() . '#/n/' . $b['nid'], $T['nb_share_button']);
+    }
+}
+
+/** The plan of a person whose start has come: the access, as if shared now (nothing when the notebook is gone). */
+function nb_grant_planned(array $p): void
+{
+    $b = q('SELECT * FROM ' . t('nb_notebooks') . ' WHERE id = ?', [(int)$p['item']])->fetch();
+    if (!$b || $b['trashed_at']) return;
+    nb_mod();
+    if (mod_is_suspended('sharednotebook', (int)$b['id'])) return;
+    $by = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$b['user_id']])->fetch();
+    if (!$by || $by['status'] !== 'active') return;
+    $until = $p['role'] === 'editor' && !empty($p['extra']['until']) ? (string)$p['extra']['until'] : null;
+    $role = $until !== null && $until <= now_utc() ? 'viewer' : $p['role'];
+    nb_grant_share($b, $by, $p['email'], $role, $role === 'editor' ? $until : null, $p['ends'], $p['notify']);
+}
+
+/** What has come of the access on a schedule (../../identity/share-plans.php): at the start of every request and from cron. */
+function share_tick(): array
+{
+    require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+    return share_plans_tick(t('nb_share_plans'), t('nb_shares'), 'nb_grant_planned', null,
+        fn(array $r) => ['item' => (string)$r['notebook_id'], 'email' => $r['email'] ?: share_email_of($r['user_id'] !== null ? (int)$r['user_id'] : null), 'role' => (string)$r['role']]);
+}
+
+/** Who has the notebook open now: this browser is marked present (with the sheet it is at), the others are returned. */
+function nb_presence(array $b, array $u, string $client, string $sheet): array
+{
+    if (preg_match('/^[A-Za-z0-9]{12}$/', $client)) {
+        q('INSERT INTO ' . t('nb_presence') . ' (notebook_id, client, user_id, sheet, seen_at) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), sheet = VALUES(sheet), seen_at = VALUES(seen_at)', [$b['id'], $client, $u['id'], valid_id($sheet) ? $sheet : '', now_utc()]);
+        if (random_int(1, 40) === 1) q('DELETE FROM ' . t('nb_presence') . ' WHERE seen_at < ?', [gmdate('Y-m-d H:i:s', time() - 600)]);
+    }
+    $st = q('SELECT p.client, p.sheet, p.user_id, u.name FROM ' . t('nb_presence') . ' p JOIN ' . t('users') . ' u ON u.id = p.user_id WHERE p.notebook_id = ? AND p.seen_at > ? AND p.client <> ?', [$b['id'], gmdate('Y-m-d H:i:s', time() - 25), $client]);
+    return array_map(fn($p) => ['client' => $p['client'], 'name' => $p['name'], 'me' => (int)$p['user_id'] === (int)$u['id'], 'sheet' => $p['sheet'], 'hue' => ((int)$p['user_id'] * 137) % 360], $st->fetchAll());
+}
+
+/** The window «Share» of a notebook: its link, the people (and those on a schedule), the single-use links. */
+function nb_out_share(array $b): array
+{
+    require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+    $st = q('SELECT s.id, s.email, s.role, s.write_until, s.ends_at, s.user_id, u.name FROM ' . t('nb_shares') . ' s LEFT JOIN ' . t('users') . ' u ON u.id = s.user_id WHERE s.notebook_id = ? ORDER BY s.id', [$b['id']]);
+    $people = array_map(fn($p) => ['id' => (int)$p['id'], 'email' => $p['email'], 'name' => $p['name'], 'role' => $p['role'], 'pending' => $p['user_id'] === null,
+        'until' => $p['role'] === 'editor' ? iso($p['write_until']) : null, 'ended' => nb_write_role((string)$p['role'], $p['write_until']) !== $p['role'], 'ends' => iso($p['ends_at'])], $st->fetchAll());
+    foreach (share_plans_of(t('nb_share_plans'), (string)$b['id']) as $p) {
+        $name = q('SELECT name FROM ' . t('users') . ' WHERE email = ? AND email_verified_at IS NOT NULL', [$p['email']])->fetchColumn();
+        $people[] = ['id' => $p['id'], 'plan' => true, 'scheduled' => !$p['ended'], 'expired' => $p['ended'] !== null, 'email' => $p['email'], 'name' => $name ?: null, 'role' => $p['role'], 'pending' => false,
+            'until' => $p['role'] === 'editor' && !empty($p['extra']['until']) ? iso($p['extra']['until']) : null, 'ended' => false, 'starts' => $p['starts'], 'ends' => $p['ends'], 'notify' => $p['notify']];
+    }
+    $o = q('SELECT name, email FROM ' . t('users') . ' WHERE id = ?', [$b['user_id']])->fetch();
+    $links = array_map(fn($l) => ['id' => (int)$l['id'], 'role' => $l['role'], 'label' => $l['label'] ?? '', 'expires' => iso($l['expires_at']), 'used' => $l['used_at'] ? iso($l['used_at']) : null, 'by' => $l['name']],
+        q('SELECT i.id, i.role, i.label, i.expires_at, i.used_at, u.name FROM ' . t('nb_invites') . ' i LEFT JOIN ' . t('users') . ' u ON u.id = i.used_by WHERE i.notebook_id = ? ORDER BY i.id DESC LIMIT 50', [$b['id']])->fetchAll());
+    nb_mod();
+    $sus = mod_suspension('sharednotebook', (int)$b['id']);
+    return ['ok' => true, 'suspended' => $sus !== null, 'note' => (string)($sus['note'] ?? ''),
+        'owner' => ['name' => $o['name'] ?? '', 'email' => $o['email'] ?? ''], 'people' => $people, 'links' => $links];
 }

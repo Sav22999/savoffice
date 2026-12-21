@@ -291,7 +291,8 @@ export async function editorScreen(root, id) {
         const mi = sel?.k === 'range' ? sel.m0 : sel?.mi ?? (input.on ? caret?.mi : -1) ?? -1;
         const r = await api('sc.poll', { id: D.id, client, mi: mi ?? -1 });
         if (r.role === 'viewer' && !mine) { toast(t('sh_lost'), 'warning'); gone = true; location.replace('./?s=' + D.id); return; }
-        peers = r.here;
+        // each person once (the same account in two windows: the first one)
+        peers = r.here.filter((p, i, all) => all.findIndex((q) => q.name === p.name && q.hue === p.hue) === i);
         put(hereBox, peers.slice(0, 4).map((p) => h('span', { title: p.mi >= 0 ? t('sh_here_at', { x: p.name, n: p.mi + 1 }) : p.name }, face(p.name, p.hue, 26))));
         hereBox.hidden = !peers.length;
         hereBox.title = peers.length ? t('sh_here', { x: [...new Set(peers.map((p) => p.name))].join(', ') }) : '';

@@ -35,6 +35,8 @@ if (!credentials()) fail('not_installed', 503);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail('bad_request', 415);
 remember_app_url();
+// access on a schedule: the people whose start has come get in, those whose end has come go (../../identity/share-plans.php)
+share_tick();
 
 function only(string $method): void
 {
@@ -163,6 +165,9 @@ identity_setup([
     },
     'accepted' => fn(array $b) => !empty($b['acceptTerms']),
     'create' => fn(array $who, array $b) => new_user($who['name'] ?: explode('@', $who['email'])[0], $who['email'], '', null, ui_lang($b)),
+    'after' => function (int $uid, array $b): void {
+        nb_claim_shares(user_row($uid));
+    },
     'writer' => fn() => writer(),
 ]);
 identity_route($r);
@@ -336,11 +341,15 @@ switch ($r) {
     // ================================================================ notebooks
 
     case 'nb.init':
-        // Everything the home needs: the settings and the notebooks (without their sheets)
+        // Everything the home needs: the settings, the own notebooks (without their sheets) and the ones of other people
+        // shared with this account (mine: false, role: editor | viewer, owner: their name)
         $u = reader();
         $p = profile($u);
+        nb_claim_shares($u);
         $stars = starred_notebooks((int)$u['id']);
-        send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'notebooks' => array_map(fn($b) => out_notebook_card($b) + ['starred' => isset($stars[(int)$b['id']])], notebooks_of($u['id'])), 'trashDays' => TRASH_DAYS]);
+        $list = array_map(fn($b) => out_notebook_card($b) + ['starred' => isset($stars[(int)$b['id']]), 'mine' => true, 'role' => 'owner', 'people' => (int)$b['people']], notebooks_of($u['id']));
+        foreach (shared_notebooks_of($u) as $b) $list[] = out_notebook_card($b) + ['starred' => isset($stars[(int)$b['id']]), 'mine' => false, 'role' => nb_write_role((string)$b['role'], $b['write_until']), 'owner' => $b['owner_name']];
+        send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'notebooks' => $list, 'trashDays' => TRASH_DAYS]);
 
     case 'nb.prefs':
         // Settings of the notebooks (tools, colours, sizes, theme, home view…): read only by the app
@@ -352,10 +361,139 @@ switch ($r) {
         send_json(['ok' => true]);
 
     case 'nb.get':
+        // A notebook, for its owner (also in the bin) and the people it is shared with. role: owner | editor | viewer
+        // (who only looks gets it without the tools); people: how many it is shared with (its owner)
         $u = reader();
-        $b = own_notebook($u, $_GET['id'] ?? '', true);
-        if (empty($_GET['quiet'])) q('UPDATE ' . t('nb_notebooks') . ' SET opened_at = ? WHERE id = ?', [now_utc(), $b['id']]);
-        send_json(['ok' => true, 'notebook' => out_notebook($b)]);
+        $b = notebook_by_nid($_GET['id'] ?? '');
+        if ($b && (int)$b['user_id'] === (int)$u['id']) $role = 'owner';
+        else [$b, $role] = require_notebook($u, $_GET['id'] ?? '', 'viewer');
+        $mine = $role === 'owner';
+        if (empty($_GET['quiet'])) {
+            if ($mine) q('UPDATE ' . t('nb_notebooks') . ' SET opened_at = ? WHERE id = ?', [now_utc(), $b['id']]);
+            else q('UPDATE ' . t('nb_shares') . ' SET opened_at = ? WHERE notebook_id = ? AND user_id = ?', [now_utc(), $b['id'], $u['id']]);
+        }
+        $people = $mine ? (int)q('SELECT COUNT(*) FROM ' . t('nb_shares') . ' WHERE notebook_id = ?', [$b['id']])->fetchColumn() : 0;
+        send_json(['ok' => true, 'notebook' => out_notebook($b) + ['role' => $role, 'mine' => $mine, 'owner' => (string)$b['owner'], 'people' => $people]]);
+
+    case 'nb.poll':
+        // Working together: every few seconds while a notebook is open, its version (newer: what the others saved, to
+        // read again) and who else has it open now, at which sheet. {id, client, sheet}
+        only('POST');
+        $u = writer();
+        $b = body();
+        [$row, $role] = require_notebook($u, $b['id'] ?? '', 'viewer');
+        send_json(['ok' => true, 'version' => (int)$row['version'], 'role' => $role, 'here' => nb_presence($row, $u, (string)($b['client'] ?? ''), (string)($b['sheet'] ?? ''))]);
+
+    case 'nb.share':
+        // the window «Share» (only the owner): the people, those on a schedule, the single-use links
+        $u = writer();
+        [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
+        send_json(nb_out_share($row));
+
+    // ---- the people (only the owner), as in SavDiagrams: Read only or Write, writing until a time, access on a
+    // schedule, an email to whoever gets it; single-use links
+
+    case 'share.add':
+        $u = writer();
+        [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        $b = body();
+        $email = mb_strtolower(s($b, 'email', 190));
+        valid_email($email);
+        $role = ($b['role'] ?? '') === 'editor' ? 'editor' : 'viewer';
+        $until = $role === 'editor' ? nb_clean_until($b['until'] ?? '') : null;
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        [$starts, $ends] = share_window($b);
+        if ($email === mb_strtolower((string)$u['email'])) fail('share_self', 422);
+        if ((int)q('SELECT (SELECT COUNT(*) FROM ' . t('nb_shares') . ' WHERE notebook_id = ?) + (SELECT COUNT(*) FROM ' . t('nb_share_plans') . ' WHERE item = ?)', [$row['id'], (string)$row['id']])->fetchColumn() >= 200) fail('too_many_people', 422);
+        record_attempt('share');
+        if ($starts !== null) {
+            if (q('SELECT 1 FROM ' . t('nb_shares') . ' WHERE notebook_id = ? AND email = ?', [$row['id'], $email])->fetchColumn()) fail('already_shared', 409);
+            share_plan_put(t('nb_share_plans'), (string)$row['id'], $email, $role, $until ? ['until' => $until] : null, !empty($b['notify']), $starts, $ends, (int)$u['id']);
+        } else nb_grant_share($row, $u, $email, $role, $until, $ends, !empty($b['notify']));
+        send_json(nb_out_share($row));
+
+    case 'share.role':
+        $u = writer();
+        [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        $role = (body()['role'] ?? '') === 'editor' ? 'editor' : 'viewer';
+        if (!empty(body()['plan'])) share_plan_role(t('nb_share_plans'), (string)$row['id'], (int)(body()['person'] ?? 0), $role, []);
+        else q('UPDATE ' . t('nb_shares') . ' SET role = ?, write_until = NULL WHERE id = ? AND notebook_id = ?', [$role, (int)(body()['person'] ?? 0), $row['id']]);
+        send_json(nb_out_share($row));
+
+    case 'share.until':
+        // Writing for a time: the end of the writing of a person who can change the notebook ('' = no end)
+        $u = writer();
+        [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        $until = nb_clean_until(body()['until'] ?? '');
+        $pid = (int)(body()['person'] ?? 0);
+        if (!empty(body()['plan'])) {
+            $p = share_plan_get(t('nb_share_plans'), (string)$row['id'], $pid);
+            if ($p && $p['role'] === 'editor') share_plan_role(t('nb_share_plans'), (string)$row['id'], (int)$p['id'], 'editor', $until ? ['until' => $until] : []);
+        } else q('UPDATE ' . t('nb_shares') . " SET write_until = ? WHERE id = ? AND notebook_id = ? AND role = 'editor'", [$until, $pid, $row['id']]);
+        send_json(nb_out_share($row));
+
+    case 'share.window':
+        // Access on a schedule: {person, plan, starts, ends}
+        $u = writer();
+        [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        [$starts, $ends] = share_window(body());
+        $pid = (int)(body()['person'] ?? 0);
+        if (!empty(body()['plan'])) share_plan_window(t('nb_share_plans'), (string)$row['id'], $pid, $starts, $ends, 'nb_grant_planned');
+        else q('UPDATE ' . t('nb_shares') . ' SET ends_at = ? WHERE id = ? AND notebook_id = ?', [$ends, $pid, $row['id']]);
+        send_json(nb_out_share($row));
+
+    case 'share.remove':
+        $u = writer();
+        [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        if (!empty(body()['plan'])) share_plan_remove(t('nb_share_plans'), (string)$row['id'], (int)(body()['person'] ?? 0));
+        else q('DELETE FROM ' . t('nb_shares') . ' WHERE id = ? AND notebook_id = ?', [(int)(body()['person'] ?? 0), $row['id']]);
+        send_json(nb_out_share($row));
+
+    case 'invite.create':
+        // A single-use link: whoever opens it first, signed in, gets access. It lasts 1 hour, 1 day, 7 or 30 days
+        $u = writer();
+        [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        record_attempt('share');
+        $b = body();
+        $hours = (int)($b['hours'] ?? 168);
+        if (!in_array($hours, [1, 24, 168, 720], true)) $hours = 168;
+        $token = bin2hex(random_bytes(20));
+        q('DELETE FROM ' . t('nb_invites') . ' WHERE COALESCE(used_at, expires_at) < ?', [gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
+        q('INSERT INTO ' . t('nb_invites') . ' (notebook_id, token_hash, role, label, created_at, expires_at) VALUES (?,?,?,?,?,?)',
+            [$row['id'], hash('sha256', $token), ($b['role'] ?? '') === 'editor' ? 'editor' : 'viewer', mb_substr(s($b, 'label', 60), 0, 60) ?: null, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
+        send_json(['url' => app_url() . '#/invite/' . $token] + nb_out_share($row));
+
+    case 'invite.remove':
+        $u = writer();
+        [$row] = require_notebook($u, body()['id'] ?? '', 'owner');
+        q('DELETE FROM ' . t('nb_invites') . ' WHERE id = ? AND notebook_id = ?', [(int)(body()['link'] ?? 0), $row['id']]);
+        send_json(nb_out_share($row));
+
+    case 'invite.accept':
+        $u = writer();
+        if (too_many_attempts('invite', 30, 15)) fail('rate_limited', 429);
+        $hash = hash('sha256', (string)(body()['token'] ?? ''));
+        db()->beginTransaction();
+        $i = q('SELECT i.*, s.nid, s.user_id owner_id FROM ' . t('nb_invites') . ' i JOIN ' . t('nb_notebooks') . ' s ON s.id = i.notebook_id WHERE i.token_hash = ? AND i.expires_at > ? AND i.used_at IS NULL FOR UPDATE', [$hash, now_utc()])->fetch();
+        if (!$i) {
+            db()->rollBack();
+            record_attempt('invite');
+            fail('token_invalid', 410);
+        }
+        if ((int)$i['owner_id'] !== (int)$u['id']) {
+            $old = q('SELECT role FROM ' . t('nb_shares') . ' WHERE notebook_id = ? AND email = ?', [$i['notebook_id'], $u['email']])->fetchColumn();
+            if (!$old || nb_rank($i['role']) > nb_rank((string)$old))
+                q('INSERT INTO ' . t('nb_shares') . ' (notebook_id, user_id, email, role, created_at) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE role = VALUES(role), write_until = NULL, user_id = VALUES(user_id)', [$i['notebook_id'], $u['id'], $u['email'], $i['role'], now_utc()]);
+            q('UPDATE ' . t('nb_invites') . ' SET used_by = ?, used_at = ? WHERE id = ?', [$u['id'], now_utc(), $i['id']]);
+        }
+        db()->commit();
+        send_json(['ok' => true, 'notebook' => $i['nid']]);
 
     case 'nb.create':
         // A new notebook: with one empty sheet, or opened from a .savnot file (the sheets come cleaned)
@@ -368,10 +506,12 @@ switch ($r) {
     case 'nb.save':
         // The changes of the editor (see lib/notebooks.php): sheets, drop, order, put, del, iorder, title, settings.
         // base: the version the browser had; when another tab saved in between, stale tells it to read the notebook again.
+        // The people with Write save into it too: each change is of single items of a sheet, so two people never undo
+        // each other's strokes (on the same item the last one saved stays)
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $row = own_notebook($u, $b['id'] ?? '', false, true);
+        [$row] = require_notebook($u, $b['id'] ?? '', 'editor', true);
         $stale = (int)($b['base'] ?? 0) !== (int)$row['version'];
         $sets = [];
         $args = [];
@@ -417,7 +557,7 @@ switch ($r) {
         // place in the home and its version
         $u = writer();
         $b = body();
-        $row = own_notebook($u, $b['id'] ?? '');
+        [$row] = require_notebook($u, $b['id'] ?? '', 'viewer');
         if (!empty($b['on'])) q('INSERT IGNORE INTO ' . t('nb_stars') . ' (user_id, notebook_id, created_at) VALUES (?,?,?)', [$u['id'], $row['id'], now_utc()]);
         else q('DELETE FROM ' . t('nb_stars') . ' WHERE user_id = ? AND notebook_id = ?', [$u['id'], $row['id']]);
         send_json(['ok' => true]);

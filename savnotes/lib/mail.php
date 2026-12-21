@@ -66,6 +66,10 @@ const MAIL_TEXT = [
     'en' => [
         'footer' => 'Automatic email sent by SavOffice. Please do not reply to this message.',
         'hello' => 'Hi {name},', 'hello_plain' => 'Hi,',
+        'nb_share_subject' => '{by} shared “{title}” with you', 'nb_share_title' => 'A notebook for you',
+        'nb_share_body' => '{by} shared the notebook “{title}” with you. You can: {role}.',
+        'nb_share_signup' => 'Sign in, or create a SavOffice account with this email address, to open it.', 'nb_share_button' => 'Open the notebook',
+        'nb_roles' => ['viewer' => 'look at it', 'editor' => 'look at it and write in it'],
         'answer_subject' => '{name} answered “{title}”', 'answer_title' => 'A new answer',
         'answer_body' => '{name} answered your schedule “{title}”.', 'answer_changed' => '{name} changed their answer to “{title}”.',
         'answer_cancel' => '{name} withdrew their answer to “{title}”.', 'answer_button' => 'See the answers',
@@ -79,6 +83,10 @@ const MAIL_TEXT = [
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
         'hello' => 'Ciao {name},', 'hello_plain' => 'Ciao,',
+        'nb_share_subject' => '{by} ha condiviso con te «{title}»', 'nb_share_title' => 'Un quaderno per te',
+        'nb_share_body' => '{by} ha condiviso con te il quaderno «{title}». Puoi: {role}.',
+        'nb_share_signup' => 'Accedi, o crea un account SavOffice con questo indirizzo email, per aprirlo.', 'nb_share_button' => 'Apri il quaderno',
+        'nb_roles' => ['viewer' => 'guardarlo', 'editor' => 'guardarlo e scriverci'],
         'answer_subject' => '{name} ha risposto a «{title}»', 'answer_title' => 'Una nuova risposta',
         'answer_body' => '{name} ha risposto alla tua pianificazione «{title}».', 'answer_changed' => '{name} ha cambiato la sua risposta a «{title}».',
         'answer_cancel' => '{name} ha ritirato la sua risposta a «{title}».', 'answer_button' => 'Vedi le risposte',

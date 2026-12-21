@@ -1,7 +1,14 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.29';
+export const VERSION = '1.4.0';
 
 export const CHANGES = [
+  {
+    v: '1.4.0', date: '2026-12-21', items: [
+      ['Write a notebook together: Share › People, with the email address and Write or Read only, as in the other apps of SavOffice (an email to the person, access on a schedule, writing until a time, single-use links)', 'Scrivi un quaderno insieme: Condividi › Persone, con l’indirizzo email e Scrittura o Sola lettura, come nelle altre app di SavOffice (un’email alla persona, accesso programmato, scrittura fino a un’ora, link usa e getta)'],
+      ['The changes of the others arrive by themselves within a few seconds, and their initials show in the title bar; with Read only the notebook opens without the tools', 'Le modifiche degli altri arrivano da sole dopo pochi secondi e le loro iniziali compaiono nella barra del titolo; con Sola lettura il quaderno si apre senza gli strumenti'],
+      ['Shared with me in the home: the notebooks other people share with you; the email when somebody shares one can be turned off in Settings', 'Condivisi con me nella pagina iniziale: i quaderni che altre persone condividono con te; l’email quando qualcuno ne condivide uno si può disattivare nelle Impostazioni'],
+    ],
+  },
   {
     v: '1.3.29', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

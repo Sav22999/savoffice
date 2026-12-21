@@ -1,5 +1,5 @@
 /** SavNotebooks — the app: start and addresses (#/ home · #/recent · #/starred · #/trash · #/tag/<name> the notebooks with a tag · #/n/<id> a notebook · #/settings · #/changelog). */
-import { btn, empty, errText, fail, h, primary, put } from './ui.js';
+import { btn, empty, errText, fail, h, primary, put, toast } from './ui.js';
 import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, isGuest } from './store.js';
@@ -92,10 +92,17 @@ async function route() {
     // (not with a file to open: that one draws its own screen, or leaves the page as it is when it cannot be read)
     if (!S.nb) { if (!S.pendingFile) waiting(kindOf(a, b)); await start(); }
     if (S.pendingFile) return openPending();
+    // a single-use link of a shared notebook (share.js): this account gets in, then the notebook opens
+    if (a === 'invite' && b) {
+      const r = await api('invite.accept', { token: b });
+      S.nb = null; // its list now has the notebook
+      toast(t('inv_done'), 'success');
+      return go('#/n/' + r.notebook);
+    }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 'n' && b) { waiting('page'); const { notebookScreen } = await import('./notebook.js'); const x = await notebookScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     const { homeScreen } = await import('./home.js');
-    const x = a === 'tag' && b ? homeScreen(root, 'tag', decodeURIComponent(b)) : homeScreen(root, a === 'trash' || a === 'starred' || a === 'recent' ? a : '');
+    const x = a === 'tag' && b ? homeScreen(root, 'tag', decodeURIComponent(b)) : homeScreen(root, a === 'trash' || a === 'starred' || a === 'withme' || a === 'recent' ? a : '');
     if (n === turn) leave = x; else x?.();
   } catch (e) {
     if (n !== turn) return;

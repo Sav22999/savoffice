@@ -85,12 +85,12 @@ export function newNotebook(paperPick) {
 }
 
 /** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). The tags stay as they are. */
-export const sections = () => [['all', '', 'my_notebooks', 'notebook'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['trash', 'trash', 'trash', 'trash']]
+export const sections = () => [['all', '', 'my_notebooks', 'notebook'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['withme', 'withme', 'sh_with_me', 'users'], ['trash', 'trash', 'trash', 'trash']]
   .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
 
-/** view: '' (every notebook) | 'recent' | 'starred' | 'trash' | 'tag' with tag, the name of the tag. Returns what to do when it is left. */
+/** view: '' (every notebook) | 'recent' | 'starred' | 'withme' (shared by other people: share.js) | 'trash' | 'tag' with tag, the name of the tag. Returns what to do when it is left. */
 export function homeScreen(root, view = '', tag = '') {
-  const p = prefs(), trash = view === 'trash', starred = view === 'starred', recent = view === 'recent', byTag = view === 'tag' ? tag.toLowerCase() : '';
+  const p = prefs(), trash = view === 'trash', starred = view === 'starred', withme = view === 'withme', recent = view === 'recent', byTag = view === 'tag' ? tag.toLowerCase() : '';
   // undo in the home only (the notebook has its own): «Undo» in the message, «Recent actions», ⌘/Ctrl+Z while the list is on screen
   undoSetup({ toast, fail });
   if (!window.__soUndoKeys) { window.__soUndoKeys = true; undoKeys(() => !!document.querySelector('.home .hhead')); }
@@ -126,8 +126,14 @@ export function homeScreen(root, view = '', tag = '') {
     const menu = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), trash ? [
       ['rotate-ccw', t('restore'), async () => { await api('nb.restore', { ids: [b.id] }); b.trashed = null; did(t('h_restored', { name: b.title }), () => toTrash(b.id), { icon: 'rotate-ccw' }); draw(); }],
       ['trash-2', t('delete_forever'), async () => { if (!(await confirm(t('delete_forever'), t('delete_forever_t'), t('delete_forever')))) return; await api('nb.delete', { ids: [b.id] }); S.notebooks = S.notebooks.filter((x) => x !== b); did(t('h_deleted', { name: b.title }), null, { variant: 'neutral', icon: 'trash-2' }); draw(); }, { danger: true }],
+    ] : b.mine === false ? [
+      // a notebook of somebody else: open it, its star, download it
+      ['folder-open', t('open'), () => go('#/n/' + b.id)],
+      ['star' + (b.starred ? '-off' : ''), t(b.starred ? 'unstar' : 'star'), () => setStar(b, !b.starred)],
+      ['download', t('download'), async () => { const r = await api('nb.get', undefined, { id: b.id, quiet: 1 }); await saveSavnot({ title: r.notebook.title, settings: r.notebook.settings, sheets: r.notebook.list, tags: [] }); }],
     ] : into(b, [
       ['folder-open', t('open'), () => go('#/n/' + b.id)],
+      ['user-plus', t('share') + '…', async () => { const { shareDialog } = await import('./share.js'); shareDialog({ id: b.id, title: b.title, onChange: (people) => { b.people = people; draw(); } }); }],
       ['pencil', t('rename'), async () => { const v = await ask(t('rename'), t('title_l'), b.title); if (!v || v === b.title) return; const was = b.title; const r = await api('nb.save', { id: b.id, base: b.version, title: v, lang: getLang() }); b.version = r.version; b.title = v; draw();
         did(t('h_renamed', { from: was, name: v }), async () => { const x = byId(b.id) || b; const r2 = await api('nb.save', { id: b.id, base: x.version, title: was, lang: getLang() }); x.version = r2.version; x.title = was; repaint(); }, { icon: 'pencil' }); }],
       ['tag', t('tags'), () => { const was = [...(b.tags || [])]; tagsDialog([b], (tags) => { draw(); if (String(tags) !== String(was)) did(t('h_tags', { name: b.title }), async () => { const r = await api('nb.tags', { ids: [b.id], tags: was }); const x = byId(b.id); if (x) x.tags = r.tags; repaint(); }, { icon: 'tag' }); }); }],
@@ -137,7 +143,7 @@ export function homeScreen(root, view = '', tag = '') {
       ['download', t('download'), async () => { const r = await api('nb.get', undefined, { id: b.id, quiet: 1 }); await saveSavnot({ title: r.notebook.title, settings: r.notebook.settings, sheets: r.notebook.list, tags: r.notebook.tags }); }],
       '-', ['trash', t('to_trash'), async () => { await toTrash(b.id, false); did(t('h_trashed', { name: b.title }), async () => { await api('nb.restore', { ids: [b.id] }); const x = byId(b.id); if (x) x.trashed = null; repaint(); }, { variant: 'neutral', icon: 'trash' }); draw(); }, { danger: true }],
     ]), { placement: 'bottom-end', label: b.title });
-    const info = when(b.updated) + ' · ' + (b.sheets === 1 ? t('sheets_1') : t('sheets_n', { n: b.sheets })); // as in SavDocuments: when, then how long
+    const info = (b.mine === false ? t('sh_of', { x: b.owner }) + ' · ' : b.people > 0 ? t('sh_people_n', { n: b.people }) + ' · ' : '') + when(b.updated) + ' · ' + (b.sheets === 1 ? t('sheets_1') : t('sheets_n', { n: b.sheets })); // as in SavDocuments: when, then how long
     const tags = trash ? null : (b.tags || []).map((x) => h('a.nbtag', { href: tagHref(x), onclick: (e) => e.stopPropagation() }, '#' + x));
     // data-id: the right click (a long press) finds the ⋮ of this card (SavOffice.context: a card, a row, [data-id]…)
     return h('div.nbcard' + (trash ? '.away' : ''), { 'data-id': b.id, tabindex: trash ? null : '0', role: trash ? null : 'link', 'aria-label': b.title, onclick: (e) => { if (!trash && !e.composedPath().some((x) => x.localName === 'sav-dropdown')) go('#/n/' + b.id); }, onkeydown: (e) => { if (!trash && e.key === 'Enter' && e.target === e.currentTarget) go('#/n/' + b.id); } },
@@ -148,14 +154,14 @@ export function homeScreen(root, view = '', tag = '') {
     // the search finds the title and the tags (#tag looks only at the tags)
     const tq = q.startsWith('#') ? q.slice(1) : '';
     const hit = (b) => !q || (tq ? (b.tags || []).some((x) => x.toLowerCase().includes(tq)) : b.title.toLowerCase().includes(q) || (b.tags || []).some((x) => x.toLowerCase().includes(q)));
-    let nbs = S.notebooks.filter((b) => !!b.trashed === trash && (!starred || b.starred) && (!byTag || (b.tags || []).some((x) => x.toLowerCase() === byTag)) && hit(b));
+    let nbs = S.notebooks.filter((b) => !!b.trashed === trash && (!starred || b.starred) && (withme ? b.mine === false : starred || recent || q || byTag || b.mine !== false) && (!byTag || (b.tags || []).some((x) => x.toLowerCase() === byTag)) && hit(b));
     // Recent: the latest opened first (or changed, when never opened), up to 50; no sort of its own
     if (recent) nbs = nbs.sort((a, b) => String(b.opened || b.updated || '').localeCompare(String(a.opened || a.updated || ''))).slice(0, 50);
     else nbs = nbs.sort(sort === 'title' ? (a, b) => a.title.localeCompare(b.title, getLang()) : sort === 'opened' ? (a, b) => String(b.opened || '').localeCompare(String(a.opened || '')) : (a, b) => String(b.updated).localeCompare(String(a.updated)));
-    if (LS) nbs = LS.pick(nbs, !trash && !starred);
+    if (LS) nbs = LS.pick(nbs, !trash && !starred && !withme);
     // «Recent actions» (as in SavDrive), in the trash too: what was restored or deleted there; first in the row, as in SavDocuments
     const historyB = iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog());
-    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : byTag ? '#' + tag : starred ? t('starred') : recent ? t('recent') : t('my_notebooks')), h('span.spacer'),
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : byTag ? '#' + tag : starred ? t('starred') : withme ? t('sh_with_me') : recent ? t('recent') : t('my_notebooks')), h('span.spacer'),
       trash ? [historyB, nbs.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t'), t('delete_forever')))) return; await api('nb.empty_trash', {}); S.notebooks = S.notebooks.filter((b) => !b.trashed); did(t('h_emptied'), null, { variant: 'neutral', icon: 'trash-2' }); draw(); } }) : null]
         : [historyB, LS?.button(), recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
           iconBtn(asList ? 'layout-grid' : 'list', t(asList ? 'as_grid' : 'as_list'), () => { asList = !asList; setPrefs({ list: asList }).catch(() => {}); draw(); }),
@@ -184,9 +190,9 @@ export function homeScreen(root, view = '', tag = '') {
     paintTags();
     const starIt = menu.querySelector('sav-menu-item[value="starred"]');
     if (starIt) count(starIt, S.notebooks.filter((b) => b.starred && !b.trashed).length);
-    put(list, head, LS?.only() || trash || starred || recent || q || byTag ? null : starts, !LS?.only() && !trash && !starred && !recent && !q && !byTag && nbs.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
+    put(list, head, LS?.only() || trash || starred || withme || recent || q || byTag ? null : starts, !LS?.only() && !trash && !starred && !withme && !recent && !q && !byTag && nbs.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
       nbs.length ? h('div.' + (asList ? 'rows' : 'shelf'), nbs.map(card))
-        : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : byTag ? empty('tag', t('empty_tag'), '') : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : empty('notebook', t('none_yet'), t('none_yet_t')));
+        : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : byTag ? empty('tag', t('empty_tag'), '') : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : withme ? empty('users', t('sh_with_me_empty'), t('sh_with_me_empty_t')) : empty('notebook', t('none_yet'), t('none_yet_t')));
   }
 
   /** A tag written again (to '': taken away) in the notebooks of the page, as the server did. */
@@ -228,7 +234,7 @@ export function homeScreen(root, view = '', tag = '') {
   let bnav = bottom();
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
     h('div.hbody', nav, h('main.hmain', list)), credit(), bnav));
-  document.title = (trash ? t('trash') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : byTag ? '#' + tag + ' – ' : '') + 'SavNotebooks';
+  document.title = (trash ? t('trash') + ' – ' : starred ? t('starred') + ' – ' : withme ? t('sh_with_me') + ' – ' : recent ? t('recent') + ' – ' : byTag ? '#' + tag + ' – ' : '') + 'SavNotebooks';
   repaint = () => { if (list.isConnected) draw(); };
   // the sections pinned, or their order, chosen again (here, in another tab, from the account): the menus drawn again
   const onHome = (e) => {

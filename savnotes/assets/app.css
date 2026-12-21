@@ -331,3 +331,16 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
   .side-tagl { flex-wrap: nowrap; padding: 0; } .stag { flex: none; padding: .35rem .7rem; }
 }
 
+/* working together (share.js): the window of the people, as in SavDiagrams and SavScores */
+.share { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; } .share section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; } .share h3 { font-size: .95rem; margin: 0; } .share p { margin: 0; }
+.share .inv { display: flex; gap: .5rem; align-items: center; flex-wrap: nowrap; } .share .inv > sav-input { flex: 1 1 8rem; min-width: 7.5rem; } .share .inv > sav-select { flex: 0 0 9.6rem; width: 9.6rem; min-width: 0; } .share .inv > sav-select.narrow { flex-basis: 8.2rem; width: 8.2rem; }
+.share .rolesel { width: 10.5rem; flex: 0 1 10.5rem; min-width: 7rem; } .share .rolesel.narrow { width: 8.4rem; flex-basis: 8.4rem; }
+.share .plist { display: grid; gap: .1rem; max-height: 16rem; overflow: auto; } .share .person { display: flex; align-items: center; gap: .7rem; padding: .35rem 0; }
+.share .pinfo { flex: 1; min-width: 0; display: grid; line-height: 1.3; } .share .pinfo b, .share .pinfo small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .share .pinfo small { color: var(--sav-color-text-muted); font-weight: 400; }
+.share .linkrow { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; } .share .linkrow code { flex: 1 1 12rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sav-color-surface-2); padding: .5rem .7rem; border-radius: 8px; font-size: .85rem; }
+.share .person.dead { opacity: .55; } .share .lic { font-size: 1.2rem; color: var(--sav-color-primary); }
+@media (max-width: 640px) { .share .inv { flex-wrap: wrap; } .share .inv .grow { flex-basis: 100%; } }
+/* who else has the notebook open: their faces on the title bar; who only looks: the sheets without the tools */
+.wtop .here { display: flex; align-items: center; gap: .15rem; margin: 0 .2rem; } .wtop .here[hidden] { display: none; }
+.nb.ro .dock { display: none; }
+.nb.ro .addsheet, .nb.ro .addend, .nb.ro .tmenu { display: none; }

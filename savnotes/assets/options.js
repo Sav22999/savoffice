@@ -39,6 +39,8 @@ export function settingsScreen(root, want = '') {
     row(t('def_size'), null, select(null, Object.keys(SIZES).map((k) => [k, t('size_' + k)]), nb.size || 'a4', (v) => setNb({ size: v }), { ...md, 'aria-label': t('def_size') })),
     row(t('def_pat'), null, select(null, PATTERNS.map((k) => [k, t('pat_' + k)]), nb.paper?.pat || 'lines', (v) => setNb({ paper: { ...(prefs().nb?.paper || { bg: '#ffffff', gap: 30 }), pat: v } }), { ...md, 'aria-label': t('def_pat') })),
     sw('penOnly', t('pen_only'), t('pen_only_t'), false), sw('pressure', t('pressure'), t('pressure_t')),
+    // the email when somebody shares a notebook with this account (nb_grant_share in lib/notebooks.php)
+    sw('mailShare', t('mail_share'), t('mail_share_t')),
     row(t('smooth'), t('smooth_t'), h('sav-range', { min: 0, max: 0.85, step: 0.05, value: p.smooth ?? 0.45, 'aria-label': t('smooth'), onchange: (e) => save({ smooth: +e.currentTarget.value }) })));
 
   // ---------------------------------------------------------------- look and language

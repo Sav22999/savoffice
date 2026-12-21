@@ -55,9 +55,64 @@ function nb_schema_statements(string $p): array
     ];
 }
 
+/**
+ * 4: working together, as in SavDiagrams and SavScores. nb_shares: people with access to a notebook (an account, or an
+ * address with no account yet), Read only (viewer) or Write (editor), writing until a time; nb_share_plans: access on a
+ * schedule (../../identity/share-plans.php, which also adds ends_at to nb_shares); nb_invites: single-use links;
+ * nb_presence: who has a notebook open now, at which sheet.
+ */
+function nb_people_statements(string $p): array
+{
+    $e = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    return [
+        "CREATE TABLE IF NOT EXISTS `{$p}nb_shares` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `notebook_id` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NULL,
+            `email` VARCHAR(190) NOT NULL,
+            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `write_until` DATETIME NULL,
+            `opened_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL,
+            UNIQUE KEY `uq_notebook_email` (`notebook_id`, `email`),
+            KEY `ix_user` (`user_id`),
+            KEY `ix_email` (`email`),
+            CONSTRAINT `fk_{$p}nbsh_notebook` FOREIGN KEY (`notebook_id`) REFERENCES `{$p}nb_notebooks` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}nbsh_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}nb_invites` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `notebook_id` INT UNSIGNED NOT NULL,
+            `token_hash` CHAR(64) NOT NULL,
+            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `label` VARCHAR(60) NULL,
+            `created_at` DATETIME NOT NULL,
+            `expires_at` DATETIME NOT NULL,
+            `used_by` INT UNSIGNED NULL,
+            `used_at` DATETIME NULL,
+            UNIQUE KEY `uq_token` (`token_hash`),
+            CONSTRAINT `fk_{$p}nbi_notebook` FOREIGN KEY (`notebook_id`) REFERENCES `{$p}nb_notebooks` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}nb_presence` (
+            `notebook_id` INT UNSIGNED NOT NULL,
+            `client` CHAR(12) NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `sheet` VARCHAR(24) NOT NULL DEFAULT '',
+            `seen_at` DATETIME NOT NULL,
+            PRIMARY KEY (`notebook_id`, `client`),
+            KEY `ix_seen` (`seen_at`),
+            CONSTRAINT `fk_{$p}nbpr_notebook` FOREIGN KEY (`notebook_id`) REFERENCES `{$p}nb_notebooks` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}nbpr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+    ];
+}
+
 function install_nb_schema(PDO $pdo, string $prefix): void
 {
     foreach (nb_schema_statements($prefix) as $sql) $pdo->exec($sql);
+    foreach (nb_people_statements($prefix) as $sql) $pdo->exec($sql);
+    require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+    share_plans_install($pdo, $prefix . 'nb_share_plans', $prefix . 'nb_shares', 'write_until');
     // version 2: the tags of the notebooks
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}nb_notebooks` LIKE 'tags'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}nb_notebooks` ADD COLUMN `tags` VARCHAR(600) NOT NULL DEFAULT '' AFTER `version`");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('nb_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)NB_SCHEMA_VERSION]);

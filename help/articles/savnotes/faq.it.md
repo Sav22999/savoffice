@@ -57,7 +57,7 @@ Il link porta a un quaderno eliminato per sempre o di un altro account. Controll
 
 ## Posso condividere un quaderno?
 
-Non ancora: i quaderni sono solo tuoi. Per passarne uno a qualcuno, mandagli il file `.savnot` o un PDF.
+Sì: [[icon:user-plus|Condividi]], scrivi il suo indirizzo email e scegli **Scrittura** o **Sola lettura** ([Condividere un quaderno](help:savnotes/share)). Puoi anche mandargli il file `.savnot` o un PDF.
 
 ## Altro
 
