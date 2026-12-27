@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.11.2';
+export const VERSION = '1.11.3';
 
 export const CHANGES = [
+  {
+    v: '1.11.3', date: '2026-12-27', items: [
+      ['On phones the title bar of a score fits the screen again: the ⋮ menu was partly or wholly out of it. On a small phone Comments is in the bar at the bottom and Share in ⋮', 'Sui telefoni la barra del titolo di uno spartito sta di nuovo nello schermo: il menu ⋮ ne usciva in parte o del tutto. Su un telefono piccolo Commenti è nella barra in basso e Condividi in ⋮'],
+    ],
+  },
   {
     v: '1.11.2', date: '2026-12-21', items: [
       ['The button of the email about a new comment opens the comments on the measure it is about', 'Il pulsante dell’email di un nuovo commento apre i commenti su la battuta di cui si parla'],

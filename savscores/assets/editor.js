@@ -1079,7 +1079,8 @@ export async function editorScreen(root, id) {
   const layoutTitle = () => { let l = barList('title', TB_DEF, TB_ITEMS); if (!l.includes('~')) l = [...l, '~']; top.replaceChildren(homeA, titleBox, ...l.map((k) => { const e = barEl(k, TB); e?.classList.toggle('mhide', NARROW.has(k)); return e; }).filter(Boolean), hereBox, moreB, accountBox); };
   layoutTitle();
   /** Without the tools (Read only, Comment): no undo and nothing to add from the title bar. */
-  const roBits = () => { for (const b of [TB.undo, TB.redo, TB.lyrics, TB.chord, TB.text, TB.mark, TB.append]) if (b) b.style.display = ro ? 'none' : ''; };
+  // on a small phone Comments and Share leave the bar (the bar at the bottom and ⋮ have them), so ⋮ stays on the screen
+  const roBits = () => { cmB?.classList.toggle('p430', !ro); shareB.classList.toggle('p400', !ro); for (const b of [TB.undo, TB.redo, TB.lyrics, TB.chord, TB.text, TB.mark, TB.append]) if (b) b.style.display = ro ? 'none' : ''; };
   roBits();
   syncCmB();
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice, a tab for each bar. */

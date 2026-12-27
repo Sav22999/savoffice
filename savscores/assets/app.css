@@ -260,6 +260,8 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
   .stop { gap: .15rem; padding-left: .4rem; padding-right: .4rem; } .etitle { flex: 1 1 auto; min-width: 5rem; } .ptx { display: none; } .etitle .wstatus { display: none; }
   .kbs, .ngrid2 { grid-template-columns: minmax(0, 1fr); } .sheets { padding: .8rem .5rem 2rem; gap: .8rem; } .sline { display: none; }
 }
+@media (max-width: 430px) { .stop .p430 { display: none; } }
+@media (max-width: 400px) { .stop .p400 { display: none; } }
 
 /* the bar at the bottom of phones and tablets (as in SavTasks): only on the home and the settings, never in the editor */
 .hbottom { display: none; }
