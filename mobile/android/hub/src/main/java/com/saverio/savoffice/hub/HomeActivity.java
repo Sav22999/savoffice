@@ -70,11 +70,15 @@ public class HomeActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(8), dp(8), 0, dp(20));
         LinearLayout words = column();
-        TextView title = text("SavOffice", 28, R.color.hub_title, true);
-        title.setLetterSpacing(-0.02f);
+        // the logo file, never the name typed again (https://www.savoffice.eu/logos/), with its free space: a quarter of the icon
+        ImageView title = new ImageView(this);
+        title.setImageResource(R.drawable.hub_logo);
+        title.setContentDescription("SavOffice");
         if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
-        words.addView(title);
-        words.addView(text(getString(R.string.hub_lead, Suite.SLUGS.length), 14, R.color.hub_muted, false));
+        words.addView(title, new LinearLayout.LayoutParams(dp(151), dp(36)));
+        TextView lead = text(getString(R.string.hub_lead, Suite.SLUGS.length), 14, R.color.hub_muted, false);
+        lead.setPadding(0, dp(9), 0, 0);
+        words.addView(lead);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         ImageView help = new ImageView(this);
         help.setImageResource(R.drawable.hub_help);
