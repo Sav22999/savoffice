@@ -1241,8 +1241,11 @@ export async function editorScreen(root, id) {
     const pos = Math.round((b.top + 2 - pt.y) / .5);
     return { box: b, at: col.at, x: col.x, pos: Math.max(-14, Math.min(14, pos)) };
   }
-  let drag = null;
+  let drag = null, tapped = null;
+  /** The selected note (or chord) sounds, as when the arrows reach it. */
+  const soundSel = () => { const x = selEv(); if (x && !x.e.r && P.sound !== false && !playing()) previewNotes(sel.ni >= 0 ? [x.e.n[sel.ni]].filter(Boolean) : x.e.n, x.sk); };
   scroller.addEventListener('pointerdown', (e) => {
+    tapped = null;
     if (e.button === 2) return;
     // the mark of the comments of a measure: its comments
     const mk = e.target.closest?.('.cmk');
@@ -1270,6 +1273,8 @@ export async function editorScreen(root, id) {
       if (!ev) return;
       if (e.shiftKey && sel) { const ks = keys(), a = sel.k === 'range' ? sel : { m0: selEv()?.mi ?? +mi, s0: ks.indexOf(selEv()?.sk ?? sk) }; const s0 = Math.min(a.s0, ks.indexOf(sk)), s1 = Math.max(a.s0, ks.indexOf(sk)); select({ k: 'range', m0: Math.min(a.m0, +mi), m1: Math.max(a.m0, +mi), s0, s1 }, true); return; }
       select({ k: 'ev', id: ev.id, ni: hh.n }, true);
+      // a finger may be about to scroll, and browsers let a touch make sound only when it ends: there the note waits for the pointerup
+      if (e.pointerType === 'mouse') soundSel(); else tapped = ev.id;
       if (hh.n >= 0) { drag = { y: e.clientY, id: ev.id, ni: hh.n, steps: 0, start: clone(ev.n[hh.n]), mi: +mi, sk }; scroller.setPointerCapture(e.pointerId); }
       return;
     }
@@ -1310,8 +1315,8 @@ export async function editorScreen(root, id) {
     if (s || was) paint();
   });
   const endDrag = () => { if (drag) { const d = drag; drag = null; if (d.recorded) { const loc = locate(d.id); if (loc) { const ns = loc.e.n; const n = ns.findIndex((q) => q.s === d.start.s + d.steps); sel = { k: 'ev', id: d.id, ni: n }; paint(); refreshProps(); } } } };
-  scroller.addEventListener('pointerup', endDrag);
-  scroller.addEventListener('pointercancel', endDrag);
+  scroller.addEventListener('pointerup', () => { const id = tapped, moved = drag?.recorded; tapped = null; endDrag(); if (id && !moved && sel?.id === id) soundSel(); });
+  scroller.addEventListener('pointercancel', () => { tapped = null; endDrag(); });
   scroller.addEventListener('pointerleave', () => { if (ghost) { ghost = null; paint(); } });
   scroller.addEventListener('dblclick', (e) => {
     const pt = pointOf(e);

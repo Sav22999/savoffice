@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.12.0';
+export const VERSION = '1.12.1';
 
 export const CHANGES = [
+  {
+    v: '1.12.1', date: '2026-12-27', items: [
+      ['A note selected with the mouse or a finger sounds, as with the arrow keys (Sound while writing turns it off)', 'Una nota selezionata con il mouse o con il dito suona, come con le frecce (Suono mentre scrivi lo disattiva)'],
+    ],
+  },
   {
     v: '1.12.0', date: '2026-12-27', items: [
       ['The instruments sound real: Play uses notes recorded on a concert piano, a violin, a cello, winds, brass, guitars, an organ, a drum set…, in a small room, each part in its place from left to right. The notes of an instrument are downloaded the first time it plays, then they stay on the device', 'Gli strumenti suonano veri: Riproduci usa note registrate su un pianoforte da concerto, un violino, un violoncello, fiati, ottoni, chitarre, un organo, una batteria…, in una piccola sala, ogni parte al suo posto da sinistra a destra. Le note di uno strumento si scaricano la prima volta che suona, poi restano sul dispositivo'],
