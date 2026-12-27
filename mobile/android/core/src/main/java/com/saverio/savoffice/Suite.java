@@ -113,7 +113,21 @@ public final class Suite {
             "af4965bfb82ed349d062ac86c47367a38cb97fcd003bbe1bbac195328949dd14",
             "b243317e651614d7fd65b0d25302d09259b0eb2fe15128197de4a3b81884d377",
             "6037588a54d98017900a2b1d225887a9ad369313ddd3376817f5bcd0dae694e6",
-            "c80718040f1e2668c945833f2f90fab3e7dff4045b7ca477d0bc080a42467d34"};
+            "c80718040f1e2668c945833f2f90fab3e7dff4045b7ca477d0bc080a42467d34",
+            "fbe10356bc63dd90e157b3007ece46b44a1ff8a2e051ee6675480ad9dccb3fc4",
+            "e4d13de1ce8fa019d0cafed0e670c49793c5be2aef2ec63651412967ba1f99a4",
+            "ddab8484566ddfb1fa090ba886f374b63f51795eaf25412605b49cedff01bd4e",
+            "8287aa85da18492ceef4cc6a0cc5422997bbd1b972dbf83c2f7041d79bfa351e",
+            "5a3af22742293556b4ef46d76e9193a62cf60455ea4aed3a8dfa43efd1c3509e",
+            "39426b8350e7e3b26e105b6e20e2b237d43762dbf01423b6dc77b73e1931d8bc",
+            "1a5ef9a888e2ccc9c939d9b5ec1eec6c0cbdd300fdbabb53357f516b949d30b3",
+            "9e4ccc30f6504824203d338ef74c1e7669fc89043ec2a1a60ae2fd976dc6a7c7",
+            "d45bd16bf552dedec5bb2b1f42be18e89cfe3a6fb9a70dbab591c91c343383bc",
+            "efb1a3e39b17e9c0239d50f337eacc5cf13facea996080ed2c6556117868d3ac",
+            "973b2460230ebfadfee67f54a2e7bd277f977d55f9e4a8f77a091837529ad799",
+            "43f20d98d54eaa32a2cd466b931690753bfd673140a42673a255d19bc9d28ff1",
+            "48db242a22754701511a4caa619fb4ede058c6e27883df5bc3d036b5b333c688",
+            "fb8c89923960f8de5646cafbec1dea3ee0032183dd2e90a3aeccb26df2cfed99"};
 
     public static String packageOf(String slug) { return "com.saverio." + slug; }
 
