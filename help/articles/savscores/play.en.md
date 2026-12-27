@@ -1,9 +1,9 @@
 ---
 title: Listen to the score
-summary: Play, pause and stop the score, change the speed, the volume of each instrument, the metronome and the sound while you write.
+summary: Play, pause and stop the score, change the speed, the volume and the sound of each instrument, the metronome and the sound while you write.
 category: features
 order: 20
-keywords: play, pause, resume, loop, from the beginning, section, line, selection, listen, playback, sound, audio, speed, tempo, metronome, volume, mute, instrument sound
+keywords: play, pause, resume, loop, from the beginning, section, line, selection, listen, playback, sound, audio, speed, tempo, metronome, volume, mute, instrument sound, real instruments, recorded, digital
 ---
 
 ## Play, pause and stop
@@ -43,7 +43,16 @@ Open the [[icon:audio-lines|Sound]] panel on the right:
 
 Speed, metronome and the two switches are yours and hold for every score; metronome and switches are also in [[menu:Settings > Scores]]. Volume and silence are kept in the score.
 
-Each instrument plays with its own sound: piano, organ, strings, voices, winds, guitars, percussion and drum set. To hear the score in another program, download it as MIDI ([Open, download and print](help:savscores/files)).
+Each instrument plays with its own sound: piano, organ, strings, voices, winds, guitars, percussion and drum set. **Sound of the instruments** (here, in the menu [[icon:chevron-down|More ways to play]] next to Play and in [[menu:Settings > Scores]]) chooses how:
+
+| Choice | What you hear |
+|---|---|
+| **Recorded (real instruments)** | notes played on real instruments. Those of an instrument (from a few KB to 1.5 MB) are downloaded the first time it plays and then stay on the device, also to play offline. The synthesizer is always digital |
+| **Digital** | the notes are computed on your device from the timbre of the real instruments: nothing to download |
+
+If the recordings do not arrive (no connection), the instrument plays with the digital sound.
+
+To hear the score in another program, download it as MIDI ([Open, download and print](help:savscores/files)).
 
 > [!note]
-> The sound is made by the browser, on your device: nothing is sent anywhere. On an iPhone or iPad with the silent switch on, a page may not play: turn the switch off.
+> The music is played by the browser, on your device: your score is not sent anywhere. The recordings come from free libraries; their authors are in the [credits of the sounds](https://www.savoffice.eu/savscores/sounds/CREDITS.txt). On an iPhone or iPad with the silent switch on, a page may not play: turn the switch off.

@@ -333,6 +333,7 @@ async function viewer(d, o = {}) {
   const playIc = h('sav-icon', { slot: 'prefix', name: 'play' }), playTx = h('span', t('play'));
   const playB = h('sav-button', { variant: 'primary', size: 'md', title: t('play') + ' (Space)' }, playIc, playTx);
   const stopB = h('sav-button', { variant: 'primary', size: 'md', square: true, icon: 'square', label: t('stop'), title: t('stop') });
+  const digital = () => prefs().timbre === 'digital'; // the sound of the instruments, as in the settings
   const ways = () => [
     ['skip-back', t('play_start'), () => play('start')],
     ['play', t('play_here'), () => play('here'), { disabled: !sel }],
@@ -340,6 +341,7 @@ async function viewer(d, o = {}) {
     ['bookmark', t('play_section'), () => play('section'), { disabled: !sel }],
     ['square-dashed', t('play_sel'), () => play('selection'), { disabled: !sel }],
     '-', [loopOn ? 'check' : 'repeat', t('play_loop'), () => toggleLoop()],
+    '-', [digital() ? 'audio-lines' : 'check', t('timbre_acoustic'), () => setTimbre('')], [digital() ? 'check' : 'audio-lines', t('timbre_digital'), () => setTimbre('digital')],
   ];
   const playM = drop(h('sav-button', { variant: 'primary', size: 'md', square: true, icon: 'chevron-down', label: t('play_more'), title: t('play_more') }), ways, { placement: 'bottom-end', label: t('play_more') });
   const group = h('sav-button-group.pgroup', playB, playM, stopB);
@@ -351,8 +353,9 @@ async function viewer(d, o = {}) {
   };
   const opts = (r, fromTime) => {
     const parts = d.settings.parts;
-    return { ...r, fromTime, loop: loopOn, scale, mutes: new Set(parts.filter((x) => x.mute).map((x) => x.id)), volumes: Object.fromEntries(parts.map((x) => [x.id, x.vol ?? .8])) };
+    return { ...r, fromTime, loop: loopOn, scale, digital: digital(), mutes: new Set(parts.filter((x) => x.mute).map((x) => x.id)), volumes: Object.fromEntries(parts.map((x) => [x.id, x.vol ?? .8])) };
   };
+  let waitT = 0;
   /** Play: pause, or go on from the pause, or play from the choice (or the beginning). play(mode): a way of the menu. */
   const play = (mode) => {
     player ||= createPlayer();
@@ -363,12 +366,20 @@ async function viewer(d, o = {}) {
     if (!r) return toast(t('play_pick_c'), 'neutral');
     resume = null; range = r; scale = speed / 100;
     player.onPos = (mk) => markAt(mk.id);
+    // the sounds of the instruments are on their way (the first time they play): the button waits
+    player.onWait = (on) => { clearTimeout(waitT); if (on) waitT = setTimeout(() => playB.setAttribute('loading', ''), 250); else playB.removeAttribute('loading'); };
     player.onEnd = () => { markAt(null); resume = null; sync(); };
     player.play(d, opts(r, back ? back.t / scale : null));
     sync();
     if (!counted) { counted = true; o.played?.(); }
   };
   const stop = () => { if (player?.playing) player.stop(); resume = null; markAt(null); sync(); };
+  /** Recorded or digital instruments: while playing, the music goes on from where it is. */
+  const setTimbre = (v) => {
+    if ((prefs().timbre || '') === v) return;
+    setPrefs({ timbre: v || null })?.catch?.(() => {});
+    if (player?.playing && range) player.play(d, opts(range, player.time));
+  };
   /** In a loop, on or off: while playing, the same stretch goes on from where it is. */
   const toggleLoop = () => {
     loopOn = !loopOn;

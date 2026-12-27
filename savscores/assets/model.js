@@ -114,7 +114,7 @@ export function fillDurations(from, to, ratio = null) {
 
 /**
  * The instruments: [key, en, it, abbreviation en, it, clefs, GM program, transposition (written → sounding), sound].
- * sound: the voice of the synthesizer of play.js.
+ * sound: the family of its sound (its notes are in sounds.js, by the key of the instrument).
  */
 export const INSTRUMENTS = [
   ['piano', 'Piano', 'Pianoforte', 'Pno.', 'Pf.', ['G', 'F'], 0, 0, 'piano', 'keys'],

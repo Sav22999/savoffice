@@ -208,6 +208,7 @@ export function soundPanel(ed) {
   const tempo = h('sav-range', { label: t('tempo_scale'), value: P.tempoScale || 100, min: 25, max: 200, step: 5, unit: '%', 'show-value': true });
   tempo.addEventListener('change', () => { ed.setPref({ tempoScale: +tempo.value }); if (ed.playing()) { ed.stopPlay(); ed.play(); } });
   const sw = (key, label, on) => { const x = h('sav-switch', { size: 'sm', checked: on || null }, label); x.addEventListener('change', () => ed.setPref({ [key]: x.checked })); return x; };
+  const timbre = select(t('timbre'), [['', t('timbre_acoustic')], ['digital', t('timbre_digital')]], P.timbre || '', (v) => ed.setTimbre(v || ''));
   const rows = s.parts.map((p, i) => {
     const r = h('sav-range', { label: p.name || INSTRUMENT[p.ins]?.[ed.it ? 2 : 1], value: Math.round((p.vol ?? .8) * 100), min: 0, max: 100, step: 5, 'show-value': true, unit: '%' });
     const mute = h('sav-switch', { size: 'sm', checked: !p.mute || null, 'aria-label': t('audible') });
@@ -215,7 +216,7 @@ export function soundPanel(ed) {
     r.addEventListener('change', save); mute.addEventListener('change', save);
     return h('div.mixrow', r, mute);
   });
-  return h('div.pstack', sec(t('sec_play'), tempo, sw('metronome', t('metronome'), !!P.metronome), sw('playChords', t('play_chords'), !!P.playChords), sw('sound', t('sound_input'), P.sound !== false)), sec(t('instruments'), rows));
+  return h('div.pstack', sec(t('sec_play'), tempo, timbre, sw('metronome', t('metronome'), !!P.metronome), sw('playChords', t('play_chords'), !!P.playChords), sw('sound', t('sound_input'), P.sound !== false)), sec(t('instruments'), rows));
 }
 
 const INTERVALS = [[0, 0, 'iv_p1'], [1, 1, 'iv_m2'], [2, 1, 'iv_M2'], [3, 2, 'iv_m3'], [4, 2, 'iv_M3'], [5, 3, 'iv_p4'], [6, 3, 'iv_a4'], [7, 4, 'iv_p5'], [8, 5, 'iv_m6'], [9, 5, 'iv_M6'], [10, 6, 'iv_m7'], [11, 6, 'iv_M7'], [12, 7, 'iv_p8']];

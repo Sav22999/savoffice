@@ -1,10 +1,11 @@
 /**
  * Listening to a score: the notes in time (repeats, first and second endings, D.C. and D.S. al Fine / al Coda, tempo
- * changes, dynamics, ties, staccato, ottava lines, transposing instruments) played by a small synthesizer made with Web
- * Audio: piano, organ, strings, voices, flutes, reeds, brass, plucked strings, mallets, bells and a drum set.
+ * changes, dynamics, ties, staccato, ottava lines, transposing instruments) played with the notes of sounds.js (recorded
+ * on real instruments, or digital ones) in a little room, each part in its place from left to right.
  * schedule(score) is also what midi.js writes into a MIDI file.
  */
 import { DRUMS, INSTRUMENT, chordNotes, drumAt, midiOf, ticksOf, walk } from './model.js';
+import { createBank } from './sounds.js';
 
 const DYN = { ppp: .22, pp: .3, p: .42, mp: .54, mf: .66, f: .78, ff: .9, fff: 1, fp: .78, sf: .95, sfz: .98, fz: .95, rf: .9, rfz: .95 };
 const ACCENTS = new Set(['sf', 'sfz', 'fz', 'rf', 'rfz', 'fp']);
@@ -115,140 +116,71 @@ export function schedule(score, opt = {}) {
   return { notes: notes.sort((a, b) => a.t - b.t), marks, beats, bars, total: t };
 }
 
-// ------------------------------------------------------------------ the synthesizer
+// ------------------------------------------------------------------ the sound
 
-const freq = (m) => 440 * 2 ** ((m - 69) / 12);
-let ac = null, master = null, noiseBuf = null;
-function audio() {
-  if (!ac) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    ac = new AC();
-    const comp = ac.createDynamicsCompressor();
-    // a limiter more than a compressor: many parts and chords together never go over the top, where the sound breaks
-    comp.threshold.value = -12; comp.knee.value = 6; comp.ratio.value = 12; comp.attack.value = .002; comp.release.value = .2;
-    master = ac.createGain();
-    master.gain.value = .55;
-    master.connect(comp).connect(ac.destination);
-    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-    const d = noiseBuf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+/** How long a note rings when it is let go (s): dampers, the string left, the room; free: it is never damped. */
+const RELEASE = { piano: .09, epiano: .1, harpsichord: .07, guitar: .12, ukulele: .1, mandolin: .1, eguitar: .1, bassguitar: .07, harp: .55, vibraphone: .5, timpani: .5, organ: .06, choir: .14, violin: .08, viola: .08, cello: .09, contrabass: .1, synth: .09 };
+const FREE = new Set(['xylophone', 'marimba', 'glockenspiel', 'drums']);
+/** The pieces of the drum set, one against the other. */
+const KIT = { 36: 1.25, 38: .95, 37: .5, 42: .32, 44: .28, 46: .4, 49: .75, 52: .65, 51: .4, 43: 1, 48: 1, 39: .6, 56: .4 };
+/** Recorded without a vibrato: a light one, that comes late (depth as a part of the speed). */
+const VIBRATO = { cello: .0042 };
+
+/** The room: the first reflections, then a tail that gets darker as it dies away. */
+function room(c) {
+  const sr = c.sampleRate, N = Math.round(1.9 * sr), b = c.createBuffer(2, N, sr), z = Math.round(.012 * sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = b.getChannelData(ch);
+    let lp = 0;
+    for (let i = z; i < N; i++) { const t = i / sr, k = Math.min(.92, .35 + t * .5); lp = lp * k + (Math.random() * 2 - 1) * (1 - k); d[i] = lp * Math.exp(-t / .3) * Math.min(1, (t - .012) / .02) / Math.sqrt((1 - k) / (1 + k)); }
+    [[.011, .9], [.017, -.7], [.023, .6], [.031, -.5], [.041, .4]].forEach(([t, a]) => { d[Math.round(t * (ch ? 1.13 : 1) * sr)] += a * 4; });
   }
-  if (ac.state === 'suspended') ac.resume();
+  return b;
+}
+/** Where the music goes: {in, bank}: a little room, then a limiter. Also for an OfflineAudioContext. */
+export function stage(c) {
+  const input = c.createGain(), wet = c.createGain(), cv = c.createConvolver(), comp = c.createDynamicsCompressor();
+  // a limiter more than a compressor: many parts and chords together never go over the top, where the sound breaks
+  comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 12; comp.attack.value = .002; comp.release.value = .2;
+  input.gain.value = .9; wet.gain.value = .24; cv.buffer = room(c);
+  input.connect(comp); input.connect(cv).connect(wet).connect(comp); comp.connect(c.destination);
+  return { in: input, bank: createBank(c) };
+}
+let ac = null, out0 = null;
+function audio() {
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out0 = stage(ac); }
+  if (ac.state !== 'running') ac.resume();
   return ac;
 }
-const env = (g, t, a, peak, dec, sus, end, rel) => {
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(peak, t + a);
-  if (dec) g.gain.setTargetAtTime(peak * sus, t + a, dec);
-  g.gain.setTargetAtTime(0, end, rel);
-};
 
-/** One note of a sound, from t for dur seconds, into out. Returns the nodes to stop. */
-function voice(sound, midi, vel, t, dur, out) {
-  const c = ac, f = freq(midi), g = c.createGain(), nodes = [];
-  g.connect(out);
-  const end = t + Math.max(.05, dur);
-  const osc = (type, fr, gain = 1, det = 0) => { const o = c.createOscillator(); o.type = type; o.frequency.value = fr; o.detune.value = det; const og = c.createGain(); og.gain.value = gain; o.connect(og); nodes.push(o); return [o, og]; };
-  const lp = (fr, q = .7) => { const x = c.createBiquadFilter(); x.type = 'lowpass'; x.frequency.value = fr; x.Q.value = q; return x; };
-  // the vibrato: one slow oscillator a note, for all its oscillators (one each made a quartet hundreds of them at once)
-  const vib = (os, depth, rate = 5.2, delay = .25) => { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = rate; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(depth, t + delay + .2); l.connect(lg); for (const o of [].concat(os)) lg.connect(o.detune); l.start(t); nodes.push(l); };
-  const v = Math.max(.05, vel);
-  // a note stops when its release has died away (five times its time: under 1%), not later: in a fast passage with many
-  // parts the notes that still rang silently were hundreds, too many for the browser, which crackled
-  let stopAt = end + .6;
-  const rel = (r) => { stopAt = end + r * 5 + .02; };
-  switch (sound) {
-    case 'piano': case 'epiano': {
-      const decay = Math.max(.35, 2.6 - (midi - 40) * .03), filt = lp(Math.min(9000, f * (sound === 'epiano' ? 4 : 7) * (.6 + v)));
-      const [o1, g1] = osc('triangle', f, .7), [o2, g2] = osc(sound === 'epiano' ? 'sine' : 'sine', f * 2, sound === 'epiano' ? .35 : .22, 3), [o3, g3] = osc('sine', f, .5, -4);
-      g1.connect(filt); g2.connect(filt); g3.connect(filt); filt.connect(g);
-      filt.frequency.setTargetAtTime(f * 2, t + .02, decay * .5);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .55, t + .006); g.gain.setTargetAtTime(v * .05, t + .006, decay);
-      g.gain.setTargetAtTime(0, end, .12);
-      [o1, o2, o3].forEach((o) => o.start(t));
-      stopAt = end + .8;
-      break;
-    }
-    case 'organ': {
-      for (const [m2, a] of [[1, .5], [2, .3], [3, .15], [4, .12], [.5, .2]]) { const [o, og] = osc('sine', f * m2, a); og.connect(g); o.start(t); }
-      env(g, t, .02, v * .32, 0, 1, end, .05); rel(.05); break;
-    }
-    case 'strings': case 'synth': {
-      const filt = lp(sound === 'synth' ? 3500 : Math.min(5000, f * 5));
-      const [o1, g1] = osc(sound === 'synth' ? 'square' : 'sawtooth', f, .4, -6), [o2, g2] = osc('sawtooth', f, .4, 6);
-      g1.connect(filt); g2.connect(filt); filt.connect(g);
-      if (sound === 'strings') vib([o1, o2], 12);
-      env(g, t, sound === 'synth' ? .01 : .09, v * .3, .3, .85, end, .18); rel(.18);
-      o1.start(t); o2.start(t); break;
-    }
-    case 'voice': {
-      const [o, og] = osc('sawtooth', f, 1);
-      const mix = c.createGain(); mix.gain.value = .6;
-      for (const [fr, q, a] of [[700, 6, 1], [1150, 8, .6], [2600, 10, .25]]) { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = q; const bg = c.createGain(); bg.gain.value = a; og.connect(b).connect(bg).connect(mix); }
-      mix.connect(g); vib(o, 18, 5.4, .3);
-      env(g, t, .08, v * .9, .2, .8, end, .15); rel(.15); o.start(t); break;
-    }
-    case 'flute': {
-      const [o, og] = osc('sine', f, .8), [o2, og2] = osc('triangle', f, .15);
-      og.connect(g); og2.connect(g); vib([o, o2], 10);
-      const n = c.createBufferSource(); n.buffer = noiseBuf; n.loop = true; const nb = c.createBiquadFilter(); nb.type = 'bandpass'; nb.frequency.value = f * 2; nb.Q.value = 2; const ng = c.createGain(); ng.gain.value = .04; n.connect(nb).connect(ng).connect(g); n.start(t); nodes.push(n);
-      env(g, t, .06, v * .45, .2, .85, end, .08); rel(.08); o.start(t); o2.start(t); break;
-    }
-    case 'reed': {
-      const filt = lp(Math.min(4000, f * 6), 1.2);
-      const [o, og] = osc('square', f, .35), [o2, og2] = osc('sawtooth', f, .15, 4);
-      og.connect(filt); og2.connect(filt); filt.connect(g); vib(o, 8, 5, .4);
-      env(g, t, .04, v * .4, .2, .85, end, .07); rel(.07); o.start(t); o2.start(t); break;
-    }
-    case 'brass': {
-      const filt = lp(400, 1.5);
-      const [o, og] = osc('sawtooth', f, .5), [o2, og2] = osc('sawtooth', f, .3, 7);
-      og.connect(filt); og2.connect(filt); filt.connect(g);
-      filt.frequency.setValueAtTime(400, t); filt.frequency.linearRampToValueAtTime(Math.min(6000, f * (4 + v * 6)), t + .06); filt.frequency.setTargetAtTime(Math.min(4000, f * 4), t + .06, .3);
-      env(g, t, .04, v * .42, .2, .8, end, .08); rel(.08); o.start(t); o2.start(t); break;
-    }
-    case 'pluck': {
-      const filt = lp(Math.min(8000, f * 8));
-      const [o, og] = osc('sawtooth', f, .45), [o2, og2] = osc('triangle', f, .4, -3);
-      og.connect(filt); og2.connect(filt); filt.connect(g);
-      filt.frequency.setTargetAtTime(f * 1.5, t + .01, .25);
-      const decay = Math.max(.3, 1.6 - (midi - 40) * .02);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .5, t + .004); g.gain.setTargetAtTime(0, t + .004, decay * .5);
-      g.gain.setTargetAtTime(0, end, .08);
-      o.start(t); o2.start(t); stopAt = end + .6; break;
-    }
-    case 'mallet': case 'bell': {
-      const ratios = sound === 'bell' ? [[1, .6], [2.76, .25], [5.4, .1]] : [[1, .7], [4, .15], [10, .04]];
-      for (const [r, a] of ratios) { const [o, og] = osc('sine', f * r, a); og.connect(g); o.start(t); }
-      const dec = sound === 'bell' ? 1.4 : .35;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .5, t + .003); g.gain.setTargetAtTime(0, t + .003, dec);
-      stopAt = t + dec * 6; break;
-    }
-    default: { const [o, og] = osc('triangle', f, .5); og.connect(g); env(g, t, .01, v * .4, .2, .7, end, .1); rel(.1); o.start(t); }
+/** One note of the bank (x: {ins, midi, vel}), at t for dur seconds, into `to`. Returns its source (null: not ready). */
+export function strike(c, bank, x, vol, t, dur, to, digital) {
+  const n = bank.get(x, digital);
+  if (!n) return null;
+  const s = c.createBufferSource(), g = c.createGain(), v = Math.max(.05, Math.min(1, x.vel)), free = FREE.has(n.ins) || (n.ins === 'piano' && x.midi > 88);
+  s.buffer = n.buf;
+  // never twice exactly the same note
+  s.playbackRate.value = n.rate * (n.ins === 'drums' ? 1 + (Math.random() - .5) * .02 : 2 ** ((Math.random() - .5) * 4 / 1200));
+  if (n.loop) { s.loop = true; [s.loopStart, s.loopEnd] = n.loop; }
+  const level = n.gain * vol * v ** 1.4 * (n.ins === 'drums' ? KIT[n.pitch] ?? .6 : 1) * (.96 + Math.random() * .08);
+  // a soft note is darker too, not only quieter
+  const soft = v < .62 && n.ins !== 'drums' && n.ins !== 'organ';
+  if (soft) { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .3; lp.frequency.value = Math.min(18000, 900 + 440 * 2 ** ((x.midi - 69) / 12) * 2 + 13000 * (v / .62) ** 2.4); s.connect(lp).connect(g); } else s.connect(g);
+  g.connect(to);
+  const end = t + Math.max(.06, dur), rel = RELEASE[n.ins] ?? .06, long = n.loop ? Infinity : (n.buf.duration - n.off) / n.rate;
+  g.gain.setValueAtTime(level, t);
+  let stop = t + long;
+  if (!free) { g.gain.setTargetAtTime(0, end, rel); stop = Math.min(stop, end + rel * 7); }
+  if (VIBRATO[n.ins] && !digital && dur > .4) {
+    const l = c.createOscillator(), lg = c.createGain();
+    l.frequency.value = 5.1 + Math.random() * .5; lg.gain.setValueAtTime(0, t + .18); lg.gain.linearRampToValueAtTime(VIBRATO[n.ins] * n.rate, t + .6);
+    l.connect(lg).connect(s.playbackRate); l.start(t); l.stop(stop);
   }
-  for (const n of nodes) { n.stop(stopAt); n._end = stopAt; }
+  s.start(t, n.off); s.stop(stop);
+  s._end = stop;
   // the gain of the note leaves the mix when it is over (else every note of the piece stayed connected to it)
-  nodes[0]?.addEventListener('ended', () => { try { g.disconnect(); } catch { /* gone */ } });
-  return nodes;
-}
-
-/** A piece of the drum set (GM key). */
-function drum(midi, vel, t, out) {
-  const c = ac, g = c.createGain(), v = Math.max(.1, vel);
-  g.connect(out);
-  const noise = (type, fr, q, dec, a = 1) => { const n = c.createBufferSource(); n.buffer = noiseBuf; const b = c.createBiquadFilter(); b.type = type; b.frequency.value = fr; b.Q.value = q; const ng = c.createGain(); ng.gain.setValueAtTime(v * a, t); ng.gain.exponentialRampToValueAtTime(.001, t + dec); n.connect(b).connect(ng).connect(g); n.start(t); n.stop(t + dec + .05); };
-  const tone = (f0, f1, dec, a = 1, type = 'sine') => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dec * .6); const og = c.createGain(); og.gain.setValueAtTime(v * a, t); og.gain.exponentialRampToValueAtTime(.001, t + dec); o.connect(og).connect(g); o.start(t); o.stop(t + dec + .05); };
-  if (midi === 35 || midi === 36) tone(150, 45, .4, 1.4);
-  else if (midi === 38 || midi === 40) { noise('bandpass', 1800, .8, .18, .9); tone(220, 160, .1, .5); }
-  else if (midi === 37) { tone(1700, 1500, .04, .6, 'square'); }
-  else if (midi === 39) { for (const d of [0, .012, .024]) { const n = c.createBufferSource(); n.buffer = noiseBuf; const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = 1200; const ng = c.createGain(); ng.gain.setValueAtTime(v * .8, t + d); ng.gain.exponentialRampToValueAtTime(.001, t + d + .09); n.connect(b).connect(ng).connect(g); n.start(t + d); n.stop(t + d + .12); } }
-  else if (midi === 42 || midi === 44) noise('highpass', 7500, .7, .06, .55);
-  else if (midi === 46) noise('highpass', 7000, .7, .35, .5);
-  else if (midi === 49 || midi === 52 || midi === 57) noise('highpass', 5000, .5, 1.3, .5);
-  else if (midi === 51 || midi === 59) { noise('highpass', 8000, 1.5, .5, .3); tone(3400, 3300, .4, .08); }
-  else if (midi === 56) { tone(540, 540, .25, .3, 'square'); tone(800, 800, .25, .2, 'square'); }
-  else if ([41, 43, 45, 47, 48, 50].includes(midi)) { const f0 = { 41: 90, 43: 110, 45: 140, 47: 160, 48: 190, 50: 220 }[midi]; tone(f0 * 1.5, f0, .35, 1); }
-  else noise('bandpass', 2500, 1, .1, .6);
+  s.addEventListener('ended', () => { try { g.disconnect(); } catch { /* gone */ } });
+  return s;
 }
 
 /**
@@ -256,10 +188,13 @@ function drum(midi, vel, t, out) {
  * called as the music goes on, onEnd() at the end. What it plays is a stretch of the score's time [t0, t1): from the start
  * of measure `from` (or the note `startId`) to the end of measure `to` (the first time they are played, repeats and jumps
  * counted), else from the beginning to the end; fromTime (a pause) starts inside it. With loop the stretch plays again and
- * again until stop(). preview(midi, ins) plays one note (entering notes).
+ * again until stop(). digital: the computed sound, not the recorded one. The notes that are not there yet are fetched first:
+ * meanwhile it is playing, and onWait(true) … onWait(false) are called. preview(midi, ins) plays one note (entering notes).
  */
 export function createPlayer() {
-  let timer = 0, raf = 0, sched = null, playing = false, nodes = [], out = null, onPos = null, onEnd = null, opts = {};
+  let timer = 0, raf = 0, sched = null, playing = false, nodes = [], out = null, places = {}, onPos = null, onEnd = null, onWait = null, opts = {};
+  // waiting: the notes are being fetched, the music has not begun; run: which Play it is (one stopped meanwhile never begins)
+  let waiting = false, run = 0, lastPreview = 0;
   // the stretch: t0…t1 in the score's time, start where the first lap begins (t0, or the place of a pause), base the audio
   // clock at start; the first lap is start…t1, the next ones t0…t1
   let t0 = 0, t1 = 0, start = 0, base = 0, loop = false, cut = Infinity, crowd = 1;
@@ -276,12 +211,28 @@ export function createPlayer() {
     const w = v - (t1 - start), k = Math.floor(w / (t1 - t0));
     return [k + 1, t0 + w - k * (t1 - t0)];
   };
-  const stopAll = () => { for (const n of nodes) { try { n.stop(); } catch { /* already stopped */ } } nodes = []; if (out) { try { out.disconnect(); } catch { /* gone */ } } out = null; };
-  /** One note into the synthesizer at the time of the audio clock it falls on (late: what is left of it, from now). */
+  const stopAll = () => {
+    if (out) {
+      // let go in a few hundredths of a second: cut at once it clicks
+      const o = out, ns = nodes, now = ac.currentTime;
+      o.gain.setValueAtTime(1, now); o.gain.linearRampToValueAtTime(0, now + .03);
+      setTimeout(() => { for (const n of ns) { try { n.stop(); } catch { /* already stopped */ } } try { o.disconnect(); } catch { /* gone */ } }, 60);
+    }
+    nodes = []; out = null; places = {};
+  };
+  /** Where a part sits, from left to right, as on a stage. */
+  function placeOf(part) {
+    if (!places[part]) {
+      const list = [...new Set(sched.notes.map((x) => x.part))], n = list.length, p = places[part] = ac.createStereoPanner();
+      p.pan.value = n > 1 ? (list.indexOf(part) / (n - 1) - .5) * Math.min(.9, .3 + n * .12) : 0;
+      p.connect(out);
+    }
+    return places[part];
+  }
+  /** One note at the time of the audio clock it falls on (late: what is left of it, from now). */
   function sound(x, at, dur) {
-    const vol = (opts.volumes?.[x.part] ?? .8) * crowd;
-    if (x.sound === 'drums') drum(x.midi, x.vel * vol * 1.2, at, out);
-    else nodes.push(...voice(x.sound, x.midi, x.vel * vol * 1.15, at, dur, out));
+    const n = strike(ac, out0.bank, x, (opts.volumes?.[x.part] ?? .8) * crowd, at, dur, placeOf(x.part), opts.digital);
+    if (n) nodes.push(n);
   }
   /** The events of a list (notes, beats) whose time comes before `ahead`, lap after lap, each given once to play(x, at). */
   function feed(list, st, ahead, play) {
@@ -302,7 +253,7 @@ export function createPlayer() {
   // the background, where timers run once a second at most) the notes whose time has gone are not all started at
   // once on the same instant: a short note that is over is left out, a long one plays what is left of it.
   function tick() {
-    if (!playing) return;
+    if (!playing || waiting) return;
     const cur = ac.currentTime, ahead = cur + (document.hidden ? 2.5 : .6);
     feed(sched.notes, N, ahead, (x, at) => {
       if (opts.mutes?.has(x.part)) return;
@@ -337,13 +288,14 @@ export function createPlayer() {
     raf = requestAnimationFrame(frame);
   }
   function stop() {
-    playing = false;
+    playing = false; run++;
+    if (waiting) { waiting = false; onWait?.(false); }
     clearInterval(timer); cancelAnimationFrame(raf);
     stopAll();
   }
   return {
     get playing() { return playing; },
-    set onPos(f) { onPos = f; }, set onEnd(f) { onEnd = f; },
+    set onPos(f) { onPos = f; }, set onEnd(f) { onEnd = f; }, set onWait(f) { onWait = f; },
     play(score, o = {}) {
       stop();
       audio();
@@ -363,28 +315,41 @@ export function createPlayer() {
       start = o.fromTime != null ? Math.max(t0, Math.min(o.fromTime, t1)) : t0;
       N.lap = B.lap = mLap = 0;
       N.i = first(sched.notes, start); B.i = first(sched.beats, start); mk = first(sched.marks, start);
-      out = ac.createGain(); out.connect(master);
-      base = ac.currentTime + .08;
-      playing = true;
-      // played again from a pause in the middle of a long note: the rest of it sounds, as it was
-      for (let k = 0; k < N.i; k++) { const x = sched.notes[k], end = Math.min(x.t + x.dur, cut); if (x.sound !== 'drums' && !opts.mutes?.has(x.part) && x.t >= t0 - .01 && end > start + .15) sound(x, base, end - start); }
-      tick();
-      timer = setInterval(tick, 40);
-      raf = requestAnimationFrame(frame);
+      out = ac.createGain(); out.connect(out0.in);
+      playing = waiting = true;
+      const me = ++run, on = () => playing && me === run, bank = out0.bank;
+      const begin = () => {
+        if (!on() || !waiting) return;
+        waiting = false; onWait?.(false);
+        base = ac.currentTime + .08;
+        // played again from a pause in the middle of a long note: the rest of it sounds, as it was
+        for (let k = 0; k < N.i; k++) { const x = sched.notes[k], end = Math.min(x.t + x.dur, cut); if (x.sound !== 'drums' && !opts.mutes?.has(x.part) && x.t >= t0 - .01 && end > start + .15) sound(x, base, end - start); }
+        tick();
+        timer = setInterval(tick, 40);
+        raf = requestAnimationFrame(frame);
+      };
+      // the notes of the first seconds, then the music begins, and the others come while it plays; when the recordings are
+      // too slow to come it begins with the digital sound
+      bank.retry(); bank.tidy();
+      const need = sched.notes.filter((x) => !opts.mutes?.has(x.part) && x.t < t1 && (loop || x.t + x.dur > start - .01)), soon = need.filter((x) => x.t + x.dur > start - .01 && x.t < start + 8);
+      onWait?.(true);
+      let late = 0;
+      bank.load(soon, opts.digital, on).then(() => { clearTimeout(late); begin(); if (on()) bank.load(need, opts.digital, on); });
+      if (!opts.digital) late = setTimeout(() => { if (on() && waiting) { opts = { ...opts, digital: true }; bank.load(soon, true, on).then(() => { begin(); if (on()) bank.load(need, true, on); }); } }, 9000);
       return { ...sched, t0, t1 };
     },
     stop,
     /** The time (seconds of the score) the player is at. */
-    get time() { return playing ? where()[1] : 0; },
+    get time() { return !playing ? 0 : waiting ? start : where()[1]; },
     /** The stretch played: [t0, t1], and whether it loops. */
     get range() { return { t0, t1, loop }; },
-    preview(midi, ins = 'piano', vel = .7) {
+    preview(midi, ins = 'piano', vel = .7, digital = false) {
       audio();
-      const o = ac.createGain(); o.connect(master);
-      const sound = INSTRUMENT[ins]?.[8] || 'piano';
-      if (sound === 'drums') drum(midi, vel, ac.currentTime + .01, o);
-      else voice(sound, midi, vel, ac.currentTime + .01, .5, o);
-      setTimeout(() => { try { o.disconnect(); } catch { /* gone */ } }, 3000);
+      const x = { midi, ins, vel, dur: .7 }, asked = performance.now(), bank = out0.bank;
+      const go = () => { const o = ac.createGain(); o.connect(out0.in); strike(ac, bank, x, .8, ac.currentTime + .005, .7, o, digital); setTimeout(() => { try { o.disconnect(); } catch { /* gone */ } }, 6000); };
+      lastPreview = asked;
+      // ready: at once; the first of an instrument waits for its recordings, and is left out when others came after it
+      bank.load([x], digital).then(() => { if (performance.now() - asked < 120 || (lastPreview - asked < 30 && performance.now() - asked < 2500)) go(); });
     },
   };
 }

@@ -21,6 +21,7 @@ How scores are written and played on this account:
 | Setting | What it does |
 |---|---|
 | **Names of the notes** | the names in the Format panel, the line at the bottom and the piano keyboard: **The language of the app**, or English (C D E), Italiano (Do Re Mi), Deutsch, Français, Español / Português ([The names of the notes in your language](help:savscores/note-names)) |
+| **Sound of the instruments** | recorded on real instruments, or digital ([Listen to the score](help:savscores/play)) |
 | **Sound while writing** | each note sounds when it is put or selected |
 | **Metronome** | a click on every beat while the score plays |
 | **Play the chord symbols** | the chords written over the melody sound too, softly |

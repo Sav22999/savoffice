@@ -38,6 +38,7 @@ export function settingsScreen(root, want = '') {
   // also have its own and write them under the notes (Page setup)
   const scores = () => section(t('g_scores'), t('g_scores_t'),
     row(t('note_names'), t('note_names_t'), select(null, [['', t('nl_auto')], ...NOTE_LANGS.map(([k, label]) => [k, label])], p.noteLang || '', (v) => save({ noteLang: v || null }), { ...md, 'aria-label': t('note_names') })),
+    row(t('timbre'), t('timbre_t'), select(null, [['', t('timbre_acoustic')], ['digital', t('timbre_digital')]], p.timbre || '', (v) => save({ timbre: v || null }), { ...md, 'aria-label': t('timbre') })),
     sw('sound', t('sound_input'), t('sound_input_t')),
     sw('metronome', t('metronome'), t('metronome_t'), false),
     sw('playChords', t('play_chords'), t('play_chords_t'), false),

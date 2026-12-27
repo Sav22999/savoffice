@@ -1,9 +1,9 @@
 ---
 title: Ascoltare lo spartito
-summary: Fai suonare lo spartito, mettilo in pausa e fermalo, cambia la velocità, il volume di ogni strumento, il metronomo e il suono mentre scrivi.
+summary: Fai suonare lo spartito, mettilo in pausa e fermalo, cambia la velocità, il volume e il suono di ogni strumento, il metronomo e il suono mentre scrivi.
 category: features
 order: 20
-keywords: riproduci, pausa, riprendi, ciclo, dall’inizio, sezione, riga, selezione, ascolta, ascolto, suono, audio, velocità, andamento, metronomo, volume, muto, suono dello strumento
+keywords: riproduci, pausa, riprendi, ciclo, dall’inizio, sezione, riga, selezione, ascolta, ascolto, suono, audio, velocità, andamento, metronomo, volume, muto, suono dello strumento, strumenti veri, registrato, digitale
 ---
 
 ## Riproduci, metti in pausa e ferma
@@ -43,7 +43,16 @@ Apri il pannello [[icon:audio-lines|Suono]] a destra:
 
 Velocità, metronomo e i due interruttori sono tuoi e valgono per ogni spartito; metronomo e interruttori sono anche in [[menu:Impostazioni > Spartiti]]. Volume e silenzio restano nello spartito.
 
-Ogni strumento suona con il suo timbro: pianoforte, organo, archi, voci, fiati, chitarre, percussioni e batteria. Per ascoltare lo spartito in un altro programma, scaricalo in MIDI ([Aprire, scaricare e stampare](help:savscores/files)).
+Ogni strumento suona con il suo timbro: pianoforte, organo, archi, voci, fiati, chitarre, percussioni e batteria. **Suono degli strumenti** (qui, nel menu [[icon:chevron-down|Altri modi di riprodurre]] accanto a Riproduci e in [[menu:Impostazioni > Spartiti]]) sceglie come:
+
+| Scelta | Cosa senti |
+|---|---|
+| **Registrato (strumenti veri)** | note suonate su strumenti veri. Quelle di uno strumento (da pochi KB a 1,5 MB) si scaricano la prima volta che suona e poi restano sul dispositivo, anche per suonare senza connessione. Il sintetizzatore è sempre digitale |
+| **Digitale** | le note sono calcolate sul tuo dispositivo dal timbro degli strumenti veri: niente da scaricare |
+
+Se le registrazioni non arrivano (manca la connessione), lo strumento suona con il suono digitale.
+
+Per ascoltare lo spartito in un altro programma, scaricalo in MIDI ([Aprire, scaricare e stampare](help:savscores/files)).
 
 > [!note]
-> Il suono lo fa il browser, sul tuo dispositivo: niente viene inviato. Su iPhone o iPad con l’interruttore silenzioso attivo una pagina può non suonare: disattivalo.
+> La musica la suona il browser, sul tuo dispositivo: il tuo spartito non viene inviato. Le registrazioni vengono da raccolte libere; gli autori sono nei [crediti dei suoni](https://www.savoffice.eu/savscores/sounds/CREDITS.txt). Su iPhone o iPad con l’interruttore silenzioso attivo una pagina può non suonare: disattivalo.

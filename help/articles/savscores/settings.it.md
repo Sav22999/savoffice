@@ -21,6 +21,7 @@ Come gli spartiti si scrivono e suonano su questo account:
 | Impostazione | Cosa fa |
 |---|---|
 | **Nomi delle note** | i nomi nel pannello Formato, nella riga in basso e sulla tastiera del pianoforte: **La lingua dell’app**, oppure English (C D E), Italiano (Do Re Mi), Deutsch, Français, Español / Português ([I nomi delle note nella tua lingua](help:savscores/note-names)) |
+| **Suono degli strumenti** | registrato su strumenti veri, o digitale ([Ascoltare lo spartito](help:savscores/play)) |
 | **Suono mentre scrivi** | ogni nota suona quando la metti o la selezioni |
 | **Metronomo** | un colpo a ogni battito mentre lo spartito suona |
 | **Suona le sigle degli accordi** | anche gli accordi scritti sopra la melodia suonano, piano |

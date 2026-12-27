@@ -464,7 +464,8 @@ export async function editorScreen(root, id) {
   // ---------------------------------------------------------------- writing
   const keyOf = (mi, sk) => { const p = partOf(sk); return p?.ins === 'drums' ? 0 : writtenKey(info[mi]?.key ?? 0, p?.tr || 0); };
   const midOf = (mi, sk) => CLEF_MID[info[mi]?.clefs[sk]] ?? 34;
-  const previewNotes = (notes, sk) => { if (!notes?.length || P.sound === false) return; const p = partOf(sk); notes.forEach((n) => { const drum = p?.ins === 'drums'; ensurePlayer().preview(drum ? (drumAt(n.s)?.[1] ?? 38) : midiOf(n) + (p?.tr || 0), p?.ins || 'piano'); }); };
+  const previewNotes = (notes, sk) => { if (!notes?.length || P.sound === false) return; const p = partOf(sk); notes.forEach((n) => { const drum = p?.ins === 'drums'; ensurePlayer().preview(drum ? (drumAt(n.s)?.[1] ?? 38) : midiOf(n) + (p?.tr || 0), p?.ins || 'piano', .7, digital()); }); };
+  const digital = () => P.timbre === 'digital'; // the sound chosen in the settings: recorded instruments, or digital
   const ensurePlayer = () => (player = player || createPlayer());
   /** A note of a letter (0…6) where the input is: the octave nearest the note before, the alteration of the key. */
   function noteFor(letter, mi, sk) {
@@ -910,8 +911,9 @@ export async function editorScreen(root, id) {
     resume = null; playScale = scale; playRange = r;
     const mutes = new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes = Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8]));
     pl.onPos = (mk) => { playAt = mk.id; paint(); followPlay(mk.id); };
+    pl.onWait = (on) => waitPlay(on);
     pl.onEnd = () => { playAt = null; resume = null; syncPlay(); paint(); };
-    pl.play(doc(), { ...r, fromTime: back ? back.t / scale : null, loop: loopOn, scale, metronome: !!P.metronome, chords: !!P.playChords, mutes, volumes });
+    pl.play(doc(), { ...r, fromTime: back ? back.t / scale : null, loop: loopOn, scale, metronome: !!P.metronome, chords: !!P.playChords, digital: digital(), mutes, volumes });
     syncPlay();
   }
   /** Play in a loop, on or off: while playing, the same stretch goes on from where it is. */
@@ -919,10 +921,19 @@ export async function editorScreen(root, id) {
     loopOn = !loopOn;
     syncPlay();
     const pl = player;
-    if (pl?.playing && playRange) { const at = pl.time; pl.play(doc(), { ...playRange, fromTime: at, loop: loopOn, scale: playScale, metronome: !!P.metronome, chords: !!P.playChords, mutes: new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes: Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8])) }); }
+    if (pl?.playing && playRange) { const at = pl.time; pl.play(doc(), { ...playRange, fromTime: at, loop: loopOn, scale: playScale, metronome: !!P.metronome, chords: !!P.playChords, digital: digital(), mutes: new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes: Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8])) }); }
     else if (resume) resume = null;
     toast(t(loopOn ? 'loop_on' : 'loop_off'), 'neutral');
   }
+  /** The sound of the instruments, recorded or digital (the choice of the settings): while playing, the music goes on from where it is. */
+  function setTimbre(v) {
+    if ((P.timbre || '') === v) return;
+    ed.setPref({ timbre: v || null });
+    const pl = player;
+    if (pl?.playing && playRange) { const at = pl.time; pl.play(doc(), { ...playRange, fromTime: at, loop: loopOn, scale: playScale, metronome: !!P.metronome, chords: !!P.playChords, digital: digital(), mutes: new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes: Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8])) }); }
+    if (tab === 'sound') setTab('sound');
+  }
+  const timbres = () => [[digital() ? 'audio-lines' : 'check', t('timbre_acoustic'), () => setTimbre('')], [digital() ? 'check' : 'audio-lines', t('timbre_digital'), () => setTimbre('digital')]];
   /** The ways of playing: the menu ▾ of Play, the right click on the score and ⌘J. */
   const playWays = () => { const has = selMeasure() != null; return [
     ['skip-back', t('play_start'), () => play('start'), { kbd: 'Shift+Space' }],
@@ -947,14 +958,17 @@ export async function editorScreen(root, id) {
   const playB = h('sav-button', { variant: 'primary', size: 'sm', title: t('play') + ' (' + K('Space') + ')' }, playIc, playTx), stopB = h('sav-button', { variant: 'primary', size: 'sm', square: true, icon: 'square', label: t('stop'), title: t('stop') });
   playB.addEventListener('click', () => play()); stopB.addEventListener('click', () => stopPlay());
   // ▾ beside Play, as beside «Present» in SavPresentations: from the beginning, this line, this section, the selection, loop
-  const playM = drop(h('sav-button.playm', { variant: 'primary', size: 'sm', square: true, icon: 'chevron-down', label: t('play_more'), title: t('play_more') }), () => [...playWays(), '-', [loopOn ? 'check' : 'repeat', t('play_loop'), () => toggleLoop()]], { placement: 'bottom-end', label: t('play_more') });
+  // while the sounds of the instruments are on their way (the first time they play) the button waits
+  let waitT = 0;
+  const waitPlay = (on) => { clearTimeout(waitT); if (on) waitT = setTimeout(() => playB.setAttribute('loading', ''), 250); else playB.removeAttribute('loading'); };
+  const playM = drop(h('sav-button.playm', { variant: 'primary', size: 'sm', square: true, icon: 'chevron-down', label: t('play_more'), title: t('play_more') }), () => [...playWays(), '-', [loopOn ? 'check' : 'repeat', t('play_loop'), () => toggleLoop()], '-', ...timbres()], { placement: 'bottom-end', label: t('play_more') });
   const playG = h('sav-button-group.pgroup', playB, playM, stopB);
   const syncPlay = () => { const on = playing(); playIc.setAttribute('name', on ? 'pause' : 'play'); playTx.textContent = t(on ? 'pause' : 'play'); playB.title = t(on ? 'pause' : 'play') + ' (' + K('Space') + ')' + (loopOn ? ' · ' + t('play_loop') : ''); playG.classList.toggle('looping', loopOn); playM.querySelector('sav-button')?.setAttribute('icon', loopOn ? 'repeat' : 'chevron-down'); }; // ▾ shows the loop while it is on
   const ed = {
     get settings() { return settings; }, get sel() { return sel; }, get input() { return input; }, get info() { return info; }, it, measures, keys, selEvents, selEv, selMeasure, selStaff, partOf,
     setSettings, patchMeasure, measureProps, setTime, setKey, setClef, setAcc, toggleArt, setDyn, setHead, setBeam, setStem, addLine, removeLinesOf, toRest, toggleTie, toggleDot, setDuration, tuplet, flipStem,
     insertMeasures, appendMeasures, deleteMeasures, startText, nextMark, select, setInput, mapEvents, mapNotes, applyMeasures, transposeSel, change, all, order: () => order, keyOf,
-    get prefs() { return P; }, noteLang, buildKeys: () => { if (keysBox.firstChild) buildKeys(); }, setPref: (x) => { P = { ...P, ...x }; setPrefs(x).catch(() => {}); }, play, stopPlay, playing, openPanel: (k) => setTab(k), render: () => { info = walk(all(), settings); render(); },
+    get prefs() { return P; }, noteLang, buildKeys: () => { if (keysBox.firstChild) buildKeys(); }, setPref: (x) => { P = { ...P, ...x }; setPrefs(x).catch(() => {}); }, play, stopPlay, playing, setTimbre, openPanel: (k) => setTab(k), render: () => { info = walk(all(), settings); render(); },
   };
   // the bar of the notes
   const durB = {};
@@ -1186,7 +1200,7 @@ export async function editorScreen(root, id) {
     const st = steps[sp], a = black ? (flats ? -1 : 1) : 0;
     const n = { s: oct * 7 + st, ...(a ? { a } : {}) };
     const p = partOf(sk);
-    if (!input.on && !chord) { ensurePlayer().preview(m + (p?.tr || 0) * 0, p?.ins || 'piano'); const x = selEv(); if (x && !x.e.r) mapNotes(() => n); else if (!x) inputHint(); return; }
+    if (!input.on && !chord) { ensurePlayer().preview(m + (p?.tr || 0) * 0, p?.ins || 'piano', .7, digital()); const x = selEv(); if (x && !x.e.r) mapNotes(() => n); else if (!x) inputHint(); return; }
     if (chord || (input.on && false)) return addNote(n);
     if (input.rest) restTool(false); // a key of the piano writes a note: the Rest tool is put away
     enter([n]);

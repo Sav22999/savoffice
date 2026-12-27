@@ -1,7 +1,14 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.11.3';
+export const VERSION = '1.12.0';
 
 export const CHANGES = [
+  {
+    v: '1.12.0', date: '2026-12-27', items: [
+      ['The instruments sound real: Play uses notes recorded on a concert piano, a violin, a cello, winds, brass, guitars, an organ, a drum set…, in a small room, each part in its place from left to right. The notes of an instrument are downloaded the first time it plays, then they stay on the device', 'Gli strumenti suonano veri: Riproduci usa note registrate su un pianoforte da concerto, un violino, un violoncello, fiati, ottoni, chitarre, un organo, una batteria…, in una piccola sala, ogni parte al suo posto da sinistra a destra. Le note di uno strumento si scaricano la prima volta che suona, poi restano sul dispositivo'],
+      ['The menu ▾ next to Play, the Sound panel and Settings › Scores: Sound of the instruments, Recorded or Digital. The digital sound is new too, computed from the timbre of the real instruments, with nothing to download', 'Menu ▾ accanto a Riproduci, pannello Suono e Impostazioni › Spartiti: Suono degli strumenti, Registrato o Digitale. Anche il suono digitale è nuovo, calcolato dal timbro degli strumenti veri, senza niente da scaricare'],
+      ['Soft notes are darker and not only quieter, and Stop no longer clicks', 'Le note piano sono più scure e non solo meno forti, e Ferma non fa più un clic'],
+    ],
+  },
   {
     v: '1.11.3', date: '2026-12-27', items: [
       ['On phones the title bar of a score fits the screen again: the ⋮ menu was partly or wholly out of it. On a small phone Comments is in the bar at the bottom and Share in ⋮', 'Sui telefoni la barra del titolo di uno spartito sta di nuovo nello schermo: il menu ⋮ ne usciva in parte o del tutto. Su un telefono piccolo Commenti è nella barra in basso e Condividi in ⋮'],

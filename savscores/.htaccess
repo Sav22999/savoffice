@@ -21,6 +21,10 @@ RedirectMatch 404 ^/savscores/(lib|tools|tests|storage)(/|$)
   <FilesMatch "\.(js|css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  # the recorded instruments (sounds/1/): another version of them goes in another folder
+  <FilesMatch "\.bin$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_rewrite.c>

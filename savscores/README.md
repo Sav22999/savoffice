@@ -20,7 +20,8 @@ chord symbols, played back and printed. Part of [SavOffice](../), at `/savscores
 - **Instruments** — about forty instruments in six families, transposing ones written at their pitch, up to four
   staves each; twelve templates (piano, melody, voice and piano, choir SATB, choir and piano, string quartet, lead
   sheet, guitar, jazz band, wind quintet, orchestra, drums) and a few examples.
-- **Playback** — a small synthesizer made with Web Audio: repeats, endings and jumps, dynamics, ties, staccato, ottava
+- **Playback** — notes recorded on real instruments (`sounds/`, free libraries), or a digital sound computed on the
+  device (Settings › Scores), in a small room, with Web Audio: repeats, endings and jumps, dynamics, ties, staccato, ottava
   lines; speed from 25% to 200%, metronome, volume and mute per instrument, the sound of each note while writing.
 - **Pages** — engraved with the Emmentaler font (`fonts/`, `assets/glyphs.js`) on A4 or Letter, upright or landscape,
   with the size of the staff to choose.
@@ -121,6 +122,8 @@ Same structure as SavDiagrams, whose account, session, saving and offline model 
 | `assets/model.js` | measures, events, instruments, templates, cleaning |
 | `assets/engrave.js`, `assets/render.js`, `assets/glyphs.js` | layout in staff spaces, SVG, the Emmentaler glyphs |
 | `assets/play.js`, `assets/midi.js`, `assets/musicxml.js`, `assets/pdf.js` | playback, MIDI, MusicXML, vector PDF |
+| `assets/sounds.js`, `sounds/1/`, `sounds/CREDITS.txt`, `tools/sounds/` | the recorded notes: fetching, decoding, loops; their files and authors, how they were made |
+| `assets/modelled.js`, `assets/timbres.js` | the digital sound, computed in workers from measured spectra |
 | `assets/files.js` | `.savsco`, pictures, PDF, printing, thumbnails |
 | `assets/embed.js` | what the other apps import (Insert media, linked objects) |
 

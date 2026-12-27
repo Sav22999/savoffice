@@ -1,0 +1,34 @@
+SavScores - the recorded instruments
+====================================
+
+The files in 1/ hold notes chosen from the free sample libraries below. They were trimmed, tuned, brought to the same
+loudness, some of them mixed down to mono or resampled, and compressed (MP3) by SavScores (savscores/tools/sounds in the
+sources). The spectra of the digital sound (assets/timbres.js) were measured on the same notes.
+
+Creative Commons Attribution (the authors must be named)
+  Piano .................... Salamander Grand Piano V3, by Alexander Holm - CC BY 3.0
+                             https://github.com/sfzinstruments/SalamanderGrandPiano
+  Electric piano ........... jRhodes3d and jRhodes3c, by Jeffrey Learman - CC BY 4.0
+                             https://github.com/sfzinstruments/jlearman.jRhodes3d
+                             https://github.com/sfzinstruments/jlearman.jRhodes3c
+  Saxophones ............... MTG Solo Saxophones, recorded by the Music Technology Group (freesound.org/people/MTG),
+                             SFZ version by kinwie - CC BY
+                             https://github.com/sfzinstruments/MTG.SoloSax
+  Voices, mandolin ......... FluidR3 GM, by Frank Wen, rendered by Benjamin Gleitzman (midi-js-soundfonts) - CC BY 3.0
+                             https://github.com/gleitz/midi-js-soundfonts
+
+  CC BY 3.0: https://creativecommons.org/licenses/by/3.0/    CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Public domain (CC0 1.0), with our thanks
+  Violin, viola (from the violin), double bass, flute, piccolo, oboe, clarinet, bassoon, trumpet, horn, trombone, tuba
+                             VSCO 2 Community Edition, Versilian Studios - https://github.com/sgossner/VSCO-2-CE
+  Organ, harpsichord, harp, recorder, xylophone, marimba, vibraphone, glockenspiel, hand clap, cowbell
+                             Versilian Community Sample Library - https://github.com/sgossner/VCSL
+  Cello .................... Karoryfer x bigcat cello, played by Kamila Borowiak
+                             https://github.com/sfzinstruments/karoryfer-bigcat.cello
+  Guitar, ukulele, electric guitar, bass guitar, accordion, timpani
+                             FreePats project and its contributors - https://github.com/freepats
+  Drum set ................. Virtuosity Drums, Versilian Studios and Karoryfer Samples, played by Austin McMahon
+                             https://github.com/sfzinstruments/virtuosity_drums
+
+  CC0: https://creativecommons.org/publicdomain/zero/1.0/
