@@ -97,7 +97,7 @@
     if (o.kind === 'shot') {
       c.className = 'shot';
       c.innerHTML = `<div class="phone"><div class="screen"><img src="${o.image}" alt=""></div></div>
-        <div class="words">${brush(o.colors.brush, o.seed || 3)}<div class="ic"><svg viewBox="0 0 24 24">${ICONS[o.icon] || ''}</svg></div><h1 class="title">${esc(o.title)}</h1><p class="sub">${esc(o.sub)}</p></div>`;
+        <div class="words">${brush(o.colors.brush, o.seed || 3)}<div class="ic"><svg viewBox="0 0 24 24">${ICONS[o.icon] || (/^</.test(o.icon) ? o.icon : '')}</svg></div><h1 class="title">${esc(o.title)}</h1><p class="sub">${esc(o.sub)}</p></div>`;
       // the phone as tall as the room above the words, in the proportions of a phone, whole; its screen has the bars of
       // Android (the time on top, the navigation below) in the colours of the page, and the page between them
       const img = c.querySelector('.screen img'), ph = c.querySelector('.phone'), ic = c.querySelector('.words .ic'), sc = c.querySelector('.screen');

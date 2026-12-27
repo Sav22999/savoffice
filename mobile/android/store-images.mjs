@@ -9,8 +9,9 @@
  *                              last the picture that says who made it
  *   tenInchScreenshots/, sevenInchScreenshots/   the tablet screenshots as they are
  *   featureGraphic.png         1024 × 500      icon.png   512 × 512
- * <raw folder>/<app>/captions.json, when it is there: [[title, line], …], the words of each phone screenshot in its order,
- * for pictures that do not follow the lines of details.js.
+ * <raw folder>/<app>/captions.json, when it is there: [[title, line, icon], …], the words of each phone screenshot in its
+ * order, for pictures that do not follow the lines of details.js; icon (optional) is a name of the icons of SavComponents.
+ * The screenshots show the app in use: signed in, with sample data, never the page of who has no account.
  * SavOffice, the app with all the others in it: node … <raw folder> savoffice (test/hub-screens.mjs takes its screenshots);
  * its pictures are in mobile/android/savoffice/store/.
  * An app whose listing pictures already exist (SavDocuments…) is skipped unless named.
@@ -32,6 +33,13 @@ const data = (f) => `data:image/${f.endsWith('.svg') ? 'svg+xml' : 'png'};base64
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop/src/catalog.json'), 'utf8'));
 const src = fs.readFileSync(path.join(ROOT, 'desktop/src/launcher/details.js'), 'utf8');
 const details = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
+const savIcons = fs.readFileSync(path.join(ROOT, 'assets/sav/sav.js'), 'utf8');
+/** the drawing of an icon of SavComponents, by its name */
+function drawing(name) {
+  const m = new RegExp(`\\n\\s*'?${name}'?: '(<[^\\n]*?)',?(?: *//[^\\n]*)?\\n`).exec(savIcons);
+  if (!m) throw new Error(`no icon "${name}" in SavComponents`);
+  return m[1];
+}
 const ICONS = ['file-text', 'layout-template', 'chart-column', 'cloud-off', 'download', 'palette', 'layout-grid'];
 
 // colours of the frame from the colours of the app: its background, its colour (and a darker one), a light brush
@@ -78,8 +86,8 @@ const photo = data(path.join(ROOT, 'tools/store/saverio.png'));
 const HUB = {
   slug: 'savoffice', name: 'SavOffice', en: { tag: `${catalog.length} apps, one account.` },
   colors: { bg: '#f6f4f9', ink: '#4c2bb0', ink2: '#6a3fe0', muted: '#5a606e', brush: '#d8ccf8' },
-  icons: ['layout-grid', 'file-text', 'chart-column', 'cloud', 'shield-check'],
-  feat: [['Documents', 'Write, with Word files too'], ['Spreadsheets', 'From a budget to an Excel file'], ['Your own drive', 'Files, photos and links to share'], ['Verification codes', 'Safe, and on every device']],
+  icons: ['layout-grid', 'file-text', 'chart-column', 'layout-template', 'cloud', 'palette'],
+  feat: [['Documents', 'Write, with Word files too'], ['Spreadsheets', 'From a budget to an Excel file'], ['Presentations', 'Slides with charts, photos and notes'], ['Drive', 'Your files and folders, everywhere'], ['Photos', 'Day by day, in albums and memories']],
 };
 for (const app of [...catalog, HUB]) {
   const { slug, name } = app, hub = app === HUB;
@@ -93,12 +101,12 @@ for (const app of [...catalog, HUB]) {
   const icon = data(iconFile);
   const lockup = data(path.join(ROOT, 'assets/brand', hub ? 'savoffice-lockup.svg' : `savoffice-apps/${slug}-lockup.svg`));
   const feat = app.feat || details[slug].en.feat;
-  const own = path.join(raw, 'captions.json');
-  const captions = fs.existsSync(own) ? JSON.parse(fs.readFileSync(own, 'utf8')) : [];
+  const words = path.join(raw, 'captions.json');
+  const captions = fs.existsSync(words) ? JSON.parse(fs.readFileSync(words, 'utf8')) : [];
   let n = 0;
   for (const [i, f] of phones.entries()) {
-    const [title, sub] = captions[i] || (i === 0 ? [name, app.en.tag] : feat[(i - 1) % feat.length]);
-    await draw({ kind: 'shot', lang: 'en', colors, image: data(path.join(raw, f)), icon: (app.icons || ICONS)[i % (app.icons || ICONS).length], title, sub, seed: 3 + i, tilt: i % 2 ? 4 : -4 }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
+    const [title, sub, own] = captions[i] || (i === 0 ? [name, app.en.tag] : feat[(i - 1) % feat.length]);
+    await draw({ kind: 'shot', lang: 'en', colors, image: data(path.join(raw, f)), icon: own ? drawing(own) : (app.icons || ICONS)[i % (app.icons || ICONS).length], title, sub, seed: 3 + i, tilt: i % 2 ? 4 : -4 }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
   }
   await draw({ kind: 'credit', lang: 'en', colors, big: ['Free.', 'Open.', 'No ads.'], hl: 2, photo, icon, lockup, name, url: hub ? 'savoffice.eu' : `savoffice.eu/${slug}`, by: 'Developed by', under: 'Published under' }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
   for (const [i, f] of tablets.entries()) {

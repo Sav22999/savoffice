@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /*
  * SavOffice for Android — the screenshots of SavOffice (the app with all the others in it) for its store pictures
- * (../store-images.mjs savoffice), with the debug build installed and none of the apps on their own:
+ * (../store-images.mjs savoffice), with the debug build installed, none of the apps on their own, and an account with sample content signed in:
  *   node mobile/android/test/hub-screens.mjs <out folder> <phone|tablet>
- * Writes <out>/savoffice/<kind>-1.png (the grid), then a document, a spreadsheet and two apps. files/store/ are the samples.
+ * Writes <out>/savoffice/<kind>-1.png (the grid), then a document, a spreadsheet, SavPresentations,
+ * SavDrive and SavPhotos. files/store/ are the samples. It stops when an app shows the page of who is not signed in.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +30,7 @@ const frame = (type) => new RegExp(`type=${type} frame=\\[(\\d+),(\\d+)\\]\\[(\\
 const y0 = frame('statusBars')?.[3] ?? 0, [x1, yn] = [2, 3].map((k) => frame('navigationBars')[k]), y1 = frame('navigationBars')[1] || yn;
 execFileSync('sips', ['-c', String(y1 - y0), String(x1), '--cropOffset', String(y0), '0', path.join(dir, `${KIND}-1.png`)], { stdio: 'ignore' });
 
-for (const [slug, file, mime] of [['savdocuments', 'Trip to Lisbon.md', 'text/markdown'], ['savspreadsheets', 'Budget.csv', 'text/csv'], ['savdrive'], ['savauthenticator']]) {
+for (const [slug, file, mime] of [['savdocuments', 'Trip to Lisbon.md', 'text/markdown'], ['savspreadsheets', 'Budget.csv', 'text/csv'], ['savpresentations'], ['savdrive'], ['savphotos']]) {
   let extra = ['-a', 'android.intent.action.VIEW', '-d', `https://www.savoffice.eu/${slug}/`];
   if (file) {
     const name = file.replace(/ /g, '-');
@@ -42,6 +43,7 @@ for (const [slug, file, mime] of [['savdocuments', 'Trip to Lisbon.md', 'text/ma
   const p = await attach(PKG, { path: `/${slug}/`, timeout: 45000 });
   await p.until(`return document.readyState === 'complete' && document.fonts.status === 'loaded' && document.body.innerText.length > 20`, 45000);
   await sleep(6000);
+  if (await p.eval(`return [...document.querySelectorAll('sav-button, button, a')].some((e) => /^Sign in\\b/.test(e.textContent.trim()) && e.getClientRects().length)`)) { console.error(`${slug}: not signed in. Sign in on the device with an account that has sample content, then run it again.`); process.exit(1); }
   // the note for who tries it without an account is not part of the picture
   await p.eval(`for (const e of document.querySelectorAll('body *')) if (!e.children.length && /changes are not saved/.test(e.textContent)) { let b = e; while (b.parentElement && getComputedStyle(b).position !== 'fixed' && getComputedStyle(b).position !== 'absolute') b = b.parentElement; if (b !== document.body && b !== document.documentElement) b.style.display = 'none'; } return 1`);
   await sleep(400);
