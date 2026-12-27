@@ -12,5 +12,7 @@ Un diario personale: ogni giorno una pagina con quello che è successo, come sta
 • Fa parte di SavOffice, 29 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
 • Pensata per telefoni e tablet, chiara e scura
 
+SavDiary non è un dispositivo medico: non diagnostica, tratta, cura o previene alcuna malattia. Per la tua salute, rivolgiti a un medico.
+
 Gratis, open source, senza pubblicità e senza tracciamento.
 Sviluppata da Saverio Morelli.

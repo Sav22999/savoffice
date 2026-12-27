@@ -36,6 +36,13 @@ const W = {
   },
 };
 
+// Google Play wants this line of the apps that declare health features there (the sleep in SavDiary, the workouts in SavTrackers).
+const HEALTH = {
+  slugs: ['savdiary', 'savtrackers'],
+  en: (name) => `${name} is not a medical device: it does not diagnose, treat, cure or prevent any medical condition. For your health, ask a doctor.`,
+  it: (name) => `${name} non è un dispositivo medico: non diagnostica, tratta, cura o previene alcuna malattia. Per la tua salute, rivolgiti a un medico.`,
+};
+
 const cut = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
 const done = [];
 for (const app of catalog) {
@@ -57,6 +64,7 @@ for (const app of catalog) {
       `• ${w.suite(catalog.length)}`,
       `• ${w.devices}`,
       '',
+      ...(HEALTH.slugs.includes(app.slug) ? [HEALTH[lang](app.name), ''] : []),
       w.free,
       w.by,
     ];
@@ -105,7 +113,7 @@ if (!only.length || only.includes('savoffice')) for (const [lang, dir] of [['en'
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'title.txt'), 'SavOffice\n');
   fs.writeFileSync(path.join(out, 'short_description.txt'), h.short + '\n');
-  fs.writeFileSync(path.join(out, 'full_description.txt'), cut([h.lead(catalog.length), '', ...h.feat.map((x) => `• ${x}`), '', `${h.apps}:`, ...catalog.map((a) => `• ${a.name}: ${a[lang].short.replace(/^[A-Z](?=[a-zà-ù])/, (c) => c.toLowerCase())}`), '', h.free, h.by].join('\n'), 4000) + '\n');
+  fs.writeFileSync(path.join(out, 'full_description.txt'), cut([h.lead(catalog.length), '', ...h.feat.map((x) => `• ${x}`), '', `${h.apps}:`, ...catalog.map((a) => `• ${a.name}: ${a[lang].short.replace(/^[A-Z](?=[a-zà-ù])/, (c) => c.toLowerCase())}`), '', HEALTH[lang]('SavOffice'), '', h.free, h.by].join('\n'), 4000) + '\n');
   done.push(`savoffice ${dir}`);
 }
 console.log(`Store texts written: ${done.length ? done.join(', ') : 'none (all there; --force to write them again)'}`);

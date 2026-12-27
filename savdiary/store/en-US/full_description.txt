@@ -12,5 +12,7 @@ A personal diary: every day a page with what happened, how you felt, the emotion
 • Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
+SavDiary is not a medical device: it does not diagnose, treat, cure or prevent any medical condition. For your health, ask a doctor.
+
 Free, open source, no ads, no trackers.
 Developed by Saverio Morelli.

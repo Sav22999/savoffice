@@ -39,5 +39,7 @@ The apps:
 • SavTrackers: trips, recipes and more
 • SavWhiteboard: whiteboard
 
+SavOffice is not a medical device: it does not diagnose, treat, cure or prevent any medical condition. For your health, ask a doctor.
+
 Free, open source, no ads, no trackers.
 Developed by Saverio Morelli.
