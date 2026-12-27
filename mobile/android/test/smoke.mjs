@@ -11,7 +11,7 @@
  *   4. files: "Open with" gives the file to the page (window.launchQueue → /__savoffice/file/…), on a cold start and
  *      with the app already open;
  *   5. Android offers each app for the files it opens;
- *   6. the camera: only the apps that need it (SavAuthenticator) ask Android for it, and their page gets it through
+ *   6. the camera: only the apps that need it (SavAuthenticator, SavChats) ask Android for it, and their page gets it through
  *      getUserMedia once allowed (pm grant: an emulator has a camera of its own); the page of another app does not.
  * It writes summary.md, results.json and a picture of every app.
  */
@@ -168,7 +168,7 @@ for (const [ext, mime, want] of EXPECT) {
 }
 
 // ---------------------------------------------------------------- 6. the camera
-const CAMERA = ['savauthenticator'];
+const CAMERA = ['savauthenticator', 'savchats']; // as in generate.mjs
 const requested = (s) => (adb('shell', 'dumpsys', 'package', pkg(s)).split('requested permissions:')[1] || '').split(/install permissions:|runtime permissions:|User \d+:/)[0];
 for (const s of APPS) {
   try {

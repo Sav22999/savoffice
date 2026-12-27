@@ -23,11 +23,11 @@ adb('shell', 'am', 'force-stop', PKG);
 adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.hub.HomeActivity`);
 await sleep(2500);
 keep(execFileSync(ADB, [...(process.env.SERIAL ? ['-s', process.env.SERIAL] : []), 'exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
-// a tablet's goes in the listing as it is: without the bars of the system (needs macOS: sips)
+// without the bars of the system (needs macOS: sips): a tablet's goes in the listing as it is, a phone's frame has its own
 const bars = adb('shell', 'dumpsys', 'window');
 const frame = (type) => new RegExp(`type=${type} frame=\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]`).exec(bars)?.slice(1).map(Number);
 const y0 = frame('statusBars')?.[3] ?? 0, [x1, yn] = [2, 3].map((k) => frame('navigationBars')[k]), y1 = frame('navigationBars')[1] || yn;
-if (KIND === 'tablet') execFileSync('sips', ['-c', String(y1 - y0), String(x1), '--cropOffset', String(y0), '0', path.join(dir, `${KIND}-1.png`)], { stdio: 'ignore' });
+execFileSync('sips', ['-c', String(y1 - y0), String(x1), '--cropOffset', String(y0), '0', path.join(dir, `${KIND}-1.png`)], { stdio: 'ignore' });
 
 for (const [slug, file, mime] of [['savdocuments', 'Trip to Lisbon.md', 'text/markdown'], ['savspreadsheets', 'Budget.csv', 'text/csv'], ['savdrive'], ['savauthenticator']]) {
   let extra = ['-a', 'android.intent.action.VIEW', '-d', `https://www.savoffice.eu/${slug}/`];
