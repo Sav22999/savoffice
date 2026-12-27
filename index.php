@@ -53,6 +53,9 @@ $projects = require __DIR__ . '/data/projects.php';
 $site = require __DIR__ . '/data/site.php';
 $contact = $site['contact'];
 $desk = (string)($site['savoffice_desktop'] ?? ''); // where the files of SavOffice for the computer are (desktop/)
+$hub = (string)($site['savoffice_play'] ?? ''); // SavOffice for Android on Google Play, '' = not there yet
+/** The page of an app on Google Play, from its id. */
+$play = fn(string $id): string => 'https://play.google.com/store/apps/details?id=' . rawurlencode($id);
 /** Whether a screenshot is there: until it is, the place shows the icon of the app on its colour. */
 $has = fn(string $slug, string $file): bool => is_file(__DIR__ . "/assets/projects/$slug/$file");
 /** An app only for the accounts the administrators turn on: says so, with where to ask. */
@@ -161,14 +164,15 @@ $statusBar = '<span class="sb" aria-hidden="true"><span>9:41</span><svg viewBox=
 // structured data for search engines and AI assistants: the suite and its apps, or one app with its breadcrumb
 $site = 'https://www.savoffice.eu';
 $person = ['@type' => 'Person', '@id' => 'https://www.saveriomorelli.com/#person', 'name' => 'Saverio Morelli', 'url' => 'https://www.saveriomorelli.com/'];
-$appLd = function (string $s) use ($projects, $lang, $site, $person, $files): array {
+$appLd = function (string $s) use ($projects, $lang, $site, $person, $files, $play): array {
     $P = $projects[$s];
     $x = ['@type' => 'WebApplication', '@id' => "$site/apps/$s/#app", 'name' => $P['name'], 'url' => $site . $P['url'], 'headline' => $P[$lang][0],
         'description' => $P[$lang][1], 'featureList' => $P[$lang][2], 'applicationCategory' => 'BusinessApplication', 'applicationSuite' => 'SavOffice',
-        'operatingSystem' => 'Web', 'inLanguage' => $P['langs'], 'isAccessibleForFree' => true, 'image' => is_file(__DIR__ . "/assets/projects/$s.png") ? "$site/assets/projects/$s.png" : "$site/$s/icons/favicon.svg",
+        'operatingSystem' => $P['play'] ? 'Web, Android' : 'Web', 'inLanguage' => $P['langs'], 'isAccessibleForFree' => true, 'image' => is_file(__DIR__ . "/assets/projects/$s.png") ? "$site/assets/projects/$s.png" : "$site/$s/icons/favicon.svg",
         'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'], 'author' => $person, 'sameAs' => ['https://github.com/Sav22999/savoffice/tree/main/' . $P['source']],
         'mainEntityOfPage' => "$site/apps/$s/?lang=$lang"];
     if ($ff = array_values(array_filter($files[$s] ?? [], fn($f) => $f !== 'Ogni file'))) $x['fileFormat'] = $ff; // the formats, not «any file»
+    if ($P['play']) $x['installUrl'] = $play($P['play']);
     if (($d = (int)($P['desk'] ?? 0)) > 0) $x['screenshot'] = array_map(fn($j) => "$site/assets/projects/$s/d$j.jpg", range(1, $d));
     return $x;
 };
@@ -250,7 +254,7 @@ $graph = $legal !== ''
         .btn.main { background: var(--text); color: var(--bg); } .btn.main:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(20 10 30 / .22); }
         .btn.ghost { border: 1px solid var(--line); background: var(--card); } .btn.ghost:hover { border-color: var(--muted); }
         .btn svg { width: 18px; height: 18px; }
-        .pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .pills { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; }
         .pills li { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .8rem; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-size: .86rem; font-weight: 550; }
         .pills li::before { content: ""; width: .5rem; height: .5rem; border-radius: 2px; background: var(--sun); }
 
@@ -586,6 +590,16 @@ $graph = $legal !== ''
         .desk-strip sav-image::part(caption) { color: var(--muted); font-size: .85rem; line-height: 1.4; padding-top: .5rem; }
         .desk-strip img { display: block; width: 100%; height: auto; border-radius: 12px; }
         @media (max-width: 640px) { section.desk { grid-template-columns: minmax(0, 1fr); } .desk-icon { width: 76px; } }
+        /* SavOffice for Android: the apps that are on Google Play, each with its link */
+        section.droid { margin: 0 0 clamp(2rem, 4vw, 3rem); padding: clamp(1.3rem, 3vw, 2.2rem); border-radius: var(--r); background: var(--card); border: 1px solid var(--line); }
+        .droid h2 { margin: .1rem 0 .4rem; font-size: clamp(1.4rem, 2.6vw, 1.9rem); letter-spacing: -.03em; }
+        .droid > p:not(.eyebrow) { margin: 0; color: var(--muted); max-width: 46rem; }
+        .droid .ctas { margin: 1.1rem 0 0; }
+        .droid ul { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: .6rem; }
+        .droid li a { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .55rem .7rem; border-radius: 14px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); text-decoration: none; font-size: .95rem; }
+        .droid li a:hover, .droid li a:focus-visible { border-color: var(--violet); }
+        .droid > p.droid-note:not(.eyebrow) { margin-top: 1rem; font-size: .82rem; }
+        @media (max-width: 480px) { .droid ul { grid-template-columns: repeat(auto-fill, minmax(9.1rem, 1fr)); } .droid li a { padding: .5rem .45rem; gap: .4rem; font-size: .8rem; } .droid li img { width: 20px; height: 20px; } }
         /* the service status (status.php, status.js): a dot and a word for each check; green works, amber slow, red does not work */
         .sthero { padding: clamp(2.5rem, 6vw, 4.5rem) 0 1.6rem; max-width: 50rem; margin-left: max(1.25rem, calc((100% - 74rem) / 2)); }
         .sthero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
@@ -757,6 +771,26 @@ $graph = $legal !== ''
             </sav-details>
         </section>
         <?php } ?>
+
+        <?php
+        // SavOffice for Android: only what can already be downloaded from Google Play (data/projects.php and data/site.php)
+        $onPlay = array_values(array_filter(array_keys($apps), fn($s) => $projects[$s]['play'] !== ''));
+        usort($onPlay, fn($a, $b) => strcmp($projects[$a]['name'], $projects[$b]['name']));
+        $soon = count($apps) - count($onPlay);
+        if ($hub !== '' || $onPlay): ?>
+        <section class="droid" id="android" aria-labelledby="droid-h">
+            <p class="eyebrow"><?= $L('Nuovo · per Android', 'New · for Android') ?></p>
+            <h2 id="droid-h"><?= $L('SavOffice su Google Play', 'SavOffice on Google Play') ?></h2>
+            <p><?= $L('Le app per telefono e tablet Android: accedi una volta sola, si aprono a vicenda e aprono i file che hai sul dispositivo.', 'The apps for Android phones and tablets: sign in only once, they open each other and they open the files on your device.') ?></p>
+            <?php if ($hub !== ''): ?>
+            <div class="ctas"><sav-button size="lg" href="<?= $h($play($hub)) ?>" icon="download"><?= $L('Tutte in una: SavOffice', 'All in one: SavOffice') ?></sav-button></div>
+            <?php endif; ?>
+            <?php if ($onPlay): ?>
+            <ul><?php foreach ($onPlay as $s): ?><li><a href="<?= $h($play($projects[$s]['play'])) ?>"><?= $ico($s, 30) ?><span><?= $name($s) ?></span></a></li><?php endforeach; ?></ul>
+            <?php endif; ?>
+            <?php if ($soon > 0): ?><p class="droid-note"><?= $L('Le altre app arrivano su Google Play dopo la revisione di Google; intanto si usano dal browser.', 'The other apps come to Google Play after Google’s review; meanwhile they work in the browser.') ?></p><?php endif; ?>
+        </section>
+        <?php endif; ?>
 
         <?php
         // the three apps most people come for, large and first; then the others in groups of what they are for

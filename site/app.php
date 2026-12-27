@@ -29,6 +29,7 @@ $next = $order[($i + 1) % count($order)];
             <p class="lead"><?= $h(preg_replace(['/\s*(Fa parte di SavOffice|Part of SavOffice)[^.]*\.?\s*$/u', '/,? (e|and) (fa parte di|is part of) SavOffice/u', '/ (e|and) (fa parte di|is part of) SavOffice\./u'], ['', '', '.'], $p[1])) ?></p>
             <div class="ctas">
                 <sav-button size="lg" href="<?= $h($open) ?>" style="--sav-color-primary:<?= savoffice_solid($color) ?>; --sav-color-on-primary:#fff"><?= $L('Apri', 'Open') ?> <?= $h($P['name']) ?></sav-button>
+                <?php if ($P['play']): ?><sav-button size="lg" appearance="outline" variant="neutral" href="<?= $h($play($P['play'])) ?>" icon="download"><?= $L('Scarica da Google Play', 'Get it on Google Play') ?></sav-button><?php endif; ?>
                 <?php if ($src): ?><sav-button size="lg" appearance="outline" variant="neutral" href="<?= $h($src) ?>" icon="code"><?= $L('Codice sorgente', 'Source code') ?></sav-button><?php endif; ?>
             </div>
             <?= $invite($app) ?>
@@ -98,7 +99,7 @@ $next = $order[($i + 1) % count($order)];
             <h2 id="facts-h"><?= $L('In breve', 'In short') ?></h2>
             <dl>
                 <div><dt><?= $L('Stato', 'Status') ?></dt><dd><?= $h($strings['levels'][$P['level']]) ?><small><?= $h($strings['level_text'][$P['level']]) ?></small></dd></div>
-                <div><dt><?= $L('Dove', 'Where') ?></dt><dd><?= $L('Nel browser, su computer, tablet e telefono; si installa come app', 'In the browser, on a computer, tablet or phone; it installs as an app') ?></dd></div>
+                <div><dt><?= $L('Dove', 'Where') ?></dt><dd><?= $L('Nel browser, su computer, tablet e telefono; si installa come app', 'In the browser, on a computer, tablet or phone; it installs as an app') ?><?php if ($P['play']): ?><small><a href="<?= $h($play($P['play'])) ?>"><?= $L('Per Android anche su Google Play', 'For Android on Google Play too') ?></a></small><?php endif; ?></dd></div>
                 <div><dt>Account</dt><dd><?= $h($strings['account'][$P['account']]) ?></dd></div>
                 <div><dt>Offline</dt><dd><?= $h($P['offline'] ? $strings['yes_offline'] : $strings['no_offline']) ?></dd></div>
                 <div><dt><?= $L('Lingue', 'Languages') ?></dt><dd><?= $h(ucfirst(implode(', ', array_map(fn($l) => $strings['lang_names'][$l], $P['langs'])))) ?></dd></div>
