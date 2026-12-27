@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/android/generate.mjs: do not edit by hand.  -->
+<resources>
+    <color name="savoffice_background">#14171C</color>
+    <color name="savoffice_text">#C9CDD3</color>
+</resources>

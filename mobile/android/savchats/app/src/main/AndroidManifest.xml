@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/android/generate.mjs: do not edit by hand. SavChats. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- The camera, only for the page (getUserMedia), only for https://www.savoffice.eu: SavOfficeActivity asks Android for it the
+         first time the page wants it. Not needed to install the app (tablets and Chromebooks without a camera). -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+
+    <!-- The microphone, only for the page (getUserMedia), only for https://www.savoffice.eu: asked the first time the page wants
+         it. Not needed to install the app. MODIFY_AUDIO_SETTINGS: what the WebView needs to record. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+
+    <!-- The location, only for the page (navigator.geolocation), only for https://www.savoffice.eu: asked the first time the page wants
+         it. Not needed to install the app (devices without GPS). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+
+    <!-- The Vault opened with the fingerprint or the face in the place of its PIN (core: Biometrics), when the person sets it up -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+
+    <application
+            android:allowBackup="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/app_name"
+            android:supportsRtl="true"
+            android:hardwareAccelerated="true"
+            android:enableOnBackInvokedCallback="true"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.App">
+
+        <!-- The web app in a full-screen WebView (mobile/android/core: SavOfficeActivity), on phones and tablets.
+             Offline it opens from the copy of its service worker. -->
+        <activity
+                android:name=".MainActivity"
+                android:exported="true"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+            <!-- Its pages: from the other apps of SavOffice, and links (verified through https://www.savoffice.eu/.well-known/assetlinks.json) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savchats/"/>
+            </intent-filter>
+
+            <!-- "Open with": .savcha -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savchats.archive+json"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savcha"/>
+                <data android:pathPattern=".*\\..*\\.savcha"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savcha"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savchats.archive+json"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

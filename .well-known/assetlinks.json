@@ -45,6 +45,30 @@
     ],
     "target": {
       "namespace": "android_app",
+      "package_name": "com.saverio.savchats",
+      "sha256_cert_fingerprints": [
+        "1E:AD:0A:7F:AB:D4:BD:3A:E2:F9:FD:23:EF:11:B3:5A:6A:B6:B9:7F:4D:CC:7F:3B:18:C3:D1:09:8B:27:84:B6"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.saverio.savclasses",
+      "sha256_cert_fingerprints": [
+        "10:6A:10:1E:AB:0F:E7:4D:E0:E6:28:8D:6B:02:F8:98:12:83:AC:75:C9:E7:1C:24:3F:48:EA:A5:C7:F2:B7:5E"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
       "package_name": "com.saverio.savcompresser",
       "sha256_cert_fingerprints": [
         "DD:64:59:FA:FE:6A:8B:E5:1D:65:E8:E5:D0:2A:7E:74:70:E1:1B:89:23:77:41:57:19:EB:90:CE:E1:27:D8:1C"
@@ -142,6 +166,18 @@
         "B7:F1:B1:67:CC:4D:1D:10:DC:33:08:88:D3:5B:7D:12:EF:D7:9E:72:07:CE:02:F4:70:B5:FF:1E:30:FC:EC:E2",
         "E2:86:8B:76:27:74:42:8E:42:8E:90:0B:CE:C3:0E:0C:E5:D2:F4:BB:5F:AE:EE:C3:DD:62:4C:55:CD:34:7A:7E",
         "F0:13:93:97:11:19:E6:12:10:86:B6:8F:B9:94:6F:2A:CF:D5:25:5F:80:23:C5:16:3D:DF:94:A5:F2:FD:7E:FF"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.saverio.savinvites",
+      "sha256_cert_fingerprints": [
+        "97:FC:3D:56:B0:5C:30:B1:C0:E5:A9:2E:8A:E4:14:69:E2:6E:62:FE:76:33:73:6E:11:30:D6:63:9B:1E:EF:45"
       ]
     }
   },
@@ -275,6 +311,18 @@
     ],
     "target": {
       "namespace": "android_app",
+      "package_name": "com.saverio.savscores",
+      "sha256_cert_fingerprints": [
+        "38:CC:85:3C:D5:E7:68:95:C2:8B:C0:FB:5C:72:54:91:3B:3A:5F:D0:23:8C:DD:DF:69:C5:DE:47:7F:D2:C5:46"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
       "package_name": "com.saverio.savsplits",
       "sha256_cert_fingerprints": [
         "BE:90:EB:35:FB:06:F8:62:B8:9C:D7:86:83:6F:93:DA:77:CB:37:69:B5:1A:4C:B4:C6:0F:AF:F4:80:25:7A:E7"
@@ -311,9 +359,33 @@
     ],
     "target": {
       "namespace": "android_app",
+      "package_name": "com.saverio.savtrackers",
+      "sha256_cert_fingerprints": [
+        "45:43:DB:94:DE:BB:8C:72:18:CA:1C:30:4E:A7:4A:58:51:43:93:2B:4F:7F:FE:0B:7E:F7:69:43:16:FD:04:C8"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
       "package_name": "com.saverio.savwhiteboard",
       "sha256_cert_fingerprints": [
         "EC:A2:E0:15:1D:82:C0:80:40:97:DE:62:0A:C2:BB:41:B5:F6:52:AE:61:4C:33:4A:AE:E2:20:2E:78:37:9D:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.saverio.savoffice",
+      "sha256_cert_fingerprints": [
+        "92:64:4D:F3:D2:5F:8E:72:69:48:02:05:FA:8D:9F:30:E2:16:12:E6:E6:56:38:D7:4C:0E:8A:5F:31:35:3F:46"
       ]
     }
   }

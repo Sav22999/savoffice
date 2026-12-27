@@ -1,0 +1,14 @@
+Classi libere e aperte per una scuola, un corso o un gruppo: un’alternativa a Google Classroom. Gli insegnanti scrivono annunci, danno compiti con istruzioni, file, link, scadenza e punti e condividono i materiali per argomento; gli studenti entrano con un codice o un link, consegnano file, link e un testo, e vedono voto e commento quando il lavoro viene restituito. Le scadenze arrivano in SavCalendar e SavTasks, i file stanno in SavDrive e i quiz di SavForms danno il voto. Chiunque abbia un account può creare una classe.
+
+• Si entra con un codice: gli studenti entrano con un codice di sette caratteri o un link; gli insegnanti hanno il loro, e si aggiungono anche per email
+• Compiti che si aprono da soli: un compito compare agli studenti quando si apre e si chiude all’ora scelta; dopo, si legge soltanto o sparisce
+• Una copia per ogni studente: un documento, un foglio o una presentazione allegati come copia: ogni studente ha la sua, da modificare finché non consegna
+• Il registro dei voti: tutti i voti della classe in una tabella, con la media di ognuno, da scaricare in CSV e aprire in SavSpreadsheets
+• File .savcla: una classe intera, con compiti, materiali e file, in un file: l’anno dopo la riapri e cambi solo le date
+• Apre e salva: .savcla, CSV
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 29 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

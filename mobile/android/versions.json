@@ -2,6 +2,8 @@
  "savauthenticator": { "code": 5, "name": "1.2.3" },
  "savbooks": { "code": 7, "name": "1.2.3" },
  "savcalendar": { "code": 9, "name": "1.2.3" },
+ "savchats": { "code": 1, "name": "1.2.3", "hold": true },
+ "savclasses": { "code": 1, "name": "1.2.3", "hold": true },
  "savcompresser": { "code": 5, "name": "1.2.3" },
  "savcontacts": { "code": 7, "name": "1.2.3" },
  "savconverter": { "code": 6, "name": "1.2.3" },
@@ -10,6 +12,7 @@
  "savdocuments": { "code": 9, "name": "1.2.3" },
  "savdrive": { "code": 8, "name": "1.2.3" },
  "savforms": { "code": 7, "name": "1.2.3" },
+ "savinvites": { "code": 1, "name": "1.2.3", "hold": true },
  "savmail": { "code": 8, "name": "1.2.3" },
  "savnewsletters": { "code": 9, "name": "1.2.3" },
  "savnotes": { "code": 7, "name": "1.2.3" },
@@ -24,5 +27,6 @@
  "savsplits": { "code": 7, "name": "1.2.3" },
  "savspreadsheets": { "code": 9, "name": "1.2.3" },
  "savtasks": { "code": 9, "name": "1.2.3" },
+ "savtrackers": { "code": 1, "name": "1.2.3", "hold": true },
  "savwhiteboard": { "code": 9, "name": "1.2.3" }
 }

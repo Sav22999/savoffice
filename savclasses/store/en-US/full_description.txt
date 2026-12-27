@@ -1,0 +1,14 @@
+Free, open classes for a school, a course or a group: an alternative to Google Classroom. Teachers write announcements, give assignments with instructions, files, links, a due date and points and share materials by topic; students join with a code or a link, hand in files, links and a text, and see the grade and the comment when the work is returned. Due dates arrive in SavCalendar and SavTasks, files live in SavDrive and SavForms quizzes give the grade. Anyone with an account can create a class.
+
+• Join with a code: students join with a seven-character code or a link; teachers have their own, and can also be added by email
+• Assignments that open by themselves: an assignment shows to the students when it opens and closes at the time chosen; after that, it is read only or disappears
+• A copy for each student: A document, sheet or presentation attached as a copy: each student gets their own, to change until they hand it in
+• The register of grades: every grade of the class in one table, with each student’s average, to download as CSV and open in SavSpreadsheets
+• .savcla files: A whole class, with assignments, materials and files, in one file: the next year you open it again and change only the dates
+• Opens and saves: .savcla, CSV
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

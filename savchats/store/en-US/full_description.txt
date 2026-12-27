@@ -1,0 +1,14 @@
+One-to-one and group chats encrypted end to end: no phone number and no address book uploaded, everyone has a SavChats ID to give by link or QR code. Replies, reactions, messages edited or deleted for everyone, disappearing messages, photos, videos, voice messages, files up to 100 MB, polls and your location. Everything is encrypted in the browser and kept in the SavOffice Vault: you find the same chats on every device, and the server cannot read a word.
+
+• An ID, not a number: everyone has a SavChats ID of eight characters, to give by link, QR code or email: nobody finds you from a phone number or an address book
+• Verified contacts: three levels in three dots: who wrote to you, who you added by their ID, who you verified in person with the QR code; if their key changes, the chat tells you
+• Encrypted, and on every device: messages and files are encrypted end to end, and contacts, chats and settings live in the SavOffice Vault: with the same PIN you find everything on another device
+• Groups that decide: up to 64 people, with admins, polls with one or more answers and your location sent on a small map
+• The way you like: ticks, time, colour and shape of the bubbles, backgrounds and text size; each chat can have its own colours
+• Opens and saves: .savcha, JPEG, HEIC, MP4, PDF, any file
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

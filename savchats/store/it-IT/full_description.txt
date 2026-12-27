@@ -1,0 +1,14 @@
+Chat a due e di gruppo cifrate end-to-end: nessun numero di telefono e nessuna rubrica caricata, ognuno ha un ID SavChats che dà con un link o un QR code. Risposte, reazioni, messaggi modificati o eliminati per tutti, messaggi a tempo, foto, video, messaggi vocali, file fino a 100 MB, sondaggi e la posizione. Tutto è cifrato nel browser e conservato nel Vault di SavOffice: ritrovi le stesse chat su ogni dispositivo, e il server non legge una parola.
+
+• Un ID, non un numero: ognuno ha un ID SavChats di otto caratteri, da dare con un link, un QR code o un’email: nessuno ti trova dal numero di telefono o dalla rubrica
+• Contatti verificati: tre livelli in tre puntini: chi ti ha scritto, chi hai aggiunto con il suo ID, chi hai verificato di persona con il QR code; se la sua chiave cambia, la chat te lo dice
+• Cifrato, e su ogni dispositivo: messaggi e file sono cifrati end-to-end, e contatti, chat e impostazioni stanno nel Vault di SavOffice: con lo stesso PIN ritrovi tutto su un altro dispositivo
+• Gruppi che decidono: fino a 64 persone, con amministratori, sondaggi a una o più risposte e la posizione da mandare su una piccola mappa
+• Come piace a te: spunte, orario, colore e forma dei fumetti, sfondi e dimensione del testo; ogni chat può avere i suoi colori
+• Apre e salva: .savcha, JPEG, HEIC, MP4, PDF, ogni file
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 29 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

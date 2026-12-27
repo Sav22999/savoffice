@@ -80,7 +80,7 @@ const LOCATION_XML = (who) => `
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
 `;
 /** The apps that use the Vault: they may ask for the fingerprint or the face to open it (core: Biometrics). */
-const VAULT = new Set(['savauthenticator', 'savdiary', 'savdrive', 'savmail', 'savphotos']);
+const VAULT = new Set(['savauthenticator', 'savchats', 'savdiary', 'savdrive', 'savmail', 'savphotos']);
 const BIOMETRIC = `
     <!-- The Vault opened with the fingerprint or the face in the place of its PIN (core: Biometrics), when the person sets it up -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>

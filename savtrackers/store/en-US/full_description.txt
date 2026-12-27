@@ -1,0 +1,14 @@
+Free, open trackers of your own: trips day by day with places on the map and GPS tracks, recipes with ingredients that follow the servings, steps and timers, films, series, workouts, books, wines, plants or anything you like. Start from one of eleven templates or build your own, with the fields you need; then look back at it in covers, list, timeline, map and statistics, or share it with a read-only link.
+
+• Your way: eleven ready templates, from trips to plants, or a tracker from scratch: you choose the fields, and move or change them whenever you like
+• Trips on the map: the places of each day on a map that works offline too, GPS tracks with km, elevation and profile, and the countries visited coloured in
+• A kitchen that helps: amounts follow the servings, cooking mode keeps the screen on with several timers, and recipes come from a link too
+• Looking back: covers, list, timeline, map and statistics: by year, ratings, km and hours, choices and tags
+• To show with a link: A tracker or a single item, read-only, for people with no account; private checklists stay yours
+• Opens and saves: .savtra, GPX, KML, GeoJSON, CSV, JSON, .ics
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

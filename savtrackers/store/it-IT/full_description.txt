@@ -1,0 +1,14 @@
+Tracker tutti tuoi, liberi e aperti: viaggi giorno per giorno con i luoghi sulla mappa e le tracce GPS, ricette con ingredienti che seguono le porzioni, passaggi e timer, film, serie, allenamenti, libri, vini, piante o qualsiasi cosa ti venga in mente. Parti da uno degli undici modelli o costruisci il tuo, con i campi che ti servono; poi lo riguardi in copertine, elenco, linea del tempo, mappa e statistiche, o lo condividi con un link in sola lettura.
+
+• A modo tuo: undici modelli pronti, dai viaggi alle piante, o un tracker da zero: i campi li scegli tu, e si spostano e si cambiano quando vuoi
+• Viaggi sulla mappa: i luoghi di ogni giorno su una mappa che funziona anche offline, le tracce GPS con km, dislivello e profilo, e i paesi visitati colorati
+• Una cucina che aiuta: le dosi seguono le porzioni, la modalità cucina tiene lo schermo acceso con più timer, e le ricette arrivano anche da un link
+• Guardarsi indietro: copertine, elenco, linea del tempo, mappa e statistiche: per anno, voti, km e ore, scelte e tag
+• Da mostrare con un link: un tracker o un solo elemento in sola lettura, per chi non ha un account; le liste private restano tue
+• Apre e salva: .savtra, GPX, KML, GeoJSON, CSV, JSON, .ics
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 29 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.
