@@ -2305,7 +2305,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
    *   SavOffice.bars.overflow(el): done by attach() for every bar but the title and the status bars, and by the strip of
    *   the grouped view; the app lays its bar out as usual (the button comes back by itself).
    */
-  const OV_CSS = `.so-ov-more{position:sticky!important;right:0;z-index:2;flex:none!important;margin-left:auto!important;background:var(--so-ov-bg,var(--sav-color-surface,#fff));box-shadow:-8px 0 8px -6px rgb(0 0 0 / .18);border-radius:8px}.so-ov-more[hidden]{display:none!important}
+  const OV_CSS = `.so-ov-more{position:sticky!important;right:0;z-index:2;flex:none!important;margin-left:auto!important;background:var(--so-ov-bg,var(--sav-color-surface,#fff));box-shadow:-8px 0 8px -6px rgb(0 0 0 / .18),1.1rem 0 0 3px var(--so-ov-bg,var(--sav-color-surface,#fff));border-radius:8px}.so-ov-more[hidden]{display:none!important}
 .so-ov-pane{position:fixed;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:min(26rem,calc(100vw - 1rem));padding:.45rem;border:1px solid var(--sav-color-border,rgba(128,128,128,.3));border-radius:12px;background:var(--sav-color-surface,#fff);box-shadow:0 10px 30px rgb(0 0 0 / .22)}
 .so-ov-pane>*{flex:none}.so-ov-pane>.so-sep,.so-ov-pane>.spacer,.so-ov-pane>.bgap,.so-ov-pane>.vsep{display:none!important}`;
   const ovs = new WeakSet();
