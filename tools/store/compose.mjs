@@ -46,16 +46,15 @@ async function draw(cfg, w, h, file) {
 const conf = JSON.parse(readFileSync(join(HERE, 'store.json'), 'utf8'));
 const photo = data(join(HERE, 'saverio.png'));
 for (const [app, a] of Object.entries(conf)) {
-  const icon = data(join(ROOT, app, 'icons', 'icon-512.png'));
   const lockup = data(join(ROOT, 'assets', 'brand', 'savoffice-apps', app + '-lockup.svg')); // the logo file, for light backgrounds
   for (const [lang, L] of Object.entries(LANGS)) {
     const out = join(ROOT, app, 'store', L, 'images');
     let n = 0;
     for (const [i, sh] of a.shots.entries()) {
       const [title, sub] = sh[lang];
-      await draw({ kind: 'shot', lang, colors: a.colors, image: data(join(RAW, app, lang, sh.raw + '.png')), icon: sh.icon, title, sub, seed: 3 + i, tilt: i % 2 ? 4 : -4 }, 1080, 1920, join(out, 'phoneScreenshots', `${++n}.png`));
+      await draw({ kind: 'shot', lang, colors: a.colors, image: data(join(RAW, app, lang, sh.raw + '.png')), icon: sh.icon, title, sub, ...(title === a.name ? { logo: lockup } : {}), seed: 3 + i, tilt: i % 2 ? 4 : -4 }, 1080, 1920, join(out, 'phoneScreenshots', `${++n}.png`));
     }
-    await draw({ kind: 'credit', lang, colors: a.colors, big: a.credit[lang], hl: 2, photo, icon, lockup, name: a.name, url: a.url, by: lang === 'it' ? 'Sviluppata da' : 'Developed by', under: lang === 'it' ? 'Pubblicata da' : 'Published under' }, 1080, 1920, join(out, 'phoneScreenshots', `${++n}.png`));
+    await draw({ kind: 'credit', lang, colors: a.colors, big: a.credit[lang], hl: 2, photo, lockup, name: a.name, url: a.url }, 1080, 1920, join(out, 'phoneScreenshots', `${++n}.png`));
     await draw({ kind: 'feature', lang, colors: a.colors, lockup, name: a.name, tagline: a.tagline[lang] }, 1024, 500, join(out, 'featureGraphic.png'));
     copyFileSync(join(ROOT, app, 'icons', 'icon-512.png'), join(out, 'icon.png'));
   }

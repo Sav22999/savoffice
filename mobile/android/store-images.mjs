@@ -98,17 +98,18 @@ for (const app of [...catalog, HUB]) {
   const tablets = fs.existsSync(raw) ? fs.readdirSync(raw).filter((f) => /^tablet-\d+\.png$/.test(f)).sort() : [];
   const colors = app.colors || colours(slug, app.color);
   const iconFile = path.join(ROOT, hub ? '.' : slug, 'icons/icon-512.png');
-  const icon = data(iconFile);
   const lockup = data(path.join(ROOT, 'assets/brand', hub ? 'savoffice-lockup.svg' : `savoffice-apps/${slug}-lockup.svg`));
   const feat = app.feat || details[slug].en.feat;
   const words = path.join(raw, 'captions.json');
   const captions = fs.existsSync(words) ? JSON.parse(fs.readFileSync(words, 'utf8')) : [];
-  let n = 0;
+  // an app with no new screenshots keeps its own: only the last picture (who made it) and the feature graphic are drawn again
+  const kept = path.join(out, 'phoneScreenshots');
+  let n = phones.length || !fs.existsSync(kept) ? 0 : Math.max(0, fs.readdirSync(kept).filter((f) => /^\d+\.png$/.test(f)).length - 1);
   for (const [i, f] of phones.entries()) {
     const [title, sub, own] = captions[i] || (i === 0 ? [name, app.en.tag] : feat[(i - 1) % feat.length]);
-    await draw({ kind: 'shot', lang: 'en', colors, image: data(path.join(raw, f)), icon: own ? drawing(own) : (app.icons || ICONS)[i % (app.icons || ICONS).length], title, sub, seed: 3 + i, tilt: i % 2 ? 4 : -4 }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
+    await draw({ kind: 'shot', lang: 'en', colors, image: data(path.join(raw, f)), icon: own ? drawing(own) : (app.icons || ICONS)[i % (app.icons || ICONS).length], title, sub, ...(title === name ? { logo: lockup } : {}), seed: 3 + i, tilt: i % 2 ? 4 : -4 }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
   }
-  await draw({ kind: 'credit', lang: 'en', colors, big: ['Free.', 'Open.', 'No ads.'], hl: 2, photo, icon, lockup, name, url: hub ? 'savoffice.eu' : `savoffice.eu/${slug}`, by: 'Developed by', under: 'Published under' }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
+  await draw({ kind: 'credit', lang: 'en', colors, big: ['Free.', 'Open.', 'No ads.'], hl: 2, photo, lockup, name, url: hub ? 'savoffice.eu' : `savoffice.eu/${slug}` }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
   for (const [i, f] of tablets.entries()) {
     for (const d of ['tenInchScreenshots', 'sevenInchScreenshots']) put(path.join(out, d, `${i + 1}.png`), fs.readFileSync(path.join(raw, f)));
   }
