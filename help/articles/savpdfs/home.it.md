@@ -69,4 +69,4 @@ La stella sulla scheda aggiunge o toglie il PDF dai preferiti con un tocco. Vedi
 
 ## Sul telefono
 
-Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**. Il pulsante [[new]] sta in cima alla pagina. Vedi [SavPdfs sul telefono e offline](help:savpdfs/phone-and-offline).
+Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**. Il pulsante [[new]] è quello tondo in basso a destra. Vedi [SavPdfs sul telefono e offline](help:savpdfs/phone-and-offline).

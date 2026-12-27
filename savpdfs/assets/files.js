@@ -90,13 +90,19 @@ async function fromSavpdf(bytes) {
   const { unzip, text } = await import('./zip.js');
   const files = await unzip(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), { maxFiles: 20, maxBytes: 600e6 });
   if (!files.has('document.pdf')) return null;
-  const pdf = await files.get('document.pdf')();
+  let pdf = await files.get('document.pdf')();
+  if (!(pdf instanceof Uint8Array)) pdf = new Uint8Array(pdf);
+  // up to version 1.0.37 a save could put a .savpdf inside another one: the PDF is in the innermost
+  const inner = await fromSavpdf(pdf).catch(() => null);
+  if (inner) pdf = inner.bytes;
   let meta = {};
   try { meta = JSON.parse(text(await files.get('savpdf.json')())); } catch { /* the PDF alone */ }
   const page = Number.isInteger(meta.page) && meta.page > 0 ? meta.page : 1;
   const bookmarks = Array.isArray(meta.bookmarks) ? meta.bookmarks.filter((b) => Number.isInteger(b?.page) && b.page > 0).slice(0, 500).map((b) => ({ page: b.page, label: String(b.label || '').slice(0, 120) })) : [];
   return { bytes: pdf, name: typeof meta.name === 'string' ? meta.name : '', page, bookmarks };
 }
+/** The bytes of the PDF, whether they are a PDF or a .savpdf (as SavDrive keeps it). */
+async function plainPdf(bytes) { return (await fromSavpdf(bytes).catch(() => null))?.bytes || bytes; }
 /** A name for a PDF: its own, with .pdf at the end. */
 export const pdfName = (n, def = 'document') => { const s = String(n || '').trim().replace(/[\\/:*?"<>|]+/g, '-') || def; return /\.pdf$/i.test(s) ? s : s + '.pdf'; };
 
@@ -220,13 +226,13 @@ export async function fromImages(files) {
  */
 export async function bytesOf(f) {
   const kept = await getKept(f.key);
-  if (kept?.blob) return new Uint8Array(await kept.blob.arrayBuffer());
+  if (kept?.blob) return plainPdf(new Uint8Array(await kept.blob.arrayBuffer()));
   const did = f.driveId || linkedDriveId(f.key);
   if (did) {
     try {
       const r = await fetch('../savdrive/api/?r=file.get&inline=1&id=' + encodeURIComponent(did), { credentials: 'same-origin', cache: 'no-store' });
       if (r.ok) {
-        const b = new Uint8Array(await r.arrayBuffer());
+        const b = await plainPdf(new Uint8Array(await r.arrayBuffer())); // SavDrive keeps a .savpdf
         if (looksPdf(b)) { keep(f.key, f.name, new Blob([b], { type: 'application/pdf' }), ROOM); setRev(f.key, r.headers.get('X-SavDrive-Rev')); return b; }
       }
     } catch { /* not reachable: asked again */ }

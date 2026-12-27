@@ -42,6 +42,7 @@ export async function openDoc(bytes, { ask, password } = {}) {
 
 /** Is this the start of a PDF? (the header %PDF- in its first kilobyte) */
 export function looksPdf(bytes) {
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) return false; // a ZIP (a .savpdf) keeps its PDF uncompressed: «%PDF-» is found in it too
   const n = Math.min(bytes.length, 1024);
   for (let i = 0; i < n - 4; i++) if (bytes[i] === 0x25 && bytes[i + 1] === 0x50 && bytes[i + 2] === 0x44 && bytes[i + 3] === 0x46 && bytes[i + 4] === 0x2d) return true;
   return false;

@@ -69,4 +69,4 @@ The star on the card adds the PDF to **Favourites**, or takes it out, with one p
 
 ## On a phone
 
-The sections move to the bar at the bottom; the ones not pinned are under **More**. The [[new]] button sits at the top of the page. See [SavPdfs on a phone and offline](help:savpdfs/phone-and-offline).
+The sections move to the bar at the bottom; the ones not pinned are under **More**. The [[new]] button is the round one at the bottom right. See [SavPdfs on a phone and offline](help:savpdfs/phone-and-offline).

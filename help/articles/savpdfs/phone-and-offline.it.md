@@ -12,7 +12,7 @@ SavPdfs funziona nel browser del telefono e del tablet, con gli stessi PDF del c
 
 ## La home
 
-Le sezioni sono nella barra in basso; quelle non fissate sono in **Altro**. Il pulsante [[new]] sta in cima alla pagina.
+Le sezioni sono nella barra in basso; quelle non fissate sono in **Altro**. Il pulsante [[new]] è quello tondo in basso a destra.
 Una pressione lunga su una scheda apre il suo menu, come il clic destro sul computer
 ([La home di SavPdfs](help:savpdfs/home)).
 

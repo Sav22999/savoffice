@@ -1,7 +1,15 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.37';
+export const VERSION = '1.0.38';
 
 export const CHANGES = [
+  {
+    v: '1.0.38', date: '2026-12-28', items: [
+      ['A PDF kept in SavDrive opens on every device also after many saves: before, each save from another device wrapped the file once more, until it could not be opened. The PDFs already in that state open again', 'Un PDF tenuto in SavDrive si apre su ogni dispositivo anche dopo molti salvataggi: prima ogni salvataggio da un altro dispositivo avvolgeva il file un’altra volta, finché non si apriva più. I PDF già in quello stato si aprono di nuovo'],
+      ['Opening «Pages and outline» no longer moves the page up under the top of the window', 'Aprire «Pagine e indice» non sposta più la pagina verso l’alto, sotto il bordo della finestra'],
+      ['On a phone «New» is a round button at the bottom right, easy to reach with the thumb and always there while you scroll; on tablets and computers it stays where it was', 'Sul telefono «Nuovo» è un pulsante tondo in basso a destra, comodo da raggiungere con il pollice e sempre visibile mentre scorri; su tablet e computer resta dov’era'],
+      ['On a phone the pages no longer end with a footer: the language, what’s new, the privacy notice and the terms are in the menu of your picture, at the top right', 'Sul telefono le pagine non finiscono più con un piè di pagina: la lingua, le novità, la privacy e i termini sono nel menu della tua immagine, in alto a destra'],
+    ],
+  },
   {
     v: '1.0.37', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

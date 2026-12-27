@@ -28,6 +28,16 @@ import { setupNotes } from './notes.js';
 import { TOOLS, mb, runTool, toolsDialog as pdfTools } from './tools.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
 
+/** Brings a thumbnail into view inside its own list (scrollIntoView would move the whole page too, and cut the bar at the top). */
+function inSide(el, center) {
+  let box = el?.parentElement;
+  while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+  if (!box || box === document.documentElement || box === document.body) return;
+  const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (center) box.scrollTop += a.top - b.top - (b.height - a.height) / 2;
+  else if (a.top < b.top) box.scrollTop += a.top - b.top; else if (a.bottom > b.bottom) box.scrollTop += a.bottom - b.bottom;
+}
+
 const ZOOMS = [10, 25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500];
 const GAP = 12;                // between the pages (CSS pixels)
 /** A PDF of SavDrive (not a .savpdf): what it does not keep, for its «.PDF» button (SavOffice.exporter formats). */
@@ -379,7 +389,7 @@ export async function viewerScreen(root, id) {
     paintBookmark();
     side.querySelectorAll('.th.on').forEach((x) => x.classList.remove('on'));
     const th = side.querySelector(`.th[data-n="${n}"]`);
-    if (th) { th.classList.add('on'); if (!side.hidden) th.scrollIntoView({ block: 'nearest' }); }
+    if (th) { th.classList.add('on'); if (!side.hidden) inSide(th); }
     clearTimeout(saveTimer);
     if (V.file && !V.editing) saveTimer = setTimeout(() => api('pdf.update', { id: V.file.id, page: n }).catch(() => {}), 1200);
   }
@@ -581,7 +591,7 @@ export async function viewerScreen(root, id) {
     sideBtn.on(v);
     viewer.classList.toggle('sideopen', v);
     if (v && !sideBuilt) { sideBuilt = true; buildThumbs(); buildOutline(); buildBookmarks(); }
-    if (v) side.querySelector(`.th[data-n="${V.page}"]`)?.scrollIntoView({ block: 'center' });
+    if (v) inSide(side.querySelector(`.th[data-n="${V.page}"]`), true);
     if (!mobile()) { setPrefs({ side: v }).catch(() => {}); requestAnimationFrame(() => { if (typeof V.zoom === 'string') { V.scale = scaleFor(V.zoom); layout(); goTo(V.page); } pump(); }); }
   }
   side.addEventListener('click', (e) => { if (e.target === side && mobile()) toggleSide(false); });

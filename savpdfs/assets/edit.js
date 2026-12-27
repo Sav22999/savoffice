@@ -929,7 +929,7 @@ export async function startEdit(ctx) {
       pageCanvas(V.doc, i, 110).then((c) => pic.replaceChildren(c)).catch(() => {});
     }
     sort.addEventListener('sav-sort', (e) => { const { from, to } = e.detail; if (from !== to && from != null && to != null) move(from, to); });
-    put(panel, h('div.edph', h('b', t('pages_count', { n })), btn(t(E.sel.size === n ? 'choose_none' : 'choose_all'), { size: 'sm', appearance: 'ghost', onclick: () => { if (E.sel.size === n) E.sel.clear(); else for (let i = 1; i <= n; i++) E.sel.add(i); paintPanel(); paintBar(); } })), h('p.muted.small', t('drag_pages')), sort);
+    put(panel, h('div.edph', h('b', n === 1 ? t('one_page') : t('pages_count', { n })), btn(t(E.sel.size === n ? 'choose_none' : 'choose_all'), { size: 'sm', appearance: 'ghost', onclick: () => { if (E.sel.size === n) E.sel.clear(); else for (let i = 1; i <= n; i++) E.sel.add(i); paintPanel(); paintBar(); } })), h('p.muted.small', t('drag_pages')), sort);
   }
   if (tabsEl) tabsEl.hidden = true;
   side.append(panel);

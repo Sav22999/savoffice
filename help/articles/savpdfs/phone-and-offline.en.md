@@ -12,8 +12,8 @@ SavPdfs works in the browser of your phone and tablet, with the same PDFs as on 
 
 ## The home
 
-The sections are in the bar at the bottom; the ones not pinned are under **More**. The [[new]] button sits at the top of
-the page. A long press on a card opens its menu, like the right click on a computer
+The sections are in the bar at the bottom; the ones not pinned are under **More**. The [[new]] button is the round one
+at the bottom right. A long press on a card opens its menu, like the right click on a computer
 ([The home of SavPdfs](help:savpdfs/home)).
 
 ## Reading
