@@ -56,4 +56,4 @@ Se una scuola o un ente usa SavClasses per le sue classi, è la scuola o l’ent
 
 Per creare un account servono almeno 14 anni; sotto, serve il consenso di chi ha la responsabilità genitoriale.
 
-L’informativa completa è in fondo alla pagina delle classi (**Privacy**). Per come SavOffice protegge i dati, vedi [Privacy e sicurezza](help:savoffice/privacy-security).
+L’informativa completa è in fondo alla pagina delle classi (**Privacy**) (sul telefono: il menu della tua immagine, **Informazioni su SavClasses**). Per come SavOffice protegge i dati, vedi [Privacy e sicurezza](help:savoffice/privacy-security).

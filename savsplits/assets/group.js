@@ -278,7 +278,7 @@ function draw(root) {
     st(t('n_expenses_l'), String(ex.length), 'list'), st(t('per_person'), fmt(Math.round(g.total / Math.max(1, people.length))), 'users'));
   const tabs = h('sav-tabs.gtabs', { active: sc.tab }, tabsOf().map(([k, ic]) => h('sav-tab', { name: k, label: t('tab_' + k), icon: ic }, h('div.tabbody', { 'data-tab': k }))));
   tabs.addEventListener('sav-tab-show', (e) => { if (e.target !== tabs) return; sc.tab = e.detail.name; history.replaceState(null, '', base() + '/' + sc.tab); fillTab(tabs); });
-  const fab = canWrite() ? h('sav-button.fab', { variant: 'primary', appearance: 'solid', icon: 'plus', label: t('add_expense'), size: 'lg', onclick: () => openExpense() }) : null;
+  const fab = canWrite() ? h('sav-button.so-fab', { variant: 'primary', appearance: 'solid', icon: 'plus', label: t('add_expense'), size: 'lg', onclick: () => openExpense() }) : null;
   // phones and tablets: the tabs of the group in the bar at the bottom of SavOffice (the row of tabs is left out)
   const bnav = window.SavOffice?.bottomNav?.({ label: g.name, current: sc.tab, items: tabsOf().map(([k, ic]) => ({ value: k, icon: ic, label: t('tab_' + k), run: () => setTab(k) })) });
   const el = h('div.home.resp', { style: `--c:${g.color}` }, top,

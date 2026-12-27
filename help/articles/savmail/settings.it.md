@@ -52,4 +52,4 @@ Come sono conservate le tue caselle, i dispositivi dove SavMail è aperta, il Va
 Vedi [Privacy e dati](help:savmail/privacy).
 
 > [!note]
-> La versione di SavMail è in fondo alla pagina: premila per le [[whats-new]].
+> La versione di SavMail è in fondo alla pagina: premila per le [[whats-new]]. Sul telefono è nel menu della tua immagine, in **Informazioni su SavMail**.

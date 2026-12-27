@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.12.1';
+export const VERSION = '1.12.2';
 
 export const CHANGES = [
+  {
+    v: '1.12.2', date: '2026-12-28', items: [
+      ['On a phone «New» is a round button at the bottom right, easy to reach with the thumb and always there while you scroll; on tablets and computers it stays where it was', 'Sul telefono «Nuovo» è un pulsante tondo in basso a destra, comodo da raggiungere con il pollice e sempre visibile mentre scorri; su tablet e computer resta dov’era'],
+      ['On a phone the pages no longer end with a footer: the language, what’s new, the privacy notice and the terms are in the menu of your picture, at the top right', 'Sul telefono le pagine non finiscono più con un piè di pagina: la lingua, le novità, la privacy e i termini sono nel menu della tua immagine, in alto a destra'],
+    ],
+  },
   {
     v: '1.12.1', date: '2026-12-27', items: [
       ['A note selected with the mouse or a finger sounds, as with the arrow keys (Sound while writing turns it off)', 'Una nota selezionata con il mouse o con il dito suona, come con le frecce (Suono mentre scrivi lo disattiva)'],

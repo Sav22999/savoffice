@@ -56,4 +56,4 @@ When a school or an organisation uses SavClasses for its classes, the school or 
 
 You must be at least 14 to create an account; below that age, the consent of whoever holds parental responsibility is needed.
 
-The full privacy notice is at the foot of the page of the classes (**Privacy**). For how SavOffice protects data, see [Privacy and security](help:savoffice/privacy-security).
+The full privacy notice is at the foot of the page of the classes (**Privacy**) (on a phone: the menu of your picture, **About SavClasses**). For how SavOffice protects data, see [Privacy and security](help:savoffice/privacy-security).

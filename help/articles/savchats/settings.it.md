@@ -60,4 +60,4 @@ Il [[theme]] (chiaro, scuro o come il sistema), la [[language]] e le sezioni del
 
 ## Novità
 
-Cosa è cambiato in ogni versione di SavChats è nella pagina [[whats-new]]: premi il numero della versione in fondo alla pagina, o cerca **Novità** con [[key:Mod+J]].
+Cosa è cambiato in ogni versione di SavChats è nella pagina [[whats-new]]: premi il numero della versione in fondo alla pagina (sul telefono: **Informazioni su SavChats** nel menu della tua immagine), o cerca **Novità** con [[key:Mod+J]].

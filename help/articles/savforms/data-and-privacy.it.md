@@ -69,5 +69,5 @@ Le risposte eliminate, e i moduli eliminati dal cestino, non tornano. Prima scar
 app, per sempre, con tutti i moduli e le loro risposte. Se hai una password, te la chiede per confermare. Vedi
 [Eliminare l’account](help:savoffice/delete-account).
 
-L’informativa completa è in fondo alla pagina di SavForms (**Privacy**). Per come SavOffice protegge i dati vedi
+L’informativa completa è in fondo alla pagina di SavForms (**Privacy**) (sul telefono: il menu della tua immagine, **Informazioni su SavForms**). Per come SavOffice protegge i dati vedi
 [Privacy e sicurezza](help:savoffice/privacy-security).

@@ -12,7 +12,7 @@ SavBooks funziona nel browser di un telefono o di un tablet come sul computer, e
 
 ![Un libro aperto sul telefono](shot:savbooks/1.jpg "Sul telefono: la barra di formattazione in alto, la barra di stato e i pannelli in basso")
 
-**La home**: il menu a sinistra non c’è. Le sezioni fissate e le cartelle sono nella barra in basso, le altre in **Altro**; [[new]] e la ricerca restano in alto.
+**La home**: il menu a sinistra non c’è. Le sezioni fissate e le cartelle sono nella barra in basso, le altre in **Altro**; la ricerca resta in alto e [[new]] è il pulsante tondo in basso a destra.
 
 **Il libro aperto**:
 

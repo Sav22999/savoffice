@@ -26,7 +26,7 @@ You can choose which places stay pinned in the menu and in which order; the othe
 
 ## The middle
 
-The middle shows the page you opened: [the home](help:savpodcasts/home), [Discover](help:savpodcasts/find-podcasts), [the Library](help:savpodcasts/library), [the Queue](help:savpodcasts/queue), a [podcast](help:savpodcasts/podcast-page) or an [episode](help:savpodcasts/episode-page). At the foot of the page are the links to Privacy and Terms, the version of the app (it leads to [[whats-new]]) and the choice of language.
+The middle shows the page you opened: [the home](help:savpodcasts/home), [Discover](help:savpodcasts/find-podcasts), [the Library](help:savpodcasts/library), [the Queue](help:savpodcasts/queue), a [podcast](help:savpodcasts/podcast-page) or an [episode](help:savpodcasts/episode-page). At the foot of the page are the links to Privacy and Terms, the version of the app (it leads to [[whats-new]]) and the choice of language; on a phone they are in the menu of your picture.
 
 ## The player at the bottom
 

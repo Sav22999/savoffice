@@ -48,7 +48,7 @@ Under the tools, when the list is empty, the page shows:
 
 ## On a phone or tablet
 
-The sections move to the bar at the bottom; the ones not pinned are under **More**. The [[new]] button is at the top of the page and the menus, like the one of the level of a file, open from the bottom. See [SavCompresser on a phone, installed and offline](help:savcompresser/phone-offline).
+The sections move to the bar at the bottom; the ones not pinned are under **More**. The [[new]] button is the round one at the bottom right and the menus, like the one of the level of a file, open from the bottom. See [SavCompresser on a phone, installed and offline](help:savcompresser/phone-offline).
 
 ## Keyboard shortcuts
 
@@ -56,4 +56,4 @@ The sections move to the bar at the bottom; the ones not pinned are under **More
 
 ## What’s new
 
-The number of the version, at the bottom of the page, opens [[whats-new]]: the versions of SavCompresser and what changed in each, the newest first. It also opens from the search of actions, with [[key:Mod+J]].
+The number of the version, at the bottom of the page (on a phone in **About SavCompresser**, in the menu of your picture), opens [[whats-new]]: the versions of SavCompresser and what changed in each, the newest first. It also opens from the search of actions, with [[key:Mod+J]].

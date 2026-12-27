@@ -31,7 +31,7 @@ How a new schedule starts. Each one can still be changed in its [rules](help:sav
 ## Look
 
 - [[theme]]: automatic (as the device), [[light]] or [[dark]].
-- [[language]]: Italiano or English. The language can also be changed at the foot of every page.
+- [[language]]: Italiano or English. The language can also be changed at the foot of every page; on a phone, from the menu of your picture.
 - **Sections of the home**: press **Customise** to choose which sections are pinned in the side menu (and in the bar at the bottom on phones) and in which order. See [The sections of the home](help:savoffice/home-sections).
 
 See also [Theme and language](help:savoffice/theme-language).

@@ -55,4 +55,4 @@ Each card shows the cover, the title, when it changed and how many words it has.
 
 ![The home on a tablet](shot:savbooks/t2.jpg "On a tablet the home has the same menu on the left")
 
-On a phone the menu on the left is not there: the pinned sections and the folders are in the bar at the bottom, the others under **More**. [[new]] and the search stay at the top. See [Phone, tablet and offline](help:savbooks/phone-and-offline).
+On a phone the menu on the left is not there: the pinned sections and the folders are in the bar at the bottom, the others under **More**. The search stays at the top and [[new]] is the round button at the bottom right. See [Phone, tablet and offline](help:savbooks/phone-and-offline).

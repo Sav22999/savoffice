@@ -1,7 +1,13 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.8.1';
+export const VERSION = '1.8.2';
 
 export const CHANGES = [
+  {
+    v: '1.8.2', date: '2026-12-28', items: [
+      ['On a phone a round button at the bottom right makes a new event', 'Sul telefono un pulsante tondo in basso a destra crea un nuovo evento'],
+      ['On a phone the pages no longer end with a footer: the language, what’s new, the privacy notice and the terms are in the menu of your picture, at the top right', 'Sul telefono le pagine non finiscono più con un piè di pagina: la lingua, le novità, la privacy e i termini sono nel menu della tua immagine, in alto a destra'],
+    ],
+  },
   {
     v: '1.8.1', date: '2026-12-21', items: [
       ['A part whose threads are all resolved shows them, instead of «No comments here»', 'Una parte con solo discussioni risolte le mostra, invece di «Nessun commento qui»'],

@@ -370,3 +370,6 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 .cmts .cm p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
 .cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }
 .blk:has(.cmk) b { padding-right: 2.4rem; }
+
+/* the button for a new event floats on phones and tablets: there the big one is only in the drawer (its look: assets/savoffice/savoffice.js) */
+@media (max-width: 900px) { .capp > .so-fab { display: block; } }

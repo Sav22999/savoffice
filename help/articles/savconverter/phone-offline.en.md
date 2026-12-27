@@ -13,7 +13,7 @@ SavConverter works in the browser of a phone or tablet, with the same account as
 ## On a phone or tablet
 
 - The sections (**Convert**, **History**…) are in the bar at the bottom; the ones not pinned are under **More**.
-- The [[new]] button is at the top of the page: **Choose from the device** opens the photos, the camera or the files of the phone, depending on the phone.
+- The [[new]] button is the round one at the bottom right: **Choose from the device** opens the photos, the camera or the files of the phone, depending on the phone.
 - The menus, like the one of the formats, open from the bottom.
 - iPhone HEIC photos become JPG with one press: see [Convert pictures](help:savconverter/pictures).
 

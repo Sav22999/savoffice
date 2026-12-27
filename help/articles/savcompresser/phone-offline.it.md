@@ -13,7 +13,7 @@ SavCompresser funziona nel browser del telefono e del tablet, con lo stesso acco
 ## Sul telefono e sul tablet
 
 - Le sezioni (**Comprimi**, **Cronologia**…) sono nella barra in basso; quelle non fissate sono sotto **Altro**.
-- Il pulsante [[new]] sta in cima alla pagina: **Scegli dal dispositivo** apre le foto, la fotocamera o i file del telefono, secondo il telefono.
+- Il pulsante [[new]] è quello tondo in basso a destra: **Scegli dal dispositivo** apre le foto, la fotocamera o i file del telefono, secondo il telefono.
 - I menu, come quello del livello di un file, si aprono dal basso.
 - La barra con **Qualità per tutti**, la scelta tra **Scarica**, **SavDrive** ed **Entrambi** e [[compress]] resta sopra l’elenco.
 

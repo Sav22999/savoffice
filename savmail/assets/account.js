@@ -43,6 +43,8 @@ export const langSwitch = () => { const c = h('sav-language-choice', { 'sheet-on
 /** The language in the bar of the first page: a button with the other language, as in SavDocuments. */
 export const langButton = () => btn(h('span.lbl', getLang() === 'it' ? 'English' : 'Italiano'), { icon: 'languages', label: getLang() === 'it' ? 'English' : 'Italiano', class: 'langb', appearance: 'ghost', size: 'sm', onclick: () => useLang(getLang() === 'it' ? 'en' : 'it') });
 export const credit = () => h('footer.credit', h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('a', { href: '../', rel: 'noopener' }, 'SavOffice'), h('a.sm-credit', { href: 'https://www.saveriomorelli.com', rel: 'noopener' }, (getLang() === 'it' ? 'Sviluppato da' : 'Developed by') + ' Saverio Morelli'), h('a.vlink', { href: '#/changelog', title: t('changelog') }, 'v' + VERSION), h('span.grow'), langSwitch());
+// on phones the footer is not shown: its language, privacy, terms and version are in the menu of the account (assets/savoffice/savoffice.js)
+window.SavOffice?.footer?.('SavMail', credit, useLang);
 export function userMenu() {
   const u = S.user, av = face(u.name, null, 36);
   // the picture of SavAccount, once it has really loaded (a service disconnected there keeps the initials)

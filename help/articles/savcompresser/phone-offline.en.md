@@ -13,7 +13,7 @@ SavCompresser works in the browser of a phone or tablet, with the same account a
 ## On a phone or tablet
 
 - The sections (**Compress**, **History**…) are in the bar at the bottom; the ones not pinned are under **More**.
-- The [[new]] button is at the top of the page: **Choose from the device** opens the photos, the camera or the files of the phone, depending on the phone.
+- The [[new]] button is the round one at the bottom right: **Choose from the device** opens the photos, the camera or the files of the phone, depending on the phone.
 - The menus, like the one of the level of a file, open from the bottom.
 - The bar with **Quality for all**, the choice between **Download**, **SavDrive** and **Both** and [[compress]] stays above the list.
 

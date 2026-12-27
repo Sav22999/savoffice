@@ -45,6 +45,6 @@ The right click (on a phone, a **long press**) opens a menu:
 
 ## On a phone
 
-![The list on a phone](shot:savreads/2.jpg "On a phone: New above the list and the places in the bar at the bottom")
+![The list on a phone](shot:savreads/2.jpg "On a phone: New at the bottom right and the places in the bar at the bottom")
 
-The search sits under the logo, [[icon:plus|New]] above the list, and the places in the **bar at the bottom** (four at most, usually To read, Feeds, Favourites and Archive); [[icon:ellipsis|More]] opens the others and the tags. See [SavReads on a phone and offline](help:savreads/phone-offline).
+The search sits under the logo, [[icon:plus|New]] is the round button at the bottom right, and the places are in the **bar at the bottom** (four at most, usually To read, Feeds, Favourites and Archive); [[icon:ellipsis|More]] opens the others and the tags. See [SavReads on a phone and offline](help:savreads/phone-offline).

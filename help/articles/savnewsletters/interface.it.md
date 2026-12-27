@@ -52,7 +52,7 @@ La pagina di un gruppo è come quella di un gruppo di SavSplits. Il logo riporta
 
 ## In fondo alla pagina
 
-Il piè di pagina contiene **Condizioni e privacy**, la versione dell'app (porta alle [[whats-new]]) e la scelta della lingua.
+Il piè di pagina contiene **Condizioni e privacy**, la versione dell'app (porta alle [[whats-new]]) e la scelta della lingua. Sul telefono il piè di pagina non c’è: sono nel menu della tua immagine, in **Lingua** e **Informazioni su SavNewsletters**.
 
 ## Sul telefono
 

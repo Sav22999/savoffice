@@ -14,7 +14,7 @@ SavClasses works in the browser of a computer, a tablet or a phone, with the sam
 
 **On the page of the classes**
 
-- [[new]] and **Join a class** sit side by side, at the top of the page.
+- [[new]] is the round button at the bottom right; **Join a class** is at the top of the page.
 - The pinned sections are in the bar at the bottom; the others are under [[more]]. Which sections and in which order: [The sections of the home](help:savoffice/home-sections).
 - [[settings]] and [[shortcuts]] are in the menu of your picture.
 - A long press on a card opens its menu, as a right click does on a computer.

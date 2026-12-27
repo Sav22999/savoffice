@@ -39,7 +39,7 @@ Una cosa alla volta: l’elenco, la chat, un pannello. **Chat**, **Archiviate**,
 
 ## In fondo alla pagina
 
-Il piede della pagina ha i link all’informativa sulla **Privacy** e ai **Termini**, a SavOffice, la scelta della lingua e il numero della versione: premilo per la pagina [[whats-new]], con cosa è cambiato in ogni versione.
+Il piede della pagina ha i link all’informativa sulla **Privacy** e ai **Termini**, a SavOffice, la scelta della lingua e il numero della versione: premilo per la pagina [[whats-new]], con cosa è cambiato in ogni versione. Sul telefono sono nel menu della tua immagine, in **Lingua** e **Informazioni su SavChats**.
 
 ## Scorciatoie da tastiera
 

@@ -55,7 +55,7 @@ The **right click** (on a phone, a **long press**) opens a menu with what can be
 
 ![SavContacts on a phone](shot:savcontacts/1.jpg "On a phone: the search under the logo, New and the bar at the bottom")
 
-On a phone the search sits under the logo and [[new]] above the list. The side menu gives way to a **bar at the bottom** with **Contacts**, **Favourites** and **Birthdays**; the last button, [[icon:ellipsis|More]], opens a sheet with the groups, the other places (**Duplicates**, **Trash**) and **New group**.
+On a phone the search sits under the logo and [[new]] is the round button at the bottom right. The side menu gives way to a **bar at the bottom** with **Contacts**, **Favourites** and **Birthdays**; the last button, [[icon:ellipsis|More]], opens a sheet with the groups, the other places (**Duplicates**, **Trash**) and **New group**.
 
 ![The More sheet on a phone](img:savcontacts/phone-more "More: the groups, the places that do not fit in the bar, and New group")
 

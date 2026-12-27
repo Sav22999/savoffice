@@ -8,14 +8,14 @@ keywords: phone, smartphone, tablet, mobile, android, iphone, install, app, bott
 
 SavDrive works in the browser of your phone and tablet, with the same files and folders as on the computer.
 
-![SavDrive on a phone](shot:savdrive/1.jpg "On phones: New and the space at the top, the places in the bar at the bottom")
+![SavDrive on a phone](shot:savdrive/1.jpg "On phones: the space at the top, New at the bottom right, the places in the bar at the bottom")
 
 ## What changes on a phone
 
 - **The bar at the bottom** has the pinned places (at first **My drive** and a few others) and **More**: there you find
   the other places and **Settings**. Which places are in the bar is chosen in **Sections of the home**
   ([Settings of SavDrive](help:savdrive/settings)).
-- [[new]] and the **space** bar are at the top of the page. [[new]] opens as a sheet from the bottom.
+- The **space** bar is at the top of the page. [[new]] is the round button at the bottom right and opens as a sheet from the bottom.
 - Files are shown as a **List**; you can switch to **Cards** from the head of the folder
   ([Cards or list, and the order of files](help:savdrive/view-sort)).
 - **A long press** on a file or folder does what the right click does on a computer: it opens its menu

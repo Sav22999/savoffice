@@ -26,7 +26,7 @@ Puoi scegliere quali sezioni restano fissate nel menu e in che ordine; le altre 
 
 ## Il centro
 
-Al centro c’è la pagina aperta: [la home](help:savpodcasts/home), [Scopri](help:savpodcasts/find-podcasts), [la Libreria](help:savpodcasts/library), [la Coda](help:savpodcasts/queue), un [podcast](help:savpodcasts/podcast-page) o un [episodio](help:savpodcasts/episode-page). In fondo alla pagina ci sono i link a Privacy e Termini, la versione dell’app (portala alle [[whats-new]]) e la scelta della lingua.
+Al centro c’è la pagina aperta: [la home](help:savpodcasts/home), [Scopri](help:savpodcasts/find-podcasts), [la Libreria](help:savpodcasts/library), [la Coda](help:savpodcasts/queue), un [podcast](help:savpodcasts/podcast-page) o un [episodio](help:savpodcasts/episode-page). In fondo alla pagina ci sono i link a Privacy e Termini, la versione dell’app (porta alle [[whats-new]]) e la scelta della lingua; sul telefono sono nel menu della tua immagine.
 
 ## Il lettore in basso
 

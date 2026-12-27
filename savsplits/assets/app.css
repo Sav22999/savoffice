@@ -181,7 +181,6 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 sav-stat.pos::part(value) { color: var(--pos); } sav-stat.neg::part(value) { color: var(--neg); }
 .gban { --sav-alert-padding: .8rem 1rem; } .gban::part(message) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; } .gban-t { display: grid; flex: 1 1 16rem; } .gban-t small { color: var(--sav-color-text-muted); }
 .gtabs { --sav-tab-vertical-rail: transparent; } .tabbody { padding-top: .9rem; min-height: 16rem; }
-.fab { display: none; position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 30; }
 .alleven { display: flex; gap: .7rem; align-items: center; padding: .6rem .2rem; } .alleven > sav-icon { font-size: 1.6rem; color: var(--pos); } .alleven > div { display: grid; }
 
 /* expenses */
@@ -300,10 +299,10 @@ sav-stat.pos::part(value) { color: var(--pos); } sav-stat.neg::part(value) { col
 /* phones and small tablets */
 /* phones and tablets: the views and the tabs of a group are in the bar at the bottom (SavOffice.bottomNav); the button to add
    an expense floats above it */
-@media (max-width: 900px) { .hside > sav-menu { display: none; } .gtabs::part(nav) { display: none; } .fab { bottom: calc(5.2rem + env(safe-area-inset-bottom)); } }
+@media (max-width: 900px) { .hside > sav-menu { display: none; } .gtabs::part(nav) { display: none; } }
 @media (max-width: 900px) { .rbody { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
-  .rhead .addb { display: none; } .fab { display: block; } .gtabs::part(nav) { overflow-x: auto; scrollbar-width: none; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .stats sav-stat { --sav-stat-size: 1.15rem; } .stats sav-stat::part(base) { padding: .75rem .85rem; } .stats sav-stat::part(label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rhead .addb { display: none; } .gtabs::part(nav) { overflow-x: auto; scrollbar-width: none; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .stats sav-stat { --sav-stat-size: 1.15rem; } .stats sav-stat::part(base) { padding: .75rem .85rem; } .stats sav-stat::part(label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .erow { gap: .65rem; padding: .55rem .2rem; } .eic { width: 2.2rem; height: 2.2rem; border-radius: 11px; font-size: 1rem; } .efilter { flex: 1 1 8rem; } .tcard { --sav-card-padding: .2rem .8rem .9rem; }
   .amtrow { grid-template-columns: minmax(0, 1fr) 7.5rem; } .ekind .lbl, .emode .lbl { display: none; } .pin { width: 6.5rem; }
   .sr { gap: .45rem; padding: .3rem .2rem; } .sr > sav-avatar { display: none; } .sr .pin { width: 5.6rem; } .sr .part { min-width: 4.4rem; font-size: .88rem; } .esplit { padding: .6rem; }
@@ -316,7 +315,7 @@ sav-stat.pos::part(value) { color: var(--pos); } sav-stat.neg::part(value) { col
 }
 @media (max-width: 480px) { .csvmap .grid3 { grid-template-columns: minmax(0, 1fr); } }
 
-@media print { .htop, .rhead, .gtabs::part(nav), .fab, .credit, .etools, .gban, .pact, sav-dropdown { display: none !important; } body, .resp { background: #fff !important; } .rbody { grid-template-columns: 1fr; } sav-card, .erow, .brow { break-inside: avoid; } }
+@media print { .htop, .rhead, .gtabs::part(nav), .credit, .etools, .gban, .pact, sav-dropdown { display: none !important; } body, .resp { background: #fff !important; } .rbody { grid-template-columns: 1fr; } sav-card, .erow, .brow { break-inside: avoid; } }
 
 /* the version in the footer and the page of the changes (the same in every Sav app: SavSchedules, SavDocuments, SavTasks) */
 .credit .vlink { font-variant-numeric: tabular-nums; text-decoration: none; padding: .05rem .5rem; border-radius: 99px; border: 1px solid var(--sav-color-border); }

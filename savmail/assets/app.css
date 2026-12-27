@@ -207,7 +207,6 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
 .attd:hover { color: var(--sav-color-primary); background: color-mix(in oklab, var(--sav-color-primary) 8%, transparent); }
 .attn { min-width: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .attp small { color: var(--sav-color-text-muted); }
 .unsub { margin-top: 1rem; display: flex; align-items: center; gap: .3rem; } .rquick { display: flex; gap: .5rem; margin-top: 1.4rem; flex-wrap: wrap; }
-.mfab { display: none; }
 /* the message in a window of its own (a double click): its subject is the title, its bar stays while the text scrolls */
 .msgdlg::part(body) { padding: 0; overflow: hidden; display: flex; flex-direction: column; } .msgdlg::part(header) { padding-bottom: .6rem; } .msgdlg::part(title) { overflow-wrap: anywhere; }
 .mwin { display: flex; flex-direction: column; height: 52rem; min-height: 0; flex: 0 1 auto; } .mwin .rtool { border-top: 1px solid var(--sav-color-border); }
@@ -220,11 +219,10 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
   /* the bar on top, as in every app of SavOffice: logo and name on the left, the apps and the account on the right; the search
      on a row of its own, as wide as the page */
   .htop { flex-wrap: wrap; row-gap: .6rem; } .htop > .hsearch { order: 3; flex: 1 0 100%; margin: 0; } .htop > .hsearch .msearch { width: 100%; }
-  /* the button to write floats above the bar at the bottom */
-  body:has(.so-bnav) .mfab { bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
+  /* the button to write floats above the bar at the bottom (its look and its place: assets/savoffice/savoffice.js) */
   .mdrawer .newbtn { margin-bottom: .8rem; }
-  .mfab { display: inline-flex; position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 30; --_h: 3.4rem; box-shadow: 0 8px 24px rgb(0 0 0 / .2); border-radius: 18px; }
-  .mail[data-pane="read"] .mfab { display: none; }
+  .so-fab.mfab { display: block; } .mrows { padding-bottom: 5rem; } /* the last message stays clear of it */
+  .mail[data-pane="read"] .so-fab.mfab { display: none; }
 }
 @media (max-width: 1020px) and (min-width: 761px) { .mail { grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr); } }
 /* phones: one pane at a time */

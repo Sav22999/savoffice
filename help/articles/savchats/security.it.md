@@ -57,4 +57,4 @@ In [[menu:Impostazioni > I tuoi dati]]:
 - [[download-data]] scarica ciò che SavChats conserva così come lo conserva: cifrato, quindi solo SavChats può aprirlo. Per un archivio da riportare usa il [file .savcha](help:savchats/export-savcha).
 - [[delete-account]] elimina l’account in tutte le app di SavOffice. Spariscono anche il tuo ID SavChats, i contatti e ogni chat; le persone a cui hai scritto conservano la loro copia. Vedi [Eliminare l’account](help:savoffice/delete-account).
 
-SavChats è open source, senza pubblicità né tracciamenti. L’informativa sulla privacy e i termini sono in fondo alla [pagina dell’app](app:savchats).
+SavChats è open source, senza pubblicità né tracciamenti. L’informativa sulla privacy e i termini sono in fondo alla [pagina dell’app](app:savchats) (sul telefono: il menu della tua immagine, **Informazioni su SavChats**).

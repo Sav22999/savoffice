@@ -13,7 +13,7 @@ SavConverter funziona nel browser del telefono e del tablet, con lo stesso accou
 ## Sul telefono e sul tablet
 
 - Le sezioni (**Converti**, **Cronologia**…) sono nella barra in basso; quelle non fissate sono sotto **Altro**.
-- Il pulsante [[new]] sta in cima alla pagina: **Scegli dal dispositivo** apre le foto, la fotocamera o i file del telefono, secondo il telefono.
+- Il pulsante [[new]] è quello tondo in basso a destra: **Scegli dal dispositivo** apre le foto, la fotocamera o i file del telefono, secondo il telefono.
 - I menu, come quello dei formati, si aprono dal basso.
 - Le foto HEIC dell’iPhone diventano JPG con un tocco: vedi [Convertire le immagini](help:savconverter/pictures).
 

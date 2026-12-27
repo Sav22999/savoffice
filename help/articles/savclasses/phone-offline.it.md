@@ -14,7 +14,7 @@ SavClasses funziona nel browser di un computer, di un tablet o di un telefono, c
 
 **Nella pagina delle classi**
 
-- [[new]] ed **Entra in una classe** sono uno accanto all’altro, in cima alla pagina.
+- [[new]] è il pulsante tondo in basso a destra; **Entra in una classe** è in cima alla pagina.
 - Le sezioni fissate sono nella barra in basso; le altre sono in [[more]]. Quali sezioni e in che ordine: [Le sezioni della home](help:savoffice/home-sections).
 - [[settings]] e [[shortcuts]] sono nel menu della tua foto.
 - Una pressione lunga su una scheda apre il suo menu, come il clic destro su un computer.

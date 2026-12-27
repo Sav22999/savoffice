@@ -207,7 +207,9 @@ export async function calendarScreen(root, view = '', k = '', opts = {}) {
   // phones and tablets: the views in the bar at the bottom of SavOffice (the choice of the view at the top is left out)
   const VI = { day: 'calendar', week: 'calendar-range', month: 'calendar-days', agenda: 'list' };
   const bnav = window.SavOffice?.bottomNav?.({ label: t('view'), current: view, items: VIEWS.map((v) => ({ value: v, icon: VI[v], label: t('v_' + v), run: () => go(`#/${v}/${k}`) })) });
-  put(root, h('div.capp', top, h('div.cbody', side, h('div.cwrap', main, tray)), drawer, bnav));
+  // on phones the button for a new event floats above the bar at the bottom (assets/savoffice/savoffice.js)
+  const fab = h('sav-button.so-fab', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', label: t('new_event'), onclick: () => newEvent() });
+  put(root, h('div.capp', top, h('div.cbody', side, h('div.cwrap', main, tray)), drawer, fab, bnav));
 
   const range = () => rangeOf(view, k).map((x) => startOfDay(x));
   function step(dir) {

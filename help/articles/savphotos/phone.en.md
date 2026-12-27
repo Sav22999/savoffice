@@ -8,12 +8,12 @@ keywords: phone, smartphone, mobile, tablet, iPhone, Android, camera roll, backu
 
 SavPhotos works in the browser of your phone and tablet, with the same interface fitted to the small screen.
 
-![SavPhotos on a phone](shot:savphotos/1.jpg "New and the space under the search, the sections in the bar at the bottom")
+![SavPhotos on a phone](shot:savphotos/1.jpg "The space under the search, New at the bottom right, the sections in the bar at the bottom")
 
 ## What changes
 
 - **The bar at the bottom** takes the place of the side menu: Photos, People, Places, Albums and [[icon:ellipsis|More]] for the other sections. Choose which ones stay pinned in [[menu:Settings > Look]] (see [The sections of the home](help:savoffice/home-sections)).
-- [[new]] and the space used sit under the search; **New** opens as a sheet from the bottom. **A folder (it becomes an album)** is only on computers.
+- The space used sits under the search; [[new]] is the round button at the bottom right and opens as a sheet from the bottom. **A folder (it becomes an album)** is only on computers.
 - The **size of the grid** is chosen in [[menu:Settings > Photos > Size of the grid]].
 - The **details** open in a window instead of the panel on the right.
 

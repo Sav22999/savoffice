@@ -13,7 +13,7 @@ SavSchedules works in the browser of the phone and the tablet, with the same app
 ## The home
 
 - The sections (**My schedules**, **Polls**, **Bookings**…) are in the bar at the bottom; those that do not fit are under **More**. Choose which ones to keep in [[menu:Settings > Look > Sections of the home]].
-- The [[new]] button and the search stay at the top.
+- The search stays at the top; [[new]] is the round button at the bottom right.
 
 ## The editor
 

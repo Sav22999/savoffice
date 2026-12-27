@@ -8,11 +8,11 @@ keywords: telefono, smartphone, tablet, offline, senza connessione, aereo, metro
 
 SavReads funziona nel browser del telefono e del tablet. Installato come app, compare anche nel menu **Condividi** del telefono e si apre senza connessione.
 
-![SavReads sul telefono](shot:savreads/2.jpg "Sul telefono: Nuovo sopra l’elenco e i luoghi nella barra in basso")
+![SavReads sul telefono](shot:savreads/2.jpg "Sul telefono: Nuovo in basso a destra e i luoghi nella barra in basso")
 
 ## Cosa cambia sul telefono
 
-- La ricerca sta sotto il logo, [[icon:plus|Nuovo]] sopra l’elenco.
+- La ricerca sta sotto il logo, [[icon:plus|Nuovo]] è il pulsante tondo in basso a destra.
 - I luoghi sono nella **barra in basso** (al massimo quattro, di solito Da leggere, Feed, Preferiti e Archivio); [[icon:ellipsis|Altro]] apre gli altri, i feed e i tag.
 - La **pressione lunga** fa quello che sul computer fa il clic destro: il menu di un articolo, di un feed, di un tag.
 - Nel lettore il menu [[more]] e il pannello delle evidenziazioni salgono dal basso; per evidenziare, seleziona le parole con il dito (vedi [Evidenziazioni e note](help:savreads/highlights)).

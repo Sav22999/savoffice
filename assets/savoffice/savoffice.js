@@ -255,6 +255,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 
   class SavOfficeApps extends HTMLElement {
     connectedCallback() {
+      setTimeout(() => { if (this.isConnected) window.SavOffice?.besideApps?.(this); }); // the rows of the footer in the menu of the account, on phones
       if (this.built) return;
       this.built = true;
       if (!document.getElementById('savoffice-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'savoffice-css', textContent: CSS }));
@@ -3175,6 +3176,12 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
  *     short: a shorter name of the place («Shared» for «Shared with me»), shown in the bar only when the whole name does not
  *     fit (measured on the bar, so on any width); the sheet of More always has the whole name.
  *   SavOffice.actionSheet({ title, items: [[icon, label, run, { current, danger, disabled }] | '-'] }): sav-action-sheet of SavComponents
+ *   SavOffice.footer(name, credit, setLang): an app gives its footer (credit(), its element) and how it changes language. On phones
+ *   its pages have no footer: the language and «About» (what's new, privacy, terms, SavOffice, who makes it) are rows of the menu
+ *   of the account, or of a button ⋮ in the bar for who has not signed in. The first page and the pages to sign in keep the footer.
+ *   On phones (up to 760px) the button that makes something new floats at the bottom right, above the bar, with its icon alone (its
+ *   text stays for screen readers): the big button of the side (.newbtn, .newb) by itself, a button of a page with the class
+ *   so-fabm; so-fab is a button that is there only on phones (an app with no big button on tablets shows it up to 900px).
  */
 (() => {
   if (window.SavOffice?.bottomNav) return;
@@ -3187,9 +3194,22 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 .so-bnav sav-bottom-nav-item::part(base){padding-inline:.1rem}
 @media (max-width:900px){body:has(.so-bnav) .home{min-height:calc(100dvh - 4.6rem - env(safe-area-inset-bottom))}}
 .so-rmore{display:none!important}@media (max-width:900px){.so-rmore{display:flex!important}.so-rover{display:none!important}}
+.so-fab{display:none;position:fixed;inset:auto max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) auto;z-index:30}
+@media (max-width:900px){body:has(sav-bottom-nav) .so-fab{bottom:calc(5.4rem + env(safe-area-inset-bottom))}}
+.so-fab::part(base){width:3.5rem;height:3.5rem;min-width:0;padding:0;justify-content:center;font-size:1.25rem;border-radius:18px;box-shadow:0 8px 24px rgb(0 0 0 / .2)}
+@media (max-width:760px){:is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){display:block;position:fixed;inset:auto max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) auto;z-index:30;width:3.5rem;min-width:0;margin:0}
+body:has(sav-bottom-nav) :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){bottom:calc(5.4rem + env(safe-area-inset-bottom))}
+:is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb)::part(base){width:3.5rem;height:3.5rem;min-width:0;padding:0;justify-content:center;font-size:1.25rem;border-radius:18px;box-shadow:0 8px 24px rgb(0 0 0 / .2)}
+:is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb)::part(label){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hside .newd{position:absolute}.hside:not(:has(>:not(.newbtn,.newb,.newd,sav-menu,sav-tree,.navh,.side-more,.vstate,.quota))){margin-bottom:var(--so-side-gap,-.75rem)}}
+@media print{:is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){display:none!important}}
+.so-fmore{display:none}
+@media (max-width:760px){.so-fmore{display:inline-flex}:root.so-nofoot body:has(sav-dropdown>sav-avatar[slot="trigger"],.so-fmore) .credit{display:block;box-sizing:border-box;height:1rem;min-height:0;padding:0;margin-block:0;border:0}:root.so-nofoot body:has(sav-dropdown>sav-avatar[slot="trigger"],.so-fmore) .credit>*{display:none}
+:root.so-nofoot body:has(.so-fab,.so-fabm,.hside .newbtn,.hside .newb):has(sav-dropdown>sav-avatar[slot="trigger"],.so-fmore) .credit{height:5rem}}
+.so-made{padding:.9rem 1rem .3rem;display:flex;justify-content:center}
 .so-sheet sav-menu-item[aria-current]{font-weight:600}.so-sheet sav-menu-item[aria-current]>sav-icon{color:var(--sav-color-primary)}`;
   // its two icons (Lucide, ISC licence), so it looks the same in every app whatever icons the app carries
-  const ICONS = { ellipsis: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>', check: '<path d="M20 6 9 17l-5-5"/>' };
+  const ICONS = { ellipsis: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>', check: '<path d="M20 6 9 17l-5-5"/>', languages: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>', dots: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>' };
   const icons = () => { if (icons.done || !window.Sav?.registerIcon) return; icons.done = true; for (const [k, v] of Object.entries(ICONS)) window.Sav.registerIcon('so-' + k, v); };
   const css = () => { icons(); if (!document.getElementById('so-bnav-css')) (document.head || document.documentElement).append(make('style', { id: 'so-bnav-css' }, CSS)); };
   css();
@@ -3285,7 +3305,53 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     rail.append(more);
   }
 
-  window.SavOffice = Object.assign(window.SavOffice || {}, { bottomNav, actionSheet, railMore });
+  // ---- the footer of an app, on phones: rows of the menu of the account
+  let foot = null;
+  const small = matchMedia('(max-width: 760px)');
+  function footer(name, credit, setLang) { css(); foot = { name, credit, setLang }; document.documentElement.classList.add('so-nofoot'); }
+  const FOOT = { lang: ['Language', 'Lingua'], about: ['About', 'Informazioni su'], more: ['More', 'Altro'], news: ['What’s new', 'Novità'] };
+  const f = (k) => FOOT[k][it() ? 1 : 0];
+  const langSheet = () => actionSheet({ title: f('lang'), items: [['English', 'en'], ['Italiano', 'it']].map(([label, l]) => [null, label, () => { if (l !== (it() ? 'it' : 'en')) foot.setLang(l); }, { current: l === (it() ? 'it' : 'en') }]) });
+  function aboutSheet() {
+    const el = foot.credit(), links = [...el.querySelectorAll('a')], made = links.find((a) => a.classList.contains('sm-credit'));
+    // the link of the footer itself is followed, so an app that opens its pages by itself keeps doing it
+    const follow = (a) => () => { a.hidden = true; document.body.append(a); a.click(); a.remove(); };
+    const icon = (a) => { const u = a.getAttribute('href') || ''; return a.classList.contains('vlink') ? 'sparkles' : /privacy/.test(u) ? 'shield' : /terms/.test(u) ? 'file-text' : 'globe'; };
+    const rows = links.filter((a) => a !== made).sort((a, b) => b.classList.contains('vlink') - a.classList.contains('vlink'));
+    const s = actionSheet({ title: f('about') + ' ' + foot.name, items: rows.map((a) => [icon(a), a.classList.contains('vlink') ? f('news') + ' · ' + a.textContent : a.textContent, follow(a)]) });
+    if (made) s.append(make('div', { class: 'so-made' }, made)); // the official credit (assets/brand/credit.css)
+  }
+  /** The rows in the menu of the account, put there each time it opens (an app may build its menu again). */
+  function menuRows(d) {
+    d.querySelectorAll('.so-phone').forEach((x) => x.remove());
+    // the keys are of no use on a phone
+    for (const x of d.querySelectorAll('sav-menu-item')) if (x.querySelector('sav-icon[name="keyboard"]')) x.style.display = small.matches && !matchMedia('(hover: hover)').matches ? 'none' : '';
+    if (!foot || !small.matches) return;
+    const row = (v, ic, label, end) => make('sav-menu-item', { class: 'so-phone', value: v }, make('sav-icon', { slot: 'prefix', name: ic }), label, end ? make('small', { slot: 'suffix', class: 'so-end' }, end) : null);
+    const lines = [...d.children].filter((x) => x.localName === 'sav-divider'), last = lines[lines.length - 1] || null;
+    const rows = [make('sav-divider', { class: 'so-phone' }), row('so-lang', 'so-languages', f('lang'), it() ? 'Italiano' : 'English'), row('so-about', 'info', f('about') + ' ' + foot.name)];
+    if (last) last.before(...rows); else d.append(...rows);
+  }
+  /** Called by the button of the apps (savoffice-apps), next to the account in every bar. */
+  function besideApps(apps) {
+    const box = apps.parentElement;
+    if (!box || !foot) return;
+    const d = [...box.children].find((x) => x.localName === 'sav-dropdown' && x.querySelector(':scope > sav-avatar[slot="trigger"]'));
+    if (d) {
+      if (d.soFoot) return;
+      d.soFoot = true;
+      for (const ev of ['click', 'keydown']) d.addEventListener(ev, (e) => { if (!d.open && e.target.closest?.('[slot="trigger"]')) menuRows(d); }, true);
+      d.addEventListener('sav-select', (e) => { const v = e.detail?.value; if (v === 'so-lang') setTimeout(langSheet, 60); if (v === 'so-about') setTimeout(aboutSheet, 60); });
+      return;
+    }
+    // nobody signed in, on a page of the app that has a footer: a button ⋮ with the same rows
+    if (box.querySelector('.so-fmore') || box.closest('.landing, .authp') || !document.querySelector('.credit') || document.querySelector('.landing, .authp')) return;
+    const b = make('sav-button', { class: 'so-fmore', icon: 'so-dots', label: f('more'), title: f('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' });
+    b.addEventListener('click', () => actionSheet({ title: foot.name, items: [['so-languages', f('lang') + ' · ' + (it() ? 'Italiano' : 'English'), () => setTimeout(langSheet, 60)], ['info', f('about') + ' ' + foot.name, () => setTimeout(aboutSheet, 60)]] }));
+    box.append(b);
+  }
+
+  window.SavOffice = Object.assign(window.SavOffice || {}, { bottomNav, actionSheet, railMore, footer, besideApps });
 })();
 
 /*

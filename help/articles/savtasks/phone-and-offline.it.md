@@ -12,6 +12,7 @@ keywords: telefono, smartphone, tablet, mobile, installare, app, offline, senza 
 
 - **La barra in basso** ha fino a tre viste fisse (all’inizio **Oggi**, **Prossimi**, **In arrivo**) e [[more]]: **Altro** apre un elenco con le altre viste, le tue liste e **Nuova lista…**. Le viste della barra sono quelle fissate in **Sezioni della home** ([Le impostazioni di SavTasks](help:savtasks/settings)).
 - **Il menu laterale** si apre con [[menu]], in alto a sinistra, con il pulsante [[new]], le liste e le etichette.
+- **Il pulsante tondo** [[icon:plus]] in basso a destra crea una nuova attività, o aggiunge alla lista che stai guardando.
 - **Le finestre** (i dettagli di un’attività, **Nuovo**, le date e gli orari) si aprono dal basso.
 - **La pressione lunga** su un’attività, una lista o una colonna sostituisce il clic destro.
 - **Il timer** di un’attività si avvia dai suoi dettagli.

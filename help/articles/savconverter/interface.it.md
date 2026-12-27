@@ -41,7 +41,7 @@ In alto a destra c’è sempre **Apri un file** (SavDrive e una cartella intera 
 
 ## Sul telefono e sul tablet
 
-Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**. Il pulsante [[new]] sta in cima alla pagina e i menu si aprono dal basso. Vedi [SavConverter sul telefono, installato e offline](help:savconverter/phone-offline).
+Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**. Il pulsante [[new]] è quello tondo in basso a destra e i menu si aprono dal basso. Vedi [SavConverter sul telefono, installato e offline](help:savconverter/phone-offline).
 
 ## Le scorciatoie da tastiera
 
@@ -58,4 +58,4 @@ La finestra delle scorciatoie si apre anche dal menu della tua immagine › [[sh
 
 ## In fondo alla pagina
 
-In fondo a ogni pagina ci sono i link a **Privacy**, ai **Termini** e a SavOffice, e la lingua. Il numero della versione apre [[whats-new]]: le versioni di SavConverter e cosa è cambiato in ognuna. La trovi anche in **Cerca tra le azioni**.
+In fondo a ogni pagina ci sono i link a **Privacy**, ai **Termini** e a SavOffice, e la lingua (sul telefono sono nel menu della tua immagine, in **Informazioni su SavConverter** e **Lingua**). Il numero della versione apre [[whats-new]]: le versioni di SavConverter e cosa è cambiato in ognuna. La trovi anche in **Cerca tra le azioni**.

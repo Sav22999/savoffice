@@ -44,7 +44,7 @@ the same as [[open-file]].
 ## What’s new
 
 The version number at the foot of the home (for example **v1.0.1**) opens **What’s new**: the versions of SavTrackers and
-what changed in each. It is also in the search of the actions, [[key:Mod+J]].
+what changed in each. It is also in the search of the actions, [[key:Mod+J]], and on a phone in the menu of your picture, under **About SavTrackers**.
 
 ## On phones
 

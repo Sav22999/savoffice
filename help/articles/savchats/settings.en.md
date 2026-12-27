@@ -60,4 +60,4 @@ The [[theme]] (light, dark or as the system), the [[language]] and the sections 
 
 ## What’s new
 
-What changed in each version of SavChats is on the [[whats-new]] page: press the version number at the foot of the page, or search **What’s new** with [[key:Mod+J]].
+What changed in each version of SavChats is on the [[whats-new]] page: press the version number at the foot of the page (on a phone: **About SavChats** in the menu of your picture), or search **What’s new** with [[key:Mod+J]].

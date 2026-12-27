@@ -252,7 +252,7 @@ button.lnk { border: 0; background: none; padding: .15rem; border-radius: 6px; }
 @media (max-width: 900px) {
   .hbody { grid-template-columns: minmax(0, 1fr); gap: .8rem; } .htop { flex-wrap: wrap; gap: .6rem; } .hsearch { order: 3; flex: 1 0 100%; margin: 0; }
   .hside { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .4rem; }
-  .hside .newd { margin: 0; flex: none; width: auto; } .hside .newb { width: auto; }
+  .hside .newd { margin: 0; flex: none; width: auto; } .hside .newb { width: auto; } .hside { --so-side-gap: 0rem; } /* the space used stays there on phones */
   .hside > sav-menu { flex: 1 1 100%; min-width: 0; order: 3; overflow-x: auto; scrollbar-width: none; } .hside > sav-menu::-webkit-scrollbar { display: none; } .hside > sav-menu::part(base) { display: flex; flex-direction: row; width: max-content; } .hside sav-menu-item { white-space: nowrap; } .hside sav-divider { display: none; }
   .quota { flex: 1 1 10rem; order: 2; border: 0; margin: 0; padding: 0 .2rem; gap: .25rem; } .quota .qhead { display: none; } .quota small { font-size: .76rem; }
   .dhead { top: 0; }

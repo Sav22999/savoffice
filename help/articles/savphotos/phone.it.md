@@ -8,12 +8,12 @@ keywords: telefono, smartphone, cellulare, tablet, iPhone, Android, rullino, bac
 
 SavPhotos funziona nel browser del telefono e del tablet, con la stessa interfaccia adattata allo schermo piccolo.
 
-![SavPhotos sul telefono](shot:savphotos/1.jpg "Nuovo e lo spazio sotto la ricerca, le sezioni nella barra in basso")
+![SavPhotos sul telefono](shot:savphotos/1.jpg "Lo spazio sotto la ricerca, Nuovo in basso a destra, le sezioni nella barra in basso")
 
 ## Cosa cambia
 
 - **La barra in basso** sostituisce il menu laterale: Foto, Persone, Luoghi, Album e [[icon:ellipsis|Altro]] per le altre sezioni. Scegli quali fissare in [[menu:Impostazioni > Aspetto]] (vedi [Le sezioni della home](help:savoffice/home-sections)).
-- [[new]] e lo spazio usato stanno sotto la ricerca; **Nuovo** si apre come un foglio dal basso. **Una cartella (diventa un album)** c’è solo sul computer.
+- Lo spazio usato sta sotto la ricerca; [[new]] è il pulsante tondo in basso a destra e si apre come un foglio dal basso. **Una cartella (diventa un album)** c’è solo sul computer.
 - La **dimensione della griglia** si sceglie in [[menu:Impostazioni > Foto > Dimensione della griglia]].
 - I **dettagli** si aprono in una finestra invece che nel pannello a destra.
 

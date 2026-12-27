@@ -1,7 +1,13 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.1';
+export const VERSION = '1.6.2';
 
 export const CHANGES = [
+  {
+    v: '1.6.2', date: '2026-12-28', items: [
+      ['On a phone a round button at the bottom right makes a new task, or adds to the list you are looking at; the last task stays clear of it', 'Sul telefono un pulsante tondo in basso a destra crea una nuova attività, o aggiunge alla lista che stai guardando; l’ultima attività resta libera'],
+      ['On a phone the pages no longer end with a footer: the language, what’s new, the privacy notice and the terms are in the menu of your picture, at the top right', 'Sul telefono le pagine non finiscono più con un piè di pagina: la lingua, le novità, la privacy e i termini sono nel menu della tua immagine, in alto a destra'],
+    ],
+  },
   {
     v: '1.6.1', date: '2026-12-21', items: [
       ['The button of the email about a new comment opens the task down at its comments (or the comments of the whole list)', 'Il pulsante dell’email di un nuovo commento apre l’attività già sui suoi commenti (o i commenti di tutta la lista)'],

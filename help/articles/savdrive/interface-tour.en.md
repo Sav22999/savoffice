@@ -53,7 +53,7 @@ Each card has a star (to add it to Favourites), the [[more]] button with everyth
 
 ## On phones
 
-![SavDrive on a phone](shot:savdrive/1.jpg "On phones: New and the space at the top, the places in the bar at the bottom")
+![SavDrive on a phone](shot:savdrive/1.jpg "On phones: the space at the top, New at the bottom right, the places in the bar at the bottom")
 
 - [[new]] and the space bar are at the top of the page.
 - The places are in the bar at the bottom; the ones that do not fit, and Settings, are under **More**.

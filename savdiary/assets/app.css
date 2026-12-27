@@ -128,7 +128,6 @@ sav-empty-state .prow { margin-top: .6rem; }
 
 /* ------------------------------------------------------------------ SavDiary: what every screen shares */
 .hside > .newb { margin-bottom: .8rem; }
-.fab { display: none; }
 .face { display: inline-grid; place-items: center; flex: none; width: var(--s); height: var(--s); line-height: 0; }
 .face svg { display: block; }
 .emos { display: flex; flex-wrap: wrap; gap: .3rem; }
@@ -323,8 +322,8 @@ button.thumb { cursor: zoom-in; } button.thumb:focus-visible { outline: 2px soli
 /* ------------------------------------------------------------------ tablets and phones */
 @media (max-width: 900px) {
   .hside > .newb { display: none; } /* «Write» floats over the page */
-  .fab { display: block; position: fixed; right: 1rem; bottom: calc(5.2rem + env(safe-area-inset-bottom)); z-index: 30; box-shadow: var(--shadow); border-radius: 999px; }
-  .home:has(.editing) .fab { display: none; }
+  .so-fab.fab { display: block; } /* its look and its place: assets/savoffice/savoffice.js */
+  .home:has(.editing) .so-fab.fab { display: none; }
   .ebar { top: 6.6rem; }
   .sgrid { grid-template-columns: minmax(0, 1fr); }
 }

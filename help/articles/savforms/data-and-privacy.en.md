@@ -69,5 +69,5 @@ Deleted answers, and forms deleted from the trash, do not come back. Download wh
 good, with all your forms and their answers. If you have a password, it asks for it to confirm. See
 [Delete the account](help:savoffice/delete-account).
 
-The full privacy notice is at the foot of the SavForms page (**Privacy**). For how SavOffice protects data see
+The full privacy notice is at the foot of the SavForms page (**Privacy**) (on a phone: the menu of your picture, **About SavForms**). For how SavOffice protects data see
 [Privacy and security](help:savoffice/privacy-security).

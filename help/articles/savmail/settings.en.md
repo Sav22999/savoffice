@@ -52,4 +52,4 @@ How your mailboxes are kept, the devices where SavMail is open, the SavOffice Va
 See [Privacy and data](help:savmail/privacy).
 
 > [!note]
-> The version of SavMail is at the foot of the page: press it for [[whats-new]].
+> The version of SavMail is at the foot of the page: press it for [[whats-new]]. On a phone it is in the menu of your picture, under **About SavMail**.

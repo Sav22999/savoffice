@@ -52,7 +52,7 @@ The page of a group is as the page of a group of SavSplits. The logo takes you b
 
 ## At the bottom of the page
 
-The footer holds **Terms and privacy**, the version of the app (it leads to [[whats-new]]) and the choice of language.
+The footer holds **Terms and privacy**, the version of the app (it leads to [[whats-new]]) and the choice of language. On a phone there is no footer: they are in the menu of your picture, under **Language** and **About SavNewsletters**.
 
 ## On phones
 

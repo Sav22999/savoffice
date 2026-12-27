@@ -20,6 +20,8 @@ keywords: tema, scuro, chiaro, dark mode, modalità scura, automatico, lingua, i
 1. Nella stessa sezione [[look]] apri [[language]].
 2. Scegli **Italiano** o **English**.
 
+Sul telefono c’è una via più breve: premi la tua immagine, in alto a destra, poi **Lingua**.
+
 L’app cambia lingua subito. La lingua resta salvata nel tuo account: le altre app di SavOffice la usano quando le apri. Senza accesso, ogni app parte nella lingua del browser.
 
 > [!note]

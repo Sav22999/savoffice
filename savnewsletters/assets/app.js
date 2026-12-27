@@ -205,6 +205,9 @@ function credit() {
         h('span.grow'), langSwitch());
 }
 
+// on phones the footer is not shown: its language, privacy, terms and version are in the menu of the account (assets/savoffice/savoffice.js)
+window.SavOffice?.footer?.('SavNewsletters', credit, useLang);
+
 function brand(to = '#/') {
     return h('a.brand', {href: to}, h('img', {src: 'icons/favicon.svg', width: 38, height: 38, alt: ''}), h('span', 'Sav', h('b', 'Newsletters')));
 }
@@ -859,7 +862,7 @@ async function groupPage(id, tab) {
         if (ev.target !== bar || !ev.detail || ev.detail.name === gsc.tab) return;
         setTab(ev.detail.name);
     });
-    const fab = writer ? h('sav-button.fab', {variant: 'primary', appearance: 'solid', icon: 'plus', label: t('new_newsletter'), size: 'lg', onclick: () => newNewsletter(g)}) : null;
+    const fab = writer ? h('sav-button.so-fab', {variant: 'primary', appearance: 'solid', icon: 'plus', label: t('new_newsletter'), size: 'lg', onclick: () => newNewsletter(g)}) : null;
     const bnav = window.SavOffice?.bottomNav?.({label: g.name, current: tab, items: tabs.map(([k, ic]) => ({value: k, icon: ico(ic), label: t('tab_' + k), run: () => setTab(k)}))});
     gsc.el = detailFrame([head, title,
         g.status === 'disabled' ? alert(t('group_disabled_long'), 'danger', {icon: 'ban'}) : null,

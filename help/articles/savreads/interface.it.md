@@ -45,6 +45,6 @@ Il clic destro (sul telefono, una **pressione prolungata**) apre un menu:
 
 ## Sul telefono
 
-![L’elenco sul telefono](shot:savreads/2.jpg "Sul telefono: Nuovo sopra l’elenco e le sezioni nella barra in basso")
+![L’elenco sul telefono](shot:savreads/2.jpg "Sul telefono: Nuovo in basso a destra e le sezioni nella barra in basso")
 
-La ricerca sta sotto il logo, [[icon:plus|Nuovo]] sopra l’elenco, e le sezioni nella **barra in basso** (al massimo quattro, di solito Da leggere, Feed, Preferiti e Archivio); [[icon:ellipsis|Altro]] apre le altre e i tag. Vedi [SavReads sul telefono e offline](help:savreads/phone-offline).
+La ricerca sta sotto il logo, [[icon:plus|Nuovo]] è il pulsante tondo in basso a destra, e le sezioni sono nella **barra in basso** (al massimo quattro, di solito Da leggere, Feed, Preferiti e Archivio); [[icon:ellipsis|Altro]] apre le altre e i tag. Vedi [SavReads sul telefono e offline](help:savreads/phone-offline).

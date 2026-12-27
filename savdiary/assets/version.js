@@ -1,7 +1,13 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.13';
+export const VERSION = '1.2.14';
 
 export const CHANGES = [
+  {
+    v: '1.2.14', date: '2026-12-28', items: [
+      ['The round button at the bottom right on a phone looks the same as in the other apps', 'Il pulsante tondo in basso a destra sul telefono ha lo stesso aspetto delle altre app'],
+      ['On a phone the pages no longer end with a footer: the language, what’s new, the privacy notice and the terms are in the menu of your picture, at the top right', 'Sul telefono le pagine non finiscono più con un piè di pagina: la lingua, le novità, la privacy e i termini sono nel menu della tua immagine, in alto a destra'],
+    ],
+  },
   {
     v: '1.2.13', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

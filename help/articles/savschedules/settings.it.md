@@ -31,7 +31,7 @@ Come parte una nuova pianificazione. Ognuna si può comunque cambiare nelle sue 
 ## Aspetto
 
 - [[theme]]: automatico (come il dispositivo), [[light]] o [[dark]].
-- [[language]]: Italiano o English. La lingua si cambia anche in fondo a ogni pagina.
+- [[language]]: Italiano o English. La lingua si cambia anche in fondo a ogni pagina; sul telefono, dal menu della tua immagine.
 - **Sezioni della home**: premi **Personalizza** per scegliere quali sezioni fissare nel menu laterale (e nella barra in basso sui telefoni) e in che ordine. Vedi [Le sezioni della home](help:savoffice/home-sections).
 
 Vedi anche [Tema e lingua](help:savoffice/theme-language).

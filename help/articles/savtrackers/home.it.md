@@ -44,7 +44,7 @@ come con [[open-file]].
 ## Novità
 
 Il numero di versione in fondo alla home (per esempio **v1.0.1**) apre **Novità**: le versioni di SavTrackers e cosa è
-cambiato in ognuna. È anche nella ricerca delle azioni, [[key:Mod+J]].
+cambiato in ognuna. È anche nella ricerca delle azioni, [[key:Mod+J]], e sul telefono nel menu della tua immagine, in **Informazioni su SavTrackers**.
 
 ## Sul telefono
 

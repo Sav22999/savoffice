@@ -310,7 +310,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .ntaskrow > .nwhen { display: contents; } .ntaskrow > .nwhen.hab { display: block; grid-column: span 2; }
 .nform { min-height: 12rem; } .nname { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .9rem; align-items: end; }
 .ntpls { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .25rem; } .ntplinfo { margin-top: .5rem; }
-@media (max-width: 760px) { .nkinds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .addtop { display: none; } .tapp .so-fab { display: block; } } /* tablets too: there «New» is only in the drawer */
+@media (max-width: 760px) { .tmain .vbody:not(.isboard) { padding-bottom: 5rem; } /* the last task stays clear of the button that floats */ .nkinds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .nkinds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; } .nth, .ntext small { display: none; } .ntext { padding: .6rem .7rem; } .newdlg .grid3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .newdlg .grid3 > :first-child { grid-column: 1 / -1; } .nname { grid-template-columns: minmax(0, 1fr) auto; } }
 
 /* the Eisenhower matrix: a board two by two */

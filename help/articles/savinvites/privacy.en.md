@@ -8,7 +8,7 @@ keywords: privacy, personal data, GDPR, guests, who sees, names, allergies, secr
 
 With an invitation you collect your guests’ data: the name, the answer, sometimes the email or an allergy. Here is what
 is kept, who sees it and how to remove it. The full text is in the privacy notice, at the bottom of every page of the app
-(**Privacy**).
+(**Privacy**), or in **About SavInvites** in the menu of your picture on a phone.
 
 ## What is kept of an answer
 

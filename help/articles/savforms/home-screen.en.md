@@ -62,4 +62,4 @@ for an archived form. The star on the card adds it to **Favourites**. See [Organ
 ## On a phone
 
 On phones and narrow screens the side menu is replaced by the bar at the bottom with the pinned sections (the others under **More**). [[new]] is
-in the box **Start a form** (**All templates**) and in the empty list.
+the round button at the bottom right.

@@ -13,7 +13,7 @@ SavSchedules funziona nel browser del telefono e del tablet, con la stessa app e
 ## La home
 
 - Le sezioni (**Le mie pianificazioni**, **Sondaggi**, **Prenotazioni**…) sono nella barra in basso; quelle che non ci stanno sono sotto **Altro**. Scegli quali tenere in [[menu:Impostazioni > Aspetto > Sezioni della home]].
-- Il pulsante [[new]] e la ricerca restano in alto.
+- La ricerca resta in alto; [[new]] è il pulsante tondo in basso a destra.
 
 ## L’editor
 

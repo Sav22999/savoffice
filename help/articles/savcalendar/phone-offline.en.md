@@ -13,6 +13,7 @@ keywords: phone, smartphone, tablet, mobile, install, app, offline, no connectio
 - **The views** (**Day**, **Week**, **Month**, **Agenda**) are in the bar at the bottom.
 - [[icon:menu]], at the top left, opens the side panel: [[icon:plus|New event]], [[icon:vote|Find a date]], the small
   month and your calendars.
+- **The round button** [[icon:plus]] at the bottom right makes a new event.
 - **Tap an empty hour** to make a one-hour event.
 - **A long press** on an event or an empty hour does what the right click does on a computer: it opens the menu with
   [[open]], [[edit]], [[duplicate]], **Move to the next day**, [[delete]].

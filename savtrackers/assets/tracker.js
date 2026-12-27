@@ -268,7 +268,7 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   };
   filterMenu.classList.add('efilt');
   const tools = h('div.fmt.ttools', { role: 'toolbar', 'aria-label': t('view') }, viewBox, h('i.sep'), search, h('div.spacer'), filterMenu, sortSel,
-    own ? primary(h('span.lbl', t('new_item')), { icon: 'plus', size: 'sm', label: t('new_item'), class: 'enew', onclick: newItem }) : null);
+    own ? primary(h('span.lbl', t('new_item')), { icon: 'plus', size: 'sm', label: t('new_item'), class: 'enew so-fabm', onclick: newItem }) : null);
 
   // ---------------------------------------------------------------- on the left: the trackers of the account (as the slides of SavPresentations)
   const left = h('aside.eleft'), mine = own && S.user ? S.trackers : [];

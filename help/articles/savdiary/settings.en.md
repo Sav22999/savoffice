@@ -36,7 +36,7 @@ The encrypted backup, the export to Markdown and JSON and bringing a backup back
 ## Look
 
 - **Theme**: light, dark or like the system ([Theme and language](help:savoffice/theme-language)).
-- **Language**: Italian or English. The language can also be changed at the foot of every page.
+- **Language**: Italian or English. The language can also be changed at the foot of every page; on a phone, from the menu of your picture.
 - **Sections of the home**: which sections stay pinned in the side menu and the bar at the bottom, and in which order ([The sections of the home](help:savoffice/home-sections)).
 
 ## Your data

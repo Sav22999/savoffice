@@ -53,7 +53,7 @@ Ogni scheda ha una stella (per aggiungerla ai Preferiti), il pulsante [[more]] c
 
 ## Sui telefoni
 
-![SavDrive su un telefono](shot:savdrive/1.jpg "Sui telefoni: Nuovo e lo spazio in alto, i posti nella barra in basso")
+![SavDrive su un telefono](shot:savdrive/1.jpg "Sui telefoni: lo spazio in alto, Nuovo in basso a destra, i posti nella barra in basso")
 
 - [[new]] e la barra dello spazio sono in cima alla pagina.
 - I posti sono nella barra in basso; quelli che non ci stanno, e le Impostazioni, sono in **Altro**.

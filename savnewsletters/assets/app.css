@@ -1546,10 +1546,9 @@ sav-input.bad::part(base) { border-color: var(--sav-color-danger); }
 .tab-body > .hhead.sub { align-items: center; gap: .8rem; } .tab-body > .hhead.sub > p { margin: 0; max-width: 46rem; }
 .filters > .spacer { flex: 1; }
 .nlc-when { white-space: nowrap; }
-.fab { display: none; position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 30; }
-@media (max-width: 900px) { .tabcard .gtabs::part(nav) { display: none; } .fab { bottom: calc(5.2rem + env(safe-area-inset-bottom)); } }
+@media (max-width: 900px) { .tabcard .gtabs::part(nav) { display: none; } }
 @media (max-width: 760px) {
-    .rhead .addb { display: none; } .fab { display: block; }
+    .rhead .addb { display: none; } /* it floats at the bottom (.so-fab) */
     .rmain > .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .rmain > .stats sav-stat { --sav-stat-size: 1.15rem; } .rmain > .stats sav-stat::part(base) { padding: .75rem .85rem; }
     .tabcard { --sav-card-padding: .2rem .8rem .9rem; } .nlc-when { white-space: normal; }
 }

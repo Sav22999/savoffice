@@ -45,4 +45,4 @@ Ogni scheda mostra una piccola immagine della prima pagina, il nome, quando è s
 
 ## Su telefoni e tablet
 
-Il menu laterale è sostituito dalla barra in basso con le sezioni fissate e le cartelle; quello che non ci sta è in **Altro**. [[new]] resta in alto, accanto alla ricerca. Una pressione lunga su una scheda o una cartella fa quello che fa il clic destro. Vedi [Telefono e tablet](help:savdocuments/phone-tablet).
+Il menu laterale è sostituito dalla barra in basso con le sezioni fissate e le cartelle; quello che non ci sta è in **Altro**. [[new]] è il pulsante tondo in basso a destra (sul tablet resta in alto). Una pressione lunga su una scheda o una cartella fa quello che fa il clic destro. Vedi [Telefono e tablet](help:savdocuments/phone-tablet).

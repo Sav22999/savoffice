@@ -311,7 +311,10 @@ function drawMain(main, sc) {
   const body = h('div.vbody' + ((l?.view === 'board' || l?.view === 'gantt') && !asTable(l) ? '.isboard' : ''));
   // the quick add only in the smart views: a list has its own "Add" (the button above, the line at its end, the cards)
   const qa = !l && !d.doneView && !d.schedulesView ? quickAdd(sc, d) : null;
-  put(main, head, l ? listNotes(l) : null, qa, body);
+  // on phones the button for a new task floats above the bar at the bottom (assets/savoffice/savoffice.js), as «Add» in a list
+  const adds = l && canWrite(l) && (l.view !== 'board' || asTable(l));
+  const fab = qa || adds ? h('sav-button.so-fab', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', label: t(qa ? 'new_l' : l.view === 'habits' ? 'add_habit' : 'add_item'), onclick: () => (qa ? newTaskDialog(sc) : addDialog(l, sc.ctx)) }) : null;
+  put(main, head, l ? listNotes(l) : null, qa, body, fab);
   setTimeout(() => paintPeople(main));
   if (d.classesView) return put(body, classesView());
   if (d.schedulesView) return put(body, schedulesView());
@@ -701,7 +704,7 @@ const asTable = (l) => l.view === 'table';
 /** "Add" in the head of a list, habits or Gantt: the dialog made for what is on screen (a habit, a bar, an item), adding to this list (add.js). */
 function addButton(l, sc) {
   const habit = l.view === 'habits';
-  return btn(h('span.lbl', t('add_s')), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', class: 'addb', title: t(habit ? 'add_habit' : 'add_item'), onclick: () => addDialog(l, sc.ctx) });
+  return btn(h('span.lbl', t('add_s')), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', class: 'addb addtop', title: t(habit ? 'add_habit' : 'add_item'), onclick: () => addDialog(l, sc.ctx) });
 }
 
 function sortMenu(l, sc) {

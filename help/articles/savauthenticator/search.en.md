@@ -8,7 +8,7 @@ keywords: search, find, filter, site name, account, email, note, label, tag, fol
 
 With many codes, the quickest way to find one is the search **Search the codes**, at the top of the page (on a phone above [[new]]).
 
-![The search](shot:savauthenticator/1.jpg "SavAuthenticator on a phone: the search Search the codes at the top, above New and the cards")
+![The search](shot:savauthenticator/1.jpg "SavAuthenticator on a phone: the search Search the codes at the top, above the cards")
 
 ## Search
 

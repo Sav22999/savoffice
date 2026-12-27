@@ -24,7 +24,7 @@ Who **decides** whose each face is, you choose in [[menu:Settings > Photos > Whe
 For each face: **where it is** in the photo, **a small picture of it**, its **numeric fingerprint** (128 numbers describing the features) and **the person** it belongs to. Plus the names you give and the link to SavContacts. Nothing goes to other services, and faces are never compared with those of other accounts. Names and faces are seen only by you.
 
 > [!warning]
-> Face data may be biometric data. If you use recognition for something other than your private and family life, you need the consent of the people in the photos. See the SavPhotos privacy notice (the **Privacy** link at the bottom of the page).
+> Face data may be biometric data. If you use recognition for something other than your private and family life, you need the consent of the people in the photos. See the SavPhotos privacy notice (the **Privacy** link at the bottom of the page, or in **About SavPhotos** in the menu of your picture on a phone).
 
 ## The precision
 

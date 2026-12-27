@@ -38,7 +38,7 @@ Each code is a card: press it to copy the code. See [Use and copy the codes](hel
 
 ## On a phone or tablet
 
-The sections move to the bar at the bottom: **Codes**, **Favourites** and **Trash**. At the top of the page there is [[new]]; [[lock-vault]] is in the menu of your picture. The [[new]] menu and the [[more]] menu of a code open from the bottom. See [SavAuthenticator on a phone, installed and offline](help:savauthenticator/phone-offline).
+The sections move to the bar at the bottom: **Codes**, **Favourites** and **Trash**. [[new]] is the round button at the bottom right; [[lock-vault]] is in the menu of your picture. The [[new]] menu and the [[more]] menu of a code open from the bottom. See [SavAuthenticator on a phone, installed and offline](help:savauthenticator/phone-offline).
 
 ## Keyboard shortcuts
 

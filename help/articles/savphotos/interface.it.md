@@ -58,6 +58,6 @@ Il clic destro sullo spazio vuoto offre anche [[refresh]], che rilegge la pagina
 
 ## Sul telefono
 
-Sui telefoni e sui tablet il menu laterale lascia il posto alla **barra in basso** (Foto, Persone, Luoghi, Album e [[icon:ellipsis|Altro]] per le altre sezioni). [[new]] e lo spazio stanno sotto la ricerca, e nell’intestazione c’è [[icon:square-check|Seleziona]] per scegliere le foto. Vedi [SavPhotos sul telefono](help:savphotos/phone).
+Sui telefoni e sui tablet il menu laterale lascia il posto alla **barra in basso** (Foto, Persone, Luoghi, Album e [[icon:ellipsis|Altro]] per le altre sezioni). [[new]] e lo spazio stanno sotto la ricerca (sul telefono [[new]] è il pulsante tondo in basso a destra), e nell’intestazione c’è [[icon:square-check|Seleziona]] per scegliere le foto. Vedi [SavPhotos sul telefono](help:savphotos/phone).
 
-![SavPhotos su un telefono](shot:savphotos/1.jpg "Sul telefono: Nuovo e lo spazio sotto la ricerca, le sezioni nella barra in basso")
+![SavPhotos su un telefono](shot:savphotos/1.jpg "Sul telefono: lo spazio sotto la ricerca, Nuovo in basso a destra, le sezioni nella barra in basso")

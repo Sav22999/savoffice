@@ -64,5 +64,5 @@ dall’archivio** per un modulo archiviato. La stella sulla scheda lo aggiunge a
 
 ## Sul telefono
 
-Sui telefoni e sugli schermi stretti, al posto del menu laterale c’è la barra in basso con le sezioni fissate (le altre sotto **Altro**). [[new]] è nel
-riquadro **Inizia un modulo** (**Tutti i modelli**) e nell’elenco vuoto.
+Sui telefoni e sugli schermi stretti, al posto del menu laterale c’è la barra in basso con le sezioni fissate (le altre sotto **Altro**). [[new]] è il
+pulsante tondo in basso a destra.

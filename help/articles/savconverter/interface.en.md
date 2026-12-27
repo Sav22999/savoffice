@@ -41,7 +41,7 @@ Under the tools, when the list is empty, the page shows:
 
 ## On a phone or tablet
 
-The sections move to the bar at the bottom; the ones not pinned are under **More**. The [[new]] button is at the top of the page and the menus open from the bottom. See [SavConverter on a phone, installed and offline](help:savconverter/phone-offline).
+The sections move to the bar at the bottom; the ones not pinned are under **More**. The [[new]] button is the round one at the bottom right and the menus open from the bottom. See [SavConverter on a phone, installed and offline](help:savconverter/phone-offline).
 
 ## Keyboard shortcuts
 
@@ -58,4 +58,4 @@ The shortcuts window also opens from the menu of your picture › [[shortcuts]].
 
 ## At the bottom of the page
 
-At the bottom of every page there are the links to **Privacy**, the **Terms** and SavOffice, and the language. The number of the version opens [[whats-new]]: the versions of SavConverter and what changed in each. You also find it in **Search the actions**.
+At the bottom of every page there are the links to **Privacy**, the **Terms** and SavOffice, and the language (on a phone they are in the menu of your picture, under **About SavConverter** and **Language**). The number of the version opens [[whats-new]]: the versions of SavConverter and what changed in each. You also find it in **Search the actions**.

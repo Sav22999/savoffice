@@ -55,7 +55,7 @@ Il **clic destro** (sul telefono, una **pressione prolungata**) apre un menu con
 
 ![SavContacts sul telefono](shot:savcontacts/1.jpg "Sul telefono: la ricerca sotto il logo, Nuovo e la barra in basso")
 
-Sul telefono la ricerca sta sotto il logo e [[new]] sopra l’elenco. Il menu laterale lascia il posto a una **barra in basso** con **Contatti**, **Preferiti** e **Compleanni**; l’ultimo pulsante, [[icon:ellipsis|Altro]], apre un foglio con i gruppi, gli altri luoghi (**Duplicati**, **Cestino**) e **Nuovo gruppo**.
+Sul telefono la ricerca sta sotto il logo e [[new]] è il pulsante tondo in basso a destra. Il menu laterale lascia il posto a una **barra in basso** con **Contatti**, **Preferiti** e **Compleanni**; l’ultimo pulsante, [[icon:ellipsis|Altro]], apre un foglio con i gruppi, gli altri luoghi (**Duplicati**, **Cestino**) e **Nuovo gruppo**.
 
 ![Il foglio Altro sul telefono](img:savcontacts/phone-more "Altro: i gruppi, i luoghi che non stanno nella barra e Nuovo gruppo")
 

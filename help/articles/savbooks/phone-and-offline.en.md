@@ -12,7 +12,7 @@ SavBooks works in the browser of a phone or a tablet as on a computer, and your 
 
 ![An open book on a phone](shot:savbooks/1.jpg "On a phone: the formatting toolbar at the top, the status bar and the panels at the bottom")
 
-**The home**: the menu on the left is not there. The pinned sections and the folders are in the bar at the bottom, the others under **More**; [[new]] and the search stay at the top.
+**The home**: the menu on the left is not there. The pinned sections and the folders are in the bar at the bottom, the others under **More**; the search stays at the top and [[new]] is the round button at the bottom right.
 
 **The open book**:
 

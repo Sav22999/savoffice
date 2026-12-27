@@ -11,7 +11,7 @@ SavWhiteboard ha due schermate: la **home**, con le tue lavagne, e la **lavagna*
 ## La home
 
 - **In alto**: il logo, **Cerca lavagne** e, a destra, [[apps]] e la tua immagine (con [[settings]], [[shortcuts]] e [[sign-out]]).
-- **A sinistra**: [[new]] **Nuova** e le sezioni **Le mie lavagne**, **Preferiti**, **Modelli** (tutte le carte in una pagina), **Cestino** e, se la fissi, **Recenti**. Sui telefoni le sezioni sono nella barra in basso.
+- **A sinistra**: [[new]] **Nuova** e le sezioni **Le mie lavagne**, **Preferiti**, **Modelli** (tutte le carte in una pagina), **Cestino** e, se la fissi, **Recenti**. Sui telefoni le sezioni sono nella barra in basso e **Nuova** è il pulsante tondo in basso a destra.
 - **Al centro**: **Inizia una lavagna** con alcune carte e **Tutti i modelli**, poi le tue lavagne e, sotto, quelle **Condivise con me**.
 
 Vedi [Trovare e organizzare le lavagne](help:savwhiteboard/manage-boards).

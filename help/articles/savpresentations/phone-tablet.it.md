@@ -11,7 +11,7 @@ SavPresentations funziona anche sul telefono e sul tablet, nel browser o come ap
 ## La home
 
 - Il menu laterale diventa la **barra in basso**: le sezioni fissate e le tue cartelle, le altre sotto **Altro**.
-- [[new]] è il pulsante grande sotto la ricerca.
+- [[new]] è il pulsante grande sotto la ricerca sul tablet, quello tondo in basso a destra sul telefono.
 - Una **pressione prolungata** su una scheda apre lo stesso menu di [[more]].
 
 ![La home su un telefono](shot:savpresentations/2.jpg "Sul telefono: le sezioni nella barra in basso")

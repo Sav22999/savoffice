@@ -58,6 +58,6 @@ The right click on the empty space also offers [[refresh]], which reads the page
 
 ## On a phone
 
-On phones and tablets the side menu gives way to the **bar at the bottom** (Photos, People, Places, Albums and [[icon:ellipsis|More]] for the other sections). [[new]] and the space sit under the search, and the header has [[icon:square-check|Select]] to choose photos. See [SavPhotos on a phone](help:savphotos/phone).
+On phones and tablets the side menu gives way to the **bar at the bottom** (Photos, People, Places, Albums and [[icon:ellipsis|More]] for the other sections). [[new]] and the space sit under the search (on a phone [[new]] is the round button at the bottom right), and the header has [[icon:square-check|Select]] to choose photos. See [SavPhotos on a phone](help:savphotos/phone).
 
-![SavPhotos on a phone](shot:savphotos/1.jpg "On a phone: New and the space under the search, the sections in the bar at the bottom")
+![SavPhotos on a phone](shot:savphotos/1.jpg "On a phone: the space under the search, New at the bottom right, the sections in the bar at the bottom")

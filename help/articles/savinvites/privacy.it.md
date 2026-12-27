@@ -8,7 +8,7 @@ keywords: privacy, dati personali, GDPR, ospiti, chi vede, nomi, allergie, link 
 
 Con un invito raccogli i dati dei tuoi ospiti: il nome, la risposta, a volte l’email o un’allergia. Ecco cosa resta,
 chi lo vede e come lo togli. Il testo completo è nell’informativa sulla privacy, in fondo a ogni pagina dell’app
-(**Privacy**).
+(**Privacy**), o in **Informazioni su SavInvites** nel menu della tua immagine sul telefono.
 
 ## Cosa resta di una risposta
 

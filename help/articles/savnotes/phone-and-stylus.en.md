@@ -28,7 +28,7 @@ Without a stylus (or with **Write only with the stylus** off):
 
 ![A notebook on a phone](shot:savnotes/1.jpg "A notebook on a phone: the short title bar and the tools at the bottom")
 
-- **In the home**, the sections are in the bar at the bottom; the tags in a row under [[new]]. See [The home and your notebooks](help:savnotes/home-screen).
+- **In the home**, the sections are in the bar at the bottom; the tags in a row under the search; [[new]] is the round button at the bottom right. See [The home and your notebooks](help:savnotes/home-screen).
 - **In a notebook**, **Paper** and **Download** are in the menu [[more]]; the panel of the sheets is closed and opens with [[icon:panel-left|Show or hide the sheets]].
 - Windows and menus (for example **Paper**) open from the bottom.
 - Instead of the right click, press and hold: on notebooks in the home, on the bars and, in the **By hand** way, on the sheet.

@@ -76,6 +76,6 @@ Le schede di **Le mie risposte** non hanno il menu ⋮: con il clic destro (una 
 
 ## Sul telefono
 
-Le sezioni passano nella barra in basso; quelle che non ci stanno sono sotto **Altro**. Il pulsante [[new]] resta in alto, sopra le schede. Vedi [SavSchedules sul telefono](help:savschedules/phone).
+Le sezioni passano nella barra in basso; quelle che non ci stanno sono sotto **Altro**. Il pulsante [[new]] è quello tondo in basso a destra. Vedi [SavSchedules sul telefono](help:savschedules/phone).
 
 ![La home sul telefono](img:savschedules/home-phone "La barra in basso con le sezioni")

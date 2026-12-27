@@ -24,7 +24,7 @@ Chi **decide** di chi è ogni volto lo scegli in [[menu:Impostazioni > Foto > Do
 Per ogni volto: **dove si trova** nella foto, **una sua piccola immagine**, la sua **impronta numerica** (128 numeri che descrivono i tratti) e **la persona** a cui appartiene. Più i nomi che dai e il collegamento a SavContacts. Nulla va a servizi esterni, e i volti non vengono mai confrontati con quelli di altri account. Nomi e volti li vedi solo tu.
 
 > [!warning]
-> I dati dei volti possono essere dati biometrici. Se usi il riconoscimento per qualcosa che non è la tua vita privata e familiare, ti serve il consenso delle persone ritratte. Vedi l’informativa sulla privacy di SavPhotos (il link **Privacy** in fondo alla pagina).
+> I dati dei volti possono essere dati biometrici. Se usi il riconoscimento per qualcosa che non è la tua vita privata e familiare, ti serve il consenso delle persone ritratte. Vedi l’informativa sulla privacy di SavPhotos (il link **Privacy** in fondo alla pagina, o in **Informazioni su SavPhotos** nel menu della tua immagine sul telefono).
 
 ## La precisione
 

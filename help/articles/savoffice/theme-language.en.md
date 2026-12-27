@@ -20,6 +20,8 @@ keywords: theme, dark, light, dark mode, automatic, language, italian, english, 
 1. In the same [[look]] section open [[language]].
 2. Choose **Italiano** or **English**.
 
+On a phone there is a shorter way: press your picture, at the top right, then **Language**.
+
 The app changes language at once. The language is kept with your account: the other SavOffice apps use it when you open them. Without signing in, each app starts in the language of the browser.
 
 > [!note]

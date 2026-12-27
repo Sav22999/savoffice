@@ -55,4 +55,4 @@ Ogni scheda mostra la copertina, il titolo, quando è cambiato e quante parole h
 
 ![La home sul tablet](shot:savbooks/t2.jpg "Sul tablet la home ha lo stesso menu a sinistra")
 
-Sul telefono il menu a sinistra non c’è: le sezioni fissate e le cartelle sono nella barra in basso, le altre sotto **Altro**. [[new]] e la ricerca restano in alto. Vedi [Telefono, tablet e offline](help:savbooks/phone-and-offline).
+Sul telefono il menu a sinistra non c’è: le sezioni fissate e le cartelle sono nella barra in basso, le altre sotto **Altro**. La ricerca resta in alto e [[new]] è il pulsante tondo in basso a destra. Vedi [Telefono, tablet e offline](help:savbooks/phone-and-offline).

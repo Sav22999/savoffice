@@ -12,6 +12,7 @@ keywords: phone, smartphone, tablet, mobile, install, app, offline, no connectio
 
 - **The bar at the bottom** has up to three pinned views (at first **Today**, **Upcoming**, **Inbox**) and [[more]]: **More** opens a list with the other views, your lists and **New list…**. The views of the bar are the ones pinned in **Sections of the home** ([SavTasks settings](help:savtasks/settings)).
 - **The side menu** opens with [[menu]], at the top left, with the [[new]] button, the lists and the labels.
+- **The round button** [[icon:plus]] at the bottom right makes a new task, or adds to the list you are looking at.
 - **Windows** (the details of a task, **New**, dates and times) open from the bottom.
 - **A long press** on a task, a list or a column takes the place of the right click.
 - **The timer** of a task is started from its details.

@@ -36,7 +36,7 @@ Il backup cifrato, l’esportazione in Markdown e JSON e il ripristino di un bac
 ## Aspetto
 
 - **Tema**: chiaro, scuro o come il sistema ([Tema e lingua](help:savoffice/theme-language)).
-- **Lingua**: italiano o inglese. La lingua si cambia anche in fondo a ogni pagina.
+- **Lingua**: italiano o inglese. La lingua si cambia anche in fondo a ogni pagina; sul telefono, dal menu della tua immagine.
 - **Sezioni della home**: quali sezioni restano fisse nel menu laterale e nella barra in basso, e in che ordine ([Le sezioni della home](help:savoffice/home-sections)).
 
 ## I tuoi dati

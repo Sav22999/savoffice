@@ -76,6 +76,6 @@ The cards of **Answered by me** have no ⋮ menu: with the right click (a long p
 
 ## On the phone
 
-The sections move to the bar at the bottom; those that do not fit are under **More**. The [[new]] button stays at the top, above the cards. See [SavSchedules on the phone](help:savschedules/phone).
+The sections move to the bar at the bottom; those that do not fit are under **More**. The [[new]] button is the round one at the bottom right. See [SavSchedules on the phone](help:savschedules/phone).
 
 ![The home on the phone](img:savschedules/home-phone "The bar at the bottom with the sections")

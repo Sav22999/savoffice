@@ -13,6 +13,7 @@ keywords: telefono, smartphone, tablet, mobile, installare, app, offline, senza 
 - **Le viste** (**Giorno**, **Settimana**, **Mese**, **Agenda**) sono nella barra in basso.
 - [[icon:menu]], in alto a sinistra, apre il pannello laterale: [[icon:plus|Nuovo evento]], [[icon:vote|Trova una data]],
   il mese piccolo e i tuoi calendari.
+- **Il pulsante tondo** [[icon:plus]] in basso a destra crea un nuovo evento.
 - **Tocca un’ora vuota** per creare un evento di un’ora.
 - **Una pressione lunga** su un evento o su un’ora vuota fa quello che fa il clic destro sul computer: apre il menu con
   [[open]], [[edit]], [[duplicate]], **Sposta al giorno dopo**, [[delete]].

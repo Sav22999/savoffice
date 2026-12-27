@@ -63,7 +63,7 @@ export function frame(root, active, ...content) {
   };
   let bar = bottom();
   // on phones the button to write floats over the page, above the bar at the bottom
-  const fab = active === 'diary' || active === 'calendar' || active === 'favs' ? h('sav-button.fab', { variant: 'primary', appearance: 'solid', icon: 'pen-line', size: 'lg', label: t('write'), onclick: () => go('#/new/' + today()) }) : null;
+  const fab = active === 'diary' || active === 'calendar' || active === 'favs' ? h('sav-button.so-fab.fab', { variant: 'primary', appearance: 'solid', icon: 'pen-line', size: 'lg', label: t('write'), onclick: () => go('#/new/' + today()) }) : null;
   put(root, h('div.home', h('header.htop', brand(), searchBox(active), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), fab, bar));
   // the side follows the counts and the Vault while the page stays
   const again = () => {

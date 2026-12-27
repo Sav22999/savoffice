@@ -39,7 +39,7 @@ One thing at a time: the list, the chat, a panel. **Chats**, **Archived**, **Con
 
 ## At the foot of the page
 
-The foot of the page has the links to the **Privacy** notice and the **Terms**, to SavOffice, the choice of language and the version number: press it for the [[whats-new]] page, with what changed in each version.
+The foot of the page has the links to the **Privacy** notice and the **Terms**, to SavOffice, the choice of language and the version number: press it for the [[whats-new]] page, with what changed in each version. On a phone they are in the menu of your picture, under **Language** and **About SavChats**.
 
 ## Keyboard shortcuts
 

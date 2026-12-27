@@ -38,6 +38,8 @@ export const langSwitch = () => {
     c.addEventListener('change', () => { const l = String(c.value || '').slice(0, 2); if (l && l !== lang()) useLang(l); });
     return c;
 };
+// on phones the footer is not shown: its language, privacy, terms and version are in the menu of the account (assets/savoffice/savoffice.js)
+window.SavOffice?.footer?.('SavPresentations', credit, useLang);
 export const langButton = () => h('sav-button', {
     appearance: 'ghost',
     variant: 'neutral',

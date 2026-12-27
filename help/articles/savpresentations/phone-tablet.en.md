@@ -11,7 +11,7 @@ SavPresentations works on phones and tablets too, in the browser or as an instal
 ## The home
 
 - The side menu becomes the **bar at the bottom**: the pinned sections and your folders, the others under **More**.
-- [[new]] is the big button under the search.
+- [[new]] is the big button under the search on a tablet, the round one at the bottom right on a phone.
 - A **long press** on a card opens the same menu as [[more]].
 
 ![The home on a phone](shot:savpresentations/2.jpg "On a phone: the sections in the bar at the bottom")

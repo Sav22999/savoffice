@@ -45,4 +45,4 @@ Each card shows a small picture of the first page, the name, when it was changed
 
 ## On phones and tablets
 
-The side menu is replaced by the bar at the bottom with the pinned sections and the folders; what does not fit is under **More**. [[new]] stays at the top, beside the search. A long press on a card or a folder does what the right click does. See [Phone and tablet](help:savdocuments/phone-tablet).
+The side menu is replaced by the bar at the bottom with the pinned sections and the folders; what does not fit is under **More**. [[new]] is the round button at the bottom right (on a tablet it stays at the top). A long press on a card or a folder does what the right click does. See [Phone and tablet](help:savdocuments/phone-tablet).

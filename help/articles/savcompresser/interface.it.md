@@ -48,7 +48,7 @@ In alto a destra c’è sempre **Apri un file** (SavDrive e una cartella intera 
 
 ## Sul telefono e sul tablet
 
-Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**. Il pulsante [[new]] sta in cima alla pagina e i menu, come quello del livello di un file, si aprono dal basso. Vedi [SavCompresser sul telefono, installato e offline](help:savcompresser/phone-offline).
+Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**. Il pulsante [[new]] è quello tondo in basso a destra e i menu, come quello del livello di un file, si aprono dal basso. Vedi [SavCompresser sul telefono, installato e offline](help:savcompresser/phone-offline).
 
 ## Le scorciatoie da tastiera
 
@@ -56,4 +56,4 @@ Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**
 
 ## Novità
 
-Il numero della versione, in fondo alla pagina, apre [[whats-new]]: le versioni di SavCompresser e cosa è cambiato in ognuna, dalla più recente. Si apre anche dalla ricerca delle azioni, con [[key:Mod+J]].
+Il numero della versione, in fondo alla pagina (sul telefono in **Informazioni su SavCompresser**, nel menu della tua immagine), apre [[whats-new]]: le versioni di SavCompresser e cosa è cambiato in ognuna, dalla più recente. Si apre anche dalla ricerca delle azioni, con [[key:Mod+J]].

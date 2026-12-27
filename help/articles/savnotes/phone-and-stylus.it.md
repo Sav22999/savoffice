@@ -28,7 +28,7 @@ Senza pennino (o con **Scrivi solo con il pennino** spento):
 
 ![Un quaderno sul telefono](shot:savnotes/1.jpg "Un quaderno sul telefono: la barra del titolo corta e gli strumenti in basso")
 
-- **Nella home**, le sezioni sono nella barra in basso; i tag in una riga sotto [[new]]. Vedi [La home e i tuoi quaderni](help:savnotes/home-screen).
+- **Nella home**, le sezioni sono nella barra in basso; i tag in una riga sotto la ricerca; [[new]] è il pulsante tondo in basso a destra. Vedi [La home e i tuoi quaderni](help:savnotes/home-screen).
 - **Nel quaderno**, **Carta** e **Scarica** sono nel menu [[more]]; il pannello dei fogli è chiuso e si apre con [[icon:panel-left|Mostra o nascondi i fogli]].
 - Le finestre e i menu (per esempio **Carta**) si aprono dal basso.
 - Al posto del clic destro tieni premuto: sui quaderni nella home, sulle barre e, nel modo **A mano**, sul foglio.

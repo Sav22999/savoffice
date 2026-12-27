@@ -38,7 +38,7 @@ Ogni codice è una scheda: premila per copiare il codice. Vedi [Usare e copiare 
 
 ## Sul telefono e sul tablet
 
-Le sezioni passano nella barra in basso: **Codici**, **Preferiti** e **Cestino**. In cima alla pagina c’è [[new]]; [[lock-vault]] è nel menu della tua immagine. Il menu di [[new]] e quello [[more]] di un codice si aprono dal basso. Vedi [SavAuthenticator sul telefono, installata e offline](help:savauthenticator/phone-offline).
+Le sezioni passano nella barra in basso: **Codici**, **Preferiti** e **Cestino**. [[new]] è il pulsante tondo in basso a destra; [[lock-vault]] è nel menu della tua immagine. Il menu di [[new]] e quello [[more]] di un codice si aprono dal basso. Vedi [SavAuthenticator sul telefono, installata e offline](help:savauthenticator/phone-offline).
 
 ## Le scorciatoie da tastiera
 

@@ -8,7 +8,7 @@ keywords: cercare, ricerca, trovare, filtrare, nome del sito, account, email, no
 
 Con molti codici, il modo più rapido per trovarne uno è la ricerca **Cerca tra i codici**, in cima alla pagina (sul telefono sopra [[new]]).
 
-![La ricerca](shot:savauthenticator/1.jpg "SavAuthenticator su un telefono: la ricerca Cerca tra i codici in cima, sopra Nuovo e le schede")
+![La ricerca](shot:savauthenticator/1.jpg "SavAuthenticator su un telefono: la ricerca Cerca tra i codici in cima, sopra le schede")
 
 ## Cercare
 

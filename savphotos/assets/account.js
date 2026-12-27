@@ -55,6 +55,8 @@ export const langButton = () => btn(h('span.lbl', getLang() === 'it' ? 'English'
 export const credit = () => h('footer.credit', h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('a', { href: driveUrl() }, 'SavDrive'), h('a', { href: '../', rel: 'noopener' }, 'SavOffice'),
   h('a.sm-credit', { href: 'https://www.saveriomorelli.com', rel: 'noopener' }, (getLang() === 'it' ? 'Sviluppato da' : 'Developed by') + ' Saverio Morelli'), h('a.vlink', { href: '#/changelog', title: t('changelog') }, 'v' + VERSION), h('span.grow'), langSwitch());
 
+// on phones the footer is not shown: its language, privacy, terms and version are in the menu of the account (assets/savoffice/savoffice.js)
+window.SavOffice?.footer?.('SavPhotos', credit, useLang);
 export function userMenu() {
   const u = S.user, av = face(u.name, null, 36);
   if (u.picture) { const im = new Image(); im.onload = () => av.setAttribute('image', u.picture); im.src = u.picture; }

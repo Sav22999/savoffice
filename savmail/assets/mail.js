@@ -188,7 +188,7 @@ function build(root) {
   let st = 0;
   search.addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => { if (search.value.trim() === M.q) return; M.q = search.value.trim(); reload(); }, 450); });
   search.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { clearTimeout(st); M.q = search.value.trim(); reload(); } if (e.key === 'Escape') search.blur(); });
-  const fab = h('sav-button.mfab', { variant: 'primary', appearance: 'solid', icon: 'square-pen', label: t('compose'), onclick: () => openCompose({ mode: 'new' }) });
+  const fab = h('sav-button.so-fab.mfab', { variant: 'primary', appearance: 'solid', icon: 'square-pen', label: t('compose'), onclick: () => openCompose({ mode: 'new' }) });
   const frame = shell(root, { fixed: true, current: current(), search, compose: () => openCompose({ mode: 'new' }) });
   const listPane = h('section.mlist', head, list);
   // the right click on the list outside a message: what the list itself can do

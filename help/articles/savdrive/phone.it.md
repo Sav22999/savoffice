@@ -8,14 +8,14 @@ keywords: telefono, smartphone, tablet, mobile, android, iphone, installare, app
 
 SavDrive funziona nel browser del telefono e del tablet, con gli stessi file e le stesse cartelle del computer.
 
-![SavDrive su un telefono](shot:savdrive/1.jpg "Sui telefoni: Nuovo e lo spazio in alto, i posti nella barra in basso")
+![SavDrive su un telefono](shot:savdrive/1.jpg "Sui telefoni: lo spazio in alto, Nuovo in basso a destra, i posti nella barra in basso")
 
 ## Cosa cambia sul telefono
 
 - **La barra in basso** ha i posti fissati (all’inizio **Il mio drive** e qualche altro) e **Altro**: lì trovi gli altri
   posti e le **Impostazioni**. Quali posti stanno nella barra lo scegli in **Sezioni della home**
   ([Le impostazioni di SavDrive](help:savdrive/settings)).
-- [[new]] e la barra dello **spazio** sono in cima alla pagina. [[new]] si apre come un foglio dal basso.
+- La barra dello **spazio** è in cima alla pagina. [[new]] è il pulsante tondo in basso a destra e si apre come un foglio dal basso.
 - I file si vedono come **Elenco**; puoi passare alle **Schede** dalla testa della cartella
   ([Schede o elenco, e l’ordine dei file](help:savdrive/view-sort)).
 - **Una pressione lunga** su un file o una cartella fa ciò che fa il clic destro sul computer: apre il suo menu
