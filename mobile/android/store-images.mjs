@@ -9,6 +9,8 @@
  *                              last the picture that says who made it
  *   tenInchScreenshots/, sevenInchScreenshots/   the tablet screenshots as they are
  *   featureGraphic.png         1024 × 500      icon.png   512 × 512
+ * <raw folder>/<app>/captions.json, when it is there: [[title, line], …], the words of each phone screenshot in its order,
+ * for pictures that do not follow the lines of details.js.
  * SavOffice, the app with all the others in it: node … <raw folder> savoffice (test/hub-screens.mjs takes its screenshots);
  * its pictures are in mobile/android/savoffice/store/.
  * An app whose listing pictures already exist (SavDocuments…) is skipped unless named.
@@ -91,9 +93,11 @@ for (const app of [...catalog, HUB]) {
   const icon = data(iconFile);
   const lockup = data(path.join(ROOT, 'assets/brand', hub ? 'savoffice-lockup.svg' : `savoffice-apps/${slug}-lockup.svg`));
   const feat = app.feat || details[slug].en.feat;
+  const own = path.join(raw, 'captions.json');
+  const captions = fs.existsSync(own) ? JSON.parse(fs.readFileSync(own, 'utf8')) : [];
   let n = 0;
   for (const [i, f] of phones.entries()) {
-    const [title, sub] = i === 0 ? [name, app.en.tag] : feat[(i - 1) % feat.length];
+    const [title, sub] = captions[i] || (i === 0 ? [name, app.en.tag] : feat[(i - 1) % feat.length]);
     await draw({ kind: 'shot', lang: 'en', colors, image: data(path.join(raw, f)), icon: (app.icons || ICONS)[i % (app.icons || ICONS).length], title, sub, seed: 3 + i, tilt: i % 2 ? 4 : -4 }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
   }
   await draw({ kind: 'credit', lang: 'en', colors, big: ['Free.', 'Open.', 'No ads.'], hl: 2, photo, icon, lockup, name, url: hub ? 'savoffice.eu' : `savoffice.eu/${slug}`, by: 'Developed by', under: 'Published under' }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));

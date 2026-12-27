@@ -129,7 +129,7 @@
     await document.fonts.ready;
     // the title stays on one line: smaller when it is long
     const ti = c.querySelector('.title');
-    if (ti) for (let f = 168; f > 96 && ti.scrollWidth > c.offsetWidth - 110; f -= 4) ti.style.fontSize = f + 'px';
+    if (ti) for (let f = 168; f >= 64 && ti.scrollWidth > c.offsetWidth - 110; f -= 4) ti.style.fontSize = f + 'px';
     await Promise.all([...c.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     return [c.offsetWidth, c.offsetHeight];
