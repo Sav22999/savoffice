@@ -447,8 +447,9 @@ switch ($r) {
         }
         $title = s($b, 'title', 160);
         if ($title === '') fail('title_required', 422);
-        $set = clean_settings($b['settings'] ?? [], $kind);
-        $opts = clean_options($b['options'] ?? [], $kind);
+        // A save that leaves the times or the settings out keeps the ones there: without them every time would go, with its answers
+        $set = $new || isset($b['settings']) ? clean_settings($b['settings'] ?? [], $kind) : settings_of($s);
+        $opts = $new || isset($b['options']) ? clean_options($b['options'] ?? [], $kind) : null;
         db()->beginTransaction();
         if ($new) {
             $pid = new_pid();
@@ -459,7 +460,7 @@ switch ($r) {
             $sid = (int)$s['id'];
             q('UPDATE ' . t('schedules') . ' SET title = ?, descr = ?, place = ?, settings = ?, updated_at = ? WHERE id = ?', [$title, multiline($b, 'descr', 4000), s($b, 'place', 200), json_out($set), now_utc(), $sid]);
         }
-        save_options($sid, $opts);
+        if ($opts !== null) save_options($sid, $opts);
         db()->commit();
         $s = q('SELECT * FROM ' . t('schedules') . ' WHERE id = ?', [$sid])->fetch();
         send_json(['ok' => true, 'schedule' => out_schedule($s, $u, true)]);

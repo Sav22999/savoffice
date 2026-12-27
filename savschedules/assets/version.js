@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.2';
+export const VERSION = '1.6.3';
 
 export const CHANGES = [
+  {
+    v: '1.6.3', date: '2026-12-27', items: [
+      ['A save that arrives without the times keeps the ones already there, with their answers: before, it removed them all', 'Un salvataggio che arriva senza gli orari tiene quelli che ci sono già, con le loro risposte: prima li toglieva tutti'],
+    ],
+  },
   {
     v: '1.6.2', date: '2026-12-21', items: [
       ['SavSchedules opens again: since the previous version every page showed «Something went wrong»', 'SavSchedules si apre di nuovo: dalla versione precedente ogni pagina mostrava «Qualcosa è andato storto»'],
