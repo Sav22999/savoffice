@@ -103,7 +103,7 @@ const info = {
   // the pages may use a service worker (the apps work offline) only on these domains, and the web view goes nowhere else
   WKAppBoundDomains: ['savoffice.eu', 'savaccount.eu'],
   NSFaceIDUsageDescription: 'Face ID opens your Vault in the place of the PIN.',
-  NSCameraUsageDescription: 'The camera reads the QR codes of SavAuthenticator and takes part in the calls of SavChats.',
+  NSCameraUsageDescription: 'The camera reads the QR codes of SavAuthenticator and records the video messages of SavChats.',
   NSMicrophoneUsageDescription: 'The microphone records the voice messages of SavChats.',
   NSLocationWhenInUseUsageDescription: 'The place is added to what you write only when you ask for it.',
   UIApplicationSceneManifest: {

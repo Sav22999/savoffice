@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 
 /// The page of an app, https://www.savoffice.eu/<app>/, with what a web page alone does not have on iOS (savoffice-ios.js).
-/// All the pages share the same cookies: one sign-in for all the apps.
+/// The apps share the sign-in (Session), not their data.
 final class PageController: UIViewController {
     let app: SuiteApp
     private weak var shell: Shell?
@@ -16,6 +16,7 @@ final class PageController: UIViewController {
     private var popup: Popup?
     private var lost: URL?
     private var light: Bool?
+    private var seen: String? // the session of the page now open
 
     private static let bridge: String = {
         guard let url = Bundle.main.url(forResource: "savoffice-ios", withExtension: "js"), let s = try? String(contentsOf: url, encoding: .utf8) else { fatalError("savoffice-ios.js") }
@@ -29,6 +30,7 @@ final class PageController: UIViewController {
         self.shell = shell
         super.init(nibName: nil, bundle: nil)
         let c = WKWebViewConfiguration()
+        c.websiteDataStore = Session.shared.store(app.id)
         c.limitsNavigationsToAppBoundDomains = true // with WKAppBoundDomains in Info.plist: the pages work offline
         c.allowsInlineMediaPlayback = true
         c.applicationNameForUserAgent = "SavOffice/\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0")"
@@ -76,7 +78,20 @@ final class PageController: UIViewController {
 
     func load(_ url: URL) {
         lost = nil
-        web.load(URLRequest(url: url))
+        Task {
+            await Session.shared.join(app.id)
+            seen = Session.shared.token
+            web.load(URLRequest(url: url))
+        }
+    }
+
+    /// Signed in or out in another app meanwhile: the same here.
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if let seen, seen != Session.shared.token, !uploading {
+            self.seen = Session.shared.token
+            web.reload()
+        }
     }
 
     // MARK: what the page gets
@@ -275,6 +290,14 @@ extension PageController: WKNavigationDelegate, WKDownloadDelegate {
 
     func webView(_ w: WKWebView, didCommit navigation: WKNavigation!) { if cover is UIContentUnavailableView { showCover(nil) } }
     func webView(_ w: WKWebView, didFinish navigation: WKNavigation!) { showCover(nil) }
+    /// The session changed in the page of `source`, which knows already. Another one in sight opens again now, the others
+    /// when they come back (viewWillAppear).
+    func sessionChanged(in source: WKHTTPCookieStore?) {
+        let here = web.configuration.websiteDataStore.httpCookieStore === source
+        guard seen != nil, here || (viewIfLoaded?.window != nil && !uploading) else { return }
+        seen = Session.shared.token
+        if !here { web.reload() }
+    }
     func webView(_ w: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
     func webView(_ w: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }

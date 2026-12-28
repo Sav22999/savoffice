@@ -1,4 +1,4 @@
 "NSFaceIDUsageDescription" = "Face ID apre il tuo Vault al posto del PIN.";
-"NSCameraUsageDescription" = "La fotocamera legge i codici QR di SavAuthenticator e serve alle chiamate di SavChats.";
+"NSCameraUsageDescription" = "La fotocamera legge i codici QR di SavAuthenticator e registra i videomessaggi di SavChats.";
 "NSMicrophoneUsageDescription" = "Il microfono registra i messaggi vocali di SavChats.";
 "NSLocationWhenInUseUsageDescription" = "Il luogo si aggiunge a quello che scrivi solo quando lo chiedi tu.";

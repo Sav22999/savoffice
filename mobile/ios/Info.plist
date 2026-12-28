@@ -622,7 +622,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID opens your Vault in the place of the PIN.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera reads the QR codes of SavAuthenticator and takes part in the calls of SavChats.</string>
+	<string>The camera reads the QR codes of SavAuthenticator and records the video messages of SavChats.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>The microphone records the voice messages of SavChats.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

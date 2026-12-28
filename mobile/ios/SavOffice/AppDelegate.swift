@@ -1,6 +1,7 @@
 import SafariServices
 import SwiftUI
 import UIKit
+import WebKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -47,6 +48,9 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
         setNavigationBarHidden(true, animated: false)
         let home = UIHostingController(rootView: HomeView(open: { [weak self] in self?.open($0.id) }, help: { [weak self] in self?.browse(URL(string: Suite.origin + "/help/")!) }))
         viewControllers = [home]
+        NotificationCenter.default.addObserver(forName: Session.changed, object: nil, queue: .main) { [weak self] note in
+            MainActor.assumeIsolated { self?.pages.forEach { $0.sessionChanged(in: note.object as? WKHTTPCookieStore); $0.tellVault() } }
+        }
         // the bar is hidden: without a delegate the swipe from the edge would not go back
         interactivePopGestureRecognizer?.delegate = self
         // the one from anywhere on the screen would take the strokes of a drawing
