@@ -111,6 +111,8 @@ async function ensure(slug, force = false) {
     await fsp.mkdir(dir(), { recursive: true });
     try {
       await run('/bin/cp', ['-cR', toolbox(), tmp]).catch(() => run('/usr/bin/ditto', [toolbox(), tmp])); // a clone where the disk can (APFS)
+      // the previews of the files in the Finder belong to SavOffice alone (tools/quicklook.js)
+      for (const extra of ['PlugIns', 'Resources/quicklook']) await fsp.rm(path.join(tmp, 'Contents', extra), { recursive: true, force: true });
       const plist = path.join(tmp, 'Contents', 'Info.plist');
       const set = (k, v) => run('/usr/bin/plutil', ['-replace', k, '-string', v, plist]);
       await set('CFBundleName', nameOf(slug));
@@ -120,7 +122,7 @@ async function ensure(slug, force = false) {
       await set('SavOfficeToolbox', stamp());
       if (env.testing) { await set('SavOfficeHome', env.HOME); await set('SavOfficeOrigin', env.ORIGIN); if (env.ci) await set('SavOfficeCI', '1'); }
       if (fs.existsSync(icnsOf(slug))) { await fsp.copyFile(icnsOf(slug), path.join(tmp, 'Contents', 'Resources', 'app-icon.icns')); await set('CFBundleIconFile', 'app-icon.icns'); }
-      for (const k of ['CFBundleURLTypes', 'CFBundleIconName']) await run('/usr/bin/plutil', ['-remove', k, plist]).catch(() => {}); // savoffice:// stays with the Toolbox
+      for (const k of ['CFBundleURLTypes', 'CFBundleIconName', 'UTImportedTypeDeclarations']) await run('/usr/bin/plutil', ['-remove', k, plist]).catch(() => {}); // savoffice:// stays with the Toolbox
       // the files it opens ("Open With"), from the manifest of the app
       const { docs, exported, imported } = documentTypes(slug, types);
       await set('SavOfficeTypes', typesKey(types));

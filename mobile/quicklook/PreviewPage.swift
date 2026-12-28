@@ -25,11 +25,12 @@ final class PreviewPage: NSObject, WKNavigationDelegate {
     private var whenReady: [CheckedContinuation<Bool, Never>] = []
     private let root: URL, same: [String: String]
 
-    /// The folder in the app that holds the extension: SavOffice.app/quicklook, or Contents/Resources/quicklook on a Mac.
+    /// The folder in the app that holds the extension: SavOffice.app/quicklook, or Contents/Resources/quicklook on a Mac (which
+    /// an extension may read only when the app is in /Applications: elsewhere there is no preview, and the icon stays).
     private static var folder: URL? {
         let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
         return [app.appendingPathComponent("quicklook"), app.appendingPathComponent("Resources/quicklook")]
-            .first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("same.json").path) }
+            .first { (try? Data(contentsOf: $0.appendingPathComponent("same.json"))) != nil }
     }
     static func read(_ file: URL) throws -> Data {
         let mine = file.startAccessingSecurityScopedResource()
@@ -40,7 +41,7 @@ final class PreviewPage: NSObject, WKNavigationDelegate {
     /// A preview of the file `name` (its bytes in files[""]), or without a name the page of the small pictures.
     init(name: String?, size: CGSize) throws {
         guard let folder = Self.folder else { throw CocoaError(.fileNoSuchFile) }
-        root = folder.standardizedFileURL
+        root = folder
         same = (try? JSONDecoder().decode([String: String].self, from: Data(contentsOf: folder.appendingPathComponent("same.json")))) ?? [:]
         let conf = WKWebViewConfiguration(), asked = Asked(), says = Says()
         conf.websiteDataStore = .nonPersistent()
@@ -63,7 +64,11 @@ final class PreviewPage: NSObject, WKNavigationDelegate {
     }
 
     /// Waits for the page of the small pictures; false when it could not be opened.
-    func open() async -> Bool { ready ? true : await withCheckedContinuation { whenReady.append($0) } }
+    func open() async -> Bool {
+        if ready { return true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in if let self, !self.ready { self.gone("too slow") } }
+        return await withCheckedContinuation { whenReady.append($0) }
+    }
 
     private func gone(_ why: String) {
         Self.log.error("the page is gone: \(why, privacy: .public)")
@@ -82,9 +87,10 @@ final class PreviewPage: NSObject, WKNavigationDelegate {
             let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "id" }?.value ?? ""
             return answer(task, url, files[id] ?? Data(), "application/octet-stream", files[id] == nil ? 404 : 200)
         }
-        let file = root.appendingPathComponent(same[path] ?? path).standardizedFileURL
-        guard url.host == "app", file.path.hasPrefix(root.path + "/"), let body = try? Data(contentsOf: file) else {
+        let file = root.appendingPathComponent(same[path] ?? path)
+        guard url.host == "app", !path.split(separator: "/").contains(".."), let body = try? Data(contentsOf: file) else {
             Self.log.notice("not in the app: \(path, privacy: .public)")
+            if path.hasSuffix(".html") { DispatchQueue.main.async { [weak self] in self?.gone("its page is missing") } }
             return answer(task, url, Data(), "text/plain", 404)
         }
         let types = ["html": "text/html", "js": "text/javascript", "mjs": "text/javascript", "css": "text/css", "svg": "image/svg+xml", "json": "application/json", "woff2": "font/woff2", "ttf": "font/ttf", "png": "image/png"]
@@ -103,7 +109,10 @@ final class PreviewPage: NSObject, WKNavigationDelegate {
             ready = true
             whenReady.forEach { $0.resume(returning: true) }
             whenReady = []
-        } else { said?(Said(id: m["id"] as? String ?? "", ok: m["ok"] as? Bool ?? false, height: m["height"] as? CGFloat ?? 0)) }
+        } else {
+            if files[""] != nil { Self.log.info("preview drawn: \(m["ok"] as? Bool ?? false), \(m["height"] as? Int ?? 0) points high") }
+            said?(Said(id: m["id"] as? String ?? "", ok: m["ok"] as? Bool ?? false, height: m["height"] as? CGFloat ?? 0))
+        }
     }
 
     // MARK: the page goes nowhere else

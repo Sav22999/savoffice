@@ -16,5 +16,8 @@ exports.default = async function (ctx) {
   // the files copied from the repository carry Finder attributes, which codesign refuses
   execFileSync('xattr', ['-cr', appPath]);
   execFileSync('codesign', ['--force', '--deep', '--sign', '-', appPath], { stdio: 'inherit' });
+  // the previews for the Finder again, with their entitlements (--deep takes them away), then the app around them
+  require('./quicklook').sign(appPath, '-');
+  execFileSync('codesign', ['--force', '--sign', '-', appPath], { stdio: 'inherit' });
   console.log('  • signed ad hoc', path.basename(appPath));
 };

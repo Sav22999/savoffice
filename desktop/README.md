@@ -171,6 +171,10 @@ macOS does not question them.
   (`open-file`, `appmode.js`, also before the start), which hands it to the page through `window.launchQueue`
   (`app-preload.js` replaces the one of Chromium, which never gets these files): the apps already open files that way.
   The file is opened (imported); saving goes through the app (Download, SavDrive), not back into the same file.
+- **Previews in the Finder** (`tools/quicklook.js`, `../mobile/quicklook`): SavOffice.app carries two Quick Look extensions for
+  its own formats: the first page in the place of the icon, and the preview of the space bar, also without a network. They
+  draw with the previews of the site (`assets/savoffice/preview.js`), copied into `Contents/Resources/quicklook`. macOS
+  lets an extension read the app only in `/Applications`: elsewhere the icon stays. The apps of their own do not have them.
 - **Tabs** (Settings › On this Mac, `settings.tabs`, on by default): every file given by the system opens in a new tab
   (the page opened at the start takes the first one), and so does a link to the same app opened in a new window.
   A tab or window says only what is open ("Holidays.savdoc", not "Holidays.savdoc – SavDocuments": the app is implied;
