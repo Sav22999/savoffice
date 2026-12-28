@@ -29,7 +29,7 @@ export function boardView(l, tasks, ctx) {
     if (hidden) list = list.slice(0, list.length - hidden);
     const cards = h('div.bcards', { 'data-col': c.id }, list.map((x) => card(x, l, ctx, w)));
     board.append(h('section.bcol' + (c.done ? '.isdone' : '') + (matrix ? '.' + c.id : ''), { 'data-col': c.id },
-      Object.assign(h('header.bhead', c.done ? icon('circle-check', { class: 'bdone' }) : null, h('div.bht', h('b', c.name), matrix ? h('small.bq', t(c.id + '_t')) : null), h('small.muted', String(tasks.filter((x) => colOf(x) === c.id && !x.done).length)), h('div.spacer'), w ? colMenu(l, c, ctx, matrix) : null), { soMenu: w ? () => colItems(l, c, ctx, matrix) : null }),
+      Object.assign(h('header.bhead', c.done ? icon('circle-check', { class: 'bdone' }) : null, h('div.bht', h('b', c.name), matrix ? h('small.bq', t(c.id + '_t')) : null), h('small.muted', String(tasks.filter((x) => colOf(x) === c.id && (c.done || !x.done)).length)), h('div.spacer'), w ? colMenu(l, c, ctx, matrix) : null), { soMenu: w ? () => colItems(l, c, ctx, matrix) : null }),
       cards,
       hidden ? h('small.muted.bmore', t('done_hidden', { n: hidden })) : null,
       c.done || !w ? null : addCard(l, c, ctx)));
