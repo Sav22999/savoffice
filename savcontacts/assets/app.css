@@ -234,6 +234,7 @@ sav-avatar.cav { flex: none; color: #fff; }
 .cdlg .ctool { border: 0; min-height: 0; padding: 0; gap: 0; }
 .cdlg .chero sav-avatar { --size: 5.5rem !important; }
 .cpanes.single .crow { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.cpanes.single .cside { grid-column: -2 / -1; justify-self: end; } /* always at the right end, also where a row has no more columns (birthdays) */
 .cmore { display: none; }
 @media (min-width: 1100px) {
   .cpanes.single .crow { grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1.4fr) auto; }
