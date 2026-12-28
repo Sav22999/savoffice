@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.4.1';
+export const VERSION = '1.4.2';
 
 export const CHANGES = [
+  {
+    v: '1.4.2', date: '2026-12-28', items: [
+      ['On phones with the camera in the screen the bar at the top no longer goes under the clock', 'Sui telefoni con la fotocamera nello schermo la barra in alto non finisce più sotto l’orologio'],
+    ],
+  },
   {
     v: '1.4.1', date: '2026-12-28', items: [
       ['On a phone, in the list, the titles are whole again, not squeezed beside the picture', 'Sul telefono, nell’elenco, i titoli sono di nuovo interi, non schiacciati accanto all’immagine'],
