@@ -128,11 +128,14 @@ export async function convertScreen(root) {
     const joins = S.queue.filter(joinable);
     mergeSw.checked = !!S.merge; // a tool can turn it on («Pictures to PDF»)
     mergeSw.hidden = !MERGE_TO.some((to) => joins.filter((j) => j.to === to).length > 1);
-    if (ready.length < 2) { put(allBox); return; }
+    // with nothing to choose for all, the left of the bar says what is in the list (never an empty strip)
+    const none = () => { const n = S.queue.length; put(allBox, n > 1 ? h('span.qsum', t('res_files', { n, s: bytes(S.queue.reduce((a, j) => a + (j.size || 0), 0)) })) : null); bar.firstChild.hidden = n < 2 && mergeSw.hidden; };
+    bar.firstChild.hidden = false;
+    if (ready.length < 2) { none(); return; }
     let common = null;
     for (const j of ready) { const set = new Set(targets(j.from).map((x) => x.to)); common = common ? common.filter((x) => set.has(x)) : [...set]; }
     common = (common || []).filter((x) => ready.every((j) => !blockOf(j.from, x, j.opt, j.anim)));
-    if (!common.length) { put(allBox); return; }
+    if (!common.length) { none(); return; }
     const same = ready.every((j) => j.to === ready[0].to) ? ready[0].to : '';
     put(allBox, select(null, [['', t('all_to')], ...common.map((x) => [x, nameOf(x)])], same, (v) => { if (!v) return; for (const j of ready) j.to = v; changed(); }, { 'aria-label': t('all_to'), class: 'allsel' }));
   };

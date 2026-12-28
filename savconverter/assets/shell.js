@@ -16,7 +16,7 @@ export const sections = () => PLACES.map(([id, ic, k, to]) => ({ id, icon: ic, l
 let offHome = null; // the listener of the frame on screen (savoffice-home): one at a time
 const COUNT = { history: 'all', document: 'document', image: 'image', video: 'video', audio: 'audio' };
 /** As in SavDocuments: 5,1 MB di 524 MB */
-const size = (n) => (n < 1e6 ? `${Math.round(n / 1e3)} KB` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB` : `${(n / 1e9).toFixed(1)} GB`).replace('.', getLang() === 'it' ? ',' : '.');
+const size = (n) => (n < 1048576 ? `${Math.round(n / 1024)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB` : `${(n / 1073741824).toFixed(1)} GB`).replace('.', getLang() === 'it' ? ',' : '.');
 const n99 = (n) => (n > 999 ? '999+' : String(n));
 
 /** The search of the bar, as in the other apps: it filters the list of the page while typing (event cv-search). */

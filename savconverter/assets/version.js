@@ -1,7 +1,13 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.24';
+export const VERSION = '1.0.25';
 
 export const CHANGES = [
+  {
+    v: '1.0.25', date: '2026-12-28', items: [
+      ['The bar above the list says how many files there are and their size, where it used to be empty', 'La barra sopra l’elenco dice quanti file ci sono e quanto pesano, dove prima era vuota'],
+      ['The space used reads the same in every app: 500 MB, no longer 524 MB here', 'Lo spazio usato è scritto allo stesso modo in tutte le app: 500 MB, non più 524 MB qui'],
+    ],
+  },
   {
     v: '1.0.24', date: '2026-12-28', items: [
       ['Settings › Account › Picture and video search: a key of your own of Brave Search or YouTube, to search the whole web from «Insert media» in the apps that take pictures and videos', 'Impostazioni › Account › Ricerca di immagini e video: una chiave tua di Brave Search o YouTube, per cercare in tutto il web da «Inserisci media» nelle app che accettano immagini e video'],

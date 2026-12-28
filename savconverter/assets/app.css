@@ -130,7 +130,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .cfull { display: grid; gap: .8rem; max-width: 64rem; }
 .cbar { position: sticky; top: 4.4rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem 1.2rem; padding: .7rem .9rem; border-radius: 16px; background: var(--bar); border: 1px solid var(--sav-color-border); box-shadow: 0 2px 10px rgb(12 50 30 / .06); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .cbar-l, .cbar-r { display: flex; align-items: center; gap: .7rem 1rem; flex-wrap: wrap; min-width: 0; } .cbar-r { margin-left: auto; }
-.destl { margin: 0; } .allsel { width: 13rem; }
+.destl { margin: 0; } .allsel { width: 13rem; } .cbar-l[hidden] { display: none; } .qsum { font-size: .9rem; font-weight: 600; color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; }
 .jlist { display: grid; gap: .5rem; }
 .jrow { --sav-card-padding: .7rem .8rem; display: block; min-width: 0; transition: border-color .2s; }
 .jrow.running { border-color: color-mix(in oklab, var(--sav-color-primary) 45%, var(--sav-color-border)); }
