@@ -405,6 +405,9 @@ public class SavOfficeActivity extends Activity {
     // ------------------------------------------------------------------ the WebView
 
     private class Client extends WebViewClient {
+        /** The last failed request of a page: an older one is no longer looked at. */
+        private int failure;
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             if (!request.isForMainFrame()) return false;
@@ -442,14 +445,38 @@ public class SavOfficeActivity extends Activity {
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (!request.isForMainFrame() || !onSite(request.getUrl())) return;
-            String retry = JSONObject.quote(request.getUrl().toString());
+            // Opened from closed, the WebView asks the network while the service worker is still starting: without a connection
+            // that request fails, and a moment later the page comes from the kept copy. So what has opened in the end is looked at.
+            view.setVisibility(View.INVISIBLE); // the page of the browser for the error is not seen meanwhile
+            whatOpened(view, request.getUrl().toString(), ++failure, 0);
+        }
+
+        /** Every 150 ms, for 6 s at most: the page of the browser for an error, or the app? (onPageFinished does not always come.) */
+        private void whatOpened(WebView view, String address, int which, int times) {
+            view.postDelayed(() -> {
+                if (isDestroyed() || which != failure) return;
+                view.evaluateJavascript("location.protocol === 'chrome-error:' ? 'error' : window.savofficeOffline || document.readyState === 'loading' ? 'wait' : 'open'", (what) -> {
+                    if (isDestroyed() || which != failure) return;
+                    if ("\"error\"".equals(what) || ("\"wait\"".equals(what) && times >= 40)) { noConnection(view, address); return; }
+                    if ("\"open\"".equals(what)) view.setVisibility(View.VISIBLE);
+                    if (times < 40) whatOpened(view, address, which, times + 1); // the page of before may still be there
+                    else view.setVisibility(View.VISIBLE);
+                });
+            }, 150);
+        }
+
+        /** The app was never opened here with a connection: it says so, with a button to try again. */
+        private void noConnection(WebView view, String address) {
+            failure++;
+            view.setVisibility(View.VISIBLE);
+            String retry = JSONObject.quote(address);
             String primary = String.format("#%06X", 0xFFFFFF & primary());
             String text = String.format("#%06X", 0xFFFFFF & getColor(R.color.savoffice_text));
             String bg = String.format("#%06X", 0xFFFFFF & background());
-            String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style=\"margin:0;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;text-align:center;padding:24px;box-sizing:border-box;background:" + bg + ";color:" + text + "\">"
+            String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><script>window.savofficeOffline=1</script><body style=\"margin:0;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;text-align:center;padding:24px;box-sizing:border-box;background:" + bg + ";color:" + text + "\">"
                     + "<h2 style='margin:0 0 8px;color:" + primary + "'>" + esc(getString(R.string.savoffice_offline_title)) + "</h2><p style='max-width:28em'>" + esc(getString(R.string.savoffice_offline_text, name)) + "</p>"
                     + "<button onclick='location.href=" + retry + "' style='margin-top:16px;padding:12px 26px;border:0;border-radius:999px;background:" + primary + ";color:#fff;font-size:16px'>" + esc(getString(R.string.savoffice_retry)) + "</button></body>";
-            view.loadDataWithBaseURL(launchUrl, html, "text/html", "UTF-8", request.getUrl().toString());
+            view.loadDataWithBaseURL(launchUrl, html, "text/html", "UTF-8", address);
         }
     }
 
