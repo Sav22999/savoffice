@@ -276,7 +276,7 @@ export async function home(root, view = '', arg = '') {
   return () => { LS?.stop(); seen.disconnect(); removeEventListener('online', onLine); removeEventListener('savoffice-home', onHome); if (current === reload) current = null; };
 }
 
-const bytes = (n) => (n < 1e6 ? `${Math.round(n / 1e3)} KB` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB` : `${(n / 1e9).toFixed(1)} GB`).replace('.', getLang() === 'it' ? ',' : '.');
+const bytes = (n) => (n < 1048576 ? `${Math.round(n / 1024)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB` : `${(n / 1073741824).toFixed(1)} GB`).replace('.', getLang() === 'it' ? ',' : '.');
 
 /** Download from the home, without opening the document: the formats that do not need the pages on screen. */
 function downloadDialog(d) {
