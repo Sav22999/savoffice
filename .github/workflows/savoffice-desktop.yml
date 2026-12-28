@@ -1,10 +1,12 @@
 # SavOffice (desktop/): builds it for macOS, Windows and Linux, installs it on each system and tests it (tools/smoke.js),
-# then — only on main, only for a version not yet published — makes the release that the site and the installed apps use.
+# then — only on main, only for a version not yet published — makes the draft of the release that the site and the installed
+# apps use.
 #
 #   every push that touches desktop/   build + test on macOS, Windows, Debian, Fedora (results and pictures: the run's page)
-#   push to main with a new version    the same, then the GitHub release "<version>" with every file and latest-mac.json,
-#                                      signed with the secret SAVOFFICE_RELEASE_KEY (no secret, or the tag already there:
-#                                      no release, the tests only)
+#   push to main with a new version    the same, then a DRAFT of the GitHub release "<version>" with the files of Windows
+#                                      and Linux (the release already there: no draft, the tests only). The Mac built here
+#                                      is signed ad hoc, only to be tested: "npm run publish", on the Mac that has the
+#                                      Developer ID, adds the signed and notarized one and makes the release public
 #   by hand (Actions › Run workflow)   the same, with the notes of the release
 name: SavOffice desktop
 
@@ -190,7 +192,6 @@ jobs:
     permissions:
       contents: write
     env:
-      SAVOFFICE_RELEASE_KEY: ${{ secrets.SAVOFFICE_RELEASE_KEY }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
@@ -201,21 +202,17 @@ jobs:
         run: |
           v=$(node -p "require('./package.json').version")
           echo "version=$v" >> "$GITHUB_OUTPUT"
-          if [ -z "$SAVOFFICE_RELEASE_KEY" ]; then echo "::notice::No secret SAVOFFICE_RELEASE_KEY: no release (tests only)"; echo "go=no" >> "$GITHUB_OUTPUT"
-          elif gh release view "$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null 2>&1; then echo "::notice::$v is already published: no release (raise the version in desktop/package.json)"; echo "go=no" >> "$GITHUB_OUTPUT"
+          if gh release view "$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null 2>&1; then echo "::notice::$v is already published: no release (raise the version in desktop/package.json)"; echo "go=no" >> "$GITHUB_OUTPUT"
           else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/download-artifact@v8
         if: steps.version.outputs.go == 'yes'
-        with: { path: desktop/dist, pattern: '{mac,windows,linux}', merge-multiple: true }
-      - name: Signed list and release
+        with: { path: desktop/dist, pattern: '{windows,linux}', merge-multiple: true }
+      - name: Draft of the release (Windows and Linux; "npm run publish" adds the Mac and makes it public)
         if: steps.version.outputs.go == 'yes'
         env:
           V: ${{ steps.version.outputs.version }}
           NOTES: ${{ github.event.inputs.notes || github.event.head_commit.message }}
-          NOTES_EN: ${{ github.event.inputs.notes_en }}
         run: |
           ls -la dist
-          node tools/release.js --no-build --all --notes "$NOTES" --notes-en "${NOTES_EN:-$NOTES}"
-          gh release create "$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SavOffice $V" --notes "$NOTES" \
-            dist/SavOffice-arm64.dmg dist/SavOffice-x64.dmg dist/SavOffice-arm64.zip dist/SavOffice-x64.zip \
-            dist/SavOffice-Setup-x64.exe dist/SavOffice-x64.deb dist/SavOffice-x64.rpm dist/latest-mac.json
+          gh release create "$V" --draft --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SavOffice $V" --notes "$NOTES" \
+            dist/SavOffice-Setup-x64.exe dist/SavOffice-x64.deb dist/SavOffice-x64.rpm

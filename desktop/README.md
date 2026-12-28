@@ -25,12 +25,19 @@ It works without a connection and syncs when the network is back; one sign-in fo
 2. **Install and test** on macOS, Windows, Debian 12, Ubuntu 24.04 and Fedora: each installs its file as a person would
    and runs `tools/smoke.js` (below). The results are on the page of the run, the pictures in its `smoke-<system>` artifacts.
 3. **Release**: only on `main`, only when all is green, only when the version of `package.json` is **not published yet**
-   (a version already published: tests only). It writes `latest-mac.json` (`tools/release.js --no-build --all`) and makes
-   the GitHub release `<version>` with the 8 files. The notes are the commit message (or what is typed when run by hand).
+   (a version already published: tests only). It leaves a **draft** of the GitHub release `<version>` with the files of
+   Windows and Linux. The notes are the commit message (or what is typed when run by hand).
 
-So, to publish: raise `version` in `package.json` and push to `main`. The list is **signed** with the private key, which
-GitHub keeps in the secret `SAVOFFICE_RELEASE_KEY` (the text of `~/.savoffice/release-key.pem`). Without the secret there
-is no release, only the tests; with a key that is not the one of `src/update-key.pem`, `release.js` stops.
+The Mac built there is signed ad hoc, only to be tested: the Developer ID of Apple is only in the keychain of the
+publisher's Mac, never on GitHub. There, once the draft is ready:
+
+    cd desktop && npm ci
+    APPLE_KEYCHAIN_PROFILE=savoffice npm run publish -- --notes "Cosa cambia" --notes-en "What changes"
+
+builds SavOffice for the Mac, signed and notarized (see *Signing*), writes the list `latest-mac.json`, adds them to the
+draft and makes it public. So, to publish: raise `version` in `package.json`, push to `main`, wait for the draft, run it.
+The list is **signed** with `~/.savoffice/release-key.pem`; with a key that is not the one of `src/update-key.pem`,
+`release.js` stops.
 **Keep a copy of the private key somewhere safe**: without it no installed SavOffice accepts an update any more (they
 would need to be installed again).
 
@@ -79,23 +86,28 @@ Updating SavOffice itself:
 The installer of Windows and the packages are not signed: Windows SmartScreen may warn the first time ("More info" ›
 "Run anyway").
 
-### Signing: why macOS warns, and how it stops
+### Signing: macOS opens it without questions
 
 `npm run dist` (`tools/dist.js`) looks in the keychain for a **Developer ID Application** certificate:
 
+- **found** (the published versions): signed with it, with the hardened runtime (`tools/entitlements.mac.plist`: the JIT
+  of Electron, camera, microphone, location) and, when one of the lines below is used, the app and the DMG are
+  **notarized** by Apple and carry its ticket: no warning on any Mac, even without a connection.
 - **none**: the app is signed *ad hoc* (`tools/adhoc-sign.js`). macOS trusts it only where it was built and not
   downloaded: a DMG that comes from the web, or from iCloud Drive (Documents), carries `com.apple.quarantine` and macOS
-  warns ("cannot verify", "insecure"); System Settings → Privacy & Security → **Open Anyway** once per installed copy.
-- **found**: signed with it, with the hardened runtime (`tools/entitlements.mac.plist`: the JIT of Electron, camera,
-  microphone) and, when the variables below are set, **notarized** by Apple: no warning on any Mac.
+  warns ("cannot verify"); System Settings → Privacy & Security → **Open Anyway** once per installed copy.
 
-To get there: join the [Apple Developer Program](https://developer.apple.com/programs/) (99 USD a year); in Xcode →
-Settings → Accounts → Manage Certificates → **+ Developer ID Application** (it lands in the keychain); then one of
+The access to Apple's notary, kept in the keychain (asked once: Apple ID and an app-specific password):
+
+    xcrun notarytool store-credentials "savoffice" --team-id ABCDE12345
+    APPLE_KEYCHAIN_PROFILE=savoffice npm run dist
+
+or
 
     APPLE_ID=you@example.com APPLE_APP_SPECIFIC_PASSWORD=xxxx-xxxx-xxxx-xxxx APPLE_TEAM_ID=ABCDE12345 npm run dist
     APPLE_API_KEY=~/AuthKey_XXXX.p8 APPLE_API_KEY_ID=XXXX APPLE_API_ISSUER=<issuer uuid> npm run dist
 
-(the app-specific password from appleid.apple.com; the Team ID from developer.apple.com → Membership). The apps of their
+(the app-specific password from account.apple.com; the Team ID from developer.apple.com → Membership). The apps of their
 own that the Toolbox makes on each Mac (`bundles.js`) are signed again ad hoc there: made on that Mac, never downloaded,
 macOS does not question them.
 

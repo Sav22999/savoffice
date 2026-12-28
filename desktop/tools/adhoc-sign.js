@@ -10,8 +10,9 @@ const path = require('path');
 exports.default = async function (ctx) {
   if (ctx.electronPlatformName !== 'darwin') return;
   const appPath = path.join(ctx.appOutDir, `${ctx.packager.appInfo.productFilename}.app`);
-  // codesign -dv writes on stderr; "Authority=" only when a certificate signed it
-  if (/Authority=/.test(spawnSync('codesign', ['-dv', appPath], { encoding: 'utf8' }).stderr || '')) return;
+  // codesign writes on stderr; "Authority=" only when a certificate signed it, and only with -dvv (-dv does not say it: the
+  // signature of the Developer ID was replaced by the ad hoc one)
+  if (/Authority=/.test(spawnSync('codesign', ['-dvv', appPath], { encoding: 'utf8' }).stderr || '')) return;
   // the files copied from the repository carry Finder attributes, which codesign refuses
   execFileSync('xattr', ['-cr', appPath]);
   execFileSync('codesign', ['--force', '--deep', '--sign', '-', appPath], { stdio: 'inherit' });

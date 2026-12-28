@@ -1,6 +1,8 @@
 /*
- * SavOffice — a new version for the automatic updates: npm run release [-- --notes "…" --notes-en "…"]
- * (GitHub Actions does it by itself on every new version pushed to main: .github/workflows/savoffice-desktop.yml)
+ * SavOffice — a new version for the automatic updates: npm run publish [-- --notes "…" --notes-en "…"]
+ * GitHub Actions (.github/workflows/savoffice-desktop.yml) builds and tests every new version pushed to main and leaves a
+ * DRAFT release with the files of Windows and Linux. The Mac ones are signed with the Developer ID, which is only in the
+ * keychain of the publisher: this script, on that Mac, builds them, adds them with the signed list and makes the draft public.
  *
  *   1. the key: the first time a pair of Ed25519 keys is made. The PRIVATE one stays in ~/.savoffice/release-key.pem
  *      (never in the repository: keep a copy somewhere safe — without it no installed SavOffice accepts an update any more);
@@ -8,7 +10,8 @@
  *   2. the build (tools/dist.js): the DMGs and the ZIPs for Apple silicon and Intel;
  *   3. dist/latest-mac.json: version, notes, address, size and SHA-256 of each ZIP, signed with the private key.
  * Then a release on GitHub whose tag is the version (as 1.1.0), with the two DMGs, the two ZIPs and latest-mac.json:
- * the installed apps read releases/latest/download/latest-mac.json.
+ * the installed apps read releases/latest/download/latest-mac.json. "npm run publish" (--publish) does this too; "npm run
+ * release" stops before it and only writes dist/.
  */
 const fs = require('fs');
 const os = require('os');
@@ -46,8 +49,23 @@ if (!fs.existsSync(PUBLIC) || fs.readFileSync(PUBLIC, 'utf8') !== publicPem) {
   fs.writeFileSync(PUBLIC, publicPem); // the app carries the key that signs
 }
 
+const PUBLISH = process.argv.includes('--publish');
+const gh = (...a) => execFileSync('gh', [...a, '--repo', REPO.replace('https://github.com/', '')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+if (PUBLISH) {
+  // the draft made by GitHub Actions must be there, and not public yet
+  const rel = JSON.parse(gh('release', 'view', pkg.version, '--json', 'isDraft,assets'));
+  if (!rel.isDraft) throw new Error(`${pkg.version} is already public: raise the version in package.json`);
+}
+
 // 2. the build (the Mac; Windows and Linux are built by GitHub Actions, which puts their files into dist/ too)
 if (!process.argv.includes('--no-build')) execFileSync(process.execPath, [path.join(__dirname, 'dist.js')], { cwd: here, stdio: 'inherit' });
+
+if (PUBLISH) {
+  // never public without the signature of Apple: the ticket must be in both DMGs
+  for (const a of ['arm64', 'x64']) execFileSync('xcrun', ['stapler', 'validate', path.join(here, 'dist', `SavOffice-${a}.dmg`)], { stdio: 'inherit' });
+  // the files of the other systems, built and tested by GitHub Actions
+  gh('release', 'download', pkg.version, '--dir', path.join(here, 'dist'), '--clobber', '--pattern', 'SavOffice-Setup-x64.exe', '--pattern', 'SavOffice-x64.deb', '--pattern', 'SavOffice-x64.rpm');
+}
 
 // 3. the signed list: one for every system (its name stays latest-mac.json, read by every SavOffice already installed);
 // the key of each file is the one updater.js looks for
@@ -55,7 +73,7 @@ const FILES = { arm64: 'SavOffice-arm64.zip', x64: 'SavOffice-x64.zip', 'win-x64
 const files = {};
 for (const [k, name] of Object.entries(FILES)) {
   const f = path.join(here, 'dist', name);
-  if (!fs.existsSync(f)) { if (k === 'arm64' || k === 'x64' || process.argv.includes('--all')) throw new Error(`${f} is missing`); continue; }
+  if (!fs.existsSync(f)) { if (k === 'arm64' || k === 'x64' || process.argv.includes('--all') || PUBLISH) throw new Error(`${f} is missing`); continue; }
   const body = fs.readFileSync(f);
   files[k] = { url: `${REPO}/releases/download/${pkg.version}/${name}`, size: body.length, sha256: crypto.createHash('sha256').update(body).digest('hex') };
 }
@@ -63,4 +81,12 @@ const manifest = { app: 'SavOffice', version: pkg.version, date: new Date().toIS
 const signature = crypto.sign(null, Buffer.from(canonical(manifest)), privateKey).toString('base64');
 fs.writeFileSync(path.join(here, 'dist', 'latest-mac.json'), JSON.stringify({ ...manifest, signature }, null, 2) + '\n');
 const list = ['SavOffice-arm64.dmg', 'SavOffice-x64.dmg', ...Object.values(FILES).filter((n) => fs.existsSync(path.join(here, 'dist', n))), 'latest-mac.json'];
-console.log(`\n  dist/latest-mac.json: SavOffice ${pkg.version}, signed (${Object.keys(files).join(', ')}).\n  Publish a release on GitHub with the tag ${pkg.version} and these files:\n    ${list.map((n) => 'dist/' + n).join('  ')}\n  (with gh: gh release create ${pkg.version} ${list.map((n) => 'dist/' + n).join(' ')} --title "SavOffice ${pkg.version}")\n`);
+if (PUBLISH) {
+  const mac = ['SavOffice-arm64.dmg', 'SavOffice-x64.dmg', 'SavOffice-arm64.zip', 'SavOffice-x64.zip', 'latest-mac.json'];
+  gh('release', 'upload', pkg.version, ...mac.map((n) => path.join(here, 'dist', n)), '--clobber');
+  const there = JSON.parse(gh('release', 'view', pkg.version, '--json', 'assets')).assets.map((a) => a.name);
+  const missing = list.filter((n) => !there.includes(n));
+  if (missing.length) throw new Error(`the draft has no ${missing.join(', ')}`);
+  gh('release', 'edit', pkg.version, '--draft=false', '--latest');
+  console.log(`\n  SavOffice ${pkg.version} is public: ${REPO}/releases/tag/${pkg.version}\n`);
+} else console.log(`\n  dist/latest-mac.json: SavOffice ${pkg.version}, signed (${Object.keys(files).join(', ')}).\n  Publish a release on GitHub with the tag ${pkg.version} and these files:\n    ${list.map((n) => 'dist/' + n).join('  ')}\n  (with gh: gh release create ${pkg.version} ${list.map((n) => 'dist/' + n).join(' ')} --title "SavOffice ${pkg.version}")\n`);

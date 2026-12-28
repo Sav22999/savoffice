@@ -1,7 +1,7 @@
 {
   "name": "savoffice-desktop",
   "productName": "SavOffice",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "SavOffice for Mac: the apps of the suite, installed one by one, working offline",
   "main": "src/main.js",
   "private": true,
@@ -12,7 +12,8 @@
     "start": "node tools/prepare.js && electron .",
     "brand": "electron tools/brand.js",
     "dist": "node tools/dist.js",
-    "release": "node tools/release.js"
+    "release": "node tools/release.js",
+    "publish": "node tools/release.js --publish"
   },
   "devDependencies": {
     "electron": "45.3.2",
