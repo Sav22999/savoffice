@@ -115,7 +115,7 @@ export { newScore_ as newScore };
 
 /** The sections of the home, in their own order (v: the address, #/<v>; short: the name in the bar at the bottom); Recent is
  *  not pinned at first (SavOffice.home). */
-export const sections = () => [['all', '', 'my_scores', 'layout-grid', 'nav_scores'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['withme', 'withme', 'sh_with_me', 'users'], ['shared', 'shared', 'sh_section', 'link'], ['templates', 'templates', 'nav_templates', 'library'],
+export const sections = () => [['all', '', 'my_scores', 'layout-grid', 'nav_scores'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['withme', 'withme', 'sh_with_me', 'users', 'sh_with_me_s'], ['shared', 'shared', 'sh_section', 'link'], ['templates', 'templates', 'nav_templates', 'library'],
   ['catalog', '', 'catalog', 'globe'], ['published', 'published', 'pubs_title', 'send', 'nav_pubs'], ['trash', 'trash', 'trash', 'trash']]
   .map(([id, v, k, icon, s]) => ({ id, v, icon, label: t(k), short: s ? t(s) : null, keep: id === 'all' || null, off: id === 'recent' || id === 'shared' || null, href: id === 'catalog' ? '?catalog' : '#/' + v }));
 /** To a section of the home: the Catalogue has an address of its own (catalog.js). */

@@ -680,7 +680,7 @@ const T = {
   mail_share_t: ["A message with the link, when a person adds you to one of their scores.", "Un messaggio con il link, quando una persona ti aggiunge a un suo spartito."],
   // working together (share.js, home.js, editor.js)
   sh_people: ["People", "Persone"],
-  sh_with_me: ["Shared with me", "Condivisi con me"],
+  sh_with_me: ["Shared with me", "Condivisi con me"], sh_with_me_s: ["Shared", "Condivisi"],
   sh_with_me_empty: ["Nothing shared with you yet", "Ancora niente di condiviso con te"],
   sh_with_me_empty_t: ["The scores other people share with you show here.", "Qui compaiono gli spartiti che altre persone condividono con te."],
   sh_of: ["Of {x}", "Di {x}"],
