@@ -5,8 +5,9 @@
  * The modules are asked with ?v=N (see README): the kept copy is found also without it.
  */
 importScripts('../assets/savoffice/offline-sw.js'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savnewsletters-57';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/media.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5'];
+const CACHE = 'savnewsletters-58';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/media.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
+  ...['app.css', 'app.js', 'editor.js', 'files.js', 'hero.js', 'i18n.js', 'icons.js', 'ui.js', 'version.js', 'zip.js'].map((f) => 'assets/' + f + '?v=25')]; // the ?v of index.php and of the imports
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('savnewsletters-') && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

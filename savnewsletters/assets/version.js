@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.1';
+export const VERSION = '1.3.2';
 
 export const CHANGES = [
+  {
+    v: '1.3.2', date: '2026-12-28', items: [
+      ['Without a connection the app opens after the first visit too: before, the page stayed empty until it had been opened twice with the network', 'Senza connessione l’app si apre già dopo la prima visita: prima la pagina restava vuota finché non era stata aperta due volte con la rete'],
+    ],
+  },
   {
     v: '1.3.1', date: '2026-12-28', items: [
       ['The long name of a group no longer runs out of the menu on the side: it is shortened, and whole when you point at it', 'Il nome lungo di un gruppo non esce più dal menu a lato: è accorciato, e intero quando ci passi sopra'],

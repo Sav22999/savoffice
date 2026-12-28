@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.22.0';
+export const VERSION = '1.22.1';
 
 export const CHANGES = [
+  {
+    v: '1.22.1', date: '2026-12-28', items: [
+      ['Without a connection the app opens after the first visit too: before, the page stayed empty until it had been opened twice with the network', 'Senza connessione l’app si apre già dopo la prima visita: prima la pagina restava vuota finché non era stata aperta due volte con la rete'],
+    ],
+  },
   {
     v: '1.22.0', date: '2026-12-28', items: [
       ['«Insert media» can search the pictures of the whole web with a key of your own of Brave Search: Settings › Account › Picture and video search. One key works in every app; the guide shows how to get it, step by step', '«Inserisci media» può cercare le immagini di tutto il web con una chiave tua di Brave Search: Impostazioni › Account › Ricerca di immagini e video. Una chiave vale in tutte le app; la guida spiega come averla, passo per passo'],

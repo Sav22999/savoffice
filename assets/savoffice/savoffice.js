@@ -253,12 +253,15 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   addEventListener('storage', (e) => { if (e.key !== ORDER) return; try { order = clean(JSON.parse(e.newValue || '[]')); } catch { order = []; } changed(); });
   const appsOrdered = () => sorted().map((id) => APPS.find((a) => a[0] === id));
 
+  /** The style above, in the page once: with the grid of the apps, or before a note shown where there is no grid (a page that did not load). */
+  const styled = () => { if (!document.getElementById('savoffice-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'savoffice-css', textContent: CSS })); };
+
   class SavOfficeApps extends HTMLElement {
     connectedCallback() {
       setTimeout(() => { if (this.isConnected) window.SavOffice?.besideApps?.(this); }); // the rows of the footer in the menu of the account, on phones
       if (this.built) return;
       this.built = true;
-      if (!document.getElementById('savoffice-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'savoffice-css', textContent: CSS }));
+      styled();
       window.Sav?.registerIcon?.('grip', GRIP);
       const cur = this.getAttribute('current') || '', lang = it(), base = root();
       // the search of the commands, also in an installed app and in SavOffice for Mac (there the grid is not shown)
@@ -1783,6 +1786,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const l = it();
     if (state === 'off') {
       wasOff = true;
+      styled();
       off ||= Object.assign(document.createElement('div'), { className: 'so-off', role: 'status' });
       off.className = 'so-off';
       off.innerHTML = WIFI + '<span></span>';
