@@ -145,6 +145,8 @@ sav-empty-state .prow { margin-top: .6rem; }
 .jrow.kept { border-style: dashed; border-color: color-mix(in oklab, var(--sav-color-text-muted) 40%, var(--sav-color-border)); }
 .jrow.bad { border-color: color-mix(in oklab, var(--sav-color-danger, #c0392b) 40%, var(--sav-color-border)); }
 .jmain { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(10rem, .7fr) minmax(0, 1.3fr) auto; align-items: center; gap: .5rem .8rem; }
+/* small computers and large tablets: a finished row keeps the result, Download and ⋮ on one line */
+@media (min-width: 1101px) and (max-width: 1500px) { .jmain { grid-template-columns: minmax(0, 1fr) 10.5rem minmax(0, 27rem) auto; } .jmain > .jstate.ok, .jmain > .jstate.ok .jsave { flex-wrap: nowrap; white-space: nowrap; } }
 .jfile { display: flex; align-items: center; gap: .7rem; min-width: 0; }
 .jic { position: relative; flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 12px; font-size: 1.2rem; --k: var(--sav-color-primary); color: var(--k); background: color-mix(in oklab, var(--k) 13%, transparent); }
 .jic[data-kind="pdf"] { --k: var(--k-pdf); } .jic[data-kind="document"] { --k: var(--k-document); } .jic[data-kind="image"] { --k: var(--k-image); } .jic[data-kind="video"] { --k: var(--k-video); } .jic[data-kind="audio"] { --k: var(--k-audio); }
@@ -171,7 +173,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .hnote { margin: -.4rem 0 1rem; font-size: .9rem; max-width: 46rem; }
 /* the running total at the top of the history */
 .htotals { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .9rem; margin: 0 0 1.4rem; }
-.htotals[hidden] { display: none; }
+.htotals[hidden] { display: none; } .htotals sav-stat::part(base) { height: 100%; box-sizing: border-box; align-content: start; }
 @media (max-width: 560px) { .htotals { grid-template-columns: 1fr 1fr; gap: .6rem; --sav-stat-size: 1.5rem; } .htotals sav-stat:last-child { grid-column: 1 / -1; } }
 .hlist { display: grid; gap: .25rem; max-width: 64rem; }
 .hday { font-size: .8rem !important; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--sav-color-text-muted); margin: 1.2rem 0 .35rem !important; } .hday:first-child { margin-top: 0 !important; }
