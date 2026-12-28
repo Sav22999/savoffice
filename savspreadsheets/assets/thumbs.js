@@ -21,7 +21,11 @@ export function miniSheet(s, o = {}) {
       const k = key(r, c);
       if (covered.has(k)) continue;
       const cell = cells[k], st = { ...(s.cols?.[colName(c)]?.s || {}), ...(s.rows?.[r]?.s || {}), ...(cell?.s || {}) }, v = o.value ? o.value(k) : cell?.v ?? null;
-      const f = v === null || v === undefined ? { text: '' } : formatValue(v, st.nf, L), sp = span.get(k);
+      const f = v === null || v === undefined ? { text: '' } : typeof v === 'boolean' ? { text: v ? '☑' : '☐' } : formatValue(v, st.nf, L);
+      // a text longer than its cell runs over the empty ones on its right, as in the grid
+      let sp = span.get(k), over = 0;
+      if (!sp && typeof v === 'string' && v && (!st.ha || st.ha === 'l') && !st.w) for (let n = c + 1; n <= C && f.text.length * 6 * Math.min(2, (st.fz || 10) / 10) > widths.slice(c - 1, n - 1).reduce((a, b) => a + b, 0) && !covered.has(key(r, n)) && !span.has(key(r, n)) && ((o.value ? o.value(key(r, n)) : cells[key(r, n)]?.v) ?? '') === '' && (cells[key(r, n)]?.s?.bg || '') === (st.bg || ''); n++) over++;
+      if (over) { sp = [1, over + 1]; c += over; }
       const css = [st.b ? 'font-weight:700' : '', st.i ? 'font-style:italic' : '', st.c || f.color ? `color:${f.color || st.c}` : '', st.bg ? `background:${st.bg}` : '', `text-align:${st.ha === 'c' ? 'center' : st.ha === 'r' || (typeof v === 'number' && !st.ha) ? 'right' : 'left'}`, st.fz ? `font-size:${Math.min(2, st.fz / 10)}em` : '', st.ff ? `font-family:${FONT_STACK[st.ff]}` : '', st.bb ? `border-bottom:${st.bb.startsWith('thick') || st.bb.startsWith('medium') ? 2 : 1}px solid ${st.bb.split(' ')[1]}` : ''].filter(Boolean).join(';');
       html += `<td${sp ? ` rowspan="${sp[0]}" colspan="${sp[1]}"` : ''} style="${esc(css)}">${esc(f.text)}</td>`;
     }

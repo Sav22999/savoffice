@@ -1,7 +1,18 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.0';
+export const VERSION = '1.4.1';
 
 export const CHANGES = [
+  {
+    v: '1.4.1', date: '2026-12-28', items: [
+      ['Charts: a long legend goes on more lines instead of being cut', 'Grafici: una legenda lunga va su più righe invece di essere tagliata'],
+      ['Template «Subscriptions»: the renewals start from today, and the days left are never negative', 'Modello «Abbonamenti»: i rinnovi partono da oggi e i giorni mancanti non sono mai negativi'],
+      ['Template «Grade book»: the chart no longer covers the row that stays at the top', 'Modello «Registro voti»: il grafico non copre più la riga bloccata in alto'],
+      ['The previews show whole titles, and the tick boxes as boxes', 'Le anteprime mostrano i titoli interi e le caselle di spunta come caselle'],
+      ['On tablets and small computers the title at the top has room for its whole name', 'Su tablet e computer piccoli il titolo in alto ha spazio per il nome intero'],
+      ['The space used reads the same in every app: 500 MB, no longer 524 MB here', 'Lo spazio usato è scritto allo stesso modo in tutte le app: 500 MB, non più 524 MB qui'],
+      ['On a phone, in the grid, a long name takes two lines instead of being cut after a few letters', 'Sul telefono, nella griglia, un nome lungo sta su due righe invece di essere tagliato dopo poche lettere'],
+    ],
+  },
   {
     v: '1.4.0', date: '2026-12-28', items: [
       ['«Insert media» can search the pictures of the whole web with a key of your own of Brave Search: Settings › Account › Picture and video search. One key works in every app; the guide shows how to get it, step by step', '«Inserisci media» può cercare le immagini di tutto il web con una chiave tua di Brave Search: Impostazioni › Account › Ricerca di immagini e video. Una chiave vale in tutte le app; la guida spiega come averla, passo per passo'],

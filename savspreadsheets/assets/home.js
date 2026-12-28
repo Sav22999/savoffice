@@ -335,4 +335,4 @@ async function toAccount(id) {
   toast(t('saved_account'), 'success');
 }
 /** A size in bytes, short (KB, MB, GB), with the decimal comma in Italian. */
-const bytes = (n) => (n < 1e6 ? `${Math.round(n / 1e3)} KB` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB` : `${(n / 1e9).toFixed(1)} GB`).replace('.', getLang() === 'it' ? ',' : '.');
+const bytes = (n) => (n < 1048576 ? `${Math.round(n / 1024)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB` : `${(n / 1073741824).toFixed(1)} GB`).replace('.', getLang() === 'it' ? ',' : '.');

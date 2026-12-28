@@ -49,18 +49,20 @@ export function chartSVG(ch, data, w, h, o = {}) {
   const colors = ch.color ? [ch.color, ...PALETTE.filter((c) => c !== ch.color)] : PALETTE;
   const { cats } = data, out = [];
   let { series } = data;
-  const title = ch.title ? 28 : 8, legend = ch.legend !== false && !['funnel', 'map'].includes(ch.k) && (series.length > 1 || ['pie', 'donut'].includes(ch.k)) ? 26 : 0;
+  // the legend, below: as many rows as its names need (at most 3)
+  const round = ['pie', 'donut'].includes(ch.k), names = ch.legend !== false && !['funnel', 'map'].includes(ch.k) && (series.length > 1 || round) ? (round ? cats : series.map((s) => s.name)).slice(0, 12) : [];
+  const legendRows = [];
+  names.forEach((n, i) => { const s = String(n).slice(0, 24), wd = 28 + s.length * 6.2, last = legendRows.at(-1); if (last && last.w + wd <= w - 14) { last.w += wd; last.l.push([s, i, wd]); } else if (legendRows.length < 3) legendRows.push({ w: wd, l: [[s, i, wd]] }); });
+  const title = ch.title ? 28 : 8, legend = legendRows.length ? 10 + legendRows.length * 16 : 0;
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Inter, system-ui, sans-serif" font-size="11">`);
   out.push(`<rect width="${w}" height="${h}" fill="${o.dark ? '#1a2016' : '#fff'}"/>`);
   if (ch.title) out.push(`<text x="${w / 2}" y="19" text-anchor="middle" font-size="14" font-weight="600" fill="${ink}">${esc(ch.title)}</text>`);
   if (!series.length || !cats.length) { out.push(`<text x="${w / 2}" y="${h / 2}" text-anchor="middle" fill="${muted}">—</text></svg>`); return out.join(''); }
-  // the legend, below
-  if (legend) {
-    const names = ['pie', 'donut'].includes(ch.k) ? cats : series.map((s) => s.name);
-    let x = 12;
-    const items = names.slice(0, 12).map((n, i) => { const t = String(n).slice(0, 24), wd = 18 + t.length * 6.2; const s = `<rect x="${x}" y="${h - 18}" width="10" height="10" rx="2" fill="${colors[i % colors.length]}"/><text x="${x + 14}" y="${h - 9}" fill="${muted}">${esc(t)}</text>`; x += wd + 10; return s; });
-    if (x > w) out.push(`<g transform="translate(${Math.max(0, (w - x) / 2)} 0)">${items.join('')}</g>`); else out.push(`<g transform="translate(${(w - x) / 2} 0)">${items.join('')}</g>`);
-  }
+  legendRows.forEach((row, j) => {
+    let x = Math.max(6, (w - row.w + 10) / 2);
+    const y = h - 18 - (legendRows.length - 1 - j) * 16;
+    for (const [s, i, wd] of row.l) { out.push(`<rect x="${x}" y="${y}" width="10" height="10" rx="2" fill="${colors[i % colors.length]}"/><text x="${x + 14}" y="${y + 9}" fill="${muted}">${esc(s)}</text>`); x += wd; }
+  });
   const top = title + 6, bottom = h - legend - 8;
   if (ch.k === 'pie' || ch.k === 'donut') {
     const vals = series[0].values.map((v) => Math.max(0, v || 0)), total = vals.reduce((a, b) => a + b, 0) || 1;

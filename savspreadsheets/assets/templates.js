@@ -252,7 +252,7 @@ export const TEMPLATES = {
     const rows = [[[L('Grade book', 'Registro voti'), TITLE]], [[L('Class 3B · Maths', 'Classe 3B · Matematica'), SUB]], [], [[L('Student', 'Studente'), H], [L('Test 1', 'Verifica 1'), { ...H, ha: 'r' }], [L('Test 2', 'Verifica 2'), { ...H, ha: 'r' }], [L('Test 3', 'Verifica 3'), { ...H, ha: 'r' }], [L('Average', 'Media'), { ...H, ha: 'r' }], [L('Result', 'Esito'), { ...H, ha: 'c' }]]];
     st.forEach((x, i) => { const r = 5 + i; rows.push([x[0], x[1], x[2], x[3], [`=AVERAGE(B${r}:D${r})`, { nf: '0.0', b: 1 }], [`=IFS(E${r}>=8,"${L('Excellent', 'Ottimo')}",E${r}>=6,"${L('Pass', 'Sufficiente')}",TRUE,"${L('Not yet', 'Insufficiente')}")`, { ha: 'c' }]]); });
     rows.push([], [[L('Class average', 'Media della classe'), TOT], ['=AVERAGE(B5:B10)', { ...TOT, nf: '0.0' }], ['=AVERAGE(C5:C10)', { ...TOT, nf: '0.0' }], ['=AVERAGE(D5:D10)', { ...TOT, nf: '0.0' }], ['=AVERAGE(E5:E10)', { ...TOT, nf: '0.0' }], ['', TOT]]);
-    return { sheets: [sheet(L('Grades', 'Voti'), rows, { w: [140, 90, 90, 90, 90, 120], freeze: { r: 4, c: 1 }, dv: [{ r: 'B5:D100', k: 'number', list: [], a: '0', b: '10', strict: true }], cf: [{ r: 'B5:E10', k: 'lt', a: '6', b: '', s: { c: '#b3261e', b: 1 } }, { r: 'E5:E10', k: 'scale', a: '', b: '', s: {}, c1: '#ffc9c9', c3: '#fff3a3', c2: '#c8e6a0' }], charts: [{ k: 'column', r: 'A4:E10', title: L('Grades', 'Voti'), x: 660, y: 70, w: 420, h: 280 }] })] };
+    return { sheets: [sheet(L('Grades', 'Voti'), rows, { w: [140, 90, 90, 90, 90, 120], freeze: { r: 4, c: 1 }, dv: [{ r: 'B5:D100', k: 'number', list: [], a: '0', b: '10', strict: true }], cf: [{ r: 'B5:E10', k: 'lt', a: '6', b: '', s: { c: '#b3261e', b: 1 } }, { r: 'E5:E10', k: 'scale', a: '', b: '', s: {}, c1: '#ffc9c9', c3: '#fff3a3', c2: '#c8e6a0' }], charts: [{ k: 'column', r: 'A4:E10', title: L('Grades', 'Voti'), x: 660, y: 130, w: 420, h: 280 }] })] };
   } },
   attendance: { cat: 'school', build: (L, lang) => {
     const names = ['Alice', 'Bruno', 'Carla', 'Davide', 'Elena', 'Fabio'], days = 10;
@@ -304,10 +304,12 @@ export const TEMPLATES = {
     return { sheets: [sheet(L('Savings', 'Risparmi'), rows, { w: [190, 140], cf: [{ r: 'B12:B17', k: 'formula', a: 'B12>=$B$3', b: '', s: { bg: '#d3f3d8', b: 1 } }], charts: [{ k: 'area', r: 'A11:B17', title: L('Balance over time', 'Saldo nel tempo'), x: 400, y: 40, w: 460, h: 280 }] })] };
   } },  subscriptions: { cat: 'money', build: (L, lang, cur) => {
     const M = { nf: currencyFormat(cur, lang) }, D = { nf: dateFormat(lang) }, mo = L('Month', 'Mese'), yr = L('Year', 'Anno');
-    const subs = [[L('Music', 'Musica'), 10.99, mo, toSerial(2026, 12, 3)], [L('Video', 'Video'), 12.99, mo, toSerial(2026, 12, 15)], [L('Cloud storage', 'Spazio cloud'), 29.99, yr, toSerial(2027, 3, 1)], [L('News', 'Giornale'), 7.99, mo, toSerial(2026, 12, 8)], [L('Gym', 'Palestra'), 420, yr, toSerial(2027, 9, 20)], [L('Phone', 'Telefono'), 9.99, mo, toSerial(2026, 12, 21)]];
+    // the days to come, from the day the sheet is made
+    const now = new Date(), day = (n) => toSerial(now.getFullYear(), now.getMonth() + 1, now.getDate()) + n;
+    const subs = [[L('Music', 'Musica'), 10.99, mo, day(5)], [L('Video', 'Video'), 12.99, mo, day(17)], [L('Cloud storage', 'Spazio cloud'), 29.99, yr, day(64)], [L('News', 'Giornale'), 7.99, mo, day(10)], [L('Gym', 'Palestra'), 420, yr, day(267)], [L('Phone', 'Telefono'), 9.99, mo, day(23)]];
     const rows = [[[L('Subscriptions', 'Abbonamenti'), TITLE]], [[L('What you pay every month, and when each one renews', 'Quanto paghi ogni mese, e quando si rinnova ciascuno'), SUB]],
       [[L('Service', 'Servizio'), H], [L('Price', 'Prezzo'), { ...H, ha: 'r' }], [L('Every', 'Ogni'), H], [L('Per month', 'Al mese'), { ...H, ha: 'r' }], [L('Renews on', 'Si rinnova il'), H], [L('Days left', 'Giorni'), { ...H, ha: 'r' }]]];
-    subs.forEach((x, i) => { const r = 4 + i; rows.push([x[0], [x[1], M], x[2], [`=IF(C${r}="${yr}",B${r}/12,B${r})`, M], [x[3], D], `=E${r}-TODAY()`]); });
+    subs.forEach((x, i) => { const r = 4 + i; rows.push([x[0], [x[1], M], x[2], [`=IF(C${r}="${yr}",B${r}/12,B${r})`, M], [x[3], D], `=IF(E${r}>=TODAY(),E${r},EDATE(E${r},IF(C${r}="${yr}",12,1)*(INT(DATEDIF(E${r},TODAY()-1,"m")/IF(C${r}="${yr}",12,1))+1)))-TODAY()`]); });
     rows.push([], [[L('Per month', 'Al mese'), TOT], ['', TOT], ['', TOT], ['=SUM(D4:D9)', { ...TOT, ...M }]], [[L('Per year', "All'anno"), { b: 1 }], null, null, ['=D11*12', { ...M, b: 1 }]]);
     return { sheets: [sheet(L('Subscriptions', 'Abbonamenti'), rows, { w: [170, 100, 90, 110, 120, 80], freeze: { r: 3, c: 0 }, dv: [{ r: 'C4:C40', k: 'list', list: [mo, yr], a: '', b: '', strict: true }],
       cf: [{ r: 'F4:F40', k: 'lt', a: '8', b: '', s: { bg: '#fff3a3', b: 1 } }] })] };
