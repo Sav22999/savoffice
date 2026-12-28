@@ -59,7 +59,7 @@ function form_schema_statements(string $p): array
             `title` VARCHAR(200) NOT NULL DEFAULT '',
             `descr` TEXT NULL,
             `content` MEDIUMTEXT NULL,
-            `theme` TEXT NULL,
+            `theme` MEDIUMTEXT NULL,
             `settings` TEXT NULL,
             `accepting` TINYINT(1) NOT NULL DEFAULT 1,
             `opens_at` DATETIME NULL,
@@ -198,5 +198,7 @@ function install_form_schema(PDO $pdo, string $prefix): void
     }
     require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
     share_plans_install($pdo, "{$prefix}form_share_plans", "{$prefix}form_shares");
+    // version 5: the look holds the photo of the header (up to MAX_IMAGE_BYTES), too long for a TEXT
+    if (stripos((string)($pdo->query("SHOW COLUMNS FROM `{$prefix}form_forms` LIKE 'theme'")->fetch(PDO::FETCH_ASSOC)['Type'] ?? ''), 'medium') === false) $pdo->exec("ALTER TABLE `{$prefix}form_forms` MODIFY `theme` MEDIUMTEXT NULL");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('form_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)FORM_SCHEMA_VERSION]);
 }

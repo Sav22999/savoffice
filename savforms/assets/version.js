@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.0';
+export const VERSION = '1.5.1';
 
 export const CHANGES = [
+  {
+    v: '1.5.1', date: '2026-12-28', items: [
+      ['The photo at the top of a form is saved again: a detailed one was refused with an error', 'La foto in cima a un modulo si salva di nuovo: una ricca di dettagli veniva rifiutata con un errore'],
+    ],
+  },
   {
     v: '1.5.0', date: '2026-12-28', items: [
       ['«Insert media» can search the pictures of the whole web with a key of your own of Brave Search: Settings › Account › Picture and video search. One key works in every app; the guide shows how to get it, step by step', '«Inserisci media» può cercare le immagini di tutto il web con una chiave tua di Brave Search: Impostazioni › Account › Ricerca di immagini e video. Una chiave vale in tutte le app; la guida spiega come averla, passo per passo'],
