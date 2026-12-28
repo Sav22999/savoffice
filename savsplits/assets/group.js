@@ -484,7 +484,9 @@ function statsTab() {
   // what each one paid and what was theirs, side by side
   const persons = d.members.filter((m) => d.spent[m.id] || d.paid[m.id]);
   const bars = h('sav-chart-bar', { label: t('by_person'), height: 230, 'show-values': true, gap: 0.3, style: 'width:100%' });
-  bars.data = { labels: persons.map((m) => m.name), series: [{ name: t('they_paid'), values: persons.map((m) => major(d.paid[m.id] || 0, cur())), color: 'var(--sav-color-primary)' }, { name: t('their_share'), values: persons.map((m) => major(d.spent[m.id] || 0, cur())), color: 'var(--sun)' }] };
+  // on phones the two numbers of a person are too close to each other with the cents
+  const part = (v) => (matchMedia('(max-width: 640px)').matches ? Math.round(major(v || 0, cur())) : major(v || 0, cur()));
+  bars.data = { labels: persons.map((m) => m.name), series: [{ name: t('they_paid'), values: persons.map((m) => part(d.paid[m.id])), color: 'var(--sav-color-primary)' }, { name: t('their_share'), values: persons.map((m) => part(d.spent[m.id])), color: 'var(--sun)' }] };
   const byMonth = {};
   for (const e of ex) byMonth[monthKey(e.day)] = (byMonth[monthKey(e.day)] || 0) + e.base;
   const months = Object.keys(byMonth).sort().slice(-12);
