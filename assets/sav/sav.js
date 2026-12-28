@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.21 — web components, no dependencies
+ * SavComponents v1.3.23 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.21' });
+  const Sav = (window.Sav = { version: '1.3.23' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -84,7 +84,7 @@
     '{x} lower-case letters': '{x} lettere minuscole', '{x} number': '{x} numero', '{x} numbers': '{x} numeri', '{x} symbol (like ! ? # @)': '{x} simbolo (come ! ? # @)',
     '{x} symbols (like ! ? # @)': '{x} simboli (come ! ? # @)', 'Too weak,Weak,Fair,Good,Strong': 'Troppo debole,Debole,Discreta,Buona,Forte', 'Strength: {word}': 'Sicurezza: {word}',
     'done': 'fatto', 'Enter a password.': 'Inserisci una password.', 'Choose a stronger password.': 'Scegli una password più sicura.', 'Light': 'Chiaro', 'Dark': 'Scuro',
-    'Auto': 'Automatico', 'Theme': 'Tema', 'Theme: {name}': 'Tema: {name}', 'Up to {n} terms': 'Al massimo {n} termini', 'Values': 'Valori', 'Carousel': 'Carosello', 'Table': 'Tabella',
+    'Auto': 'Automatico', 'Theme': 'Tema', 'Up to {n} terms': 'Al massimo {n} termini', 'Values': 'Valori', 'Carousel': 'Carosello', 'Table': 'Tabella',
     'Previous slide': 'Diapositiva precedente', 'Next slide': 'Diapositiva successiva', '{i} of {n}': '{i} di {n}', 'Slides {a} to {b}': 'Diapositive da {a} a {b}',
     'Slide {i}': 'Diapositiva {i}', 'Slides {a} to {b} of {n}': 'Diapositive da {a} a {b} di {n}', 'Slide {i} of {n}': 'Diapositiva {i} di {n}', 'Play': 'Riproduci', 'Pause': 'Pausa',
     'Replay': 'Riproduci di nuovo', 'Play {name}': 'Riproduci {name}', 'video': 'video', 'Back 10 seconds': 'Indietro di 10 secondi', 'Forward 10 seconds': 'Avanti di 10 secondi',
@@ -289,6 +289,19 @@
     compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
     sparkles: '<path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/>',
     coffee: '<path d="M4 9h12v5.5A4.5 4.5 0 0 1 11.5 19h-3A4.5 4.5 0 0 1 4 14.5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M12 3.5v2.5"/>',
+    // the ones the components draw by themselves (the players, the colour picker, the dropzone, the stat, the infinite scroll, the menu),
+    // as in the icon set: here, so they show also where nothing can be loaded from another site (a strict connect-src, offline)
+    'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    'volume-2': '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+    'volume-x': '<path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/>',
+    captions: '<rect width="18" height="14" x="3" y="5" rx="2" ry="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/>',
+    'picture-in-picture-2': '<path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2"/>',
+    pipette: '<path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12"/><path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z"/><path d="m2 22 .414-.414"/>',
+    file: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/>',
+    'trending-down': '<path d="M16 17h6v-6"/><path d="m22 17-8.5-8.5-5 5L2 7"/>',
+    'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    circle: '<circle cx="12" cy="12" r="10"/>',
   };
   Sav.icons = ICONS;
   /** Adds an icon: Sav.registerIcon('name', '<path d="..."/>') — 24×24 grid, stroked with currentColor */
@@ -2512,7 +2525,7 @@
       setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" id="${id}-l"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base"><slot name="prefix"></slot>
-          <button class="trigger" part="trigger" type="button" aria-haspopup="${this.constructor.popupRole}" aria-expanded="false" aria-labelledby="${id}-l ${id}-v"><span class="val" id="${id}-v"></span></button>
+          <button class="trigger" part="trigger" type="button" id="${id}-t" aria-haspopup="${this.constructor.popupRole}" aria-expanded="false" aria-labelledby="${id}-l ${id}-v"><span class="val" id="${id}-v"></span></button>
           <span class="end"><button type="button" class="ibtn clear" part="clear-button" tabindex="-1" aria-label="${esc(T(this, 'Clear'))}">${svgIcon('x')}</button>${svgIcon(this.constructor.endIcon, 'chev')}</span>
           ${this.nativeHtml()}
         </div>
@@ -2567,8 +2580,11 @@
       this.syncLabels(this.$('.w'));
       const name = this.getAttribute('label') || this.getAttribute('aria-label') || '';
       this.$('.sheet-title').textContent = name;
-      // no visible label: the field takes its name from aria-label
-      if (!this.getAttribute('label') && !this.hasSlot('label') && this.getAttribute('aria-label')) this.trigger.setAttribute('aria-label', `${this.getAttribute('aria-label')}: ${this.$('.val').textContent}`);
+      // no visible label: the field takes its name from aria-label, then the value (aria-labelledby points at the trigger
+      // itself for the first: alone, an aria-label would not be read, as aria-labelledby wins over it)
+      const own = !this.getAttribute('label') && !this.hasSlot('label') && this.getAttribute('aria-label');
+      own ? this.trigger.setAttribute('aria-label', own) : this.trigger.removeAttribute('aria-label');
+      this.trigger.setAttribute('aria-labelledby', `${own ? this.trigger.id : this.$('.lbl').id} ${this.$('.val').id}`);
       this.syncNative?.();
       this.refresh();
     }
@@ -2691,11 +2707,14 @@
       :host([multiple]) .opt:not([aria-selected="true"]) .ck * { visibility: hidden; }
       .opt-l { flex: 1; min-width: 0; }
       .opt-d { display: block; font-size: .8em; font-weight: var(--sav-font-weight-normal); color: var(--sav-color-text-muted); }
-      .opt-row, .val-row { display: inline-flex; align-items: center; gap: .55rem; max-width: 100%; min-width: 0; vertical-align: middle; }
+      .opt-row, .val-row { display: inline-flex; align-items: center; gap: .55rem; max-width: 100%; min-width: 0; vertical-align: top; }
       .opt-row { display: flex; }
       .opt-t { min-width: 0; }
       .opt-ic { flex: none; width: 1.1em; height: 1.1em; color: var(--sav-color-text-muted); }
       .opt[aria-selected="true"] .opt-ic { color: inherit; }
+      /* the field shows only the icon of the value; its name stays for screen readers (sav-theme-choice icons-only) */
+      :host([data-icon-only]) .val-row .opt-ic { color: inherit; }
+      :host([data-icon-only]) .val-row > span { width: 0; margin-inline-start: -.55rem; overflow: hidden; white-space: nowrap; }
       .opt[hidden], .grp[hidden] { display: none; }
       .empty { padding: .8rem .6rem; color: var(--sav-color-text-muted); font-size: var(--sav-font-size-sm); }
       /* auto-text: black or white, whichever is readable on what is behind the text */
@@ -2759,7 +2778,7 @@
         html += `<div class="opt" role="option" id="${id}-${i}" data-i="${i}" data-g="${esc(o.group)}" aria-selected="${this._values.includes(o.value)}" ${o.disabled ? 'aria-disabled="true"' : ''}>${svgIcon('check', 'ck')}<span class="opt-l">${this.optionInner(o)}</span></div>`;
       });
       html += `</div><div class="empty" hidden>${esc(this.getAttribute('empty-text') || T(this, 'No results'))}</div>`;
-      const body = this.$('.body');
+      const body = this.$('.body'), had = body.contains(this.shadowRoot.activeElement);
       setHTML(body, html);
       body.querySelectorAll('.opt').forEach((el) => tiltWatch(el));
       const list = body.querySelector('.list');
@@ -2770,6 +2789,9 @@
       const keyTarget = body.querySelector('.search input') || list;
       keyTarget.addEventListener('keydown', (e) => this.listKey(e));
       body.querySelector('.search input')?.addEventListener('input', (e) => this.filter(e.target.value));
+      // drawn again while it is open (a choice): the new list takes the focus the old one had, so the keys go on working and
+      // the field gets it back when the list closes
+      if (had) keyTarget.focus({ preventScroll: true });
     }
     focusInitial() {
       const sel = this.$(`.opt[aria-selected="true"]`) || this.visibleOpts()[0];
@@ -2836,6 +2858,7 @@
         this.syncAll();
       } else {
         this.setValue([o.value], true);
+        this.picked?.(o.value); // also when it was the value already (no change is sent then)
         this.hide();
       }
     }
@@ -2928,7 +2951,7 @@
     .fl.none { background: var(--sav-color-surface-2); }
     .code { margin-left: auto; padding-left: .6rem; font-size: .78em; font-weight: var(--sav-font-weight-semibold); color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
     .opt-l { display: flex; align-items: center; gap: .55rem; }
-    .vrow { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; }
+    .vrow { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; vertical-align: top; }
     .vrow > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .chip .fl { width: 1.1em; }
     :host([no-flag]) .fl, :host([no-code]) .code { display: none; }
@@ -6234,6 +6257,8 @@
       .seg button::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_b, transparent); background-image: var(--_bi, none); box-shadow: var(--_s, none); transform: rotate(${TILT}); }
       .seg button[aria-checked="true"] { color: var(--sav-color-text); --_b: var(--sav-color-surface); --_bi: var(--sav-sheen, none); --_s: var(--sav-tab-segment-shadow, var(--sav-shadow-sm)); }
       @media (forced-colors: active) { .seg button[aria-checked="true"] { forced-color-adjust: none; --_b: Highlight; --_bi: none; color: HighlightText; } }
+      /* the list is as wide as the field, and never too narrow for the names (icons-only) */
+      sav-select::part(popup) { min-width: max(10rem, var(--_pw, 0px)); }
       :host([icons-only]) .seg .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     `];
     static get observedAttributes() { return ['value', 'appearance', 'icons-only', 'apply', 'size', 'no-auto', 'label', 'sheet-on-mobile']; }
@@ -6257,32 +6282,24 @@
           e.preventDefault(); const list = this.themes, i = list.findIndex(([k]) => k === this.value); const n = list[(i + d + list.length) % list.length][0]; this.pick(n); this.$(`[data-v="${n}"]`).focus();
         });
       } else {
-        // a menu (sheet-on-mobile: an action sheet on phones); a choice updates it in place and closes it
-        setHTML(this.shadowRoot, `<sav-dropdown part="base" label="${esc(this.getAttribute('label') || T(this, 'Theme'))}" ${this.hasAttribute('sheet-on-mobile') ? 'sheet-on-mobile' : ''}>
-          <sav-button slot="trigger" size="${esc(this.getAttribute('size') || 'md')}" appearance="outline" variant="neutral"></sav-button>
-          ${this.themes.map(([k, l, ic]) => `<sav-menu-item type="checkbox" value="${k}"><sav-icon slot="prefix" name="${ic}"></sav-icon>${esc(T(this, l))}</sav-menu-item>`).join('')}</sav-dropdown>`);
-        const dd = this.$('sav-dropdown');
-        // the menu's own change (a list of ticked items) stays inside: the theme choice sends its own, with the theme
-        dd.addEventListener('change', (e) => { if (e.target === dd) e.stopPropagation(); });
-        dd.addEventListener('sav-select', (e) => {
-          e.stopPropagation();
-          const sheet = dd.sheet;
-          this.pick(e.detail.value);
-          dd.hide();
-          if (!sheet) dd.trigger?.focus(); // the sheet gives the focus back itself
-        });
+        // a select, like the language and country choices: the same field, arrow, chosen option and sheet on phones
+        setHTML(this.shadowRoot, `<sav-select part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Theme'))}" size="${esc(this.getAttribute('size') || 'md')}" ${this.hasAttribute('icons-only') ? 'data-icon-only' : ''} ${this.hasAttribute('sheet-on-mobile') ? 'sheet-on-mobile' : ''}>
+          ${this.themes.map(([k, l, ic]) => `<option value="${k}" data-icon="${ic}">${esc(T(this, l))}</option>`).join('')}</sav-select>`);
+        const sel = this.$('sav-select');
+        // the select's own input and change stay inside: the theme choice sends its own change, with the theme
+        for (const n of ['input', 'change']) sel.addEventListener(n, (e) => e.stopPropagation());
+        sel.addEventListener('change', () => this.pick(sel.value));
+        // choosing what shows already counts too: with no value it is only what the system uses now
+        sel.picked = (k) => this.pick(k);
         this.sync();
       }
     }
-    /** Shows the value: the chosen button, or the trigger and the tick of the menu (without drawing the menu again: it may be open). */
+    /** Shows the value: the chosen button, or the option of the select (without drawing the list again: it may be open). */
     sync() {
-      const dd = this.$('sav-dropdown');
-      if (!dd) { this.render(); return; }
-      const v = this.value, cur = this.themes.find(([k]) => k === v) || this.themes[this.themes.length - 1], icons = this.hasAttribute('icons-only');
-      const tr = dd.querySelector('[slot="trigger"]');
-      setHTML(tr, `<sav-icon slot="prefix" name="${cur[2]}"></sav-icon>${icons ? '' : esc(T(this, cur[1]))}<sav-icon slot="suffix" name="chevron-down"></sav-icon>`);
-      icons ? tr.setAttribute('label', T(this, 'Theme: {name}', { name: T(this, cur[1]) })) : tr.removeAttribute('label');
-      dd.querySelectorAll('sav-menu-item').forEach((i) => i.toggleAttribute('checked', i.value === cur[0]));
+      const sel = this.$('sav-select');
+      if (!sel) { this.render(); return; }
+      const v = this.value, cur = (this.themes.find(([k]) => k === v) || this.themes[this.themes.length - 1])[0];
+      if (sel.value !== cur) sel.value = cur;
     }
     pick(v) {
       if (v === this.getAttribute('value')) { this.sync(); return; }
