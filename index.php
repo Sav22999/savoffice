@@ -112,7 +112,7 @@ $ico = fn(string $slug, int $size = 48): string => '<img src="/' . $slug . '/ico
 /** The status bar of the phone frame (the time, signal, wi-fi, battery), as on a real phone: the collage, the cards and the page of an app. */
 $statusBar = '<span class="sb" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 46 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/><path d="M27 3.2a9 9 0 0 1 6 2.3l-1.3 1.4a7 7 0 0 0-9.4 0L21 5.5a9 9 0 0 1 6-2.3zm0 3.6a5 5 0 0 1 3.4 1.3L27 11.6l-3.4-3.5A5 5 0 0 1 27 6.8z"/><rect x="36" y="2" width="8.5" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="37.6" y="3.6" width="5.3" height="4.8" rx=".8"/><rect x="45" y="4.5" width="1" height="3" rx=".5"/></svg></span>';
 ?><!doctype html>
-<html lang="<?= $lang ?>" class="sav-theme-auto">
+<html lang="<?= $lang ?>" class="sav-theme-auto<?= preg_match('#\sSavOffice/#', $_SERVER['HTTP_USER_AGENT'] ?? '') ? ' inapp' : '' ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -408,6 +408,11 @@ $graph = $legal !== ''
         .end { text-align: center; padding: clamp(3rem, 7vw, 5rem) 0; }
         .end h2 { margin-bottom: .6rem; } .end p { color: var(--muted); margin: 0 auto 1.6rem; max-width: 34rem; font-size: 1.08rem; }
         .end .ctas { justify-content: center; }
+        /* inside an installed app (SavOffice for iPhone, or added to the home screen) nothing invites to get the app */
+        .inapp .getapp { display: none !important; }
+        @media (display-mode: standalone) { .getapp { display: none !important; } }
+        /* a phone: the buttons are as wide as the page */
+        @media (max-width: 560px) { .hero .ctas, .dhero .ctas { display: grid; } .hero .ctas sav-button, .dhero .ctas sav-button { width: 100%; } }
         /* the page of one app */
         .detail { padding-bottom: 3rem; }
         .crumbs { display: flex; gap: .55rem; align-items: center; padding: 1.4rem 0 0; font-size: .92rem; color: var(--muted); }
@@ -716,7 +721,7 @@ $graph = $legal !== ''
                 'linux' => '<a href="' . $h($f['deb']) . '">Linux (.deb)</a> · <a href="' . $h($f['rpm']) . '">Linux (.rpm)</a>',
             ][$n], $names)) . '</p>';
         ?>
-        <section class="desk" id="desk" aria-labelledby="desk-h" hidden data-arm="<?= $h($f['mac']) ?>" data-intel="<?= $h($f['intel']) ?>" data-deb="<?= $h($f['deb']) ?>" data-rpm="<?= $h($f['rpm']) ?>">
+        <section class="desk getapp" id="desk" aria-labelledby="desk-h" hidden data-arm="<?= $h($f['mac']) ?>" data-intel="<?= $h($f['intel']) ?>" data-deb="<?= $h($f['deb']) ?>" data-rpm="<?= $h($f['rpm']) ?>">
             <img class="desk-icon" src="/icons/mac.png" alt="" width="128" height="128">
             <div class="desk-os" data-os="mac" hidden>
                 <p class="eyebrow"><?= $L('Nuovo · per Mac', 'New · for Mac') ?></p>
@@ -778,7 +783,7 @@ $graph = $legal !== ''
         usort($onPlay, fn($a, $b) => strcmp($projects[$a]['name'], $projects[$b]['name']));
         $soon = count($apps) - count($onPlay);
         if ($hub !== '' || $onPlay): ?>
-        <section class="droid" id="android" aria-labelledby="droid-h">
+        <section class="droid getapp" id="android" aria-labelledby="droid-h">
             <p class="eyebrow"><?= $L('Nuovo · per Android', 'New · for Android') ?></p>
             <h2 id="droid-h"><?= $L('SavOffice su Google Play', 'SavOffice on Google Play') ?></h2>
             <p><?= $L('Le app per telefono e tablet Android: accedi una volta sola, si aprono a vicenda e aprono i file che hai sul dispositivo.', 'The apps for Android phones and tablets: sign in only once, they open each other and they open the files on your device.') ?></p>

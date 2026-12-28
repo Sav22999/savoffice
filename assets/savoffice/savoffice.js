@@ -422,92 +422,257 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   // at most once a frame, however busy the page is (an editor changes it at every key)
   let queued = false;
   const soon = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; decorate(); }); };
-  // The first page of every app, for whoever is not signed in: below the opening of the app (its own title, picture and
-  // features) come the same SavOffice sections, filled with what is true of that app (../site/landing.php): its
-  // screenshots, the apps it works with, its files, privacy, frequent questions, and the other apps of the suite.
+  // The first page of every app, for whoever is not signed in. Each app writes only its own opening (.landing main.lmain
+  // .hero: title, text, buttons, picture); here it becomes the same page everywhere:
+  //   on the site   a web page, on a computer, a tablet and a phone: the opening, two features with their screenshots, the
+  //                 others, files, privacy, questions
+  //   in an app     (from a store, SavOffice for Mac, or installed from the browser) full screens to swipe (sav-carousel),
+  //                 on a phone, a tablet and a computer: the opening, the features with their screenshots, the suite. "Sign
+  //                 in", "Start for free" and "Use without an account" never leave the bottom of the screen, and the rest is
+  //                 one tap away, in a sheet; nothing proposes to get the app
+  // The features, the screenshots and the rest come from ../site/landing.php, the same data as the page of the app;
+  // without a connection the features the app wrote are used.
   const LAND_CSS = `
-.sol { --sol-c: var(--sav-color-primary, #36c); padding-bottom: 1rem; }
+[data-sol] .kicker, [data-sol] .lmain > .how, [data-sol="phone"] .hero, [data-sol="tablet"] .hero, [data-sol]:not(.sol-own) .lmain > .feats, [data-sol]:not([data-sol="web"]) .lmain > .feats { display: none; }
+[data-sol="phone"] .ltop .sol-in, [data-sol="tablet"] .ltop .sol-in { display: none; }
+.sol-ey { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 1rem; font-size: .84rem; font-weight: 650; color: var(--sav-color-text-muted, #666); } .sol-ey img { width: 20px; height: 20px; }
+/* the steps: the whole screen, as an app */
+[data-sol] { display: flex; flex-direction: column; min-height: 100dvh; }
+.landing[data-sol="phone"], .landing[data-sol="tablet"] { position: relative; height: 100dvh; min-height: 0; overflow: hidden; background: linear-gradient(color-mix(in oklab, var(--sav-color-primary, #36c) 9%, var(--sol-bg, transparent)), var(--sol-bg, transparent) 62%); }
+[data-sol="phone"] > .ltop, [data-sol="tablet"] > .ltop { flex: none; }
+[data-sol="phone"] > .lmain, [data-sol="tablet"] > .lmain { flex: 1; min-height: 0; max-width: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sop { flex: 1; min-height: 0; display: flex; flex-direction: column; } [data-sol="web"] .sop { display: none; }
+.sop-car { flex: 1; min-height: 0; --gap: 0px; }
+.sop-car::part(viewport) { height: calc(100% - 1.6rem); border-radius: 0; } .sop-car::part(dots) { margin-top: .6rem; }
+.sop-car[data-wait]::part(dots) { visibility: hidden; }
+.sop-s { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 1.1rem; padding: .4rem 1.4rem .6rem; overflow: hidden auto; overscroll-behavior-y: contain; scrollbar-width: none; } .sop-s::-webkit-scrollbar { display: none; }
+.sop-art { flex: 1 1 0; min-height: 9.5rem; container-type: size; display: grid; place-items: center; }
+.sop-art { position: relative; } .sop-stage { position: absolute; left: 50%; top: 50%; width: min(92cqw, 28rem); translate: -50% -50%; } .sop-stage > * { width: 100% !important; max-width: none !important; margin: 0 !important; }
+.sop-s.sop-shot .sop-art { margin: 0 -1.4rem; } .sop-cut { display: grid; place-items: center; width: 100%; height: 100%; }
+/* a phone taller than its place: its lower part fades away */
+@container (max-height: 30rem) { .sop-s:not(.sop-wide) .sop-cut { place-items: start center; overflow: hidden; padding-top: 3px; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); } }
+.sof { display: block; box-sizing: border-box; overflow: hidden; background: #1d1d22; box-shadow: 0 26px 50px -24px rgb(0 0 0 / .5), 0 0 0 1px rgb(127 127 127 / .28); }
+.sof img { display: block; width: 100%; height: auto; }
+.sof-phone { width: min(17rem, 72cqw); padding: 6px; border-radius: 34px; } .sof-phone img { border-radius: 28px; }
+.sof-tablet { width: min(92cqw, 138cqh); padding: clamp(5px, 1.2cqw, 13px); border-radius: clamp(14px, 2.6cqw, 28px); } .sof-tablet img { border-radius: clamp(9px, 1.6cqw, 17px); }
+.sof-desk { width: min(92cqw, 152cqh); padding: clamp(3px, .8cqw, 8px); border-radius: clamp(8px, 1.4cqw, 16px); } .sof-desk img { border-radius: clamp(5px, .8cqw, 9px); }
+.sop-t { flex: none; text-align: center; max-width: 34rem; margin: 0 auto; }
+.sop-t h1, .sop-t h2 { margin: 0; font-size: clamp(1.55rem, 7.2vw, 2rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; }
+.sop-t p { margin: .6rem 0 0; color: var(--sav-color-text-muted, #666); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
+.sop-s.sop-list { justify-content: safe center; gap: 1.4rem; }
+.sop-l { display: grid; gap: 1.05rem; width: 100%; max-width: 34rem; margin: 0 auto; padding: 0; list-style: none; }
+.sop-l li { display: grid; grid-template-columns: 2.7rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: .1rem .85rem; align-items: start; }
+.sol-ic { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 13px; font-size: 1.3rem; background: color-mix(in oklab, var(--sav-color-primary, #36c) 14%, var(--sav-color-surface, #fff)); color: color-mix(in oklab, var(--sav-color-primary, #36c) var(--sav-tint, 100%), var(--sav-color-text, #000)); }
+.sop-l .sol-ic { grid-row: span 2; } .sop-l b { font-size: 1rem; } .sop-l span:not(.sol-ic) { font-size: .9rem; line-height: 1.4; color: var(--sav-color-text-muted, #666); }
+.sop-apps { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; max-width: 22rem; margin: 0 auto; } .sop-apps img { width: 34px; height: 34px; }
+.sop-ck { display: grid; gap: .7rem; width: fit-content; max-width: 100%; margin: 0 auto; padding: 0; list-style: none; font-size: .96rem; } .sop-ck li { display: flex; gap: .6rem; align-items: center; } .sop-ck svg { flex: none; width: 1.2rem; height: 1.2rem; color: color-mix(in oklab, var(--sav-color-primary, #36c) var(--sav-tint, 100%), var(--sav-color-text, #000)); }
+/* the commands, always there */
+.sop-dock { flex: none; display: grid; gap: .35rem; padding: .9rem 1.2rem max(.7rem, env(safe-area-inset-bottom)); }
+.sop-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .6rem; } .sop-acts sav-button { width: 100%; }
+.sop-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .2rem; }
+.sop-sheet { --width: 46rem; } .sop-sheet .credit { padding: 1.2rem 0 .4rem; }
+.sop-sheet .sol-sec { padding: 1.5rem 0; } .sop-sheet .sol-sec:first-child { border-top: 0; padding-top: .3rem; } .sop-sheet .sol-end > :not(.sol-suite) { display: none; } .sop-sheet .sol-suite { margin-top: 0; padding-top: 0; border-top: 0; }
+/* a small phone */
+@media (max-height: 640px) and (orientation: portrait) { [data-sol="phone"] .sop-t h1, [data-sol="phone"] .sop-t h2 { font-size: 1.4rem; } [data-sol="phone"] .sop-t p { font-size: .9rem; line-height: 1.4; } [data-sol="phone"] .sop-dock { padding-top: .5rem; } [data-sol="phone"] .sop-l { gap: .8rem; } [data-sol="phone"] .sop-l span:not(.sol-ic) { font-size: .84rem; } }
+/* a phone on its side */
+@media (max-height: 500px) and (orientation: landscape) {
+  .landing[data-sol="phone"] > .ltop { padding-top: .5rem; padding-bottom: .3rem; }
+  [data-sol="phone"] .sop-s:not(.sop-list) { flex-direction: row; align-items: center; gap: 1.6rem; padding-inline: 2rem; } [data-sol="phone"] .sop-s:not(.sop-list) > * { flex: 1 1 0; } [data-sol="phone"] .sop-s:not(.sop-list) .sop-t { text-align: left; }
+  [data-sol="phone"] .sop-s .sop-art { align-self: stretch; min-height: 0; margin: 0; } [data-sol="phone"] .sop-t h1, [data-sol="phone"] .sop-t h2 { font-size: 1.45rem; } [data-sol="phone"] .sop-t p { font-size: .92rem; }
+  [data-sol="phone"] .sop-l { grid-template-columns: 1fr 1fr; max-width: 48rem; } [data-sol="phone"] .sop-s.sop-list { justify-content: flex-start; }
+  [data-sol="phone"] .sop-dock { grid-template-columns: auto minmax(0, 24rem); justify-content: center; align-items: center; padding-top: .4rem; } [data-sol="phone"] .sop-more { order: -1; }
+}
+/* a tablet: larger, the commands on one line; on its side the words stand next to the picture */
+[data-sol="tablet"] .sop-s { gap: 2rem; padding: 1rem 4rem 1rem; } [data-sol="tablet"] .sop-t h1, [data-sol="tablet"] .sop-t h2 { font-size: clamp(2.2rem, 4.6vw, 3.1rem); } [data-sol="tablet"] .sop-t p { font-size: 1.15rem; margin-top: .9rem; }
+[data-sol="tablet"] .sop-stage { width: min(88cqw, 36rem); }
+[data-sol="tablet"] .sop-l { grid-template-columns: 1fr 1fr; max-width: 52rem; gap: 1.2rem; } [data-sol="tablet"] .sop-l li { padding: 1.2rem; border-radius: 18px; background: var(--sav-color-surface, #fff); box-shadow: 0 0 0 1px var(--sav-color-border, rgba(127,127,127,.2)); } [data-sol="tablet"] .sop-l b { font-size: 1.08rem; } [data-sol="tablet"] .sop-l span:not(.sol-ic) { font-size: .98rem; }
+[data-sol="tablet"] .sop-s.sop-list { gap: 2.2rem; } [data-sol="tablet"] .sop-apps { max-width: 41rem; gap: .9rem; } [data-sol="tablet"] .sop-apps img { width: 50px; height: 50px; } [data-sol="tablet"] .sop-ck { font-size: 1.1rem; }
+[data-sol="tablet"] .sop-dock { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 2.4rem max(1.2rem, env(safe-area-inset-bottom)); } [data-sol="tablet"] .sop-acts { flex: 0 1 23rem; } [data-sol="tablet"] .sop-more { order: -1; flex: 1 0 auto; justify-content: flex-start; margin-left: -.8rem; }
+@media (orientation: landscape) {
+  [data-sol="tablet"] .sop-s:not(.sop-list) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: center; gap: 3rem; padding: .5rem 3rem; } [data-sol="tablet"] .sop-s:not(.sop-list) .sop-t { order: -1; text-align: left; margin: 0; } [data-sol="tablet"] .sop-s .sop-art { height: 100%; margin: 0; }
+  [data-sol="tablet"] .sop-l { max-width: 60rem; }
+}
+/* the app on a computer: wider, with the arrows at the sides */
+@media (min-width: 1101px) { [data-sol="tablet"] .sop-s:not(.sop-list) { padding-inline: max(5rem, calc((100% - 84rem) / 2)); } [data-sol="tablet"] .sop-s.sop-list { padding-inline: 5rem; } [data-sol="tablet"] .sop-dock { padding-inline: max(2.4rem, calc((100% - 84rem) / 2)); } }
+@media (max-height: 640px) { [data-sol="tablet"] .sop-s { padding-top: 0; padding-bottom: .4rem; } [data-sol="tablet"] .sop-s.sop-list { gap: 1.2rem; } [data-sol="tablet"] .sop-t h1, [data-sol="tablet"] .sop-t h2 { font-size: 2rem; } }
+/* the page of the site */
+[data-sol="web"] > .ltop { position: sticky; top: 0; z-index: 20; background: color-mix(in oklab, var(--sol-bg, #fff) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+@media (min-width: 901px) { [data-sol="web"] .hero { min-height: min(calc(100vh - 11rem), 46rem); padding-bottom: 3.5rem; } }
+[data-sol="web"] .hero .prow, [data-sol="web"] .hero .row { display: flex; flex-wrap: wrap; gap: .6rem; } [data-sol="web"] .hero .lguest { gap: .3rem 1rem; }
+.sod { display: grid; gap: clamp(3rem, 7vw, 6rem); padding: clamp(2.5rem, 5vw, 4.5rem) 0; border-top: 1px solid var(--sav-color-border, rgba(127,127,127,.22)); } [data-sol="phone"] .sod, [data-sol="tablet"] .sod { display: none; }
+.sod-row { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: clamp(2rem, 4.5vw, 4.5rem); align-items: center; } .sod-row:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } .sod-row:nth-child(even) .sod-pic { order: 2; }
+.sod-pic { container-type: inline-size; } .sod-pic .sof { width: 100%; } .sod-pic sav-image { display: block; --sav-radius-lg: 9px; --sav-shadow-sm: none; }
+.sod-row h2 { margin: 1rem 0 .7rem; font-size: clamp(1.7rem, 2.7vw, 2.4rem); line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; } .sod-row p { margin: 0; font-size: 1.1rem; line-height: 1.55; color: var(--sav-color-text-muted, #666); text-wrap: pretty; }
+.sod-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; } .sod-more > div { padding: 1.4rem; border-radius: 18px; background: var(--sav-color-surface, #fff); box-shadow: 0 0 0 1px var(--sav-color-border, rgba(127,127,127,.2)); } .sod-more h3 { margin: .9rem 0 .3rem; font-size: 1.05rem; } .sod-more p { margin: 0; font-size: .95rem; line-height: 1.5; color: var(--sav-color-text-muted, #666); }
+@media (max-width: 900px) {
+  .sod-row, .sod-row:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; } .sod-row > .sod-pic, .sod-row:nth-child(even) .sod-pic { order: 2; } .sod-row h2 { font-size: clamp(1.6rem, 6vw, 2.2rem); }
+  .sod-pic .sof-phone { width: min(17rem, 78cqw); margin: 0 auto; } .sod-pic .sof-phone sav-image { --sav-radius-lg: 28px; }
+  .sod-more { gap: .8rem; }
+}
+@media (max-width: 600px) { .sod-more > div { display: grid; grid-template-columns: 2.7rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: .1rem .9rem; padding: 1.1rem; } .sod-more .sol-ic { grid-row: span 2; } .sod-more h3 { margin: 0; } .lmain > .sol .sol-end .sol-row sav-button[size="lg"] { flex: 1 1 100%; } }
+/* the rest: at the end of the page of the site, in the sheet of the app */
+.sol { --sol-c: var(--sav-color-primary, #36c); padding-bottom: 1rem; } [data-sol="phone"] .lmain > .sol, [data-sol="tablet"] .lmain > .sol { display: none; }
 .sol-sec { padding: clamp(2.2rem, 5vw, 3.6rem) 0; border-top: 1px solid var(--sav-color-border, rgba(127,127,127,.22)); }
 .sol-sec > sav-heading { display: block; margin-bottom: 1.5rem; max-width: 46rem; }
-.sol-stage { position: relative; padding: 0 0 6% 0; max-width: 64rem; }
-.sol-desk { border-radius: var(--sav-radius-lg, 14px); overflow: hidden; box-shadow: 0 30px 60px -32px rgb(0 0 0 / .45), 0 0 0 1px var(--sav-color-border, rgba(127,127,127,.25)); }
-.sol-phone { position: absolute; right: 2%; bottom: 0; width: 21%; border-radius: 20px; overflow: hidden; border: 5px solid #1d1d22; background: #1d1d22; box-shadow: 0 24px 40px -18px rgb(0 0 0 / .5); }
-.sol-desk sav-image, .sol-phone sav-image { --sav-radius-lg: 0px; --sav-shadow-sm: none; display: block; }
-.sol-thumbs { margin-top: 1.4rem; max-width: 64rem; --mobile-columns: 2; }
-.sol-thumbs sav-image { display: block; }
-.sol-works { display: block; max-width: 52rem; }
+@media (min-width: 701px) { .lmain > .sol > .sol-sec { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.5rem clamp(2rem, 4.5vw, 4.5rem); align-items: start; } .lmain > .sol > .sol-sec > sav-heading { margin: 0; } .lmain > .sol > .sol-sec > :only-child { grid-column: 1 / -1; } }
+.sol-works { display: block; }
 .sol-works img { width: 36px; height: 36px; }
-.sol-two { max-width: 64rem; } .sol-box { display: block; height: 100%; }
+.sol-box { display: block; height: 100%; }
 .sol-box p { margin: 0 0 1rem; color: var(--sav-color-text-muted, #666); line-height: 1.5; }
 .sol-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
 .sol-box sav-icon { color: var(--sol-c); }
-.sol-faq { display: block; max-width: 52rem; }
+.sol-faq { display: block; }
+.sol-get { display: flex; flex-wrap: wrap; gap: .6rem; }
 .sol-end { display: block; margin: clamp(1.5rem, 4vw, 2.5rem) 0 1rem; text-align: center; --sav-card-padding: clamp(1.6rem, 4vw, 2.8rem); }
 .sol-center { display: flex; justify-content: center; margin-bottom: .4rem; } .sol-center sav-heading { display: inline-block; } .sol-end p { margin: 0 auto 1.3rem; max-width: 36rem; color: var(--sav-color-text-muted, #666); line-height: 1.55; }
 .sol-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .sol-suite { margin-top: 1.8rem; padding-top: 1.4rem; border-top: 1px dashed var(--sav-color-border, rgba(127,127,127,.3)); }
 .sol-suite p { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 .9rem; font-size: .9rem; font-weight: 650; color: var(--sav-color-text, #222); }
 .sol-suite p img { width: 20px; height: 20px; }
-.sol-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin-bottom: .6rem; }
-@media (max-width: 760px) { .sol-phone { width: 26%; border-width: 3px; border-radius: 12px; } }`;
+.sol-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin-bottom: .6rem; }`;
   const LAND_WORDS = {
-    look: ['Com’è fatta', 'What it looks like'], look_h: ['{n} su computer, tablet e telefono', '{n} on a computer, tablet and phone'], look_p: ['Tocca una schermata per ingrandirla.', 'Tap a screenshot to enlarge it.'],
-    together: ['Insieme', 'Together'], works_h: ['Lavora con le altre app di SavOffice', 'Works with the other SavOffice apps'], works_p: ['Lo stesso stile, e i dati che passano da un’app all’altra quando serve.', 'The same style, and data that moves from one app to another when it helps.'],
+    part: ['Parte di SavOffice · libera e aperta', 'Part of SavOffice · free and open'],
+    start: ['Inizia gratis', 'Start for free'], signin: ['Accedi', 'Sign in'], guest: ['Usa senza account', 'Use without an account'], info: ['Altre informazioni', 'More information'],
+    small: ['Gratis e open source, senza pubblicità né tracciamenti. Un solo account per tutte le app di SavOffice.', 'Free and open source, no ads, no trackers. One account for every app of SavOffice.'],
+    and: ['E non finisce qui', 'And there is more'], steps: ['Presentazione di {n}', 'Introducing {n}'],
+    one_h: ['Fa parte di SavOffice', 'Part of SavOffice'], one_p: ['{c} app che lavorano insieme, con un solo account.', '{c} apps that work together, with one account.'],
+    c1: ['Gratis e open source', 'Free and open source'], c2: ['Niente pubblicità né tracciamenti', 'No ads and no tracking'], c3: ['I dati restano nell’Unione europea', 'Your data stays in the European Union'],
+    works_h: ['Lavora con le altre app di SavOffice', 'Works with the other SavOffice apps'], works_p: ['Lo stesso stile, e i dati che passano da un’app all’altra quando serve.', 'The same style, and data that moves from one app to another when it helps.'],
     files_h: ['I tuoi file, i formati di sempre', 'Your files, the usual formats'], files_p: ['Apri e salvi quello che usano tutti; il file di {n} conserva tutto ed è aperto.', 'Open and save what everybody uses; the file of {n} keeps everything and is open.'],
     privacy_h: ['I tuoi dati restano tuoi', 'Your data stays yours'],
     p1: ['Niente pubblicità', 'No ads'], p1t: ['Nessun banner, nessuna profilazione.', 'No banners, no profiling.'],
     p2: ['Server nell’Unione europea', 'Servers in the European Union'], p2t: ['Sotto il GDPR, senza statistiche di terzi.', 'Under the GDPR, with no third-party analytics.'],
     p3: ['Open source', 'Open source'], p3t: ['Il codice è pubblico: chiunque può controllarlo.', 'The code is public: anyone can check it.'],
     p4: ['Tuoi, sempre', 'Yours, always'], p4t: ['Elimini l’account quando vuoi, e i dati con lui.', 'Delete the account whenever you like, and the data with it.'],
-    faq: ['Domande frequenti', 'Frequent questions'],
+    get_h: ['Anche come app', 'As an app too'], get_p: ['Funziona nel browser, senza installare nulla. Se preferisci, puoi averla come app.', 'It works in the browser, with nothing to install. If you prefer, you can have it as an app.'], get_play: ['Scarica da Google Play', 'Get it on Google Play'], get_desk: ['SavOffice per Mac, Windows e Linux', 'SavOffice for Mac, Windows and Linux'],
+    faq: ['Domande frequenti', 'Frequent questions'], every: ['Tutte le funzionalità di {n}', 'All the features of {n}'],
     end_h: ['Comincia con {n}', 'Start with {n}'], end_p: ['Gratis, senza pubblicità e senza installare nulla.', 'Free, with no ads and nothing to install.'],
-    start: ['Inizia gratis', 'Start for free'], signin: ['Accedi', 'Sign in'],
-    suite: ['{n} fa parte di SavOffice: {c} app che lavorano insieme', '{n} is part of SavOffice: {c} apps that work together'], all: ['Scopri tutte le app di SavOffice →', 'Discover all the SavOffice apps →'], code: ['Codice sorgente', 'Source code'],
+    suite: ['{n} fa parte di SavOffice: {c} app che lavorano insieme', '{n} is part of SavOffice: {c} apps that work together'], all: ['Scopri tutte le app di SavOffice →', 'Discover all the SavOffice apps →'],
   };
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   const landData = {};
   const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); if (props.loading) e.loading = props.loading; /* before src */ for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } e.append(...kids.filter((x) => x != null && x !== false)); return e; };
   const thisApp = () => location.pathname.split('/').filter(Boolean).find((p) => APPS.some((a) => a[0] === p)) || '';
+  // already an app (from a store, SavOffice for Mac, or installed from the browser): nothing proposes to get it
+  const IN_APP = !!DESK || STANDALONE || / SavOffice\//.test(navigator.userAgent);
+  const PHONE = matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)'), TABLET = matchMedia('(max-width: 1100px), (pointer: coarse) and (max-width: 1400px)');
+  const landSize = () => (PHONE.matches ? 'phone' : TABLET.matches ? 'tablet' : 'desktop');
+  let landApply = null; // the page on the screen now, laid out again when the window changes
+  for (const m of [PHONE, TABLET]) m.addEventListener('change', () => landApply?.());
   async function landing(main) {
-    const app = thisApp(); if (!app) return;
+    const app = thisApp(), land = main.parentElement; if (!app || !land) return;
     main.dataset.soLand = '';
     const l = it(), lang = l ? 'it' : 'en', W = (k, n = '', c = '') => LAND_WORDS[k][l ? 0 : 1].replace('{n}', n).replace('{c}', c);
-    let d = landData[app + lang];
-    if (!d) { try { const r = await fetch(new URL(`site/landing.php?app=${app}&lang=${lang}`, root()), { credentials: 'omit' }); if (!r.ok) return; d = landData[app + lang] = await r.json(); } catch { return; } }
-    if (!main.isConnected) return;
+    const base = root(), name = APPS.find((a) => a[0] === app)[1], fav = (a, size, more = {}) => el('img', { src: new URL((a ? a + '/' : '') + 'icons/favicon.svg', base).href, alt: '', width: size, height: size, ...more });
     if (!document.getElementById('savoffice-land-css')) document.head.append(el('style', { id: 'savoffice-land-css' }, LAND_CSS));
-    const base = root(), icon = (a, size = 40) => el('img', { src: new URL(a + '/icons/favicon.svg', base).href, alt: '', width: size, height: size, loading: 'lazy' });
-    const sec = (eyebrow, title, subtitle, ...kids) => el('section', { class: 'sol-sec' }, el('sav-heading', { level: '2', size: '2', ...(eyebrow ? { eyebrow } : {}), ...(subtitle ? { subtitle } : {}) }, title), ...kids);
-    // the buttons of the opening of the app: the same actions at the end of the page (each app starts its own way)
-    const heroBtns = [...main.querySelectorAll('.hero sav-button, .hero a.btn, .hero button')];
-    const again = (i, label, appearance) => heroBtns[i] ? el('sav-button', { size: 'lg', ...(appearance ? { appearance, variant: 'neutral' } : {}), onclick: () => heroBtns[i].click() }, label) : null;
-    const box = el('div', { class: 'sol', style: `--sol-c:${d.color}` });
-    const sh = d.shots || {}, desk = sh.desk || [], phone = sh.phone || [];
-    const zoom = (src, ratio, alt) => el('sav-image', { zoom: '', src, alt, ratio });
-    if (desk.length || phone.length) {
-      const stage = el('div', { class: 'sol-stage' }, desk[0] ? el('div', { class: 'sol-desk' }, zoom(desk[0], '1440:900', d.name + (l ? ' su un computer' : ' on a computer'))) : null,
-        phone[0] ? el('div', { class: 'sol-phone' }, zoom(phone[0], '562:1000', d.name + (l ? ' su un telefono' : ' on a phone'))) : null);
-      const more = [...desk.slice(1, 3).map((s) => [s, '1440:900']), ...(sh.tablet || []).slice(0, 1).map((s) => [s, '1180:820'])].slice(0, 3); // landscape only: one even row
-      box.append(sec(W('look'), W('look_h', d.name), W('look_p'), stage, more.length ? el('sav-grid', { columns: '3', gap: '.9rem', class: 'sol-thumbs' }, ...more.map(([s, r]) => zoom(s, r, d.name))) : null));
+
+    // ---- what the app wrote: the title, the text, its buttons (sign up, sign in, without an account, others) and its picture
+    const hero = main.querySelector('.hero'), words = hero.querySelector('.hero-t'), stage = [...hero.children].find((x) => x !== words);
+    const row = words.querySelector('.prow, .row'), [bStart, bIn] = [...(row?.querySelectorAll('sav-button') || [])];
+    const rest = [...words.querySelectorAll('.lguest sav-button')], bGuest = rest.find((b) => b.getAttribute('icon') === 'user'), others = rest.filter((b) => b !== bGuest);
+    const title = words.querySelector('h1').textContent, lead = words.querySelector('p')?.textContent || '';
+    for (const [b, k] of [[bStart, 'start'], [bIn, 'signin'], [bGuest, 'guest']]) if (b) { b.textContent = W(k); if (b !== bGuest) b.removeAttribute('icon'); }
+    const small = [...words.children].find((x) => x.localName === 'small'); if (small) small.textContent = W('small');
+    words.prepend(el('div', { class: 'sol-ey' }, fav('', 20), W('part')));
+    const last = land.querySelector('.ltop')?.lastElementChild; if (last?.localName === 'sav-button') last.classList.add('sol-in');
+    const as = (b, label, attrs = {}) => (b ? el('sav-button', { ...attrs, onclick: () => b.click() }, label || b.textContent.trim()) : null);
+
+    // ---- the steps of the app
+    const shortLead = (() => { let s = ''; for (const x of lead.split(/(?<=[.!?])\s+/)) { if (s && (s + ' ' + x).length > 170) break; s = s ? s + ' ' + x : x; } return s; })();
+    const text = (h, t, p) => el('div', { class: 'sop-t' }, el(h, {}, t), p ? el('p', {}, p) : null);
+    const spot = el('div', { class: 'sop-stage' }), slide = (cls, ...k) => el('div', { class: 'sop-s ' + cls }, ...k);
+    const first = slide('sop-first', el('div', { class: 'sop-art' }, spot), text('h1', title, shortLead));
+    const suite = slide('sop-list', text('h2', W('one_h'), W('one_p', '', APPS.length)), el('div', { class: 'sop-apps', 'aria-hidden': 'true' }, ...APPS.map((a) => fav(a[0], 38, { loading: 'lazy' }))),
+      el('ul', { class: 'sop-ck' }, ...['c1', 'c2', 'c3'].map((k) => el('li', { html: CHECK }, W(k)))));
+    const car = el('sav-carousel', { class: 'sop-car', label: W('steps', name), 'data-wait': '' }, first, suite);
+    const sheet = el('sav-action-sheet', { class: 'sop-sheet', label: name, 'no-cancel': '', size: 'full' });
+    const dock = el('div', { class: 'sop-dock' }, el('div', { class: 'sop-acts' }, as(bIn, '', { size: 'lg', appearance: 'outline' }), as(bStart, '', { size: 'lg' })),
+      el('div', { class: 'sop-more' }, as(bGuest, '', { appearance: 'ghost' }), ...others.map((b) => as(b, '', { appearance: 'ghost', variant: 'neutral' })), el('sav-button', { appearance: 'ghost', variant: 'neutral', onclick: () => sheet.show() }, W('info'))));
+    const steps = el('div', { class: 'sop' }, car, dock, sheet);
+    if (IN_APP) {
+      main.append(steps);
+      // the picture of the app never covers the words: one taller than its place is drawn smaller
+      const fit = new ResizeObserver(() => { const r = spot.parentElement.clientHeight / (spot.offsetHeight || 1); spot.style.transform = r < 1 ? `scale(${(r * .97).toFixed(3)})` : ''; });
+      fit.observe(spot); fit.observe(spot.parentElement);
     }
+    let box = null, tour = null; const credit = land.querySelector(':scope > .credit');
+    const apply = () => {
+      if (!main.isConnected) { if (landApply === apply) landApply = null; return; }
+      const size = landSize(), page = !IN_APP;
+      land.style.setProperty('--sol-bg', [land, document.body, document.documentElement].map((x) => getComputedStyle(x).backgroundColor).find((c) => c && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c)) || '#fff');
+      land.dataset.sol = page ? 'web' : size === 'phone' ? 'phone' : 'tablet';
+      box?.querySelectorAll('.sol-sec > sav-heading').forEach((h) => h.setAttribute('size', page && size !== 'phone' ? '2' : page ? '3' : '4'));
+      if (stage && stage.parentElement !== (page ? hero : spot)) (page ? hero : spot).append(stage);
+      if (box) (page ? main : sheet).append(box);
+      if (credit) (page ? land : sheet).append(credit);
+      if (page) show(size); else fill(size);
+    };
+    landApply = apply;
+
+    // ---- the features: in the app one step each when a screenshot shows them, the others in a list
+    let feats = null, pics = {}, filled = '';
+    const ficon = (f) => { if (f.svg && window.Sav?.registerIcon) window.Sav.registerIcon('so-land-' + f.icon, f.svg); return el('span', { class: 'sol-ic', 'aria-hidden': 'true' }, el('sav-icon', { name: f.svg ? 'so-land-' + f.icon : f.icon })); };
+    const list = (fs) => el('ul', { class: 'sop-l' }, ...fs.map((f) => el('li', {}, ficon(f), el('b', {}, f.title), el('span', {}, f.text))));
+    function fill(mode) {
+      if (!feats || filled === mode) return;
+      filled = mode;
+      car.querySelectorAll('[data-feat]').forEach((x) => x.remove());
+      const shown = (pics[mode] || []).filter((p) => feats[p.feat]), left = feats.filter((f, i) => !shown.some((p) => p.feat === i)), made = [];
+      for (const p of shown) {
+        const f = feats[p.feat], s = slide('sop-shot' + (p.kind === 'phone' ? '' : ' sop-wide'), el('div', { class: 'sop-art' }, el('div', { class: 'sop-cut' }, el('div', { class: 'sof sof-' + p.kind }, el('img', { src: new URL(p.src.replace(/^\//, ''), base).href, alt: f.title, width: p.kind === 'phone' ? 562 : p.kind === 'tablet' ? 1180 : 1440, height: p.kind === 'phone' ? 1000 : p.kind === 'tablet' ? 820 : 900, onerror: (e) => { e.target.closest('.sop-art').replaceChildren(ficon(f)); } })))), text('h2', f.title, f.text));
+        made.push(s);
+      }
+      for (let i = 0; i < left.length; i += 4) made.push(slide('sop-list', text('h2', W('and')), list(left.slice(i, i + 4))));
+      made.forEach((s) => { s.dataset.feat = ''; suite.before(s); });
+      car.removeAttribute('data-wait');
+    }
+    // on the site two features with their screenshots, then the others
+    function show(size) {
+      if (!feats?.length || !Object.keys(pics).length || filled === size) return;
+      filled = size;
+      const ps = (pics[size] || []).filter((p) => feats[p.feat]), left = feats.filter((f, i) => !ps.some((p) => p.feat === i)), old = tour;
+      tour = el('section', { class: 'sod' }, ...ps.map((p) => { const f = feats[p.feat]; return el('div', { class: 'sod-row' }, el('div', { class: 'sod-pic' }, el('div', { class: 'sof sof-' + p.kind }, el('sav-image', { zoom: '', src: new URL(p.src.replace(/^\//, ''), base).href, alt: f.title, ratio: { phone: '562:1000', tablet: '1180:820', desk: '1440:900' }[p.kind] }))), el('div', {}, ficon(f), el('h2', {}, f.title), el('p', {}, f.text))); }),
+        el('div', { class: 'sod-more' }, ...left.map((f) => el('div', {}, ficon(f), el('h3', {}, f.title), el('p', {}, f.text)))));
+      if (old) old.replaceWith(tour); else hero.after(tour);
+    }
+    apply();
+
+    let d = landData[app + lang];
+    if (!d) { try { const r = await fetch(new URL(`site/landing.php?app=${app}&lang=${lang}`, base), { credentials: 'omit' }); if (r.ok) d = await r.json(); if (d?.feats?.length) landData[app + lang] = d; else d = null; } catch { d = null; } }
+    if (!main.isConnected) return;
+    if (!d) { // no connection: what the app wrote
+      feats = [...main.querySelectorAll('.feats .feat')].map((f) => ({ icon: f.querySelector('sav-icon')?.getAttribute('name') || 'check', title: f.querySelector('h3')?.textContent || '', text: f.querySelector('p')?.textContent || '' }));
+      land.classList.add('sol-own'); apply(); return;
+    }
+    feats = d.feats; pics = d.pics || {};
+    const sec = (title2, subtitle, ...kids) => el('section', { class: 'sol-sec' }, el('sav-heading', { level: '2', size: '2', ...(subtitle ? { subtitle } : {}) }, title2), ...kids);
+
+    // ---- the rest
+    box = el('div', { class: 'sol', style: `--sol-c:${d.color}` });
     // the apps it works with: a list of SavComponents, each row a link to the app
-    if (d.works?.length) box.append(sec(W('together'), W('works_h'), W('works_p'),
+    if (d.works?.length) box.append(sec(W('works_h'), W('works_p'),
       el('sav-list', { appearance: 'card', class: 'sol-works' }, ...d.works.map((w) => el('sav-list-item', { href: new URL(w.app + '/', base).href, description: w.text }, el('img', { slot: 'prefix', src: new URL(w.app + '/icons/favicon.svg', base).href, alt: '', width: 36, height: 36, loading: 'lazy' }), w.name)))));
     const files = (d.own?.length || d.files?.length) ? el('sav-card', { class: 'sol-box' }, el('strong', { slot: 'header' }, W('files_h')), el('p', {}, W('files_p', d.name)),
       el('div', { class: 'sol-tags' }, ...(d.own || []).map((f) => el('sav-tag', { variant: 'primary' }, f)), ...(d.files || []).map((f) => el('sav-tag', {}, f)))) : null;
     const privacy = el('sav-card', { class: 'sol-box' }, el('strong', { slot: 'header' }, W('privacy_h')),
       el('sav-list', { appearance: 'plain' }, ...['p1', 'p2', 'p3', 'p4'].map((k) => el('sav-list-item', { description: W(k + 't') }, el('sav-icon', { slot: 'prefix', name: 'check' }), W(k)))));
-    box.append(el('section', { class: 'sol-sec' }, el('sav-grid', { columns: files ? '2' : '1', gap: '1.2rem', class: 'sol-two' }, files, privacy)));
+    box.append(el('section', { class: 'sol-sec' }, el('sav-grid', { columns: files ? '2' : '1', 'mobile-columns': '1', gap: '1.2rem', class: 'sol-two' }, files, privacy)));
+    // where to get it as an app: never inside an app
+    if (!IN_APP) {
+      const android = /Android/.test(navigator.userAgent), touch = android || /iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+      const gets = [d.play && (android || !touch) ? el('sav-button', { href: d.play, icon: 'download', ...(android ? {} : { appearance: 'outline', variant: 'neutral' }) }, W('get_play')) : null, touch ? null : el('sav-button', { href: new URL(`?lang=${lang}#desk`, base).href, icon: 'download', appearance: 'outline', variant: 'neutral' }, W('get_desk'))].filter(Boolean);
+      if (gets.length) box[android ? 'prepend' : 'append'](sec(W('get_h'), W('get_p'), el('div', { class: 'sol-get' }, ...gets)));
+    }
     // frequent questions: the accordion of SavComponents, one open at a time
-    if (d.faq?.length) box.append(sec('', W('faq'), '', el('sav-accordion', { exclusive: '', class: 'sol-faq' }, ...d.faq.map(([q, a]) => el('sav-details', { summary: q }, a)))));
+    if (d.faq?.length) box.append(sec(W('faq'), '', el('sav-accordion', { exclusive: '', class: 'sol-faq' }, ...d.faq.map(([q, a]) => el('sav-details', { summary: q }, a)))));
     box.append(el('sav-card', { appearance: 'flat', class: 'sol-end' },
       el('div', { class: 'sol-center' }, el('sav-heading', { level: '2', size: '2' }, W('end_h', d.name))), el('p', {}, W('end_p')),
-      el('div', { class: 'sol-row' }, again(0, heroBtns[0]?.textContent?.trim() || W('start')), again(1, heroBtns[1]?.textContent?.trim() || W('signin'), 'outline')),
-      el('div', { class: 'sol-suite' }, el('p', {}, el('img', { src: new URL('icons/favicon.svg', base).href, alt: '' }), W('suite', d.name, d.count)),
+      el('div', { class: 'sol-row' }, as(bStart, '', { size: 'lg' }), as(bIn, '', { size: 'lg', appearance: 'outline', variant: 'neutral' }), as(bGuest, '', { size: 'lg', appearance: 'ghost', variant: 'neutral' })),
+      el('div', { class: 'sol-suite' }, el('p', {}, fav('', 20), W('suite', d.name, d.count)),
         el('div', { class: 'sol-icons' }, ...(d.apps || []).map((a) => el('sav-avatar', { 'data-image': new URL(a.app + '/icons/favicon.svg', base).href, label: a.name, title: a.name + ' · ' + a.what, href: new URL(a.app + '/', base).href, shape: 'rounded', size: 'md' }))),
-        el('sav-button', { appearance: 'link', href: new URL(d.suite.replace(/^\//, ''), base).href }, W('all')))));
-    main.append(box);
-    // the icons of all the apps, at the end of the page: asked for when that part comes near
+        el('div', { class: 'sol-row' }, el('sav-button', { appearance: 'link', href: new URL(d.page.replace(/^\//, ''), base).href }, W('every', d.name)), el('sav-button', { appearance: 'link', href: new URL(d.suite.replace(/^\//, ''), base).href }, W('all'))))));
+    apply();
+    // the icons of all the apps, at the end: asked for when that part comes near
     const near = new IntersectionObserver((all) => { if (!all.some((x) => x.isIntersecting)) return; near.disconnect(); box.querySelectorAll('[data-image]').forEach((a) => { a.setAttribute('image', a.dataset.image); a.removeAttribute('data-image'); }); }, { rootMargin: '500px' });
     near.observe(box.querySelector('.sol-icons'));
   }
@@ -656,7 +821,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   }
   window.SavOffice = Object.assign(window.SavOffice || {}, { scene });
   const decorate = () => { for (const m of document.querySelectorAll('.landing main.lmain:not([data-so-land]), main.lmain:not([data-so-land])')) if (m.querySelector('.hero')) landing(m); };
-  const watchPage = () => { decorate(); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); };
+  const watchPage = () => { decorate(); new MutationObserver(() => { if (document.querySelector('main.lmain:not([data-so-land]) > .hero')) decorate(); else soon(); }).observe(document.body, { childList: true, subtree: true }); };
   if (document.body) watchPage(); else addEventListener('DOMContentLoaded', watchPage);
   // the same list for the search of actions below
   window.SavOffice = Object.assign(window.SavOffice || {}, { apps: APPS, appsOrdered });

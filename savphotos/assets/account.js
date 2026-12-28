@@ -217,7 +217,7 @@ export function land(root) {
   const feat = (ic, k) => h('div.feat', icon(ic), h('h3', t(k)), h('p', t(k + '_t')));
   put(root, h('div.landing', h('header.ltop', brand('#/welcome'), h('div.spacer'), langButton(), h('savoffice-apps', { current: 'savphotos' }), btn(t('sign_in'), { appearance: 'outline', onclick: () => toDrive('signin') })),
     h('main.lmain', h('section.hero', h('div.hero-t', h('h1', t('land_title')), h('p', t('land_text')),
-      h('div.prow.wrap', primary(t('l_cta'), { size: 'lg', icon: 'log-in', onclick: () => toDrive('signin') }), btn(t('l_new'), { size: 'lg', appearance: 'ghost', onclick: () => toDrive('signup') })),
+      h('div.prow.wrap', primary(t('l_new'), { size: 'lg', onclick: () => toDrive('signup') }), btn(t('sign_in'), { size: 'lg', appearance: 'ghost', onclick: () => toDrive('signin') })),
       h('small', t('l_small'))), heroArt()),
     h('section.feats', feat('calendar', 'ft_days'), feat('smartphone', 'ft_backup'), feat('album', 'ft_albums'), feat('link', 'ft_share'), feat('hard-drive', 'ft_drive'), feat('shield', 'ft_eu'))), credit()));
 }

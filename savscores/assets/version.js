@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.12.4';
+export const VERSION = '1.12.5';
 
 export const CHANGES = [
+  {
+    v: '1.12.5', date: '2026-12-28', items: [
+      ['The page you see before signing in is new: in the installed app it is a few screens to swipe, with «Sign in» and «Start for free» always at hand; on the web it is a page with pictures made for your screen, phone, tablet or computer', 'La pagina che vedi prima di accedere è nuova: nell’app installata sono poche schermate da scorrere, con «Accedi» e «Inizia gratis» sempre a portata di mano; sul web è una pagina con immagini fatte per il tuo schermo, telefono, tablet o computer'],
+    ],
+  },
   {
     v: '1.12.4', date: '2026-12-28', items: [
       ['On a phone the names in the bar at the bottom are no longer cut', 'Sul telefono i nomi nella barra in basso non sono più tagliati'],

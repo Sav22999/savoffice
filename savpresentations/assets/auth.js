@@ -80,7 +80,7 @@ export function landing(app) {
     const ro = new ResizeObserver(fit);
     slides.forEach((s) => ro.observe(s));
     const feat = (ic, k) => h('div.feat', icon(ic), h('h3', t('f_' + k)), h('p', t('f_' + k + '_t')));
-    app.append(topBar(btn(t('sign_in'), () => go('?signin=login'), {appearance: 'outline', variant: 'neutral'})),
+    app.append(h('div.landing', topBar(btn(t('sign_in'), () => go('?signin=login'), {appearance: 'outline', variant: 'neutral'})),
         h('main.lmain', h('section.hero', h('div.hero-t', h('h1', t('l_title')), h('p', t('l_text')), h('div.row', btn(t('l_cta'), () => go('?signin=register'), {size: 'lg'}), btn(t('sign_in'), () => go('?signin=login'), {
                 size: 'lg',
                 appearance: 'ghost',
@@ -88,7 +88,7 @@ export function landing(app) {
             })), h('small', t('l_small')),
                 // without an account (SavOffice.guest): a presentation only for this visit, downloaded at the end
                 h('div.lguest', btn(t('guest_try'), () => import('./home.js').then((m) => m.guestStart()).catch(oops), {size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'user'}), h('small', t('guest_try_t')))), demo),
-            h('section.feats', feat('users', 'live'), feat('layout-template', 'themes'), feat('images', 'search'), feat('shield', 'share'), feat('sticky-note', 'notes'), feat('download', 'files'))), credit());
+            h('section.feats', feat('users', 'live'), feat('layout-template', 'themes'), feat('images', 'search'), feat('shield', 'share'), feat('sticky-note', 'notes'), feat('download', 'files'))), credit()));
     const stopDeck = heroDeck(demo, slides);
     return {
         leave: () => {

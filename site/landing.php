@@ -38,9 +38,26 @@ foreach (['d' => 'desk', 't' => 'tablet', '' => 'shots'] as $prefix => $count) {
 }
 
 $works = array_map(fn($w) => ['app' => $w[0], 'name' => $projects[$w[0]]['name'] ?? $w[0], 'text' => $L($w[1], $w[2])], array_values(array_filter($works[$slug] ?? [], fn($w) => isset($projects[$w[0]]))));
-$fileList = $files[$slug] ?? [];
+$fileList = array_map(fn($f) => $f === 'Ogni file' ? $L('Ogni file', 'Any file') : $f, $files[$slug] ?? []);
 $own = array_values(array_filter($fileList, fn($f) => str_starts_with($f, '.sav')));
 $others = array_values(array_filter($fileList, fn($f) => !str_starts_with($f, '.sav')));
+// the tour: the features of the page of the app ($signature), each with its icon, and which screenshot shows which one
+$tours = require __DIR__ . '/tour.php';
+$tour = $tours[$slug] ?? ['icons' => []];
+$feats = [];
+foreach ($signature[$slug] ?? [] as $j => [$sit, $tit, $sen, $ten]) {
+    $ic = $tour['icons'][$j] ?? 'check';
+    $feats[] = ['icon' => $ic, 'svg' => $tours['icons'][$ic] ?? '', 'title' => $L($sit, $sen), 'text' => $L($tit, $ten)];
+}
+$pics = [];
+foreach (['m' => 'phone', 't' => 'tablet', 'd' => 'desktop'] as $k => $mode) {
+    foreach ($tour[$k] ?? [] as $pic => $j) {
+        $pic = (string)$pic;
+        [$from, $n] = str_contains($pic, '/') ? explode('/', $pic) : [$slug, $pic];
+        $f = dirname(__DIR__) . "/assets/projects/$from/$n.jpg";
+        if (is_file($f) && isset($feats[$j])) $pics[$mode][] = ['src' => "/assets/projects/$from/$n.jpg?v=" . filemtime($f), 'kind' => match ($n[0]) { 'd' => 'desk', 't' => 'tablet', default => 'phone' }, 'feat' => $j];
+    }
+}
 $langNames = ['it' => $L('italiano', 'Italian'), 'en' => $L('inglese', 'English'), 'fr' => $L('francese', 'French'), 'de' => $L('tedesco', 'German'), 'es' => $L('spagnolo', 'Spanish')];
 $langs = implode(', ', array_map(fn($l) => $langNames[$l] ?? $l, $P['langs'] ?? ['it', 'en']));
 $src = $P['source'] === '' ? $site['repo'] : (preg_match('#^https?://#', $P['source']) ? $P['source'] : $site['source'] . $P['source']);
@@ -61,6 +78,7 @@ $faq[] = [$L('Chi la fa, e come?', 'Who makes it, and how?'), $L("$name è open 
 
 echo json_encode([
     'app' => $slug, 'name' => $name, 'color' => $color, 'tagline' => $P[$lang][0], 'edge' => $L($eit, $een),
+    'feats' => $feats, 'pics' => $pics, 'play' => $P['play'] ? 'https://play.google.com/store/apps/details?id=' . rawurlencode($P['play']) : '',
     'shots' => $shots, 'works' => $works, 'own' => $own, 'files' => $others, 'faq' => $faq,
     'source' => $src, 'page' => "/apps/$slug/?lang=$lang", 'suite' => "/?lang=$lang", 'donate' => 'https://www.saveriomorelli.com/donate/',
     'apps' => array_map(fn($s) => ['app' => $s, 'name' => $projects[$s]['name'], 'what' => $projects[$s][$lang][0]], array_values(array_filter(array_keys($apps), fn($s) => $s !== $slug && isset($projects[$s])))),
