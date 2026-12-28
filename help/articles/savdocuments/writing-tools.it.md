@@ -38,7 +38,7 @@ Scrivi un numero in **Obiettivo di parole**: la barra di stato mostra **1.200 / 
 
 ## Ortografia
 
-Il browser sottolinea le parole che non conosce, nella **Lingua del testo** del documento (pannello [[icon:palette|Aspetto]]). Fai clic destro su una parola senza selezione per i suggerimenti. Lo spegni in [[settings]] → **Editor** → **Controllo ortografico**.
+Gli errori di ortografia, grammatica e punteggiatura vengono sottolineati mentre scrivi, ogni paragrafo nella sua lingua; per le righe troppo corte conta la **Lingua del testo** del documento (pannello [[icon:palette|Aspetto]]). Premi una parola segnata per le correzioni; il numero nella barra in basso porta al prossimo errore. Lo spegni in [[settings]] → **Editor** → **Controllo ortografico**. Tutto in [Correggere ortografia e grammatica](help:savoffice/spell-check).
 
 ## Cercare un comando
 

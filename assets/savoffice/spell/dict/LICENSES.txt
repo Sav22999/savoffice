@@ -1,0 +1,21 @@
+# The dictionaries of the checker (SavOffice.spell)
+
+Each `.dict` file is a Hunspell dictionary made by others, not by SavOffice: its `.aff` and its `.dic` (without the
+notes some carry in the lines), joined by a zero byte and compressed with gzip (`gunzip < it.dict` gives them back). They are data read by the checker, each under the licence
+of its authors. The notes of the authors are in `licenses/<language>.txt`, the whole texts of the licences beside them.
+
+| File | Authors | Licence |
+|---|---|---|
+| `it.dict` | Gianluca Turconi, Davide Prina (dizionario italiano 2.4) | GPL 3 |
+| `en-us.dict` | Kevin Atkinson, SCOWL 2020.12.07 | the free licence of SCOWL (`licenses/en-us.txt`) |
+| `en-gb.dict` | David Bartlett, Andrew Brown and others | LGPL |
+| `fr.dict` | Olivier R., Dicollecte 6.3 | MPL 2.0, https://www.mozilla.org/MPL/2.0/ |
+| `de.dict` | Björn Jacke, igerman98 (frami) | GPL 2 or 3 |
+| `es.dict` | RLA-ES | GPL 3, LGPL 3 or MPL 1.1 |
+| `pt-pt.dict` | António Manuel Dias, Alberto Simões | see `licenses/pt-pt.txt` |
+| `pt-br.dict` | Raimundo Santos Moura and others | LGPL 2.1 |
+| `nl.dict` | OpenTaal | BSD or CC BY 3.0 |
+| `pl.dict` | OpenOffice.org po polsku, kept by Marek Futrega | GPL, LGPL, MPL or CC SA 1.0 |
+| `ro.dict` | Lucian Constantin and others, rospell | GPL, LGPL or MPL |
+
+To make them again from a folder of Hunspell dictionaries: `node build.mjs <folder>`.

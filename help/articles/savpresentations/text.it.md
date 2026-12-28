@@ -67,4 +67,4 @@ I caratteri scelti così entrano nella presentazione, così appare uguale per tu
 
 ## L’ortografia
 
-Il browser sottolinea le parole che non conosce. Puoi disattivarlo in [[menu:Impostazioni > Editor > Controllo ortografico]].
+Gli errori di ortografia e di grammatica vengono sottolineati mentre scrivi: premi la parola per correggerla ([Correggere ortografia e grammatica](help:savoffice/spell-check)). Puoi disattivarlo in [[menu:Impostazioni > Editor > Controllo ortografico]].

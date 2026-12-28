@@ -35,7 +35,7 @@ Come inizia un nuovo libro **vuoto** (i modelli tengono il loro aspetto):
 
 Come si comporta l’editor, solo per te, in tutti i libri:
 
-- **Controllo ortografico**;
+- **Controllo ortografico**, e **Ortografia e grammatica** per scegliere [cosa segnare](help:savoffice/spell-check);
 - **Scorciatoie Markdown (#, -, 1., >)**: elenchi, virgolette e trattini mentre scrivi;
 - **Barra di formattazione sulla selezione**;
 - **Mostra i righelli**;

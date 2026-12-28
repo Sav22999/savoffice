@@ -174,7 +174,7 @@ sav-tab > * { padding-top: 1rem; }
 }
 @media (max-width: 640px) {
   .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .etop > .spacer { display: none; } .etitle { flex: 1; min-width: 0; } .etop .status { display: none; } .etop .hist sav-button { --_h: 2.2rem; }
-  .people, .etop > sav-tooltip, .etop savoffice-apps > .so-save { display: none; } /* the copy in SavDrive is in ⋮ on phones */ .ebottom sav-zoom { display: none; } .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } .htools .w9 { width: 8.5rem; } .f-type { width: 8.4rem; } .etitle { flex: 1; } .hist { margin-left: auto; } .etop { gap: .2rem; }
+  .people, .etop > sav-tooltip, .etop savoffice-apps > .so-save { display: none; } /* the copy in SavDrive is in ⋮ on phones */ .ebottom sav-zoom, .ebottom .ovrb { display: none; } .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } .htools .w9 { width: 8.5rem; } .f-type { width: 8.4rem; } .etitle { flex: 1; } .hist { margin-left: auto; } .etop { gap: .2rem; }
 }
 
 /* settings: sections on the side, rows "what it is | control" (as in SavPresentations) */

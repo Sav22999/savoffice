@@ -35,7 +35,7 @@ How a new **blank** book starts (the templates keep their own look):
 
 How the editor behaves, only for you, in every book:
 
-- **Check spelling**;
+- **Check spelling**, and **Spelling and grammar** to choose [what to mark](help:savoffice/spell-check);
 - **Markdown shortcuts (#, -, 1., >)**: lists, quotes and dashes while you write;
 - **Formatting bar on the selection**;
 - **Show the rulers**;

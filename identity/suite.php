@@ -15,7 +15,7 @@
  *     block_note, blocked_at), the settings of SavPresentations (settings), the space and activation of SavDrive (quota,
  *     activated, activated_at), the favourite templates of SavNewsletters (fav_templates), the order of the apps chosen by the
  *     account (app_order: the grid of every app and SavOffice for Mac; suite_order_get()), the sections of the home of each
- *     app (home_layout: suite_home_get()).
+ *     app (home_layout: suite_home_get()), what the checker of the texts marks (spell: suite_spell_get()).
  *   - The accounts may live in another database of the same server (SavNewsletters): the tables are then named with their
  *     database (`db`.`sch_users`), and the same MySQL user must be able to reach both.
  *
@@ -145,6 +145,7 @@ function suite_install(PDO $pdo, string $appDb): void
         'fav_templates' => "VARCHAR(1000) NOT NULL DEFAULT '[]'",
         'app_order' => SUITE_ORDER_COLUMN,
         'home_layout' => SUITE_HOME_COLUMN,
+        'spell' => SUITE_SPELL_COLUMN,
     ];
     $add = [];
     foreach ($want as $name => $def) if (!isset($have[$name])) $add[] = "ADD COLUMN `$name` $def";
@@ -374,6 +375,58 @@ function suite_home_set(int $uid, string $app, $home): array
     $json = $all ? json_encode($all, JSON_UNESCAPED_SLASHES) : null;
     suite_home_run(fn() => db()->prepare('UPDATE ' . t('users') . ' SET home_layout = ? WHERE id = ?')->execute([$json, $uid]));
     return $all;
+}
+
+// ---------- the checker of the texts
+
+const SUITE_SPELL_COLUMN = 'MEDIUMTEXT NULL';
+const SUITE_SPELL_LANGS = ['it', 'en', 'fr', 'de', 'es', 'pt', 'nl', 'pl', 'ro'];
+
+/**
+ * What the checker of the texts marks (../assets/savoffice/spell/spell.js, SavOffice.spell): which mistakes, in which languages,
+ * and the words the person added to their dictionary; the same in every app. JSON in users.spell; empty: all of it, in the
+ * language of the app and English. Read and written through suite.spell and suite.spell.set (savschedules/api, next to
+ * suite.home); the column is added the first time it is needed, whichever app made the accounts.
+ */
+function suite_spell_clean($x): array
+{
+    if (!is_array($x) || !$x) return [];
+    $out = [];
+    foreach (['on', 'spelling', 'grammar', 'style'] as $k) $out[$k] = ($x[$k] ?? true) !== false;
+    $out['langs'] = is_array($x['langs'] ?? null) ? array_values(array_intersect(SUITE_SPELL_LANGS, array_filter($x['langs'], 'is_string'))) : null;
+    $words = [];
+    foreach (is_array($x['words'] ?? null) ? $x['words'] : [] as $w) if (is_string($w) && count($words) < 2000 && preg_match('/^[\p{L}\p{M}\p{N}\'’.\-]{1,60}$/u', $w)) $words[$w] = true;
+    $out['words'] = array_map('strval', array_keys($words));
+    return $out;
+}
+
+function suite_spell_run(callable $q)
+{
+    try {
+        return $q();
+    } catch (PDOException $e) {
+        if (($e->errorInfo[1] ?? 0) !== 1054) throw $e; // unknown column: the accounts were made before the checker
+        db()->exec('ALTER TABLE ' . t('users') . ' ADD COLUMN `spell` ' . SUITE_SPELL_COLUMN);
+        return $q();
+    }
+}
+
+function suite_spell_get(int $uid): array
+{
+    $v = suite_spell_run(function () use ($uid) {
+        $st = db()->prepare('SELECT spell FROM ' . t('users') . ' WHERE id = ?');
+        $st->execute([$uid]);
+        return (string)$st->fetchColumn();
+    });
+    return suite_spell_clean($v === '' ? [] : json_decode($v, true));
+}
+
+function suite_spell_set(int $uid, $spell): array
+{
+    $now = suite_spell_clean($spell);
+    $json = $now ? json_encode($now, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null;
+    suite_spell_run(fn() => db()->prepare('UPDATE ' . t('users') . ' SET spell = ? WHERE id = ?')->execute([$json, $uid]));
+    return $now;
 }
 
 // ---------- what is out of the lists of each app

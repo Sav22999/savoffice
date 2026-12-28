@@ -67,4 +67,4 @@ The typefaces chosen this way go into the presentation, so it looks the same for
 
 ## Spelling
 
-The browser underlines the words it does not know. You can switch this off in [[menu:Settings > Editor > Check spelling]].
+Mistakes of spelling and grammar are underlined while you write: press the word to correct it ([Correct spelling and grammar](help:savoffice/spell-check)). You can switch this off in [[menu:Settings > Editor > Check spelling]].

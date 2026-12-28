@@ -6,6 +6,7 @@
  *               auth.password, auth.forgot, auth.reset, auth.prefs, auth.profile, auth.export, auth.delete
  * Suite:        suite.order, suite.order.set (the order of the apps of SavOffice, the same for the whole account: ../identity/suite.php),
  *               suite.home, suite.home.set (the sections of the home of each app, chosen by the account),
+ *               suite.spell, suite.spell.set (what the checker of the texts marks, and the words added to its dictionary),
  *               suite.hidden, suite.hidden.set (what the account took out of the lists of each app)
  * Owner:        sch.list, sch.create, sch.get, sch.save, sch.status, sch.final, sch.assign, sch.star, sch.seen, sch.duplicate, sch.trash, sch.restore, sch.delete, sch.empty_trash,
  *               resp.delete
@@ -225,6 +226,19 @@ switch ($r) {
         $u = require_user(true);
         require_csrf($u);
         send_json(['ok' => true, 'layout' => (object)suite_home_set($u['id'], (string)(body()['app'] ?? ''), body()['home'] ?? null)]);
+
+    // what the checker of the texts marks, and the words added to its dictionary (SavOffice.spell in ../../assets/savoffice/spell/spell.js)
+    case 'suite.spell':
+        only('GET');
+        $u = current_user();
+        if (!$u || $u['status'] !== 'active') send_json(['ok' => true, 'spell' => null]);
+        send_json(['ok' => true, 'spell' => (object)suite_spell_get($u['id']), 'csrf' => $u['csrf_token']]);
+
+    case 'suite.spell.set':
+        only('POST');
+        $u = require_user(true);
+        require_csrf($u);
+        send_json(['ok' => true, 'spell' => (object)suite_spell_set($u['id'], body()['spell'] ?? null)]);
 
     // what the account took out of the lists of each app, without deleting it (SavOffice.lists in ../../assets/savoffice/savoffice.js)
     case 'suite.hidden':

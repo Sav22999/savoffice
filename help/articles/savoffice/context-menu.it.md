@@ -22,15 +22,16 @@ Il menu non toglie il cursore da un campo di testo: la selezione resta dov’era
 
 Dall’alto:
 
-1. **Le azioni dell’elemento**: su una scheda, una riga, un messaggio, un’attività, le stesse del suo menu [[more]].
-2. **Quello che c’è sotto il puntatore**:
+1. **Le correzioni**, su una parola [segnata dal correttore](help:savoffice/spell-check).
+2. **Le azioni dell’elemento**: su una scheda, una riga, un messaggio, un’attività, le stesse del suo menu [[more]].
+3. **Quello che c’è sotto il puntatore**:
    - un link: **Apri il collegamento**, [[new-tab]], **Copia l’indirizzo**;
    - un’immagine: **Apri l’immagine in una nuova scheda**;
    - un testo o un campo: [[undo]], [[redo]], [[cut]], [[copy]], **Copia senza formattazione**, [[paste]], **Incolla senza formattazione**, [[select-all]];
    - una barra degli strumenti: **Personalizza barra** ([Personalizzare le barre](help:savoffice/customise-toolbar)).
-3. **Quello che ogni pagina può fare**: [[commands]], [[back]], **Ricarica la pagina**.
+4. **Quello che ogni pagina può fare**: [[commands]], [[back]], **Ricarica la pagina**.
 
 > [!tip]
-> Ti serve il menu del browser (ortografia, ispeziona…)? Tieni premuto [[key:Shift]] mentre fai clic destro.
+> Ti serve il menu del browser (per esempio per ispezionare la pagina)? Tieni premuto [[key:Shift]] mentre fai clic destro.
 
 **Incolla** del menu incolla quello che hai copiato in SavOffice anche quando il browser non lascia leggere gli appunti; per quello che hai copiato in un altro programma usa [[key:Mod+V]].

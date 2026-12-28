@@ -28,3 +28,5 @@
 - guide-article: An article of the guide: The top of an article (Theme and language), with the path, the title, the summary, Share and On this page with the articles of the same topic; /help/savoffice/theme-language/ (asked by use-the-guide)
 - web-search-key: Settings › Account › Picture and video search › Set up, with Brave Search on and YouTube to add (asked by web-search-key)
 - web-search-results: Insert media › Picture with a key of Brave Search, after a search (asked by web-search-key)
+- spell-check: SavDocuments: A document with mistakes of the three kinds underlined and the card with the suggestions open on one word (asked by spell-check)
+- spell-settings: Spelling and grammar: The Spelling and grammar window over a document, with one word in the dictionary (asked by spell-check)

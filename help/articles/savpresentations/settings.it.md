@@ -35,7 +35,7 @@ Come si comporta l’editor: solo per te, in tutte le presentazioni.
 - **Mostra le guide**;
 - **Griglia di 10 pixel**;
 - **Note del relatore sotto la pagina**;
-- **Controllo ortografico**.
+- **Controllo ortografico**, e **Ortografia e grammatica** per scegliere [cosa segnare](help:savoffice/spell-check).
 
 Vedi [Sistemare gli elementi](help:savpresentations/arrange-elements).
 

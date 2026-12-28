@@ -35,7 +35,7 @@ How the editor behaves: only for you, on every presentation.
 - **Show the guides**;
 - **Grid of 10 pixels**;
 - **Speaker notes under the page**;
-- **Check spelling**.
+- **Check spelling**, and **Spelling and grammar** to choose [what to mark](help:savoffice/spell-check).
 
 See [Arrange the elements](help:savpresentations/arrange-elements).
 

@@ -357,7 +357,7 @@ const T = {
     th_light: ['Light', 'Chiaro'],
     th_dark: ['Dark', 'Scuro'],
     language: ['Language', 'Lingua'],
-    spellcheck: ['Check spelling', 'Controllo ortografico'],
+    spellcheck: ['Check spelling', 'Controllo ortografico'], spell_next: ['Go to the next mistake', 'Vai al prossimo errore'], spell_none: ['No mistakes found', 'Nessun errore trovato'],
     autoformat: ['Markdown shortcuts (#, -, 1., >)', 'Scorciatoie Markdown (#, -, 1., >)'],
     bubble: ['Show the formatting bar on the selection', 'Mostra la barra di formattazione sulla selezione'],
     change_pw: ['Change password', 'Cambia password'],

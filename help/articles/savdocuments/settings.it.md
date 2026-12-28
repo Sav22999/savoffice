@@ -24,7 +24,7 @@ Come inizia un nuovo documento vuoto: **Formato**, **Orientamento**, **Aspetto**
 
 Come si comporta l’editor, solo per te, in tutti i documenti:
 
-- **Controllo ortografico**;
+- **Controllo ortografico**, e **Ortografia e grammatica** per scegliere [cosa segnare](help:savoffice/spell-check);
 - **Scorciatoie Markdown (#, -, 1., >)**: elenchi, virgolette e separatori mentre scrivi (vedi [Le scorciatoie da tastiera](help:savdocuments/keyboard-shortcuts));
 - **Barra di formattazione sulla selezione**: la piccola barra sopra le parole selezionate;
 - **Mostra i righelli**; **Mostra la struttura**;

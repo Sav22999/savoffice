@@ -53,7 +53,9 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- editor
   const editor = () => section(t('g_editor'), t('editor_t'),
-    sw('spellcheck', t('g_spellcheck')), sw('autoformat', t('g_autoformat'), t('g_autoformat_t')), sw('bubble', t('g_bubble')), sw('rulers', t('g_rulers')), sw('outline', t('g_outline')),
+    sw('spellcheck', t('g_spellcheck')),
+    window.SavOffice?.spell ? row(window.SavOffice.spell.label(), window.SavOffice.spell.help(), small(window.SavOffice.spell.open(), { icon: 'spell-check', onclick: () => window.SavOffice.spell.settings() })) : null,
+    sw('autoformat', t('g_autoformat'), t('g_autoformat_t')), sw('bubble', t('g_bubble')), sw('rulers', t('g_rulers')), sw('outline', t('g_outline')),
     row(t('toolbar_reset'), t('toolbar_reset_t'), small(t('reset'), { icon: 'rotate-ccw', onclick: () => save({ tools: null }) })));
 
   // ---------------------------------------------------------------- sharing

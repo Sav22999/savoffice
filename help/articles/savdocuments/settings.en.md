@@ -24,7 +24,7 @@ How a new blank document starts: **Size**, **Orientation**, **Look**, **Typeface
 
 How the editor behaves, only for you, in every document:
 
-- **Check spelling**;
+- **Check spelling**, and **Spelling and grammar** to choose [what to mark](help:savoffice/spell-check);
 - **Markdown shortcuts (#, -, 1., >)**: lists, quotes and separators while you write (see [Keyboard shortcuts](help:savdocuments/keyboard-shortcuts));
 - **Formatting bar on the selection**: the small bar over the selected words;
 - **Show the rulers**; **Show the outline**;

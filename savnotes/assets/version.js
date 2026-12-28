@@ -1,7 +1,12 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.3';
+export const VERSION = '1.7.0';
 
 export const CHANGES = [
+  {
+    v: '1.7.0', date: '2026-12-29', items: [
+      ['Spelling and grammar are checked while you write: mistakes are underlined, each paragraph in its own language (Italian, English, French, German, Spanish, Portuguese, Dutch, Polish, Romanian), and a press on the word shows what to write instead. The text never leaves your device. In «Spelling and grammar» you choose what to mark, in which languages, or switch it off', 'Ortografia e grammatica si controllano mentre scrivi: gli errori sono sottolineati, ogni paragrafo nella sua lingua (italiano, inglese, francese, tedesco, spagnolo, portoghese, olandese, polacco, romeno), e premendo la parola vedi come correggerla. Il testo non esce dal tuo dispositivo. In «Ortografia e grammatica» scegli cosa segnare, in quali lingue, o lo spegni'],
+    ],
+  },
   {
     v: '1.6.3', date: '2026-12-28', items: [
       ['A sheet saved as a picture now has the typed text too, not only what is drawn by hand', 'Un foglio salvato come immagine ora ha anche il testo battuto, non solo quello che è scritto a mano'],

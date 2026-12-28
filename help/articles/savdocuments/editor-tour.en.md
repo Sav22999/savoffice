@@ -76,4 +76,4 @@ The column of buttons on the far right opens one panel at a time; press it again
 - In a table: also the rows, the columns, merging, sorting and the sum: see [Tables and columns](help:savdocuments/tables).
 - On a picture, chart or other object: [[format]], [[crop]], [[cut]], [[copy]], **Duplicate**, [[delete]].
 
-On plain text with nothing selected the right click opens the menu of the browser, with the spelling suggestions. On a phone or tablet, a long press does what the right click does: see [Phone and tablet](help:savdocuments/phone-tablet).
+On plain text with nothing selected the right click opens the [menu of the app](help:savoffice/context-menu); on a marked word it starts with the [suggestions](help:savoffice/spell-check). On a phone or tablet, a long press does what the right click does: see [Phone and tablet](help:savdocuments/phone-tablet).

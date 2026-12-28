@@ -38,7 +38,7 @@ Write a number in **Goal of words**: the status bar shows **1,200 / 2,000 words*
 
 ## Spelling
 
-The browser underlines the words it does not know, in the **Language of the text** of the document ([[icon:palette|Look]] panel). Right click on a word with nothing selected for its suggestions. Turn it off in [[settings]] → **Editor** → **Check spelling**.
+Mistakes of spelling, grammar and punctuation are underlined while you write, each paragraph in its own language; for lines too short to tell, the **Language of the text** of the document counts ([[icon:palette|Look]] panel). Press a marked word for the suggestions; the number in the bar at the bottom goes to the next mistake. Turn it off in [[settings]] → **Editor** → **Check spelling**. All of it in [Correct spelling and grammar](help:savoffice/spell-check).
 
 ## Search a command
 

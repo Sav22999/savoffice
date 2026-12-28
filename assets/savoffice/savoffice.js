@@ -2260,6 +2260,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     if (app) items.push({ icon: 'home', label: l ? 'Home di ' + app[1] : app[1] + ' home', keywords: 'home inizio principale', href: new URL(cur + '/', base()).href });
     const field = [...document.querySelectorAll('sav-search, input[type="search"], sav-input[type="search"]')].find((x) => x.offsetParent !== null && !x.closest('sav-command, sav-dialog'));
     if (field) items.push({ icon: 'search', label: l ? 'Cerca in questa pagina' : 'Search this page', keywords: 'cerca search trova find', run: () => { field.focus(); field.shadowRoot?.querySelector('input')?.focus(); } });
+    if (document.querySelector('[contenteditable="true"]') && window.SavOffice?.spell) items.push({ icon: 'pencil', label: window.SavOffice.spell.label(), keywords: 'correttore errori dizionario spell checker grammar mistakes', run: () => window.SavOffice.spell.settings() });
     return items.length ? [{ label: l ? 'Questa pagina' : 'This page', items }] : [];
   }
   /** the palette of an editor (SavDocuments, SavPresentations), when there is one on the page */
@@ -3169,7 +3170,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     if (!handled && c.text) document.execCommand('insertText', false, c.text);
   }
   function items(target, e, o = {}) {
-    const out = [], late = [];
+    const out = [], late = [], wrong = e && window.SavOffice?.spell?.at?.(e.clientX, e.clientY); // a word marked by the checker: its suggestions first
+    if (wrong) out.push(...wrong);
     // an app's items (SavOffice.context.add); those marked after (x.after = true) go after the thing's own menu
     for (const fn of extra) { try { const x = fn(target, e); if (x?.length) (x.after ? late : out).push(...x, '-'); } catch { /* an app's items, not this menu */ } }
     // a thing of the app that says what can be done with it (el.soMenu = () => items): a message, a task, a cell…
@@ -3331,7 +3333,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   function show(x, y, l, o = {}) {
     mount();
     if (!cm || typeof cm.show !== 'function') return false;
-    l = tidy(l); // no line at the ends or twice, as in items()
+    l = tidy([...(window.SavOffice?.spell?.at?.(x, y) || []), ...l]); // no line at the ends or twice, as in items(); a word marked by the checker: its suggestions first
     pending = { list: l, label: o.label };
     if (!cm.show(x, y, null)) { pending = null; return false; }
     return true;
@@ -4123,4 +4125,29 @@ body:has(>.so-guest) sav-toast-stack:not([placement^="top"]){bottom:calc(var(--s
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   if (document.body) sync(); else document.addEventListener('DOMContentLoaded', sync, { once: true });
   window.SavOffice = Object.assign(window.SavOffice || {}, { britishBody: true });
+})();
+
+/*
+ * SavOffice.spell — the checker of the texts (spell/spell.js): wrong words, grammar and style, underlined while a person writes, in
+ * every app. It is loaded the first time someone writes in a text that says spellcheck="true" (contenteditable), so a page where
+ * nothing is written does not carry it. An app attaches it by itself to have the marks at once, or in the language of its document:
+ *   SavOffice.spell.attach(element, { lang: () => 'it' })  ·  SavOffice.spell.settings()  ·  SavOffice.spell.label()
+ */
+(() => {
+  if (window.SavOffice?.spell) return;
+  const src = document.currentScript?.src || new URL('../assets/savoffice/savoffice.js', location.href.split('#')[0]).href;
+  let mod = null, loaded = null;
+  const load = () => (mod ||= import(new URL('spell/spell.js', src).href).then((m) => (loaded = m)).catch((e) => { mod = null; throw e; }));
+  const attach = (el, o) => load().then((m) => m.attach(el, o));
+  addEventListener('focusin', (e) => {
+    const t = e.composedPath()[0];
+    if (!(t instanceof Element) || !t.isContentEditable) return;
+    let host = null;
+    for (let n = t; n; n = n.parentElement) if (n.getAttribute('spellcheck') === 'true' && n.isContentEditable) host = n;
+    if (host && !host.__soSpell) attach(host).catch(() => { /* no connection: the browser's own checker stays */ });
+  });
+  const it = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
+  window.SavOffice = Object.assign(window.SavOffice || {}, {
+    spell: { attach, settings: () => load().then((m) => m.settings()), at: (x, y) => loaded?.menu(x, y) || null, label: () => (it() ? 'Ortografia e grammatica' : 'Spelling and grammar'), help: () => (it() ? 'Quali errori segnalare, in quali lingue, e le parole aggiunte al tuo dizionario.' : 'Which mistakes to mark, in which languages, and the words added to your dictionary.'), open: () => (it() ? 'Scegli' : 'Choose') },
+  });
 })();

@@ -34,7 +34,7 @@ Sugli schermi stretti il testo è mostrato continuo, senza pagine. Stampa, PDF e
 
 ## L’ortografia non viene controllata
 
-Controlla [[settings]] → **Editor** → **Controllo ortografico**, e la **Lingua del testo** nel pannello [[icon:palette|Aspetto]]. I suggerimenti vengono dal browser: clic destro su una parola senza selezione.
+Controlla [[settings]] → **Editor** → **Controllo ortografico**, e la **Lingua del testo** nel pannello [[icon:palette|Aspetto]]. Guarda anche cosa è acceso in **Ortografia e grammatica**, nella stessa sezione: vedi [Correggere ortografia e grammatica](help:savoffice/spell-check).
 
 ## Messaggi che puoi vedere
 

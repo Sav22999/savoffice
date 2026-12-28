@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.4.3';
+export const VERSION = '1.5.0';
 
 export const CHANGES = [
+  {
+    v: '1.5.0', date: '2026-12-29', items: [
+      ['Spelling and grammar are checked while you write: mistakes are underlined, each paragraph in its own language (Italian, English, French, German, Spanish, Portuguese, Dutch, Polish, Romanian), and a press on the word shows what to write instead. The text never leaves your device. In «Spelling and grammar» you choose what to mark, in which languages, or switch it off', 'Ortografia e grammatica si controllano mentre scrivi: gli errori sono sottolineati, ogni paragrafo nella sua lingua (italiano, inglese, francese, tedesco, spagnolo, portoghese, olandese, polacco, romeno), e premendo la parola vedi come correggerla. Il testo non esce dal tuo dispositivo. In «Ortografia e grammatica» scegli cosa segnare, in quali lingue, o lo spegni'],
+    ],
+  },
   {
     v: '1.4.3', date: '2026-12-28', items: [
       ['The page you see before signing in is new: in the installed app it is a few screens to swipe, with «Sign in» and «Start for free» always at hand; on the web it is a page with pictures made for your screen, phone, tablet or computer', 'La pagina che vedi prima di accedere è nuova: nell’app installata sono poche schermate da scorrere, con «Accedi» e «Inizia gratis» sempre a portata di mano; sul web è una pagina con immagini fatte per il tuo schermo, telefono, tablet o computer'],

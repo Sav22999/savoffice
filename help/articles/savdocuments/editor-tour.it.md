@@ -76,4 +76,4 @@ La colonna di pulsanti all’estrema destra apre un pannello alla volta; premilo
 - In una tabella: anche le righe, le colonne, l’unione, l’ordinamento e la somma: vedi [Tabelle e colonne](help:savdocuments/tables).
 - Su un’immagine, un grafico o un altro oggetto: [[format]], [[crop]], [[cut]], [[copy]], **Duplica**, [[delete]].
 
-Sul testo semplice senza selezione il clic destro apre il menu del browser, con i suggerimenti dell’ortografia. Su telefono o tablet una pressione lunga fa quello che fa il clic destro: vedi [Telefono e tablet](help:savdocuments/phone-tablet).
+Sul testo semplice senza selezione il clic destro apre il [menu dell’app](help:savoffice/context-menu); su una parola segnata comincia dalle [correzioni](help:savoffice/spell-check). Su telefono o tablet una pressione lunga fa quello che fa il clic destro: vedi [Telefono e tablet](help:savdocuments/phone-tablet).
