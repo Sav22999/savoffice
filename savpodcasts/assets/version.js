@@ -1,7 +1,13 @@
 /** The version of SavPodcasts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.26';
+export const VERSION = '1.1.27';
 
 export const CHANGES = [
+  {
+    v: '1.1.27', date: '2026-12-28', items: [
+      ['In the queue the podcast and the date stay on one line: a long name is shortened, and no dot is left alone', 'Nella coda il podcast e la data restano su una riga: un nome lungo è accorciato e non resta un puntino da solo'],
+      ['On a phone, in the grid, a long name takes two lines instead of being cut after a few letters', 'Sul telefono, nella griglia, un nome lungo sta su due righe invece di essere tagliato dopo poche lettere'],
+    ],
+  },
   {
     v: '1.1.26', date: '2026-12-28', items: [
       ['Settings › Account › Picture and video search: a key of your own of Brave Search or YouTube, to search the whole web from «Insert media» in the apps that take pictures and videos', 'Impostazioni › Account › Ricerca di immagini e video: una chiave tua di Brave Search o YouTube, per cercare in tutto il web da «Inserisci media» nelle app che accettano immagini e video'],
