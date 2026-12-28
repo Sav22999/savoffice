@@ -58,7 +58,7 @@ function thumb(s) {
 
 /** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). */
 export const sections = () => [['all', '', 'all_sch', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['polls', 'polls', 'polls', 'vote'], ['slots', 'slots', 'slot_sheets', 'ticket'], ['assign', 'assign', 'assign_sheets', 'shuffle'], ['starred', 'starred', 'starred', 'star'], ['answered', 'answered', 'answered', 'user-check'], ['trash', 'trash', 'trash', 'trash']]
-  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), short: id === 'all' ? t('all_sch_s') : id === 'assign' ? t('assign_sheets_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
+  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), short: id === 'all' ? t('all_sch_s') : id === 'slots' ? t('slot_sheets_s') : id === 'assign' ? t('assign_sheets_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 export async function home(root, view = '') {
   let list = [], answered = [], term = '';

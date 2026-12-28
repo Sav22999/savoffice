@@ -1,7 +1,14 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.5';
+export const VERSION = '1.6.6';
 
 export const CHANGES = [
+  {
+    v: '1.6.6', date: '2026-12-28', items: [
+      ['On a phone, in the home, «Date chosen» and the new answers are under the name: they no longer cover the date or break the row', 'Sul telefono, nella home, «Data scelta» e le nuove risposte sono sotto il nome: non coprono più la data e non rompono la riga'],
+      ['On a phone the names in the bar at the bottom are no longer cut', 'Sul telefono i nomi nella barra in basso non sono più tagliati'],
+      ['On a phone, in the grid, a long name takes two lines instead of being cut after a few letters', 'Sul telefono, nella griglia, un nome lungo sta su due righe invece di essere tagliato dopo poche lettere'],
+    ],
+  },
   {
     v: '1.6.5', date: '2026-12-28', items: [
       ['Settings › Account › Picture and video search: a key of your own of Brave Search or YouTube, to search the whole web from «Insert media» in the apps that take pictures and videos', 'Impostazioni › Account › Ricerca di immagini e video: una chiave tua di Brave Search o YouTube, per cercare in tutto il web da «Inserisci media» nelle app che accettano immagini e video'],
