@@ -2545,7 +2545,15 @@ export class Editor {
 
     counts() {
         let t = '';
-        for (const b of this.ed.children) if (!b.matches('.toc,.pb')) t += b.innerText + '\n';
+        // the numbers and the labels a chart draws are not words of the document: the server, which counts for the home, has none
+        const said = (b) => {
+            if (!b.querySelector('svg')) return b.innerText;
+            const c = b.cloneNode(true);
+            for (const x of c.querySelectorAll('svg')) x.remove();
+            for (const x of c.querySelectorAll('*')) x.append(' ');
+            return c.textContent;
+        };
+        for (const b of this.ed.children) if (!b.matches('.toc,.pb')) t += said(b) + '\n';
         return {
             words: (t.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}’'-]*/gu) || []).length,
             chars: t.replace(/\n/g, '').length

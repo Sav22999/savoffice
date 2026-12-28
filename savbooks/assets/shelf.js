@@ -113,7 +113,7 @@ export async function copyToWrite(blob, title) {
 
 // ------------------------------------------------------------------ in the home
 
-const size = (n) => `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB`.replace('.', getLang() === 'it' ? ',' : '.');
+const size = (n) => `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB`.replace('.', getLang() === 'it' ? ',' : '.');
 /** How much is read: the place on this device when the account does not know it yet. */
 const progress = (e) => {
   const here = places.get(e.id), read = here && (here.dirty || !e.read || here.at > Date.parse(e.read.at)) ? here : e.read;
