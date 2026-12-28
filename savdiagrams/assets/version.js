@@ -1,7 +1,13 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.3';
+export const VERSION = '1.5.4';
 
 export const CHANGES = [
+  {
+    v: '1.5.4', date: '2026-12-28', items: [
+      ['Template «Network diagram»: the connectors from the switch bend on one line, no longer on two lines a few pixels apart', 'Modello «Diagramma di rete»: i connettori dallo switch piegano su una sola linea, non più su due a pochi pixel di distanza'],
+      ['On a phone, in the grid, a long name takes two lines instead of being cut after a few letters', 'Sul telefono, nella griglia, un nome lungo sta su due righe invece di essere tagliato dopo poche lettere'],
+    ],
+  },
   {
     v: '1.5.3', date: '2026-12-28', items: [
       ['Settings › Account › Picture and video search: a key of your own of Brave Search or YouTube, to search the whole web from «Insert media» in the apps that take pictures and videos', 'Impostazioni › Account › Ricerca di immagini e video: una chiave tua di Brave Search o YouTube, per cercare in tutto il web da «Inserisci media» nelle app che accettano immagini e video'],
