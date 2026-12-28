@@ -3,7 +3,7 @@ title: SavOffice per il computer
 summary: L’app SavOffice per Mac, Windows e Linux: installa le app che usi, ognuna con la sua icona, che funzionano offline e si aggiornano da sole.
 category: devices
 order: 20
-keywords: mac, windows, linux, desktop, toolbox, scarica, app per il computer, dmg, exe, deb, rpm, aggiornamenti, barra dei menu
+keywords: mac, windows, linux, desktop, toolbox, scarica, app per il computer, dmg, finder, quick look, anteprime, visualizzazione rapida, exe, deb, rpm, aggiornamenti, barra dei menu
 ---
 
 SavOffice per il computer è un’app sola da cui installi le app di SavOffice una per una. Ogni app installata è un’app a sé, con il suo nome e la sua icona: sul Mac nel Dock, in ⌘Tab e in Launchpad; su Windows in Start › SavOffice; su Linux tra le applicazioni. Si apre anche senza connessione, si aggiorna da sola e un solo accesso vale per tutte.
@@ -16,7 +16,7 @@ Dalla pagina [SavOffice](https://www.savoffice.eu/) scarica il file del tuo comp
 
 | Sistema | File | La prima volta |
 |---|---|---|
-| Mac (macOS 12 o successivo), Apple silicon o Intel | **Scarica per Mac** | trascinala in Applicazioni; se macOS avvisa: [[menu:Impostazioni di Sistema > Privacy e sicurezza > Apri comunque]] |
+| Mac (macOS 12 o successivo), Apple silicon o Intel | **Scarica per Mac** | trascinala in Applicazioni e aprila: è firmata e controllata da Apple |
 | Windows 10 o 11, 64 bit | **Scarica per Windows** | se Windows avvisa che l’app non è riconosciuta: [[menu:Ulteriori informazioni > Esegui comunque]] |
 | Ubuntu, Debian, Mint | **Scarica per Linux (.deb)** | aprilo con il programma dei pacchetti |
 | Fedora, openSUSE | il pacchetto **.rpm** | aprilo con il programma dei pacchetti |
@@ -31,6 +31,13 @@ Dalla pagina [SavOffice](https://www.savoffice.eu/) scarica il file del tuo comp
 - **Impostazioni**.
 
 Sotto vedi quanto occupano le app (**Sul Mac**) e il tuo spazio **Su SavDrive**, con **Gestisci lo spazio**. Nel menu [[more]] di ogni app ci sono **Rimuovi**, **Reinstalla** e **Apri nel browser**.
+
+## Le anteprime nel Finder
+
+Sul Mac i file di SavOffice (.savdoc, .savpre, .savspr, .savnot e tutti gli altri) mostrano nel Finder la loro prima pagina al posto dell’icona. Seleziona un file e premi la **barra spaziatrice** per leggerlo tutto con Visualizzazione rapida, senza aprire l’app. Funziona anche senza connessione, e il file non lascia il Mac.
+
+> [!tip]
+> Vedi ancora l’icona? Apri SavOffice una volta, poi riapri la finestra del Finder. L’interruttore è in [[menu:Impostazioni di Sistema > Generali > Elementi login ed estensioni > Visualizzazione rapida]].
 
 ## L’account
 

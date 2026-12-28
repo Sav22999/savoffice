@@ -1,6 +1,6 @@
 ---
 title: Correggere ortografia e grammatica
-summary: SavOffice segna gli errori mentre scrivi, in undici lingue, e propone la correzione. Come scegliere cosa controllare, o spegnerlo.
+summary: SavOffice segna gli errori mentre scrivi, in nove lingue, e propone la correzione. Come scegliere cosa controllare, o spegnerlo.
 category: features
 order: 12
 keywords: correttore, correttore automatico, ortografia, grammatica, sintassi, punteggiatura, errori, sottolineato rosso, dizionario, controllo ortografico, disattivare correttore, lingua
@@ -44,6 +44,7 @@ Apri **Ortografia e grammatica** dalle impostazioni dell’app, dal menu [[more]
 
 - **Controlla mentre scrivo** spegne tutto: torna il correttore del browser;
 - **Ortografia**, **Grammatica**, **Stile e punteggiatura**: spegni solo quello che non vuoi;
+- **Riscrivi con l’AI locale**: mostra o nasconde [i comandi dell’AI](help:savoffice/local-ai);
 - **Lingue**: quelle in cui scrivi;
 - **Il tuo dizionario**: le parole aggiunte, da togliere o aggiungere.
 

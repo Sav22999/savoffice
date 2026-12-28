@@ -1,6 +1,6 @@
 ---
 title: Correct spelling and grammar
-summary: SavOffice marks mistakes while you write, in eleven dictionaries, and suggests what to write instead. How to choose what to check, or switch it off.
+summary: SavOffice marks mistakes while you write, in nine languages, and suggests what to write instead. How to choose what to check, or switch it off.
 category: features
 order: 12
 keywords: spell checker, spelling, grammar, syntax, punctuation, mistakes, red underline, dictionary, autocorrect, turn off spell check, language
@@ -44,6 +44,7 @@ Open **Spelling and grammar** from the settings of the app, from the [[more]] me
 
 - **Check while I write** switches everything off: the browser’s own checker comes back;
 - **Spelling**, **Grammar**, **Style and punctuation**: switch off only what you do not want;
+- **Rewrite with local AI**: shows or hides [the commands of the AI](help:savoffice/local-ai);
 - **Languages**: the ones you write in;
 - **Your dictionary**: the words you added, to remove or add.
 

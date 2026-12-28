@@ -30,3 +30,4 @@
 - web-search-results: Insert media › Picture with a key of Brave Search, after a search (asked by web-search-key)
 - spell-check: SavDocuments: A document with mistakes of the three kinds underlined and the card with the suggestions open on one word (asked by spell-check)
 - spell-settings: Spelling and grammar: The Spelling and grammar window over a document, with one word in the dictionary (asked by spell-check)
+- local-ai: Rewrite with local AI: The window over a document, with a passage of two paragraphs, the suggestion of Improve and the model (asked by local-ai)

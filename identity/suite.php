@@ -392,7 +392,7 @@ function suite_spell_clean($x): array
 {
     if (!is_array($x) || !$x) return [];
     $out = [];
-    foreach (['on', 'spelling', 'grammar', 'style'] as $k) $out[$k] = ($x[$k] ?? true) !== false;
+    foreach (['on', 'spelling', 'grammar', 'style', 'ai'] as $k) $out[$k] = ($x[$k] ?? true) !== false;
     $out['langs'] = is_array($x['langs'] ?? null) ? array_values(array_intersect(SUITE_SPELL_LANGS, array_filter($x['langs'], 'is_string'))) : null;
     $words = [];
     foreach (is_array($x['words'] ?? null) ? $x['words'] : [] as $w) if (is_string($w) && count($words) < 2000 && preg_match('/^[\p{L}\p{M}\p{N}\'’.\-]{1,60}$/u', $w)) $words[$w] = true;

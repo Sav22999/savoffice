@@ -22,6 +22,7 @@ const T = {
   spelling: ['Spelling', 'Ortografia'], spelling_t: ['Words that are not in the dictionary, underlined in red', 'Parole che non sono nel dizionario, sottolineate in rosso'],
   grammar: ['Grammar', 'Grammatica'], grammar_t: ['“a apple”, “they was”, “could of”, underlined in blue', '«qual’è», «se avrei», «un’altro», sottolineati in blu'],
   style: ['Style and punctuation', 'Stile e punteggiatura'], style_t: ['Words written twice, spaces in the wrong place, underlined in amber', 'Parole doppie, spazi fuori posto, sottolineati in ambra'],
+  ai: ['Rewrite with local AI', 'Riscrivi con l’AI locale'], ai_t: ['In the menu of the selected text: improve, rephrase, expand, shorten. It needs Ollama on this computer', 'Nel menu del testo selezionato: migliora, riformula, espandi, riduci. Serve Ollama su questo computer'],
   langs: ['Languages', 'Lingue'], langs_t: ['Each paragraph is checked in its own language. Choose the ones you write in.', 'Ogni paragrafo è controllato nella sua lingua. Scegli quelle in cui scrivi.'],
   mine: ['Your dictionary', 'Il tuo dizionario'], mine_t: ['Words you added: they are never marked.', 'Le parole che hai aggiunto: non vengono mai segnate.'], mine_none: ['No word yet. Add one from the menu of a marked word, or here.', 'Ancora nessuna. Aggiungine una dal menu di una parola segnata, o qui.'], mine_add: ['Add a word', 'Aggiungi una parola'], add_go: ['Add', 'Aggiungi'],
   close: ['Done', 'Fine'], add: ['Add to the dictionary', 'Aggiungi al dizionario'], ignore: ['Ignore', 'Ignora'], ignore_all: ['Ignore in this text', 'Ignora in questo testo'], none: ['No suggestion', 'Nessun suggerimento'], remove: ['Remove', 'Togli'], unknown: ['Not in the dictionary', 'Non è nel dizionario'],
@@ -62,7 +63,7 @@ const KEY = 'savoffice-spell';
 const KINDS = ['spelling', 'grammar', 'style'];
 const clean = (x) => {
   const o = x && typeof x === 'object' ? x : {};
-  return { on: o.on !== false, spelling: o.spelling !== false, grammar: o.grammar !== false, style: o.style !== false,
+  return { on: o.on !== false, spelling: o.spelling !== false, grammar: o.grammar !== false, style: o.style !== false, ai: o.ai !== false,
     langs: Array.isArray(o.langs) ? o.langs.filter((l) => LANGS[l]) : null, words: Array.isArray(o.words) ? [...new Set(o.words.filter((w) => typeof w === 'string' && w && w.length <= 60))].slice(0, 2000) : [] };
 };
 let P = clean((() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } })());
@@ -406,7 +407,7 @@ export function settings() {
   const field = el('sav-input', { size: 'sm', placeholder: tx('mine_add'), 'aria-label': tx('mine_add'), maxlength: 60, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   const addIt = () => { const w = norm(String(field.value || '').trim()); if (!w || /\s/.test(w)) return; set({ words: [...P.words, w] }); field.value = ''; drawWords(); };
   field.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); addIt(); } });
-  const body = el('div', { class: 'so-sps', 'data-so-nospell': true }, CAN ? null : el('sav-alert', { variant: 'warning' }, tx('old')), sw('on', tx('on'), tx('on_t')), el('section', {}, kinds),
+  const body = el('div', { class: 'so-sps', 'data-so-nospell': true }, CAN ? null : el('sav-alert', { variant: 'warning' }, tx('old')), sw('on', tx('on'), tx('on_t')), el('section', {}, kinds), el('section', {}, sw('ai', tx('ai'), tx('ai_t'))),
     el('section', {}, el('div', {}, el('h3', {}, tx('langs')), el('p', {}, tx('langs_t'))), chips),
     el('section', {}, el('div', {}, el('h3', {}, tx('mine')), el('p', {}, tx('mine_t'))), words, el('div', { class: 'so-sps-a' }, field, el('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral', onclick: addIt }, tx('add_go')))));
   const lock = () => { for (const r of kinds) r.querySelector('sav-switch').toggleAttribute('disabled', !P.on); };
@@ -429,4 +430,4 @@ export function attach(root, o = {}) {
   return (root.__soSpell = new Watch(root, o));
 }
 export const texts = () => [...all];
-export { tx as text };
+export { tx as text, el };

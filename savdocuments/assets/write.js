@@ -475,7 +475,9 @@ export async function openWriter(root, pid, opt = {}) {
     layoutFmt();
     for (const x of [fmt, ins, bubble, objbar]) keepCaret(x);
     W.bub = [['bold', 'bold', 'bold'], ['italic', 'italic', 'italic'], ['underline', 'underline', 'underline'], ['strikethrough', 'strikeThrough', 'strike']].map(([ic, cmd, k]) => Object.assign(iconBtn(ic, t(k), () => act(() => ed.inline(cmd)), { place: 'top' }), { k }));
-    put(bubble, W.bub, iconBtn('highlighter', t('highlight'), () => act(() => ed.inline('hiliteColor', '#fff3a3')), { place: 'top' }), iconBtn('link', t('link'), () => linkDialog(W), { place: 'top' }), W.canComment ? iconBtn('message-square-text', t('c_add'), () => startComment(), { place: 'top' }) : null);
+    // the selected text rewritten by the model on this computer (SavOffice.ai); gone when it is switched off or on a tablet
+    const aiB = window.SavOffice?.ai?.on() ? iconBtn('so-sparkles', window.SavOffice.ai.label(), () => window.SavOffice.ai.open(), { place: 'top' }) : null;
+    put(bubble, W.bub, iconBtn('highlighter', t('highlight'), () => act(() => ed.inline('hiliteColor', '#fff3a3')), { place: 'top' }), iconBtn('link', t('link'), () => linkDialog(W), { place: 'top' }), aiB, W.canComment ? iconBtn('message-square-text', t('c_add'), () => startComment(), { place: 'top' }) : null);
   }
   function readerBubble() { if (!editable && W.canComment) { keepCaret(bubble); put(bubble, can(W.doc.role, 'commenter') ? btn(t('c_send'), { size: 'sm', icon: 'message-square-text', appearance: 'ghost', onclick: () => startComment() }) : null, btn(t('notes'), { size: 'sm', icon: 'sticky-note', appearance: 'ghost', onclick: () => startComment(true) })); } }
 

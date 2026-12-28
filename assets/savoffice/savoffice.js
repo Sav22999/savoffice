@@ -2261,6 +2261,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const field = [...document.querySelectorAll('sav-search, input[type="search"], sav-input[type="search"]')].find((x) => x.offsetParent !== null && !x.closest('sav-command, sav-dialog'));
     if (field) items.push({ icon: 'search', label: l ? 'Cerca in questa pagina' : 'Search this page', keywords: 'cerca search trova find', run: () => { field.focus(); field.shadowRoot?.querySelector('input')?.focus(); } });
     if (document.querySelector('[contenteditable="true"]') && window.SavOffice?.spell) items.push({ icon: 'pencil', label: window.SavOffice.spell.label(), keywords: 'correttore errori dizionario spell checker grammar mistakes', run: () => window.SavOffice.spell.settings() });
+    if (window.SavOffice?.ai?.can()) items.push({ icon: 'so-sparkles', label: window.SavOffice.ai.label(), keywords: 'ai ia ollama migliora riformula espandi riduci improve rephrase expand shorten', run: () => window.SavOffice.ai.open() });
     return items.length ? [{ label: l ? 'Questa pagina' : 'This page', items }] : [];
   }
   /** the palette of an editor (SavDocuments, SavPresentations), when there is one on the page */
@@ -3092,7 +3093,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const w = (k) => W[k][it() ? 1 : 0];
   const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   // the icons of this menu (Lucide, ISC licence), so it looks the same in every app, whatever icons the app carries
-  const ICONS = {"external-link": "<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>", "app-window": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"M10 4v4\"/><path d=\"M2 8h20\"/><path d=\"M6 4v4\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "redo-2": "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "scissors": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "clipboard-paste": "<path d=\"M11 14h10\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v1.344\"/><path d=\"m17 18 4-4-4-4\"/><path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>", "command": "<path d=\"M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "settings-2": "<path d=\"M14 17H5\"/><path d=\"M19 7h-9\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/>", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "square-check": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"m16 9-5.5 5.5L8 12\"/>", "letter-text": "<path d=\"M15 5h6\"/><path d=\"M15 12h6\"/><path d=\"M3 19h18\"/><path d=\"m3 12 3.553-7.724a.5.5 0 0 1 .894 0L11 12\"/><path d=\"M3.92 10h6.16\"/>", "clipboard-type": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M9 12v-1h6v1\"/><path d=\"M11 17h2\"/><path d=\"M12 11v6\"/>"};
+  const ICONS = {"sparkles": "<path d=\"M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/>", "external-link": "<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>", "app-window": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"M10 4v4\"/><path d=\"M2 8h20\"/><path d=\"M6 4v4\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "redo-2": "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "scissors": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "clipboard-paste": "<path d=\"M11 14h10\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v1.344\"/><path d=\"m17 18 4-4-4-4\"/><path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>", "command": "<path d=\"M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "settings-2": "<path d=\"M14 17H5\"/><path d=\"M19 7h-9\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/>", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "square-check": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"m16 9-5.5 5.5L8 12\"/>", "letter-text": "<path d=\"M15 5h6\"/><path d=\"M15 12h6\"/><path d=\"M3 19h18\"/><path d=\"m3 12 3.553-7.724a.5.5 0 0 1 .894 0L11 12\"/><path d=\"M3.92 10h6.16\"/>", "clipboard-type": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M9 12v-1h6v1\"/><path d=\"M11 17h2\"/><path d=\"M12 11v6\"/>"};
   const icons = () => { if (icons.done || !window.Sav?.registerIcon) return; icons.done = true; for (const [k, v] of Object.entries(ICONS)) window.Sav.registerIcon('so-' + k, v); };
   const extra = [];
   let refreshFn = null; // an app that reloads its contents by itself (SavPhotos): "Refresh" in place of reloading the page
@@ -3172,6 +3173,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   function items(target, e, o = {}) {
     const out = [], late = [], wrong = e && window.SavOffice?.spell?.at?.(e.clientX, e.clientY); // a word marked by the checker: its suggestions first
     if (wrong) out.push(...wrong);
+    out.push(...(window.SavOffice?.ai?.items?.() || []));
     // an app's items (SavOffice.context.add); those marked after (x.after = true) go after the thing's own menu
     for (const fn of extra) { try { const x = fn(target, e); if (x?.length) (x.after ? late : out).push(...x, '-'); } catch { /* an app's items, not this menu */ } }
     // a thing of the app that says what can be done with it (el.soMenu = () => items): a message, a task, a cell…
@@ -3333,7 +3335,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   function show(x, y, l, o = {}) {
     mount();
     if (!cm || typeof cm.show !== 'function') return false;
-    l = tidy([...(window.SavOffice?.spell?.at?.(x, y) || []), ...l]); // no line at the ends or twice, as in items(); a word marked by the checker: its suggestions first
+    l = tidy([...(window.SavOffice?.spell?.at?.(x, y) || []), ...(window.SavOffice?.ai?.items?.() || []), ...l]); // no line at the ends or twice, as in items(); a word marked by the checker: its suggestions first
     pending = { list: l, label: o.label };
     if (!cm.show(x, y, null)) { pending = null; return false; }
     return true;
@@ -4150,4 +4152,25 @@ body:has(>.so-guest) sav-toast-stack:not([placement^="top"]){bottom:calc(var(--s
   window.SavOffice = Object.assign(window.SavOffice || {}, {
     spell: { attach, settings: () => load().then((m) => m.settings()), at: (x, y) => loaded?.menu(x, y) || null, label: () => (it() ? 'Ortografia e grammatica' : 'Spelling and grammar'), help: () => (it() ? 'Quali errori segnalare, in quali lingue, e le parole aggiunte al tuo dizionario.' : 'Which mistakes to mark, in which languages, and the words added to your dictionary.'), open: () => (it() ? 'Scegli' : 'Choose') },
   });
+})();
+
+/*
+ * SavOffice.ai — the selected text rewritten by an open-source model that runs on the person's own computer (ai/ai.js, with Ollama):
+ * improve, rephrase, expand, shorten. In the menu of the right click on a selection, and in the search of actions; not on phones and
+ * tablets, where such a model does not run. Switched off in the window of the checker (SavOffice.spell.settings).
+ */
+(() => {
+  if (window.SavOffice?.ai) return;
+  const src = document.currentScript?.src || new URL('../assets/savoffice/savoffice.js', location.href.split('#')[0]).href;
+  const it = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
+  const on = () => { if (!matchMedia('(hover: hover)').matches) return false; try { return JSON.parse(localStorage.getItem('savoffice-spell') || '{}').ai !== false; } catch { return true; } };
+  const label = () => (it() ? 'Riscrivi con l’AI locale' : 'Rewrite with local AI');
+  /** Something selected in a text that can be changed, with a format. */
+  const can = () => {
+    if (!on()) return false;
+    const s = getSelection(), n = s?.anchorNode;
+    return !!n && !s.isCollapsed && !!(n.nodeType === 1 ? n : n.parentElement)?.isContentEditable && String(s).trim().length > 2;
+  };
+  const open = (kind) => import(new URL('ai/ai.js', src).href).then((m) => m.open(kind)).catch(() => window.Sav?.toast?.(it() ? 'Serve la connessione la prima volta.' : 'It needs a connection the first time.', { variant: 'warning' }));
+  window.SavOffice = Object.assign(window.SavOffice || {}, { ai: { on, can, open, label, items: () => (can() ? [['so-sparkles', label() + '…', () => open()], '-'] : []) } });
 })();

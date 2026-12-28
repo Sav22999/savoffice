@@ -5,7 +5,7 @@
  * The modules are asked with ?v=N (see README): the kept copy is found also without it.
  */
 importScripts('../assets/savoffice/offline-sw.js?v=2'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savnewsletters-61';
+const CACHE = 'savnewsletters-62';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/media.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
   ...['app.css', 'app.js', 'editor.js', 'files.js', 'hero.js', 'i18n.js', 'icons.js', 'ui.js', 'version.js', 'zip.js'].map((f) => 'assets/' + f + '?v=25')]; // the ?v of index.php and of the imports
 

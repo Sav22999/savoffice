@@ -3,7 +3,7 @@ title: SavOffice for the computer
 summary: The SavOffice app for Mac, Windows and Linux: install the apps you use, each with its own icon, working offline and updating by themselves.
 category: devices
 order: 20
-keywords: mac, windows, linux, desktop, toolbox, download, computer app, dmg, exe, deb, rpm, updates, menu bar, tray
+keywords: mac, windows, linux, desktop, toolbox, download, computer app, dmg, finder, quick look, previews, thumbnails, exe, deb, rpm, updates, menu bar, tray
 ---
 
 SavOffice for the computer is one app from which you install the SavOffice apps one by one. Each installed app is an app of its own, with its own name and icon: on the Mac in the Dock, in ⌘Tab and in Launchpad; on Windows in Start › SavOffice; on Linux among the applications. It opens without a connection too, updates by itself, and one sign-in works for all of them.
@@ -16,7 +16,7 @@ From the [SavOffice](https://www.savoffice.eu/) page download the file for your 
 
 | System | File | The first time |
 |---|---|---|
-| Mac (macOS 12 or later), Apple silicon or Intel | **Download for Mac** | drag it to Applications; if macOS warns: [[menu:System Settings > Privacy & Security > Open Anyway]] |
+| Mac (macOS 12 or later), Apple silicon or Intel | **Download for Mac** | drag it to Applications and open it: it is signed and checked by Apple |
 | Windows 10 or 11, 64-bit | **Download for Windows** | if Windows warns that the app is not recognised: [[menu:More info > Run anyway]] |
 | Ubuntu, Debian, Mint | **Download for Linux (.deb)** | open it with the package installer |
 | Fedora, openSUSE | the **.rpm** package | open it with the package installer |
@@ -31,6 +31,13 @@ It is the SavOffice window. On the left:
 - **Settings**.
 
 Below you see how much room the apps take (**On the Mac**) and your space **On SavDrive**, with **Manage space**. Each app’s [[more]] menu has **Remove**, **Reinstall** and **Open in the browser**.
+
+## Previews in the Finder
+
+On the Mac the files of SavOffice (.savdoc, .savpre, .savspr, .savnot and all the others) show their first page in the Finder instead of an icon. Select a file and press the **space bar** to read all of it with Quick Look, without opening the app. It works without a connection too, and the file does not leave the Mac.
+
+> [!tip]
+> Still an icon? Open SavOffice once, then open the Finder window again. The switch is in [[menu:System Settings > General > Login Items & Extensions > Quick Look]].
 
 ## The account
 
