@@ -3192,6 +3192,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const CSS = `.so-bnav{display:none}
 @media (max-width:900px){.so-bnav{display:block}body:has(.so-bnav){padding-bottom:calc(4.6rem + env(safe-area-inset-bottom))}}
 .so-bnav sav-bottom-nav-item::part(base){padding-inline:.1rem}
+@media (max-width:640px){.grid .card>.cinfo{align-items:flex-start}.grid .card>.cinfo b,.grid .card>.cinfo small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}}
 @media (max-width:900px){body:has(.so-bnav) .home{min-height:calc(100dvh - 4.6rem - env(safe-area-inset-bottom))}}
 .so-rmore{display:none!important}@media (max-width:900px){.so-rmore{display:flex!important}.so-rover{display:none!important}}
 .so-fab{display:none;position:fixed;inset:auto max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) auto;z-index:30}
@@ -3257,12 +3258,15 @@ body:has(sav-bottom-nav) :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){botto
         const full = n.dataset.full;
         if (n.getAttribute('label') !== full) n.setAttribute('label', full);
         const l = n.shadowRoot?.querySelector('.l');
-        const cut = !!l && l.clientWidth > 0 && l.scrollWidth > l.clientWidth;
+        // the text itself against its room, to a fraction of a pixel: the whole numbers of scrollWidth can be equal and the name cut
+        const r = document.createRange(); if (l) r.selectNodeContents(l);
+        const cut = !!l && l.clientWidth > 0 && (l.scrollWidth > l.clientWidth || r.getBoundingClientRect().width > l.getBoundingClientRect().width + .02);
         if (cut) n.setAttribute('label', n.dataset.short);
         n.title = cut ? full : '';
       }
     };
-    if (nav.querySelector('[data-short]') && window.ResizeObserver) new ResizeObserver(fit).observe(nav);
+    // measured again when the font is there: with the one shown before it a name could seem to fit
+    if (nav.querySelector('[data-short]') && window.ResizeObserver) { new ResizeObserver(fit).observe(nav); document.fonts?.ready.then(fit).catch(() => {}); }
     if (rest.length || more.length) nav.append(make('sav-bottom-nav-item', { icon: 'so-ellipsis', label: w('more'), value: 'so-more' }));
     let cur = current;
     const mark = () => {
