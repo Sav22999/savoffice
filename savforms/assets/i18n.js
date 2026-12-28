@@ -600,7 +600,7 @@ const T = {
   as_list: ['Show as a list', 'Mostra come elenco'],
   as_grid: ['Show as a grid', 'Mostra come griglia'],
   // working together (sync.js, share.js)
-  f_shared: ['Shared with me', 'Condivisi con me'], no_shared: ['Nothing shared with you', 'Niente di condiviso con te'], no_shared_t: ['The forms other people share with you appear here.', 'Qui compaiono i moduli che altri condividono con te.'],
+  f_shared: ['Shared with me', 'Condivisi con me'], f_shared_s: ['Shared', 'Condivisi'], no_shared: ['Nothing shared with you', 'Niente di condiviso con te'], no_shared_t: ['The forms other people share with you appear here.', 'Qui compaiono i moduli che altri condividono con te.'],
   shared_by: ['Shared by {n}', 'Condiviso da {n}'], shared_people: ['Shared with people', 'Condiviso con altre persone'], manage_sharing: ['Manage sharing', 'Gestisci la condivisione'],
   role_editor: ['Can edit', 'Può modificare'], role_viewer: ['View only', 'Solo visione'], people_here: ['People in the form', 'Persone nel modulo'],
   role_changed: ['Your permission on this form changed.', 'Il tuo permesso su questo modulo è cambiato.'],

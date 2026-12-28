@@ -1,7 +1,15 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.1';
+export const VERSION = '1.5.2';
 
 export const CHANGES = [
+  {
+    v: '1.5.2', date: '2026-12-28', items: [
+      ['On a phone, in the list, the names of the forms are readable: the picture is narrower and the state is under the name', 'Sul telefono, nell’elenco, i nomi dei moduli si leggono: l’immagine è più stretta e lo stato è sotto il nome'],
+      ['Answers: an option with a long text is written whole above its bar, no longer cut at the edge', 'Risposte: un’opzione con un testo lungo è scritta intera sopra la sua barra, non più tagliata al bordo'],
+      ['On a phone the names in the bar at the bottom are no longer cut', 'Sul telefono i nomi nella barra in basso non sono più tagliati'],
+      ['On a phone, in the grid, a long name takes two lines instead of being cut after a few letters', 'Sul telefono, nella griglia, un nome lungo sta su due righe invece di essere tagliato dopo poche lettere'],
+    ],
+  },
   {
     v: '1.5.1', date: '2026-12-28', items: [
       ['The photo at the top of a form is saved again: a detailed one was refused with an error', 'La foto in cima a un modulo si salva di nuovo: una ricca di dettagli veniva rifiutata con un errore'],

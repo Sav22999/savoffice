@@ -128,7 +128,7 @@ export function newForm() {
 
 /** The sections of the home (filters of the same page), in their own order; Recent is not pinned at first (SavOffice.home). */
 export const sections = () => [['all', 'your_forms', 'layout-grid'], ['shared', 'f_shared', 'users'], ['recent', 'recent', 'clock'], ['open', 'f_open', 'door-open'], ['closed', 'f_closed', 'door-closed'], ['starred', 'f_starred', 'star'], ['archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash']]
-  .map(([id, k, icon]) => ({ id, icon, label: t(k), short: id === 'all' ? t('your_forms_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
+  .map(([id, k, icon]) => ({ id, icon, label: t(k), short: id === 'all' ? t('your_forms_s') : id === 'shared' ? t('f_shared_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 export function homeScreen(root, wantNew = false) {
   let filter = 'all', query = '';

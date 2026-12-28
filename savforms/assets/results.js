@@ -20,6 +20,11 @@ const fmtNum = (n) => (n == null ? '–' : new Intl.NumberFormat(getLang(), { ma
 function bars(labels, values, o = {}) {
   // the top of the scale: a multiple of 4, so the lines of the grid fall on whole numbers
   const top = Math.max(4, Math.ceil(Math.max(0, ...values) / 4) * 4);
+  // beside its bar a name has room for about 20 letters: with longer ones each name is written whole above its bar
+  if (o.horizontal && labels.some((l) => String(l).length > 20)) {
+    return h('div.hbars', { role: 'list', 'aria-label': o.label || t('answers_n') }, labels.map((l, i) => h('div', { role: 'listitem' }, h('span', String(l)), h('b', fmtNum(values[i])),
+      h('i', { 'aria-hidden': 'true', style: `--v:${Math.round((100 * values[i]) / top)}%` }))));
+  }
   const c = h('sav-chart-bar', { label: o.label || '', orientation: o.horizontal ? 'horizontal' : null, 'show-values': o.values !== false || null, 'no-legend': true, max: top, gap: o.gap ?? (o.horizontal ? .35 : .25), height: o.height || (o.horizontal ? Math.max(90, labels.length * 38 + 30) : 200), style: 'width:100%' });
   c.data = { labels, series: [{ name: o.name || t('answers_n'), values, color: 'var(--fci)' }] };
   return h('div.chart', c);
