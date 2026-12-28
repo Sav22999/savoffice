@@ -48,7 +48,8 @@ async function facesCss(keys) {
 const warm = new Set();
 async function draw(svg, k, bg, key = '') {
   const m = /width="([\d.]+)" height="([\d.]+)"/.exec(svg), w = +m?.[1] || 800, h = +m?.[2] || 600;
-  const url = URL.createObjectURL(new Blob([svg], { type: MIME.svg }));
+  // with typed text inside (a foreignObject) a canvas gives its picture back only when the SVG comes from a data: address
+  const inside = svg.includes('<foreignObject'), url = inside ? `data:${MIME.svg};charset=utf-8,${encodeURIComponent(svg)}` : URL.createObjectURL(new Blob([svg], { type: MIME.svg }));
   const load = async () => { const i = new Image(); i.decoding = 'async'; i.src = url; await i.decode().catch(() => new Promise((ok, no) => { if (i.complete && i.naturalWidth) ok(); else { i.onload = ok; i.onerror = () => no(err('decode')); } })); return i; };
   try {
     if (!warm.has(key)) { await load(); await new Promise((r) => setTimeout(r, 180)); warm.add(key); }
@@ -58,7 +59,7 @@ async function draw(svg, k, bg, key = '') {
     if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
     g.drawImage(img, 0, 0, c.width, c.height);
     return { c, w, h };
-  } finally { URL.revokeObjectURL(url); }
+  } finally { if (!inside) URL.revokeObjectURL(url); }
 }
 /** k so that the long side of a w × h drawing is at most max pixels, and at most `scale` times its size. */
 const fitK = (w, h, max, scale) => Math.min(scale, max / Math.max(w, h));
