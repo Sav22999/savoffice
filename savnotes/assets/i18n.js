@@ -65,7 +65,7 @@ const T = {
   share: ["Share", "Condividi"],
   copy_link: ["Copy the link", "Copia il link"],
   link_copied: ["Link copied", "Link copiato"],
-  sh_with_me: ["Shared with me", "Condivisi con me"],
+  sh_with_me: ["Shared with me", "Condivisi con me"], sh_with_me_s: ["Shared", "Condivisi"],
   sh_with_me_empty: ["Nothing shared with you yet", "Ancora niente di condiviso con te"],
   sh_with_me_empty_t: ["The notebooks other people share with you show here.", "Qui compaiono i quaderni che altre persone condividono con te."],
   sh_of: ["Of {x}", "Di {x}"],
@@ -211,7 +211,7 @@ const T = {
   how_3: ['Take it with you', 'Portalo con te'], how_3_t: ['It saves by itself; print it, or download it as PDF or .savnot.', 'Si salva da solo; stampalo, o scaricalo in PDF o .savnot.'],
 
   // home
-  new_notebook: ['New notebook', 'Nuovo quaderno'], my_notebooks: ['My notebooks', 'I miei quaderni'], search_notebooks: ['Search notebooks', 'Cerca quaderni'], trash: ['Trash', 'Cestino'],
+  new_notebook: ['New notebook', 'Nuovo quaderno'], my_notebooks: ['My notebooks', 'I miei quaderni'], my_notebooks_s: ['Notebooks', 'Quaderni'], search_notebooks: ['Search notebooks', 'Cerca quaderni'], trash: ['Trash', 'Cestino'],
   starred: ['Favourites', 'Preferiti'], star: ['Add to favourites', 'Aggiungi ai preferiti'], unstar: ['Remove from favourites', 'Togli dai preferiti'], empty_starred: ['No favourites yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a notebook to find it here.', 'Premi la stella di un quaderno per ritrovarlo qui.'],
   new_l: ['New', 'Nuovo'], all_templates: ['All templates', 'Tutti i modelli'], recent: ['Recent', 'Recenti'],
   empty_recent: ['Nothing opened yet', 'Ancora niente aperto'], empty_recent_t: ['The notebooks you open are found here, the latest first.', 'I quaderni che apri si ritrovano qui, dal più recente.'],
