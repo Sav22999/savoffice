@@ -4,6 +4,22 @@
  */
 const RELEASES = [
   {
+    version: '1.2.4',
+    date: '2026-12-28',
+    notes: {
+      en: [
+        'After the first time the app opens also without a connection, instead of saying «No connection»',
+        'If a part of the app does not arrive, it tries again by itself and then says so, with a button',
+        'It opens with fewer requests to the network',
+      ],
+      it: [
+        'Dopo la prima volta l’app si apre anche senza connessione, invece di dire «Nessuna connessione»',
+        'Se una parte dell’app non arriva, riprova da sola e poi lo dice, con un pulsante',
+        'Si apre con meno richieste alla rete',
+      ],
+    },
+  },
+  {
     version: '1.2.3',
     date: '2026-12-19',
     notes: {

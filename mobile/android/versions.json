@@ -13,7 +13,7 @@
  "savdrive": { "code": 8, "name": "1.2.3" },
  "savforms": { "code": 7, "name": "1.2.3" },
  "savinvites": { "code": 1, "name": "1.2.3", "hold": true },
- "savmail": { "code": 8, "name": "1.2.3" },
+ "savmail": { "code": 9, "name": "1.2.4" },
  "savnewsletters": { "code": 9, "name": "1.2.3" },
  "savnotes": { "code": 7, "name": "1.2.3" },
  "savoffice": { "code": 1, "name": "1.0.0", "hold": true },
