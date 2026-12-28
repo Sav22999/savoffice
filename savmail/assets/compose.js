@@ -89,7 +89,7 @@ export function composeDialog(o) {
   if (mode === 'reply' || mode === 'all') body = `<p><br></p>${sig(a)}<div class="ml-quote"><p>${quoteHead(m)}</p><blockquote type="cite">${m.html || esc(m.text)}</blockquote></div>`;
   else if (mode === 'forward') body = `<p><br></p>${sig(a)}<div class="ml-quote"><p>---------- ${esc(t('fwd_head'))} ----------<br>${esc(t('from'))}: ${esc(fmtAddr(m.from))}<br>${esc(t('date'))}: ${esc(m.date ? new Date(m.date).toLocaleString(loc(), { hourCycle: 'h23' }) : '')}<br>${esc(t('subject'))}: ${esc(m.subject)}<br>${esc(t('to'))}: ${esc((m.to || []).map(fmtAddr).join(', '))}</p>${m.html || esc(m.text)}</div>`;
   else if (mode === 'draft') body = m.html || esc(m.text);
-  else if (o.body) body = String(o.body).slice(0, 20000).split(/\r?\n/).map((l) => `<p>${l.trim() ? esc(l) : '<br>'}</p>`).join('') + `<p><br></p>${sig(a)}`; // the text of a link of another app
+  else if (o.body) body = String(o.body).slice(0, 20000).replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/).map((b) => `<p>${b.split('\n').map(esc).join('<br>')}</p>`).join('') + `<p><br></p>${sig(a)}`; // the text of a link of another app: an empty line begins a paragraph
   else body = `<p><br></p>${sig(a)}`;
 
   // ---------------------------------------------------------------- the fields

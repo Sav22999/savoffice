@@ -233,7 +233,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
   .mail[data-pane="list"] .mread, .mail[data-pane="read"] .mlist { display: none; }
   .home.app.fixed:has(.mail[data-pane="read"]) .htop { display: none; }
   .rback { display: inline-flex; } .rbsep { display: block; } .rtool { padding-top: max(.45rem, env(safe-area-inset-top)); }
-  .rscroll { padding: 1rem .8rem 2rem; } .rtitle { font-size: 1.2rem; } .rside { max-width: 45%; }
+  .rscroll { padding: 1rem .8rem 2rem; } .rtitle { font-size: 1.2rem; } .rside { flex: 1 0 100%; justify-content: space-between; margin-left: 0; } /* a line of its own: the date and the whole address */
   .rpick .rsel { display: none; } .mail.selecting .rpick .rsel { display: grid; }
   .rstar:not(.on) { display: none; } .mrow:hover .rdate { visibility: visible !important; }
   .htop { gap: .3rem; } .htop .brand span { display: none; } /* only the logo, as in SavContacts and SavTasks */

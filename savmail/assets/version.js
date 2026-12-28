@@ -1,7 +1,13 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.20';
+export const VERSION = '1.0.21';
 
 export const CHANGES = [
+  {
+    v: '1.0.21', date: '2026-12-28', items: [
+      ['On a phone the address that received a message is written whole, on a line with the date', 'Sul telefono l’indirizzo che ha ricevuto un messaggio è scritto intero, su una riga con la data'],
+      ['A message that starts from a link keeps its paragraphs, without large gaps between them', 'Un messaggio che parte da un link mantiene i suoi paragrafi, senza grandi vuoti tra uno e l’altro'],
+    ],
+  },
   {
     v: '1.0.20', date: '2026-12-28', items: [
       ['Settings › Account › Picture and video search: a key of your own of Brave Search or YouTube, to search the whole web from «Insert media» in the apps that take pictures and videos', 'Impostazioni › Account › Ricerca di immagini e video: una chiave tua di Brave Search o YouTube, per cercare in tutto il web da «Inserisci media» nelle app che accettano immagini e video'],
