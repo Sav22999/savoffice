@@ -726,7 +726,7 @@ $graph = $legal !== ''
                     <sav-button size="lg" class="desk-get" href="<?= $h($f['mac']) ?>" icon="download" data-l-a="<?= $L('Scarica per Mac', 'Download for Mac') ?>" data-l-b="<?= $L('Scarica per Mac (Intel)', 'Download for Mac (Intel)') ?>"><?= $L('Scarica per Mac', 'Download for Mac') ?></sav-button>
                     <a class="desk-other" href="<?= $h($f['intel']) ?>" data-l-a="<?= $L('Hai un Mac con Intel?', 'A Mac with Intel?') ?>" data-l-b="<?= $L('Hai un Mac con Apple silicon?', 'A Mac with Apple silicon?') ?>"><?= $L('Hai un Mac con Intel?', 'A Mac with Intel?') ?></a>
                 </div>
-                <p class="desk-note"><?= $L('Gratis · macOS 12 o successivo · la prima volta che lo apri: Impostazioni di Sistema › Privacy e sicurezza › «Apri comunque».', 'Free · macOS 12 or later · the first time you open it: System Settings › Privacy & Security › “Open Anyway”.') ?></p>
+                <p class="desk-note"><?= $L('Gratis · macOS 12 o successivo · firmato e verificato da Apple.', 'Free · macOS 12 or later · signed and checked by Apple.') ?></p>
                 <?= $more(['win', 'linux']) ?>
             </div>
             <div class="desk-os" data-os="win" hidden>
