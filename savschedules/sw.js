@@ -3,12 +3,12 @@
  * cached, because answers and free places must always be fresh.
  *   pages, scripts and styles: network first, the kept copy when offline · icons: kept copy first
  */
-importScripts('../assets/savoffice/offline-sw.js'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savschedules-66';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
+importScripts('../assets/savoffice/offline-sw.js?v=2'); // the last answers of the API, for when there is no connection (SavOfficeData)
+const CACHE = 'savschedules-67';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
   ...['account.js', 'answer.js', 'app.css', 'assign.js', 'assign-view.js', 'app.js', 'changelog.js', 'editor.js', 'files.js', 'home.js', 'i18n.js', 'icons.js', 'options.js', 'plan.js', 'qr.js', 'results.js', 'share.js', 'store.js', 'time.js', 'ui.js', 'version.js', 'zip.js', 'hero.js'].map((f) => 'assets/' + f)];
 
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(self.SavOfficeData.fill(CACHE, SHELL).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('savschedules-') && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   if (self.SavOfficeData?.handle(e)) return; // the API: network first, the kept answer when offline (../assets/savoffice/offline-sw.js)

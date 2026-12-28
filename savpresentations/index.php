@@ -32,6 +32,7 @@ share_head('savpresentations', ['d' => ''], static function (string $n, string $
     <link rel="stylesheet" href="../identity/identity.css?v=4">
     <link rel="stylesheet" href="<?= $v('../assets/brand/credit.css') ?>">
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
+    <script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
     <script src="<?= $v('../assets/sav/sav.js') ?>" defer></script>
     <script src="<?= $v('../assets/savoffice/savoffice.js') ?>" defer></script>
     <script src="<?= $v('assets/icons.js') ?>" defer></script>

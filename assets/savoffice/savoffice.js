@@ -311,9 +311,9 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         a.setAttribute('aria-label', name + ': ' + (lang ? itx : en));
         if (id === cur) a.setAttribute('aria-current', 'page');
         const img = document.createElement('img');
+        img.loading = 'lazy'; // before src, or all of them are asked for at once with the panel still closed
         img.src = new URL(id + '/icons/favicon.svg', base).href;
         img.alt = '';
-        img.loading = 'lazy';
         a.append(img, Object.assign(document.createElement('b'), { textContent: name.replace(/^Sav(?=[A-Z])/, '') }));
         grid.append(a);
         items.push([a, fold([name, itx, en].join(' ')), id]);
@@ -466,7 +466,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   };
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   const landData = {};
-  const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } e.append(...kids.filter((x) => x != null && x !== false)); return e; };
+  const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); if (props.loading) e.loading = props.loading; /* before src */ for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } e.append(...kids.filter((x) => x != null && x !== false)); return e; };
   const thisApp = () => location.pathname.split('/').filter(Boolean).find((p) => APPS.some((a) => a[0] === p)) || '';
   async function landing(main) {
     const app = thisApp(); if (!app) return;
@@ -492,7 +492,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     }
     // the apps it works with: a list of SavComponents, each row a link to the app
     if (d.works?.length) box.append(sec(W('together'), W('works_h'), W('works_p'),
-      el('sav-list', { appearance: 'card', class: 'sol-works' }, ...d.works.map((w) => el('sav-list-item', { href: new URL(w.app + '/', base).href, description: w.text }, el('img', { slot: 'prefix', src: new URL(w.app + '/icons/favicon.svg', base).href, alt: '', width: 36, height: 36 }), w.name)))));
+      el('sav-list', { appearance: 'card', class: 'sol-works' }, ...d.works.map((w) => el('sav-list-item', { href: new URL(w.app + '/', base).href, description: w.text }, el('img', { slot: 'prefix', src: new URL(w.app + '/icons/favicon.svg', base).href, alt: '', width: 36, height: 36, loading: 'lazy' }), w.name)))));
     const files = (d.own?.length || d.files?.length) ? el('sav-card', { class: 'sol-box' }, el('strong', { slot: 'header' }, W('files_h')), el('p', {}, W('files_p', d.name)),
       el('div', { class: 'sol-tags' }, ...(d.own || []).map((f) => el('sav-tag', { variant: 'primary' }, f)), ...(d.files || []).map((f) => el('sav-tag', {}, f)))) : null;
     const privacy = el('sav-card', { class: 'sol-box' }, el('strong', { slot: 'header' }, W('privacy_h')),
@@ -504,9 +504,12 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       el('div', { class: 'sol-center' }, el('sav-heading', { level: '2', size: '2' }, W('end_h', d.name))), el('p', {}, W('end_p')),
       el('div', { class: 'sol-row' }, again(0, heroBtns[0]?.textContent?.trim() || W('start')), again(1, heroBtns[1]?.textContent?.trim() || W('signin'), 'outline')),
       el('div', { class: 'sol-suite' }, el('p', {}, el('img', { src: new URL('icons/favicon.svg', base).href, alt: '' }), W('suite', d.name, d.count)),
-        el('div', { class: 'sol-icons' }, ...(d.apps || []).map((a) => el('sav-avatar', { image: new URL(a.app + '/icons/favicon.svg', base).href, label: a.name, title: a.name + ' · ' + a.what, href: new URL(a.app + '/', base).href, shape: 'rounded', size: 'md' }))),
+        el('div', { class: 'sol-icons' }, ...(d.apps || []).map((a) => el('sav-avatar', { 'data-image': new URL(a.app + '/icons/favicon.svg', base).href, label: a.name, title: a.name + ' · ' + a.what, href: new URL(a.app + '/', base).href, shape: 'rounded', size: 'md' }))),
         el('sav-button', { appearance: 'link', href: new URL(d.suite.replace(/^\//, ''), base).href }, W('all')))));
     main.append(box);
+    // the icons of all the apps, at the end of the page: asked for when that part comes near
+    const near = new IntersectionObserver((all) => { if (!all.some((x) => x.isIntersecting)) return; near.disconnect(); box.querySelectorAll('[data-image]').forEach((a) => { a.setAttribute('image', a.dataset.image); a.removeAttribute('data-image'); }); }, { rootMargin: '500px' });
+    near.observe(box.querySelector('.sol-icons'));
   }
   // The opening picture of the apps that do not make pages (a calendar, a list, a poll, balances, mail, contacts): instead of
   // the fan of pages, a small window of the app at work, where one thing happens after the other and then starts again.

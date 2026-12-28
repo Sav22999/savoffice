@@ -34,6 +34,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
 <div id="app">
     <noscript>SavContacts needs JavaScript.</noscript>
 </div>
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <script defer src="../identity/identity.js?v=5"></script>

@@ -85,6 +85,7 @@ $pv = invite_preview((string)($_GET['i'] ?? ''));
 <div id="app">
     <noscript>SavInvites needs JavaScript.</noscript>
 </div>
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <script defer src="../identity/identity.js?v=5"></script>

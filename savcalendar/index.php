@@ -34,6 +34,7 @@ share_head('savcalendar', ['l' => '#/l/'], static function (string $n, string $v
 <div id="app">
     <noscript>SavCalendar needs JavaScript.</noscript>
 </div>
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <script defer src="../identity/identity.js?v=5"></script>

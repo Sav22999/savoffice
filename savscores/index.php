@@ -86,6 +86,7 @@ $x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5
     <noscript>SavScores needs JavaScript.<style>.skel { display: none; }</style></noscript>
 </div>
 <!-- the shape of the page in soft grey, at once (not deferred), until the app draws it -->
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script src="<?= $v('assets/skel.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>

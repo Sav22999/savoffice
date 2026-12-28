@@ -34,6 +34,7 @@ share_head('savphotos', ['a' => '#/a/'], static function (string $n, string $v, 
 <div id="app">
     <noscript>SavPhotos needs JavaScript.</noscript>
 </div>
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <script type="module" src="<?= $v('assets/app.js') ?>"></script>

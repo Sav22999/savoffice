@@ -3,12 +3,12 @@
  * feed (and the pages of the invitations) are never cached, because events must always be fresh.
  *   pages, scripts and styles: network first, the kept copy when offline · icons: kept copy first
  */
-importScripts('../assets/savoffice/offline-sw.js'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savcalendar-84';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/offline-keep.js', '../assets/savoffice/offline-queue.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
+importScripts('../assets/savoffice/offline-sw.js?v=2'); // the last answers of the API, for when there is no connection (SavOfficeData)
+const CACHE = 'savcalendar-85';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/offline-keep.js', '../assets/savoffice/offline-queue.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
   '../assets/savoffice/levels.js', '../assets/savoffice/report.js', ...['account.js', 'app.css', 'app.js', 'calendar.js', 'changelog.js', 'comments.js', 'event.js', 'files.js', 'hero.js', 'i18n.js', 'icons.js', 'link.js', 'office.js', 'options.js', 'people.js', 'rrule.js', 'sources.js', 'store.js', 'time.js', 'ui.js', 'version.js', 'week.js', 'zip.js'].map((f) => 'assets/' + f)];
 
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(self.SavOfficeData.fill(CACHE, SHELL).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('savcalendar-') && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   if (self.SavOfficeData?.handle(e)) return; // the API: network first, the kept answer when offline (../assets/savoffice/offline-sw.js)

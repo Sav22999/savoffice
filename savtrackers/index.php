@@ -35,6 +35,7 @@ share_head('savtrackers', ['s' => '#/s/', 'si' => '#/si/'], static function (str
 <div id="app">
     <noscript>SavTrackers needs JavaScript.</noscript>
 </div>
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <script defer src="../identity/identity.js?v=5"></script>

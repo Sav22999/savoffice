@@ -36,6 +36,7 @@ share_head('savspreadsheets', ['d' => '#/d/'], static function (string $n, strin
 <div id="app">
     <noscript>SavSpreadsheets needs JavaScript.</noscript>
 </div>
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <script defer src="../identity/identity.js?v=5"></script>

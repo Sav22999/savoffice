@@ -38,6 +38,7 @@ $office = is_file(__DIR__ . '/../assets/savoffice/savoffice.js');
 <div id="app">
     <noscript>SavNewsletters needs JavaScript.</noscript>
 </div>
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <?php if ($office): ?>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>

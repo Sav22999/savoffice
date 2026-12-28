@@ -4,12 +4,12 @@
  * never cached, except the pictures of the books (they never change).
  *   pages, scripts and styles: network first, the kept copy when offline · fonts and icons: kept copy first
  */
-importScripts('../assets/savoffice/offline-sw.js'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savbooks-77';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/links.js', '../assets/savoffice/media.js', '../assets/savoffice/fonts.js', '../assets/savoffice/worldmap.js', '../assets/savoffice/undo.js', '../assets/savoffice/levels.js', '../assets/sav/maps/1.0.0/world.json', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
+importScripts('../assets/savoffice/offline-sw.js?v=2'); // the last answers of the API, for when there is no connection (SavOfficeData)
+const CACHE = 'savbooks-78';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/links.js', '../assets/savoffice/media.js', '../assets/savoffice/fonts.js', '../assets/savoffice/worldmap.js', '../assets/savoffice/undo.js', '../assets/savoffice/levels.js', '../assets/sav/maps/1.0.0/world.json', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
     ...['account.js', 'actions.js', 'app.css', 'app.js', 'book.js', 'changelog.js', 'cfb.js', 'clean.js', 'doc.css', 'docx.js', 'editor.js', 'epub.js', 'files.js', 'fonts.css', 'fonts.js', 'hero.js', 'home.js', 'i18n.js', 'icons-lib.js', 'icons.js', 'inserts.js', 'marks.js', 'math.js', 'objects.js', 'odf.js', 'options.js', 'page.js', 'panels.js', 'pdf.js', 'plan.js', 'qr.js', 'reader.js', 'ruler.js', 'settings.js', 'shapes.js', 'share.js', 'shelf.js', 'store.js', 'sync.js', 'templates.js', 'thumbs.js', 'ui.js', 'version.js', 'write.js', 'zip.js'].map((f) => 'assets/' + f)];
 
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(self.SavOfficeData.fill(CACHE, SHELL).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('savbooks-') && x !== CACHE && !x.endsWith('-img')).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   if (self.SavOfficeData?.handle(e)) return; // the API: network first, the kept answer when offline (../assets/savoffice/offline-sw.js)

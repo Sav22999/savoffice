@@ -37,6 +37,7 @@ share_head('savdrive', ['s' => '#/s/'], static function (string $n, string $v, s
 <div id="app">
     <noscript>SavDrive needs JavaScript.</noscript>
 </div>
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <script defer src="../identity/identity.js?v=5"></script>

@@ -1,7 +1,8 @@
 /*
  * SavOffice — what the service worker of every app adds so the app works without a connection
- * (importScripts('../assets/savoffice/offline-sw.js') at the top of its sw.js, then SavOfficeData.handle(e) first
- * in its "fetch").
+ * (importScripts('../assets/savoffice/offline-sw.js?v=N') at the top of its sw.js, then SavOfficeData.fill() in its "install"
+ * and SavOfficeData.handle(e) first in its "fetch"). After a change here that sw.js needs, raise N in every sw.js: a copy
+ * the browser kept is then never used.
  *
  * Reading: every answer of the API to a GET (JSON, at most 4 MB) is kept in the browser, in the cache
  * "sodata-<app>". With the network it always goes to the network (network first: nothing old is shown while
@@ -17,6 +18,27 @@
  *
  * Writing: the apps that edit offline keep their own queue (see their store.js); a POST is never queued here.
  */
+// A busy server (429, or 502, 503 and 504 for a moment) is not an answer to give to a page: one module refused, and the
+// browser starts none of them. Asked again twice, then as without the network: the sw.js of the app gives its kept copy.
+// Not for the API, whose pages know its errors, nor for the page of maintenance (include/maintenance-gate.php).
+(() => {
+  const ask = self.fetch.bind(self), BUSY = [429, 502, 503, 504];
+  self.fetch = async (what, how) => {
+    const url = new URL(what.url || what, location.href), get = (how?.method || what.method || 'GET') === 'GET';
+    // an address with the time of the file in it (?v=1798462801) never changes: the kept copy is as good, and at once
+    if (get && url.origin === location.origin && /^\d{10}$/.test(url.searchParams.get('v') || '')) { const kept = await caches.match(url.href); if (kept) return kept; }
+    let r = await ask(what, how);
+    if (!get || url.origin !== location.origin || url.pathname.includes('/api/')) return r;
+    for (const wait of [700, 1800]) {
+      if (!BUSY.includes(r.status) || r.headers.get('X-Maintenance')) return r;
+      await new Promise((ok) => setTimeout(ok, wait));
+      r = await ask(what, how);
+    }
+    if (BUSY.includes(r.status) && !r.headers.get('X-Maintenance')) throw new TypeError('busy');
+    return r;
+  };
+})();
+
 (() => {
   const PREFIX = 'sodata-';
   const nobody = {};
@@ -77,5 +99,23 @@
       return true;
     },
     forget,
+    /**
+     * Fills the cache of the shell when the service worker is installed: a few files at a time and, the first time, once the
+     * page has opened. All together they were as many requests as the page itself, in the same second (a server may refuse
+     * them: 429). The first time the modules the page has just received are taken from the browser, not asked again; the shared
+     * files (kept a year by the browser) and, at an update, all of them are checked with the server.
+     */
+    async fill(name, files) {
+      const cache = await caches.open(name), first = !self.registration.active, queue = [...files];
+      const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      if (first) await wait(1500);
+      await Promise.all([1, 2, 3].map(async () => {
+        while (queue.length) {
+          const f = queue.shift();
+          try { const r = await self.fetch(f, { cache: first && !f.startsWith('../') ? 'force-cache' : 'no-cache' }); if (r.ok) await cache.put(f, r); } catch { /* kept at the next visit */ }
+          await wait(first ? 200 : 60);
+        }
+      }));
+    },
   };
 })();

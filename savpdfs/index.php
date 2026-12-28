@@ -39,6 +39,7 @@ $drive = preg_match('/^[A-Za-z0-9]{16}$/', (string)($_GET['savdrive'] ?? '')) ? 
 <div id="app">
     <noscript>SavPdfs needs JavaScript.</noscript>
 </div>
+<script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <script defer src="../identity/identity.js?v=5"></script>

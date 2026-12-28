@@ -8,15 +8,15 @@
  * when it is needed, and Settings can remove it.
  * The files opened from the device (installed app, manifest.webmanifest file_handlers) are a navigation like any other.
  */
-importScripts('../assets/savoffice/offline-sw.js');
-const CACHE = 'savcompresser-26';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/slots.js', '../assets/savoffice/eta.js', '../assets/savoffice/downloads.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
+importScripts('../assets/savoffice/offline-sw.js?v=2');
+const CACHE = 'savcompresser-27';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/slots.js', '../assets/savoffice/eta.js', '../assets/savoffice/downloads.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
   '../savpdfs/assets/engine.js', '../savpdfs/assets/zip.js', '../savpdfs/vendor/pdf-lib.min.js', '../assets/savoffice/decode.js',
   '../savconverter/vendor/ffmpeg/index.js', '../savconverter/vendor/ffmpeg/classes.js', '../savconverter/vendor/ffmpeg/const.js', '../savconverter/vendor/ffmpeg/errors.js', '../savconverter/vendor/ffmpeg/types.js', '../savconverter/vendor/ffmpeg/utils.js', '../savconverter/vendor/ffmpeg/worker.js', '../savconverter/vendor/ffmpeg/ffmpeg-core.js',
   ...['account.js', 'app.css', 'app.js', 'changelog.js', 'compress.js', 'drive.js', 'files.js', 'formats.js', 'history.js', 'i18n.js', 'icons.js', 'options.js', 'runner.js', 'shell.js', 'store.js', 'ui.js', 'upload.js', 'version.js',
     'engines/image.js', 'engines/lossless.js', 'engines/media.js', 'engines/office.js', 'engines/pdf.js', 'engines/png.js', 'engines/run.js', 'tools.js'].map((f) => 'assets/' + f)];
 
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(self.SavOfficeData.fill(CACHE, SHELL).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => /^savcompresser-\d+$/.test(x) && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   if (self.SavOfficeData?.handle(e)) return; // the API: network first, the kept answer when offline
