@@ -1,7 +1,12 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.19';
+export const VERSION = '1.0.20';
 
 export const CHANGES = [
+  {
+    v: '1.0.20', date: '2026-12-28', items: [
+      ['On a phone the next code of 8 digits goes under the current one, and the card no longer grows in the last seconds', 'Sul telefono il prossimo codice di 8 cifre va sotto quello attuale, e la scheda non si allarga più negli ultimi secondi'],
+    ],
+  },
   {
     v: '1.0.19', date: '2026-12-28', items: [
       ['Settings › Account › Picture and video search: a key of your own of Brave Search or YouTube, to search the whole web from «Insert media» in the apps that take pictures and videos', 'Impostazioni › Account › Ricerca di immagini e video: una chiave tua di Brave Search o YouTube, per cercare in tutto il web da «Inserisci media» nelle app che accettano immagini e video'],

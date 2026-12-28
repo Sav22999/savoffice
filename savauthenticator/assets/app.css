@@ -108,6 +108,8 @@ sav-empty-state .prow { margin-top: .6rem; }
 .cnum { display: flex; align-items: baseline; gap: .6rem; min-width: 0; flex-wrap: wrap; }
 /* 7 or 8 digits: the code shrinks with its cell instead of running under the ring */
 .cin > .cnum { container-type: inline-size; } .cval.long { font-size: min(1.75rem, 15.5cqi); }
+/* no room beside a code of 7 or 8 digits on phones: the next one goes in the space under it, so the card does not grow */
+@container (max-width: 18rem) { .cval.long ~ .cnext { position: absolute; left: 0; top: 100%; margin-top: -.2rem; line-height: 1; } }
 .cval { font: 650 1.75rem/1.15 var(--sav-font); font-variant-numeric: tabular-nums; letter-spacing: .05em; color: var(--sav-color-primary); white-space: nowrap; user-select: all; }
 .code.hid .cval { letter-spacing: .12em; color: var(--sav-color-text-muted); }
 .cnext { color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; font-size: .78rem; white-space: nowrap; }
