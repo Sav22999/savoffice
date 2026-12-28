@@ -2557,6 +2557,11 @@ sav-avatar::part(base) {
         grid-template-columns: 5rem 1fr;
     }
 
+    .rows .cinfo > div:first-child {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
     .inv {
         flex-wrap: wrap;
     }
@@ -2818,6 +2823,8 @@ sav-avatar::part(base) {
 .show-bar > i { width: 1px; height: 1.4rem; margin: 0 .35rem; background: rgb(255 255 255 / .22); }
 .show-bar sav-button[aria-pressed="true"] { --sav-color-primary: #ffd23f; --sav-color-on-primary: #2b1112; }
 .pens { display: flex; align-items: center; gap: .15rem; padding: 0 .4rem; }
+/* on a phone: no speaker view (it is a second window), and the colours of the pen in a row of their own over the bar */
+@media (max-width: 600px) { .show-bar > .speakb { display: none; } .show-bar > i { margin: 0 .2rem; } .show-n { padding: 0 .35rem; } .pens { position: absolute; left: 50%; bottom: calc(100% + .5rem); transform: translateX(-50%); padding: .2rem .5rem; border-radius: 14px; background: rgb(27 20 45 / .86); } }
 .peno { margin: 0 .3rem; border-radius: 10px; } .peno.on { box-shadow: 0 0 0 2px #291111, 0 0 0 4px #fff; }
 .penc.on::part(base) { box-shadow: 0 0 0 2px #291111, 0 0 0 4px #fff; border-radius: 50%; }
 .show-chip, .show-tip { position: absolute; z-index: 4; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: .5rem; padding: .45rem .9rem; border-radius: 999px; background: rgb(27 20 45 / .92); color: #fff; font-size: .85rem; max-width: calc(100vw - 2rem); }

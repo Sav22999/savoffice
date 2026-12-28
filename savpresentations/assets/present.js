@@ -81,6 +81,7 @@ export function startShow(ed, fromSid, { follow = '', presenter: withPresenter =
   ink.addEventListener('pointermove', (e) => { if (!drawing) return; const g = ink.getContext('2d'); for (const p of e.getCoalescedEvents?.() || [e]) g.lineTo(p.clientX, p.clientY); g.stroke(); });
   for (const ev of ['pointerup', 'pointercancel']) ink.addEventListener(ev, () => { drawing = false; });
 
+  speakB.tip.classList.add('speakb');
   bar.append(iconBtn('chevron-left', t('prev') + ' · ←', () => prev(), { place: 'top' }), count, iconBtn('chevron-right', t('next') + ' · →', () => next(), { place: 'top' }), h('i'), laserB.tip, penB.tip, pens, blackB.tip, h('i'), overB.tip, speakB.tip, iconBtn('maximize', t('fullscreen') + ' · F', () => full(), { place: 'top' }), iconBtn('x', t('exit') + ' · Esc', () => close(), { place: 'top' }));
   root.append(view, ink, bar, dot, chip);
   document.body.append(root);

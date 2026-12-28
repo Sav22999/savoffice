@@ -367,7 +367,7 @@ export const THEMES = {
         colors: C('#fff4df', '#33261d', '#87715f', '#d1495b', '#00798c', '#ffe3b8'),
         fonts: {head: 'fredoka', body: 'sourcesans'},
         tx: {title: {bold: 0}, heading: {bold: 0}, big: {bold: 0}},
-        decor: (v, W, H, s) => v === 'content' ? ['#d1495b', '#edae49', '#00798c'].map((k, i) => sh('rect', 0, H - (14 + i * 14) * s, W, 8 * s, k)) : ['#00798c', '#66a182', '#edae49', '#d1495b'].map((k, i) => sh('ellipse', W * .56 + i * 46 * s, H * .16 + i * 46 * s, H * 1.1 - i * 92 * s, H * 1.1 - i * 92 * s, k))
+        decor: (v, W, H, s) => v === 'content' ? ['#d1495b', '#edae49', '#00798c'].map((k, i) => sh('rect', 0, H - (14 + i * 14) * s, W, 8 * s, k)) : ['#00798c', '#66a182', '#edae49', '#d1495b'].map((k, i) => sh('ellipse', W * .66 + i * 46 * s, H * .16 + i * 46 * s, H * 1.1 - i * 92 * s, H * 1.1 - i * 92 * s, k))
     },
     noir: {
         name: 'Noir',
@@ -476,7 +476,7 @@ export const THEMES = {
         colors: C('#f7efe4', '#3b2a20', '#8b7361', '#b5532f', '#e0a458', '#eadbc6'),
         fonts: {head: 'baskerville', body: 'sourcesans'},
         tx: {title: {size: .92}, heading: {size: .88}},
-        decor: (v, W, H, s) => v === 'content' ? [sh('quarter', 0, H - 90 * s, 90 * s, 90 * s, '@accent2', {o: .8})] : [sh('arch', W * .64, H * .16, W * .14, H * .84, '@accent'), sh('arch', W * .78, H * .34, W * .14, H * .66, '@accent2'), sh('ellipse', W * .83, H * .08, W * .085, W * .085, '#7c8b5a')]
+        decor: (v, W, H, s) => v === 'content' ? [sh('quarter', 0, H - 90 * s, 90 * s, 90 * s, '@accent2', {o: .8})] : [sh('arch', W * .7, H * .16, W * .14, H * .84, '@accent'), sh('arch', W * .84, H * .34, W * .14, H * .66, '@accent2'), sh('ellipse', W * .87, H * .08, W * .085, W * .085, '#7c8b5a')]
     },
     ocean: {
         name: 'Ocean',

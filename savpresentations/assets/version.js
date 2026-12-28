@@ -1,7 +1,15 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.4.0';
+export const VERSION = '1.4.1';
 
 export const CHANGES = [
+  {
+    v: '1.4.1', date: '2026-12-28', items: [
+      ['On a phone, in the list, the titles are whole again, not squeezed beside the picture', 'Sul telefono, nell’elenco, i titoli sono di nuovo interi, non schiacciati accanto all’immagine'],
+      ['On a phone, in the grid, a long name takes two lines instead of being cut after a few letters', 'Sul telefono, nella griglia, un nome lungo sta su due righe invece di essere tagliato dopo poche lettere'],
+      ['On a phone the bar of the presenter fits the screen, and the pens open above it', 'Sul telefono la barra di chi presenta sta nello schermo e le penne si aprono sopra'],
+      ['Themes Retro and Terra: a long title no longer runs over the drawing', 'Temi Retro e Terra: un titolo lungo non finisce più sopra il disegno'],
+    ],
+  },
   {
     v: '1.4.0', date: '2026-12-28', items: [
       ['«Insert media» can search the pictures and videos of the whole web, and YouTube, with a key of your own: Settings › Account › Picture and video search. One key works in every app; the guide shows how to get it, step by step', '«Inserisci media» può cercare immagini e video in tutto il web, e su YouTube, con una chiave tua: Impostazioni › Account › Ricerca di immagini e video. Una chiave vale in tutte le app; la guida spiega come averla, passo per passo'],
