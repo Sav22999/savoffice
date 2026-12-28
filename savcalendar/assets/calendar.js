@@ -404,7 +404,7 @@ function agendaView(k0, k1, list, ctx) {
   for (let d = k0; d < k1; d = addDays(d, 1)) {
     const items = list.filter((o) => o.startKey <= d && o.endKey > d);
     if (!items.length && d !== today) continue;
-    days.push(h('section.aday' + (d === today ? '.today' : ''), h('button.ahead', { type: 'button', onclick: () => go(`#/day/${d}`) }, h('b', String(keyParts(d)[2])), h('span', dayLabel(d, { weekday: 'long', month: 'long' }))),
+    days.push(h('section.aday' + (d === today ? '.today' : ''), h('button.ahead', { type: 'button', onclick: () => go(`#/day/${d}`) }, h('b', String(keyParts(d)[2])), h('span', h('span', dayLabel(d, { weekday: 'long' })), ' ', h('span', dayLabel(d, { month: 'long' })))),
       h('div.alist', items.length ? items.map((o) => h('button.arow' + (tentative(o) ? '.tent' : ''), { type: 'button', style: `--c:${o.color}`, onclick: () => openItem(o, ctx), soMenu: evMenu(o, ctx) },
         h('span.atime', o.allDay || (o.startKey < d && o.endKey > addDays(d, 1)) ? t('all_day') : o.startKey < d ? t('until_t', { t: clock(o.en, tz) }) : `${clock(o.s, tz)}${o.en > o.s ? ' – ' + clock(o.en, tz) : ''}`),
         h('i.dot'), h('span.atitle', h('b', o.title), o.e.place ? h('small.muted', o.e.place) : null), cmMark(o), srcIcon(o), lockOf(o))) : h('p.muted.small', t('nothing_today')))));
@@ -530,12 +530,12 @@ const tzShort = (tz) => { try { return new Intl.DateTimeFormat((getLang() === 'i
 
 /** A timed event in its column: it opens, and (when it is ours and not repeated in a strange way) moves and stretches. */
 function block(it, ctx, tz) {
-  const o = it.o, short = it.bottom - it.top < 40;
-  const b = h('div.blk' + (tentative(o) ? '.tent' : '') + (o.readOnly ? '.ro' : '') + (short ? '.short' : '') + (it.cut.top ? '.cut-t' : '') + (it.cut.bottom ? '.cut-b' : ''), {
+  const o = it.o, short = it.bottom - it.top < 40, px = (it.bottom - it.top) * HH / 60, three = px >= 46; // three: room for the place too
+  const b = h('div.blk' + (tentative(o) ? '.tent' : '') + (o.readOnly ? '.ro' : '') + (short ? '.short' : px < 50 ? '.tight' : '') + (it.cut.top ? '.cut-t' : '') + (it.cut.bottom ? '.cut-b' : ''), {
     role: 'button', tabindex: 0, style: `--c:${o.color};top:${it.top * HH / 60}px;height:${(it.bottom - it.top) * HH / 60 - 2}px;left:calc(${(it.col / it.n) * 100}% + 2px);width:calc(${100 / it.n}% - 4px)`,
     title: `${o.title} · ${clock(o.s, tz)}–${clock(o.en, tz)}${o.readOnly ? ' · ' + t('read_only') : ''}`,
     onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(o, ctx); } }, soMenu: evMenu(o, ctx),
-  }, h('b', o.title), h('small', `${clock(o.s, tz)}${short ? '' : ' – ' + clock(o.en, tz)}`), o.e.place && !short ? h('small', o.e.place) : null, h('span.blk-ic', cmMark(o), srcIcon(o), lockOf(o)), o.readOnly ? null : h('div.rz', { 'aria-hidden': 'true' }));
+  }, h('b', o.title), h('small', `${clock(o.s, tz)}${short ? '' : ' – ' + clock(o.en, tz)}`), o.e.place && three ? h('small', o.e.place) : null, h('span.blk-ic', cmMark(o), srcIcon(o), lockOf(o)), o.readOnly ? null : h('div.rz', { 'aria-hidden': 'true' }));
   dragBlock(b, o, ctx, tz);
   return b;
 }

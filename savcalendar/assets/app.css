@@ -246,7 +246,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .blk { position: absolute; z-index: 2; display: flex; flex-direction: column; overflow: hidden; padding: .15rem .4rem .1rem .45rem; border-left: 6px solid var(--c); border-radius: 7px; background: color-mix(in oklab, var(--c) 17%, var(--sav-color-surface)); color: var(--sav-color-text); font-size: .74rem; line-height: 1.25; cursor: pointer; box-shadow: 0 0 0 1px var(--sav-color-surface); user-select: none; -webkit-user-select: none; }
 .blk:hover { background: color-mix(in oklab, var(--c) 27%, var(--sav-color-surface)); z-index: 3; } .blk:focus-visible { outline: 2px solid var(--sav-color-focus); z-index: 3; }
 .blk b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .9rem; } .blk small { color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.blk.short { flex-direction: row; align-items: baseline; gap: .35rem; } .blk.short small { flex: none; }
+.blk.short { flex-direction: row; align-items: baseline; gap: .35rem; } .blk.tight { padding-block: .1rem 0; line-height: 1.2; } .blk.short small { flex: none; } .blk.short b { padding-right: 0; min-width: 0; } .blk.short .blk-ic { position: static; flex: none; align-self: center; margin-left: auto; }
 .blk-ic { position: absolute; right: .3rem; top: .2rem; display: flex; gap: .15rem; color: var(--sav-color-text-muted); }
 .blk.ro { cursor: default; } .blk.ro:hover { cursor: pointer; }
 .blk.cut-t { border-top-left-radius: 0; border-top-right-radius: 0; } .blk.cut-b { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -258,10 +258,10 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 /* agenda */
 .agenda { overflow-y: auto; padding: .6rem clamp(.6rem, 2vw, 1.4rem) 2rem; display: grid; gap: .3rem; align-content: start; }
 .aday { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .8rem; padding: .55rem 0; border-bottom: 1px solid var(--grid); }
-.ahead { display: flex; align-items: center; gap: .5rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: .2rem 0; align-self: start; } .ahead b { flex: none; width: 2.2ch; font-size: 1.5rem; letter-spacing: -.03em; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; } .ahead span { line-height: 1.3; } .ahead span { font-size: .8rem; color: var(--sav-color-text-muted); text-transform: capitalize; }
+.ahead { display: flex; align-items: center; gap: .5rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: .2rem 0; align-self: start; } .ahead b { flex: none; width: 2.2ch; font-size: 1.5rem; letter-spacing: -.03em; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; } .ahead span { line-height: 1.3; } .ahead > span { font-size: .8rem; color: var(--sav-color-text-muted); } .ahead > span > span { display: inline-block; } .ahead > span > span:first-child::first-letter { text-transform: uppercase; }
 .aday.today .ahead b { color: var(--sav-color-primary); }
 .alist { display: grid; gap: .1rem; } .arow { display: grid; grid-template-columns: 7.5rem .6rem minmax(0, 1fr) auto auto auto; gap: .6rem; align-items: center; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: .4rem .5rem; border-radius: 9px; cursor: pointer; }
-.arow:hover { background: var(--sav-color-surface-2); } .atime { font-size: .84rem; color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; } .atitle { display: grid; min-width: 0; } .atitle b, .atitle small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .atitle b { font-weight: 600; }
+.arow:hover { background: var(--sav-color-surface-2); } .atime { white-space: nowrap; font-size: .84rem; color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; } .atitle { display: grid; min-width: 0; } .atitle b, .atitle small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .atitle b { font-weight: 600; }
 
 /* the tray of the dates chosen for SavSchedules */
 .tray { position: absolute; left: 50%; bottom: calc(clamp(.6rem, 1.6vw, 1.2rem) + .8rem); transform: translateX(-50%); z-index: 10; width: min(46rem, calc(100% - 2rem)); }
@@ -298,12 +298,13 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
   .cbody { grid-template-columns: minmax(0, 1fr); } .cside { display: none; } .only-mobile { display: inline-flex; } .cwrap { padding: 0 .4rem .4rem; }
   .ctop { flex-wrap: wrap; gap: .4rem; } .ctop .brand span { display: none; } .chead { order: 5; flex: 1 0 100%; } .vsel { order: 3; } .ctop > sav-dropdown { order: 4; margin-left: auto; } .ctop > .spacer { display: none; } .umenu { order: 4; }
   .ctitle { font-size: 1.05rem; } .cmain { border-radius: 14px; } .cdrawer { --size: min(20rem, 88vw); } .cdrawer .side { padding: .2rem; }
-  .aday { grid-template-columns: minmax(0, 1fr); gap: .2rem; } .arow { grid-template-columns: 5.5rem .6rem minmax(0, 1fr) auto auto auto; gap: .45rem; }
+  .aday { grid-template-columns: minmax(0, 1fr); gap: .2rem; } /* one line: Monday 28 December */ .ahead > span { display: contents; } .ahead > span > span { font-size: .9rem; color: var(--sav-color-text-muted); } .ahead > span > span:first-child { order: -1; } .ahead b { width: auto; font-size: 1.2rem; }
+  .mmore { padding-inline: .15rem; white-space: nowrap; overflow: hidden; } .arow { grid-template-columns: 6rem .6rem minmax(0, 1fr) auto auto auto; gap: .45rem; }
   .choice2 { grid-template-columns: 1fr; }
   /* the views are in the bar at the bottom (SavOffice.bottomNav): the calendar fills the window above it */
   .vsel { display: none; } body:has(.so-bnav) .capp { height: calc(100dvh - 4.6rem - env(safe-area-inset-bottom)); }
 }
-@media (max-width: 560px) { .tv-head, .tv-body { grid-template-columns: 2.6rem repeat(var(--n), minmax(0, 1fr)); } .tv-all { grid-template-columns: 2.6rem minmax(0, 1fr); } .tv-body { background-position: 2.6rem 0; } .now { left: calc(2.6rem + (100% - 2.6rem) / var(--n) * var(--i)); width: calc((100% - 2.6rem) / var(--n)); } .tv-day b { font-size: 1rem; width: 1.8rem; height: 1.8rem; } .blk { font-size: .66rem; padding: .1rem .2rem .1rem .3rem; } .blk-ic { display: none; } .blk b { padding-right: 0; } .blk small:not(:nth-of-type(1)) { display: none; } .chip { font-size: .68rem; padding: .05rem .2rem; } .chip b { display: none; } .tv-all:not(.one) .tv-more { padding: 0 .2rem; text-align: center; } .tv-all:not(.one) .tv-more span { display: none; } .mnum { width: 1.4rem; height: 1.4rem; font-size: .72rem; } .vsel sav-radio { --sav-input-padding-x: .45rem; } }
+@media (max-width: 560px) { .tv-head, .tv-body { grid-template-columns: 2.6rem repeat(var(--n), minmax(0, 1fr)); } .tv-all { grid-template-columns: 2.6rem minmax(0, 1fr); } .tv-body { background-position: 2.6rem 0; } .now { left: calc(2.6rem + (100% - 2.6rem) / var(--n) * var(--i)); width: calc((100% - 2.6rem) / var(--n)); } .tv-day b { font-size: 1rem; width: 1.8rem; height: 1.8rem; } .blk { font-size: .66rem; padding: .1rem .2rem .1rem .3rem; } .blk-ic { display: none; } .blk b { padding-right: 0; } .tv-body:not([style*="--n:1;"]):not([style$="--n:1"]) .blk.short small { display: none; } .blk small:not(:nth-of-type(1)) { display: none; } .chip { font-size: .68rem; padding: .05rem .2rem; } .chip b { display: none; } .tv-all:not(.one) .tv-more { padding: 0 .2rem; text-align: center; } .tv-all:not(.one) .tv-more span { display: none; } .mnum { width: 1.4rem; height: 1.4rem; font-size: .72rem; } .vsel sav-radio { --sav-input-padding-x: .45rem; } }
 @media (hover: none) { .crow > sav-dropdown { opacity: 1; } }
 
 /* the week of the person (week.js): first day, days shown, shortcuts — in the bar and in the settings */
@@ -369,7 +370,7 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 .cmts .cmh { display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; } .cmts .cmh b { font-size: .88rem; } .cmts .cmh small, .cmts .cmn { color: var(--sav-color-text-muted); font-size: .76rem; }
 .cmts .cm p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
 .cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }
-.blk:has(.cmk) b { padding-right: 2.4rem; }
+.blk:not(.short):has(.cmk) b { padding-right: 2.4rem; }
 
 /* the button for a new event floats on phones and tablets: there the big one is only in the drawer (its look: assets/savoffice/savoffice.js) */
 @media (max-width: 900px) { .capp > .so-fab { display: block; } }

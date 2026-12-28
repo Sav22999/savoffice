@@ -1,7 +1,13 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.8.3';
+export const VERSION = '1.8.4';
 
 export const CHANGES = [
+  {
+    v: '1.8.4', date: '2026-12-28', items: [
+      ['Day and week: in a short event the time and the icons no longer cover each other, and the place appears only where there is room', 'Giorno e settimana: in un evento breve l’ora e le icone non si coprono più, e il luogo appare solo dove c’è spazio'],
+      ['On a phone the month writes «2 more» on one line, the week shows the name of short events, and the agenda reads «Monday 28 December»', 'Sul telefono il mese scrive «altri 2» su una riga, la settimana mostra il nome degli eventi brevi e l’agenda dice «Lunedì 28 dicembre»'],
+    ],
+  },
   {
     v: '1.8.3', date: '2026-12-28', items: [
       ['Settings › Account › Picture and video search: a key of your own of Brave Search or YouTube, to search the whole web from «Insert media» in the apps that take pictures and videos', 'Impostazioni › Account › Ricerca di immagini e video: una chiave tua di Brave Search o YouTube, per cercare in tutto il web da «Inserisci media» nelle app che accettano immagini e video'],
