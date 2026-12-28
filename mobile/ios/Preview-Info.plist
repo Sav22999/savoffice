@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Written by mobile/ios/generate.mjs: do not edit by hand. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>SavOffice</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.quicklook.preview</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>PreviewController</string>
+		<key>NSExtensionAttributes</key>
+		<dict>
+			<key>QLSupportedContentTypes</key>
+			<array>
+				<string>com.saverio.savoffice.savboo</string>
+				<string>com.saverio.savoffice.savcal</string>
+				<string>com.saverio.savoffice.savcha</string>
+				<string>com.saverio.savoffice.savcla</string>
+				<string>com.saverio.savoffice.savcon</string>
+				<string>com.saverio.savoffice.savdia</string>
+				<string>com.saverio.savoffice.savdoc</string>
+				<string>com.saverio.savoffice.savfor</string>
+				<string>com.saverio.savoffice.savinv</string>
+				<string>com.saverio.savoffice.savnew</string>
+				<string>com.saverio.savoffice.savnot</string>
+				<string>com.saverio.savoffice.savpdf</string>
+				<string>com.saverio.savoffice.savpre</string>
+				<string>com.saverio.savoffice.savrea</string>
+				<string>com.saverio.savoffice.savsch</string>
+				<string>com.saverio.savoffice.savsco</string>
+				<string>com.saverio.savoffice.savspl</string>
+				<string>com.saverio.savoffice.savspr</string>
+				<string>com.saverio.savoffice.savtas</string>
+				<string>com.saverio.savoffice.savtra</string>
+				<string>com.saverio.savoffice.savwhi</string>
+			</array>
+			<key>QLSupportsSearchableItems</key>
+			<false/>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -1,7 +1,7 @@
 /*
  * SavOffice for iPhone and iPad: what comes from the rest of the repository. Run it after a change to the apps, their icons
  * or the files they open (needs only Node):   node mobile/ios/generate.mjs
- * It writes SavOffice/Suite.swift, Info.plist, the icons of the apps and the logo in SavOffice/Assets.xcassets.
+ * It writes SavOffice/Suite.swift, Info.plist, those of the two extensions of the previews, the icons of the apps and the logo in SavOffice/Assets.xcassets.
  * The app icon (AppIcon.appiconset) is not touched.
  */
 import fs from 'node:fs';
@@ -82,6 +82,7 @@ const plist = (v, t = '') => {
   const n = t + '\t';
   if (Array.isArray(v)) return `<array>\n${v.map((x) => n + plist(x, n)).join('\n')}\n${t}</array>`;
   if (typeof v === 'boolean') return `<${v}/>`;
+  if (typeof v === 'number') return `<integer>${v}</integer>`;
   if (typeof v === 'object') return `<dict>\n${Object.entries(v).map(([k, x]) => `${n}<key>${esc(k)}</key>\n${n}${plist(x, n)}`).join('\n')}\n${t}</dict>`;
   return `<string>${esc(v)}</string>`;
 };
@@ -112,13 +113,23 @@ const info = {
   },
   UILaunchScreen: { UIColorName: 'HomeBackground' },
 };
-fs.writeFileSync(path.join(HERE, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
+const write = (name, v) => fs.writeFileSync(path.join(HERE, name), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Written by mobile/ios/generate.mjs: do not edit by hand. -->
 <plist version="1.0">
-${plist(info)}
+${plist(v)}
 </plist>
 `);
+write('Info.plist', info);
+
+// ------------------------------------------------------------------ the previews in Files (../quicklook)
+const shows = Object.keys(own).sort().map(id);
+const extension = (point, main, more) => ({
+  CFBundleDisplayName: 'SavOffice',
+  NSExtension: { NSExtensionPointIdentifier: `com.apple.quicklook.${point}`, NSExtensionPrincipalClass: main, NSExtensionAttributes: { QLSupportedContentTypes: shows, ...more } },
+});
+write('Preview-Info.plist', extension('preview', 'PreviewController', { QLSupportsSearchableItems: false }));
+write('Thumbnail-Info.plist', extension('thumbnail', 'ThumbnailProvider', { QLThumbnailMinimumDimension: 0 }));
 
 // ------------------------------------------------------------------ pictures and colours
 const INFO = { author: 'xcode', version: 1 };

@@ -14,7 +14,8 @@ is made for iOS. On the Mac it is the same app (Mac Catalyst), for the Mac App S
 | `SavOffice/savoffice-ios.js` | Given to every page before its scripts: what connects it to the app |
 | `SavOffice/Vault.swift` | The Vault opened with Face ID or Touch ID: the key in the keychain, only on this device |
 | `SavOffice/Incoming.swift` | A file opened with SavOffice, read by the page a piece at a time |
-| `generate.mjs` | Writes `Suite.swift`, `Info.plist` and the pictures from the rest of the repository |
+| `../quicklook/` | The previews of the files of SavOffice in Files and in the Finder: `build.mjs` puts their page together |
+| `generate.mjs` | Writes `Suite.swift`, the `Info.plist` of the app and of its extensions, and the pictures from the rest of the repository |
 | `store/` | The texts of the App Store, in Italian and English |
 
 After a change to the apps, their icons or the files they open:
@@ -34,5 +35,10 @@ Then open `SavOffice.xcodeproj` with Xcode, or:
 - **Camera and microphone** (SavChats; the camera also SavAuthenticator): on iPhone and iPad only. WebKit has them switched off
   for Mac Catalyst (`ENABLE_MEDIA_STREAM` in `PlatformEnableCocoa.h`, bug 225531): there SavChats hides its buttons, and
   SavOffice of the DMG has them.
+- **Previews** (`../quicklook/`, targets `Preview` and `Thumbnail`): the files of the formats of SavOffice (`.savdoc`,
+  `.savspr`…) show their first page as an icon and open with Quick Look, also without a network. Both extensions draw with
+  the previews of the site (`assets/savoffice/preview.js`) in a web view; the build copies that page and the modules it
+  needs into the app (about 15 MB), so building needs Node.js. Word, Excel, PDF…
+  keep the previews of the system.
 - **Donations**: the invitations of the pages are hidden here (`savoffice-ios.js`), for the rules of the App Store.
 - `com.saverio.savoffice://savnotes` opens an app.

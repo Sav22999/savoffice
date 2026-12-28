@@ -1,0 +1,17 @@
+/* The page of the Quick Look extensions (page.js): the preview takes the whole window. */
+:root { color-scheme: light dark; --pg: light-dark(#f1f0f4, #17181c); }
+html, body { margin: 0; height: 100%; background: var(--pg); font: 15px/1.5 -apple-system, system-ui, sans-serif; color: light-dark(#1b1724, #ece8f3); -webkit-text-size-adjust: 100%; }
+#stage { box-sizing: border-box; display: block; min-height: 100%; max-height: none; height: auto; overflow: visible; padding: 16px; border: 0; border-radius: 0; background: none; }
+#stage > sav-spinner { display: block; width: max-content; margin: 40vh auto 0; }
+#stage > .pvimg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+#stage > .pvnone { min-height: calc(100vh - 32px); display: grid; align-content: center; justify-items: center; gap: .5rem; text-align: center; }
+#stage > .pvnote { text-align: center; margin: 14px 0 0; }
+#stage > .so-pv { height: calc(100vh - 32px); }
+/* the document scrolls with the window; a sheet inside its frame, so that its columns can be reached */
+#stage > .oview.big, #stage > .pvtext, #stage > .dprev.big { max-height: none; }
+#stage > .oview.big.osheet, #stage .pvsheets > .oview.big { max-height: calc(100vh - 5.5rem); }
+/* the small picture of the file (QLThumbnailProvider): its first page, from edge to edge */
+.thumb, .thumb body { background: #fff; overflow: hidden; color-scheme: light; }
+.thumb #stage { padding: 0; min-height: 0; } .thumb #stage > * { width: 100vw; margin: 0; border-radius: 0; box-shadow: none; }
+.thumb #stage > img, .thumb #stage > canvas { display: block; height: auto; }
+.thumb .pvnote { display: none; }
