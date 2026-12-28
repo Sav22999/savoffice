@@ -1,0 +1,49 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		5A0000000000000000000001 /* SavOffice.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SavOffice.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A0000000000000000000002 /* SavOffice */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SavOffice; sourceTree = "<group>"; };
+		5A0000000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5A0000000000000000000004 = {isa = PBXGroup; children = (5A0000000000000000000002, 5A0000000000000000000003, 5A0000000000000000000005); sourceTree = "<group>"; };
+		5A0000000000000000000005 /* Products */ = {isa = PBXGroup; children = (5A0000000000000000000001); name = Products; sourceTree = "<group>"; };
+		5A0000000000000000000006 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5A0000000000000000000007 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5A0000000000000000000008 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5A0000000000000000000009 /* SavOffice */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A000000000000000000000B;
+			buildPhases = (5A0000000000000000000006, 5A0000000000000000000007, 5A0000000000000000000008);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (5A0000000000000000000002);
+			name = SavOffice;
+			productName = SavOffice;
+			productReference = 5A0000000000000000000001;
+			productType = "com.apple.product-type.application";
+		};
+		5A000000000000000000000A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; };
+			buildConfigurationList = 5A000000000000000000000C;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, it, Base);
+			mainGroup = 5A0000000000000000000004;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5A0000000000000000000005;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (5A0000000000000000000009);
+		};
+		5A000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (5A000000000000000000000D, 5A000000000000000000000E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5A000000000000000000000C = {isa = XCConfigurationList; buildConfigurations = (5A000000000000000000000F, 5A0000000000000000000010); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5A000000000000000000000D /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_STYLE = Automatic; "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Mac.entitlements; DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO; SUPPORTS_MACCATALYST = YES; SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO; "ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.saverio.savoffice; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2,6"; }; name = Debug; };
+		5A000000000000000000000E /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_STYLE = Automatic; "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Mac.entitlements; DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO; SUPPORTS_MACCATALYST = YES; SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO; "ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.saverio.savoffice; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2,6"; }; name = Release; };
+		5A000000000000000000000F /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+		5A0000000000000000000010 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; ENABLE_USER_SCRIPT_SANDBOXING = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; }; name = Release; };
+	};
+	rootObject = 5A000000000000000000000A;
+}

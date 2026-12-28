@@ -53,3 +53,11 @@ node_modules/
 
 # Caches written by the server
 /savpodcasts/cache/
+
+# SavOffice for iPhone, iPad and the Mac App Store (mobile/ios): what Xcode keeps for one person, builds, keys never kept here
+xcuserdata/
+/mobile/ios/build/
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile

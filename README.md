@@ -42,6 +42,7 @@ sites. Every app lives in its own folder with its own README, and they share the
 | `cron/` | [Scheduled jobs](cron/README.md): reminders, newsletters, backups, daily clean-up |
 | `desktop/` | [SavOffice for the computer](desktop/README.md) (Electron): installs the apps and keeps them offline and up to date |
 | `mobile/android/` | [SavOffice for Android](mobile/android/README.md): one app each, and SavOffice with all of them in it, written by `generate.mjs` |
+| `mobile/ios/` | [SavOffice for iPhone, iPad and the Mac App Store](mobile/ios/README.md): one app with all the others in it |
 | `tools/` | Store pictures, shared link pictures, signing keys |
 
 ### Files of other formats stay in their format
