@@ -171,6 +171,9 @@ macOS does not question them.
   (`open-file`, `appmode.js`, also before the start), which hands it to the page through `window.launchQueue`
   (`app-preload.js` replaces the one of Chromium, which never gets these files): the apps already open files that way.
   The file is opened (imported); saving goes through the app (Download, SavDrive), not back into the same file.
+- **Local AI** (`src/serve.js`, `/local-ai/`): the window «Rewrite with local AI» of the apps (`../assets/savoffice/ai/ai.js`) asks
+  the models of Ollama on this computer through the app, so Ollama needs no setting to accept the site. Three addresses only
+  (`version`, `tags`, `chat`), with a header no other site can send; nothing reaches savoffice.eu.
 - **Previews in the Finder** (`tools/quicklook.js`, `../mobile/quicklook`): SavOffice.app carries two Quick Look extensions for
   its own formats: the first page in the place of the icon, and the preview of the space bar, also without a network. They
   draw with the previews of the site (`assets/savoffice/preview.js`), copied into `Contents/Resources/quicklook`. macOS

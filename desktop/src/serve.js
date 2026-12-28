@@ -7,6 +7,7 @@
  *     with its own copy if it has one).
  *   - files shared by the apps (/assets/, /identity/…): from the bundle of the app that asks for them (the Referer),
  *     or from any installed app that has them.
+ *   - /local-ai/…: the AI models on this computer (Ollama, at 127.0.0.1:11434), for SavOffice.ai: nothing of it reaches the site.
  *   - everything else (the API, other sites, the apps not installed): the network, exactly as in a browser.
  *
  * The service workers of the apps keep working as on the web: the answers of the API kept for offline
@@ -26,6 +27,20 @@ const passthrough = async (req) => {
   return session.defaultSession.fetch(req, { bypassCustomProtocolHandlers: true });
 };
 const reply = (f, extra = {}) => new Response(f.body, { status: 200, headers: { 'Content-Type': f.type, 'Cache-Control': 'no-cache', 'X-SavOffice-Installed': '1', ...extra } });
+
+/**
+ * The models on this computer (../../assets/savoffice/ai/ai.js). A browser asks Ollama by itself, once the person has allowed the
+ * site there; an app of the computer needs no such permission, so the page asks here and the answer goes back as it comes. Only
+ * what the window uses, and only for the pages of SavOffice: the header makes a request of another site impossible.
+ */
+const AI = { '/local-ai/api/version': 'GET', '/local-ai/api/tags': 'GET', '/local-ai/api/chat': 'POST' };
+async function localAi(req, u) {
+  if (AI[u.pathname] !== req.method || req.headers.get('x-savoffice-ai') !== '1') return new Response('', { status: 404 });
+  try {
+    const res = await fetch('http://127.0.0.1:11434' + u.pathname.slice('/local-ai'.length), { method: req.method, headers: { 'Content-Type': 'application/json' }, body: req.method === 'POST' ? await req.text() : undefined, signal: req.signal });
+    return new Response(res.body, { status: res.status, headers: { 'Content-Type': res.headers.get('content-type') || 'application/json', 'Cache-Control': 'no-store' } });
+  } catch { return new Response('', { status: 502, headers: { 'Cache-Control': 'no-store' } }); } // Ollama is not there
+}
 
 function serve(store) {
   const crossFrom = new Map(); // address of a file of another app -> the app that asked for it (see below)
@@ -53,6 +68,7 @@ function serve(store) {
   return async (req) => {
     let u;
     try { u = new URL(req.url); } catch { return passthrough(req); }
+    if (u.origin === ORIGIN && u.pathname.startsWith('/local-ai/')) return localAi(req, u);
     if (u.origin !== ORIGIN || req.method !== 'GET' || u.pathname.includes('/api/') || req.headers.get('range')) return passthrough(req).catch(() => Response.error());
     const referer = req.headers.get('referer');
     // a file of another app asked by an app (the panels of «Insert media»: savdiagrams/assets/embed.js and what it imports,
