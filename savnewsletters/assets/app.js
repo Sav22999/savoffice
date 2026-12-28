@@ -333,7 +333,7 @@ function drawSide(nav, side) {
     const menu = h('sav-menu', {label: t('my_groups'), selectable: true},
         item('home', icon('layout-grid', {slot: 'prefix'}), t('my_groups')),
         groups.length ? h('sav-menu-label', t('groups')) : null,
-        groups.map((g) => item('g:' + g.id, dot(g), g.name, g.pending ? h('sav-badge', {slot: 'suffix', variant: 'warning', appearance: 'soft', pill: true, title: t('n_to_review', {n: g.pending})}, String(g.pending)) : null)),
+        groups.map((g) => item('g:' + g.id, dot(g), h('span.gname', {title: g.name}, g.name), g.pending ? h('sav-badge', {slot: 'suffix', variant: 'warning', appearance: 'soft', pill: true, title: t('n_to_review', {n: g.pending})}, String(g.pending)) : null)),
         h('sav-divider'),
         item('account', icon('user', {slot: 'prefix'}), t('account')),
         S.user.master ? item('master', icon('shield', {slot: 'prefix'}), t('master')) : null);
