@@ -46,7 +46,7 @@ const T = {
   tracker_look_t: ["Its colour and icon, on the home and on its page; the name is in the bar at the top.","Colore e icona, nella home e nella sua pagina; il nome è nella barra in alto."],
   tracker_settings_t: ["What shows first when you open it.","Cosa si vede per primo quando lo apri."],
   tpl_own: ["Your own","Su misura"],
-  all_trackers: ["All the trackers","Tutti i tracker"],
+  all_trackers: ["All the trackers","Tutti i tracker"], all_trackers_s: ["Trackers","Tracker"],
   recent: ["Recent","Recenti"],
   starred: ["Favourites","Preferiti"],
   search_trackers: ["Search the trackers","Cerca nei tracker"],

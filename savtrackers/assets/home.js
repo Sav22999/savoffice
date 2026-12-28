@@ -42,7 +42,7 @@ export function newTrackerDialog(pre = '') {
 
 /** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). */
 export const sections = () => [['all', '', 'all_trackers', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['trash', 'trash', 'trash', 'trash']]
-  .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
+  .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), short: id === 'all' ? t('all_trackers_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 /** The picture of a card: the icon of the tracker on its colour, how many items, the template. */
 function thumb(tr) {
@@ -76,7 +76,7 @@ export async function homeScreen(root, view = '') {
   let bnav = null;
   const bottom = () => {
     const b = HOME ? HOME.bar('savtrackers', defs) : { defs, max: 5 };
-    const nb = window.SavOffice?.bottomNav?.({ label: t('my_trackers'), current: view || 'all', max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: '#/' + d.v })) });
+    const nb = window.SavOffice?.bottomNav?.({ label: t('my_trackers'), current: view || 'all', max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: '#/' + d.v })) });
     if (!nb) return;
     if (bnav) bnav.replaceWith(nb); else root.firstElementChild?.append(nb);
     bnav = nb;
