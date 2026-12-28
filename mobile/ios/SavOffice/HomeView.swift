@@ -22,7 +22,7 @@ struct HomeView: View {
                         Text("\(Suite.apps.count) apps, one account").font(.subheadline).foregroundStyle(Color("Muted"))
                     }
                     Spacer()
-                    Button(action: help) { Image(systemName: "questionmark.circle").font(.title2).foregroundStyle(Color("Title")).frame(width: 44, height: 44) }.accessibilityLabel("Guide")
+                    Button(action: help) { Image(systemName: "questionmark.circle").font(.title2).foregroundStyle(Color("Title")).frame(width: 44, height: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityLabel("Guide")
                 }
                 .padding(.leading, 8)
                 field
@@ -52,7 +52,7 @@ struct HomeView: View {
             TextField("Search an app", text: $search).autocorrectionDisabled().textInputAutocapitalization(.never).submitLabel(.go).focused($typing)
                 .onSubmit { if !search.isEmpty, let first = found.first { go(first) } }
             if !search.isEmpty {
-                Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Color("Muted")).frame(width: 32, height: 44) }.accessibilityLabel("Clear")
+                Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Color("Muted")).frame(width: 32, height: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityLabel("Clear")
             }
         }
         .padding(.horizontal, 14).frame(minHeight: 46)

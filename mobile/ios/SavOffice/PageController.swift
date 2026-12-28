@@ -38,6 +38,8 @@ final class PageController: UIViewController {
         web.uiDelegate = self
         web.isOpaque = false
         web.backgroundColor = .clear
+        // no veil of the system over the top of the page: its header has its own
+        if #available(iOS 26.0, *) { web.scrollView.topEdgeEffect.isHidden = true }
         #if DEBUG
         web.isInspectable = true
         #endif

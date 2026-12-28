@@ -14,6 +14,7 @@ is made for iOS. On the Mac it is the same app (Mac Catalyst), for the Mac App S
 | `SavOffice/Vault.swift` | The Vault opened with Face ID or Touch ID: the key in the keychain, only on this device |
 | `SavOffice/Incoming.swift` | A file opened with SavOffice, read by the page a piece at a time |
 | `generate.mjs` | Writes `Suite.swift`, `Info.plist` and the pictures from the rest of the repository |
+| `store/` | The texts of the App Store, in Italian and English |
 
 After a change to the apps, their icons or the files they open:
 
