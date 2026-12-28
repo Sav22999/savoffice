@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.2';
+export const VERSION = '1.2.0';
 
 export const CHANGES = [
+  {
+    v: '1.2.0', date: '2026-12-28', items: [
+      ['«Insert media» can search the pictures of the whole web with a key of your own of Brave Search: Settings › Account › Picture and video search. One key works in every app; the guide shows how to get it, step by step', '«Inserisci media» può cercare le immagini di tutto il web con una chiave tua di Brave Search: Impostazioni › Account › Ricerca di immagini e video. Una chiave vale in tutte le app; la guida spiega come averla, passo per passo'],
+    ],
+  },
   {
     v: '1.1.2', date: '2026-12-28', items: [
       ['On a phone «New» is a round button at the bottom right, easy to reach with the thumb and always there while you scroll; on tablets and computers it stays where it was', 'Sul telefono «Nuovo» è un pulsante tondo in basso a destra, comodo da raggiungere con il pollice e sempre visibile mentre scorri; su tablet e computer resta dov’era'],

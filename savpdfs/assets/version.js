@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.38';
+export const VERSION = '1.1.0';
 
 export const CHANGES = [
+  {
+    v: '1.1.0', date: '2026-12-28', items: [
+      ['«Insert media» can search the pictures of the whole web with a key of your own of Brave Search: Settings › Account › Picture and video search. One key works in every app; the guide shows how to get it, step by step', '«Inserisci media» può cercare le immagini di tutto il web con una chiave tua di Brave Search: Impostazioni › Account › Ricerca di immagini e video. Una chiave vale in tutte le app; la guida spiega come averla, passo per passo'],
+    ],
+  },
   {
     v: '1.0.38', date: '2026-12-28', items: [
       ['A PDF kept in SavDrive opens on every device also after many saves: before, each save from another device wrapped the file once more, until it could not be opened. The PDFs already in that state open again', 'Un PDF tenuto in SavDrive si apre su ogni dispositivo anche dopo molti salvataggi: prima ogni salvataggio da un altro dispositivo avvolgeva il file un’altra volta, finché non si apriva più. I PDF già in quello stato si aprono di nuovo'],

@@ -1,6 +1,6 @@
 /*
  * Sign in with SavAccount, and the questions of identity.php: "this address already has an account, is it yours?", the
- * end of a new account, the ways of signing in, the second step (twostep.js). Shared by the projects with accounts: each one calls Identity.setup().
+ * end of a new account, the ways of signing in, the second step (twostep.js), the keys of the search on the web (websearch.js). Shared by the projects with accounts: each one calls Identity.setup().
  */
 window.Identity = (() => {
     'use strict';
@@ -37,6 +37,7 @@ window.Identity = (() => {
             must_accept: 'Per continuare devi accettare.',
             methods: 'Metodi di accesso',
             two_step: 'Verifica in due passaggi', two_step_t: 'Una seconda conferma quando entri con email e password: un codice o una passkey.', two_step_go: 'Configura',
+            web_search: 'Ricerca di immagini e video', web_search_t: 'Cerca in tutto il web da «Inserisci media», con una chiave tua di Brave Search o YouTube. Vale in tutte le app.', web_search_go: 'Configura',
             methods_text: 'I modi in cui puoi accedere a {app}. Ne deve restare sempre almeno uno.',
             set: 'Impostata',
             not_set: 'Non impostata',
@@ -70,6 +71,16 @@ window.Identity = (() => {
             e_disabled: 'Questo account è stato disattivato.',
             e_network: 'Connessione assente. Riprova.',
             e_mail_off: 'Al momento non è possibile inviare email.',
+            e_search_key: 'Questa chiave non è valida: controlla di averla copiata tutta.',
+            e_search_off: 'La chiave è giusta, ma nel suo progetto la YouTube Data API v3 non è abilitata. Abilitala e riprova tra qualche minuto.',
+            e_search_plan: 'La chiave è giusta, ma il suo piano non comprende la ricerca di immagini e video: attiva il piano «Search».',
+            e_search_quota: 'Per ora le ricerche del tuo piano sono finite. Riprova più tardi, o controlla il piano sul sito del servizio.',
+            e_search_limited: 'Questa chiave è limitata a un sito, a un’app o a un’altra API: togli la limitazione o permetti la YouTube Data API v3.',
+            e_search_failed: 'Il servizio non risponde. Riprova tra poco.',
+            e_search_none: 'Non c’è una chiave per questo servizio: aggiungila nelle impostazioni dell’account.',
+            e_search_store: 'Ora la chiave non si può salvare in modo sicuro. Riprova più tardi.',
+            e_search_old: 'I risultati sono scaduti: ripeti la ricerca.',
+            e_search_picture: 'Il sito non dà questa immagine: scegline un’altra.',
             e_server: 'Qualcosa non ha funzionato. Riprova.',
         },
         en: {
@@ -104,6 +115,7 @@ window.Identity = (() => {
             must_accept: 'You need to accept to continue.',
             methods: 'Sign-in methods',
             two_step: 'Two-step verification', two_step_t: 'A second confirmation when you sign in with email and password: a code or a passkey.', two_step_go: 'Set up',
+            web_search: 'Picture and video search', web_search_t: 'Search the whole web from “Insert media”, with a key of your own of Brave Search or YouTube. It works in every app.', web_search_go: 'Set up',
             methods_text: 'The ways you can sign in to {app}. At least one must always remain.',
             set: 'Set',
             not_set: 'Not set',
@@ -137,6 +149,16 @@ window.Identity = (() => {
             e_disabled: 'This account has been disabled.',
             e_network: 'No connection. Try again.',
             e_mail_off: 'Emails cannot be sent right now.',
+            e_search_key: 'This key is not valid: check that you copied all of it.',
+            e_search_off: 'The key is right, but the YouTube Data API v3 is not enabled in its project. Enable it and try again in a few minutes.',
+            e_search_plan: 'The key is right, but its plan does not include the search of pictures and videos: turn on the “Search” plan.',
+            e_search_quota: 'The searches of your plan are over for now. Try later, or check the plan on the site of the service.',
+            e_search_limited: 'This key is limited to a site, an app or another API: remove the limit or allow the YouTube Data API v3.',
+            e_search_failed: 'The service does not answer. Try again in a moment.',
+            e_search_none: 'There is no key for this service: add it in the settings of the account.',
+            e_search_store: 'The key cannot be kept safely right now. Try later.',
+            e_search_old: 'These results have expired: search again.',
+            e_search_picture: 'The site does not give this picture: choose another one.',
             e_server: 'Something went wrong. Try again.',
         },
     };
@@ -177,7 +199,7 @@ window.Identity = (() => {
         const init = {method: body ? 'POST' : 'GET', headers, credentials: 'same-origin', cache: 'no-store'};
         if (body) {
             headers['Content-Type'] = 'application/json';
-            if (/^auth\.(methods|2fa\.(?!verify))/.test(route) || body.mode === 'connect') {
+            if (/^auth\.(methods|2fa\.(?!verify)|search\.(set|remove))/.test(route) || body.mode === 'connect') {
                 const me = await call('auth.me');
                 if (me.csrf) headers['X-CSRF-Token'] = me.csrf;
             }
@@ -537,6 +559,7 @@ window.Identity = (() => {
         call: (route, body) => call(route, body),
         lang: () => (String(cfg.lang()).slice(0, 2) === 'it' ? 'it' : 'en'),
         email: () => mail,
+        base,
         /** A QR code as SVG, drawn in the page (the library of SavAuthenticator). */
         qr: async (text) => {
             if (!window.qrcode) await new Promise((res, rej) => document.head.append(el('script', {src: base + '../savauthenticator/vendor/qrcode.js', onload: res, onerror: rej})));
@@ -557,6 +580,19 @@ window.Identity = (() => {
             note(errText(e));
         }
     }
+
+    // ---------- pictures and videos of the whole web, with keys of one's own (websearch.js)
+    /** The window of the keys; service: 'brave' | 'youtube' to start from that one. */
+    const webSearch = async (service = '') => {
+        try {
+            return await (await import(base + 'websearch.js?v=1')).manage(kit, service);
+        } catch (e) {
+            note(errText(e));
+            return null;
+        }
+    };
+    /** For «Insert media» (../assets/savoffice/websearch.js): the API of this app, and the words of its errors. */
+    const web = {call: (route, body) => call(route, body), url: (route) => (cfg.api || 'api/index.php') + '?r=' + route, errText};
 
     async function arrive() {
         if (arrival === null || arrival === 'in') return;
@@ -584,7 +620,7 @@ window.Identity = (() => {
             Object.assign(cfg, o);
             if (document.readyState === 'complete') arrive(); else addEventListener('load', arrive, {once: true});
         },
-        button: savButton, link, methods, start, second, twoStep,
+        button: savButton, link, methods, start, second, twoStep, webSearch, web,
         /** For the error of a Google sign-in: true when it has been handled here. */
         handle(e) {
             const d = e && (e.data || e);

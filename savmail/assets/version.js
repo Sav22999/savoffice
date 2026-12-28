@@ -1,7 +1,12 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.19';
+export const VERSION = '1.0.20';
 
 export const CHANGES = [
+  {
+    v: '1.0.20', date: '2026-12-28', items: [
+      ['Settings › Account › Picture and video search: a key of your own of Brave Search or YouTube, to search the whole web from «Insert media» in the apps that take pictures and videos', 'Impostazioni › Account › Ricerca di immagini e video: una chiave tua di Brave Search o YouTube, per cercare in tutto il web da «Inserisci media» nelle app che accettano immagini e video'],
+    ],
+  },
   {
     v: '1.0.19', date: '2026-12-28', items: [
       ['The round button at the bottom right on a phone looks the same as in the other apps', 'Il pulsante tondo in basso a destra sul telefono ha lo stesso aspetto delle altre app'],

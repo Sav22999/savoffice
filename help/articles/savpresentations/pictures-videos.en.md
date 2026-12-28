@@ -24,6 +24,8 @@ In **Insert media** (or in the panel [[icon:images|Media]] on the right):
 4. **Write the source on the page** puts the author on the slide. Pictures that require it always have it.
 5. Press a picture to add it.
 
+To search the whole web and YouTube too, add [a key of your own](help:savoffice/web-search-key): **Insert media** then shows **Brave Search** and **YouTube** next to the free portals.
+
 In [[icon:images|Media]], the tab **Mine** shows the pictures and videos you uploaded; with a picture selected on the slide, a press replaces it.
 
 ## Change a picture

@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.2';
+export const VERSION = '1.6.3';
 
 export const CHANGES = [
+  {
+    v: '1.6.3', date: '2026-12-28', items: [
+      ['Settings › Account › Picture and video search: a key of your own of Brave Search or YouTube, to search the whole web from «Insert media» in the apps that take pictures and videos', 'Impostazioni › Account › Ricerca di immagini e video: una chiave tua di Brave Search o YouTube, per cercare in tutto il web da «Inserisci media» nelle app che accettano immagini e video'],
+    ],
+  },
   {
     v: '1.6.2', date: '2026-12-28', items: [
       ['On a phone a round button at the bottom right makes a new task, or adds to the list you are looking at; the last task stays clear of it', 'Sul telefono un pulsante tondo in basso a destra crea una nuova attività, o aggiunge alla lista che stai guardando; l’ultima attività resta libera'],

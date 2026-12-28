@@ -16,14 +16,17 @@
  *     open: 'image' | 'video' | 'drive' | 'photos' | 'diagrams' | 'boards' | 'scores' | 'sheets',  the tab in front
  *     multiple,                                                      several pictures at once
  *     image: { tabs: [{label, icon, node: () => node}], onFiles: async (files, from) => …, help },
- *     video: { tabs: […], onFiles: async (files, from) => …, help },   only the apps that take videos
+ *     video: { tabs: […], onFiles: async (files, from) => …, help, onLink: async (v) => … },   only the apps that take videos;
+ *                                                      onLink: a video shown from where it is, {kind: 'youtube' | 'vimeo', vid, title, site, page}
  *     onSheet: async (x) => …,     cells or a chart chosen in SavSpreadsheets (../../savspreadsheets/assets/embed.js)
  *     onAny: async (files, from) => …,  pictures and videos chosen together, all to one place (instead of image/video onFiles)
  *     note (a line under the tabs), extra (a node under the tabs), errText: (e) => the words of an error of the app
  *   });
  *   w.close() · await w.closed · w.busy(fn)
  * tabs: what the app has of its own for that kind, made when first seen; icon: 'search' | 'mine' | 'link' (these three have
- * the same name in every app, whatever label is given) or an icon of the app. from: {from: 'device' | 'savdrive' | 'savphotos' | 'savdiagrams' | 'savwhiteboard' | 'savscores' | 'savspreadsheets', title, width, height}. onFiles and
+ * the same name in every app, whatever label is given) or an icon of the app. Who put a key of Brave Search or YouTube in
+ * the account finds their tabs too, in every app (websearch.js: from.from is 'web', with title, site and page).
+ * from: {from: 'device' | 'web' | 'savdrive' | 'savphotos' | 'savdiagrams' | 'savwhiteboard' | 'savscores' | 'savspreadsheets', title, width, height}. onFiles and
  * onSheet that return false keep the window open; a throw is shown in it.
  */
 const IT = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
@@ -44,6 +47,7 @@ const ICONS = {
   'so-m-image': '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
   'so-m-mine': '<path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/>',
   'so-m-film': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>',
+  'so-m-globe': '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
   'so-m-link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   'so-m-drive': '<line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>',
   'so-m-board': '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
@@ -244,8 +248,27 @@ export function mediaDialog(o = {}) {
     const k = kinds[kind];
     const drop = el('sav-dropzone', { label: tx(kind === 'video' ? 'drop_v' : 'drop_i'), accept: kind + '/*', multiple: (kind === 'image' && o.multiple) || null, help: k.help || null });
     drop.addEventListener('change', (e) => { const list = [...(e.detail?.files || drop.files || [])]; drop.clear?.(); give(list, { from: 'device' }); });
-    const list = (k.tabs || []).filter(Boolean);
-    return el('div', { class: 'so-media-stack' }, drop, list.length > 1 ? el('sav-tabs', { appearance: 'segmented' }, list.map((x) => el('sav-tab', { label: OWN[x.icon] ? tx(x.icon === 'mine' ? 'mine_' + kind : x.icon) : x.label, icon: OWN[x.icon] || x.icon || null }, lazy(x.node)))) : list.length ? lazy(list[0].node) : null);
+    const host = el('div', {});
+    const fill = (more = [], line = null) => {
+      const list = (k.tabs || []).filter(Boolean);
+      list.splice(list[0]?.icon === 'search' ? 1 : list.length, 0, ...more); // next to the search of the app
+      const node = list.length > 1 ? el('sav-tabs', { appearance: 'segmented' }, list.map((x) => el('sav-tab', { label: OWN[x.icon] ? tx(x.icon === 'mine' ? 'mine_' + kind : x.icon) : x.label, icon: OWN[x.icon] || x.icon || null }, lazy(x.node)))) : list.length ? lazy(list[0].node) : null;
+      host.replaceChildren(...[node, line].filter(Boolean));
+      host.hidden = !host.firstChild;
+    };
+    if (guest) { fill(); return el('div', { class: 'so-media-stack' }, drop, host); }
+    // the searches with a key of one's own: known in a moment, and the window does not wait for them more than that
+    const web = async () => {
+      const m = await import('./websearch.js'), onFile = (f, from) => give([f], from), onLink = k.onLink ? (v) => run(() => k.onLink(v)) : null;
+      const [more, line] = await Promise.all([m.webTabs(kind, { onFile, onLink }), kind === 'image' || onLink ? m.webLine(kind) : null]);
+      return () => fill(more, line);
+    };
+    if ((k.tabs || []).some(Boolean)) host.append(el('sav-spinner', {}));
+    Promise.race([web(), new Promise((ok) => setTimeout(() => ok(null), 2500))]).catch(() => null).then((f) => (f ? f() : fill()));
+    const again = () => { web().then((f) => f()).catch(() => {}); };
+    document.addEventListener('savoffice-search', again);
+    closed.then(() => document.removeEventListener('savoffice-search', again));
+    return el('div', { class: 'so-media-stack' }, drop, host);
   };
   const tabs = [
     kinds.image ? tab('image', tx('image'), 'so-m-image', own('image')) : null,

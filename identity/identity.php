@@ -23,6 +23,7 @@
  *   POST auth.methods.link      {provider: google, credential}
  *   POST auth.methods.unlink    {provider}
  *   auth.2fa, auth.2fa.*        the second step of signing in (twostep.php)
+ *   auth.search, auth.search.*  pictures and videos of the whole web with a key of one's own (websearch.php)
  *
  * The profile picture of SavAccount (the standard "picture" claim, an address of savaccount.eu that is different for
  * every service) is kept in users.sav_picture at every sign-in or link with SavAccount and dropped when it is unlinked:
@@ -32,6 +33,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/twostep.php'; // the second step of signing in (auth.2fa.*)
+require_once __DIR__ . '/websearch.php'; // the search of pictures and videos with a key of one's own (auth.search.*)
 
 const IDENT_COLUMNS = ['google' => 'google_sub', 'savaccount' => 'sav_sub'];
 const IDENT_NAMES = ['google' => 'Google', 'savaccount' => 'SavAccount'];
@@ -463,6 +465,7 @@ function sav_callback(): void
 function identity_route(string $r): void
 {
     if (in_array($r, TWO_STEP_ROUTES, true)) two_step_route($r);
+    if (in_array($r, SEARCH_ROUTES, true)) websearch_route($r);
     static $routes = ['auth.link', 'auth.link.code', 'auth.link.cancel', 'auth.sav', 'auth.sav.start', 'auth.sav.callback', 'auth.methods', 'auth.methods.link', 'auth.methods.unlink'];
     if (!in_array($r, $routes, true)) return;
     $post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';

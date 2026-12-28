@@ -16,8 +16,8 @@ Always in this order; each app shows only the ones it can take:
 
 | Tab | What you insert |
 |---|---|
-| **Picture** | a picture dropped here or chosen **From this device**; plus what the app has of its own: **Search the web**, **My pictures**, **From an address** |
-| **Video** | a video, only in the apps that take them: from the device, **My videos** or **From an address** |
+| **Picture** | a picture dropped here or chosen **From this device**; plus what the app has of its own: **Search the web**, **My pictures**, **From an address**. With a key of your own, **Brave Search** too: the pictures of the whole web |
+| **Video** | a video, only in the apps that take them: from the device, **My videos** or **From an address**; with a key of your own, **Brave Search** and **YouTube** too |
 | **SavDrive** | a file from your drive |
 | **SavPhotos** | a photo or video: **Photos**, **Favourites**, **Albums**, with **Search by file name…** |
 | **SavDiagrams** and **SavWhiteboard** | a diagram or a whiteboard, as a picture |
@@ -30,6 +30,8 @@ Always in this order; each app shows only the ones it can take:
 3. The picture goes where the cursor was.
 
 For a SavPhotos photo open its tab, choose the photo and press **Insert**.
+
+To search the whole web press **Search the whole web with your own key** and follow [the steps to get one](help:savoffice/web-search-key).
 
 ## How things from another app arrive
 

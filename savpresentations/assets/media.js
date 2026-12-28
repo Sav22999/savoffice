@@ -95,6 +95,14 @@ export function libraryPanel(onpick, only = '', bare = false) { // bare: without
   return h('div.mpanel', bare ? null : dz, info, grid);
 }
 
+/** The still of a video of YouTube or Vimeo, kept with the deck: '' without one. */
+async function posterOf(v) {
+  if (v.kind === 'file' || state.local) return '';
+  try { return (await api('media.poster', { kind: v.kind, vid: v.vid })).media.src; } catch { return ''; }
+}
+/** Where something found on the web comes from (../../assets/savoffice/websearch.js), as the search of free pictures gives it. */
+const ofWeb = (x) => ({ credit: [x.title && '“' + x.title.slice(0, 80) + '”', x.site].filter(Boolean).join(' · '), creditUrl: /^https:\/\//.test(x.page || '') ? x.page : '', cite: localStorage.getItem('sp-cite') === '1' ? 'in' : '' });
+
 /**
  * «Insert media», the window shared by the apps of SavOffice (../../assets/savoffice/media.js), with what this app has of
  * its own: the search of free pictures and videos, the ones already kept, a video by its address. open: the tab in
@@ -110,21 +118,21 @@ export function pickMedia(open = 'image', { only = '', sheets = false } = {}) {
     const byUrl = async () => {
       const v = parseVideo(url.value);
       if (!v) { url.setAttribute('help', t('err_video_url')); url.focus(); return; }
-      let poster = '';
-      if (v.kind !== 'file' && !state.local) try { poster = (await api('media.poster', v)).media.src; } catch { /* without a still */ }
-      done({ t: 'video', v: { ...v, poster, w: 1280, h: 720 } });
+      done({ t: 'video', v: { ...v, poster: await posterOf(v), w: 1280, h: 720 } });
     };
     const local = () => h('p.muted', t('local_media_t'));
     const image = only === 'video' ? null : {
       tabs: state.local ? [{ label: t('my_pictures'), icon: 'mine', node: local }] : [{ label: t('search_web'), icon: 'search', node: () => searchPanel('image', (m) => done({ t: 'image', m })) }, { label: t('my_pictures'), icon: 'mine', node: () => libraryPanel((m) => done({ t: 'image', m }), 'image', true) }],
       // a diagram, a board or a chart of another app keeps its link: drawn again when it changes there (links.js)
-      onFiles: async ([f], from) => { const lk = linkOf(from); res = { t: 'image', m: { ...(await uploadPicture(f)), ...(from?.title ? { name: from.title } : {}), ...(lk ? { lk } : {}) } }; },
+      // one found on the web keeps where it comes from
+      onFiles: async ([f], from) => { const lk = linkOf(from); res = { t: 'image', m: { ...(await uploadPicture(f)), ...(from?.title ? { name: from.title } : {}), ...(lk ? { lk } : {}), ...(from?.from === 'web' ? ofWeb(from) : {}) } }; },
     };
     const video = only === 'image' ? null : {
       accept: VIDEO_TYPES,
       tabs: [...(state.local ? [] : [{ label: t('search_web'), icon: 'search', node: () => searchPanel('video', (m) => done({ t: 'video', v: { kind: 'file', vid: m.video, poster: m.src, w: m.w, h: m.h, credit: m.credit, creditUrl: m.creditUrl, cite: m.cite } })) }, { label: t('my_videos'), icon: 'mine', node: () => libraryPanel((v) => done({ t: 'video', v }), 'video', true) }]),
         { label: t('by_url'), icon: 'link', node: () => h('div.stack.pad', url, btn(t('insert'), byUrl)) }],
       onFiles: async ([f]) => { const m = await sendVideo(f); if (!m) return false; res = { t: 'video', v: ofVideo(m) }; return undefined; },
+      onLink: async (v) => { res = { t: 'video', v: { kind: v.kind, vid: v.vid, start: 0, poster: await posterOf(v), w: 1280, h: 720, ...ofWeb(v) } }; },
     };
     w = mediaDialog({ open, image, video, extra: src.node, errText, onSheet: sheets && !only ? (x) => { res = { t: 'sheet', x }; } : null });
     w.closed.then(() => { if (res?.m) res.m = src.add(res.m); if (res?.v) res.v = src.add(res.v); resolve(res); });

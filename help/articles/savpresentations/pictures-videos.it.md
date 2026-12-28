@@ -24,6 +24,8 @@ In **Inserisci media** (o nel pannello [[icon:images|Media]] a destra):
 4. **Scrivi la fonte sulla pagina** mette l’autore sulla slide. Chi la richiede ce l’ha sempre.
 5. Premi un’immagine per aggiungerla.
 
+Per cercare anche in tutto il web e su YouTube aggiungi [una chiave tua](help:savoffice/web-search-key): in **Inserisci media** compaiono **Brave Search** e **YouTube**, accanto ai portali liberi.
+
 In [[icon:images|Media]], la scheda **Mie** mostra le immagini e i video che hai caricato; con un’immagine selezionata nella slide, un tocco la sostituisce.
 
 ## Modificare un’immagine

@@ -26,3 +26,5 @@
 - two-step: Two-step verification: The Two-step verification window after the password, with Authenticator app and Passkeys and their Add buttons, over Settings › Account; Settings › Account › Two-step verification › Set up (asked by two-step)
 - guide-rating: Was this article helpful?: The foot of an article after choosing 4 stars, with how many answered and the average, How could it be better? with a suggestion typed, Send, the thank-you line and Previous and Next (asked by use-the-guide)
 - guide-article: An article of the guide: The top of an article (Theme and language), with the path, the title, the summary, Share and On this page with the articles of the same topic; /help/savoffice/theme-language/ (asked by use-the-guide)
+- web-search-key: Settings › Account › Picture and video search › Set up, with Brave Search on and YouTube to add (asked by web-search-key)
+- web-search-results: Insert media › Picture with a key of Brave Search, after a search (asked by web-search-key)

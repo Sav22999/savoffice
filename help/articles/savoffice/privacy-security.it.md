@@ -20,6 +20,7 @@ In SavOffice i tuoi dati restano tuoi. Non è uno slogan: sono regole scritte ne
 ## Il tuo account
 
 - Puoi attivare la [verifica in due passaggi](help:savoffice/two-step): chi scopre la tua password non entra senza la tua passkey o un codice.
+- Se aggiungi una chiave per [cercare immagini e video sul web](help:savoffice/web-search-key), è salvata cifrata: la usano solo le tue ricerche e non viene più mostrata per intero.
 - Un indirizzo che ha già un account non viene mai unito a un altro accesso in silenzio: serve la password, l’altro modo di entrare o un codice via email.
 - Troppi tentativi sbagliati bloccano l’accesso per qualche minuto.
 - La prima conferma di un indirizzo chiude le sessioni aperte prima.

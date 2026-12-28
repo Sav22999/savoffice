@@ -20,6 +20,7 @@ In SavOffice your data stays yours. It is not a slogan: these are rules written 
 ## Your account
 
 - You can turn on [two-step verification](help:savoffice/two-step): whoever finds out your password cannot sign in without your passkey or a code.
+- If you add a key to [search pictures and videos on the web](help:savoffice/web-search-key), it is kept encrypted: only your searches use it, and it is never shown whole again.
 - An address that already has an account is never joined to another sign-in silently: it takes the password, the other way of signing in, or a code by email.
 - Too many wrong attempts block signing in for a few minutes.
 - The first confirmation of an address ends the sessions opened before it.

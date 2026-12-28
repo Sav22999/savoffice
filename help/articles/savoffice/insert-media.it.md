@@ -16,8 +16,8 @@ Sempre in questo ordine; ogni app mostra solo quelle che può usare:
 
 | Scheda | Cosa inserisci |
 |---|---|
-| **Immagine** | un’immagine trascinata qui o scelta **Da questo dispositivo**; in più quello che l’app ha di suo: **Cerca sul web**, **Le mie immagini**, **Da un indirizzo** |
-| **Video** | un video, solo nelle app che li accettano: dal dispositivo, **I miei video** o **Da un indirizzo** |
+| **Immagine** | un’immagine trascinata qui o scelta **Da questo dispositivo**; in più quello che l’app ha di suo: **Cerca sul web**, **Le mie immagini**, **Da un indirizzo**. Con una chiave tua anche **Brave Search**: le immagini di tutto il web |
+| **Video** | un video, solo nelle app che li accettano: dal dispositivo, **I miei video** o **Da un indirizzo**; con una chiave tua anche **Brave Search** e **YouTube** |
 | **SavDrive** | un file del tuo drive |
 | **SavPhotos** | una foto o un video: **Foto**, **Preferiti**, **Album**, con **Cerca per nome del file…** |
 | **SavDiagrams** e **SavWhiteboard** | un diagramma o una lavagna, come immagine |
@@ -30,6 +30,8 @@ Sempre in questo ordine; ogni app mostra solo quelle che può usare:
 3. L’immagine entra dove era il cursore.
 
 Per una foto di SavPhotos apri la sua scheda, scegli la foto e premi **Inserisci**.
+
+Per cercare in tutto il web premi **Cerca in tutto il web con una tua chiave** e segui [i passi per averla](help:savoffice/web-search-key).
 
 ## Come arriva quello che viene da un’altra app
 
