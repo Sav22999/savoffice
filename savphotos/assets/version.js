@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.7';
+export const VERSION = '1.4.8';
 export const CHANGES = [
+  {
+    v: '1.4.8', date: '2026-12-29', items: [
+      ['Settings › Your data: «Delete the account», as in the other apps of SavOffice.', 'Impostazioni › I tuoi dati: «Elimina l’account», come nelle altre app di SavOffice.'],
+    ],
+  },
   {
     v: '1.4.7', date: '2026-12-29', items: [
       ['The keys typed in the search of actions no longer act on what is selected in the page behind', 'I tasti premuti nella ricerca delle azioni non agiscono più su ciò che è selezionato nella pagina dietro'],

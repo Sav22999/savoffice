@@ -230,8 +230,14 @@ export function settingsScreen(root, want = '') {
     row(t('s_drive'), t('s_drive_t', { email: u.email }), small(t('open_drive_settings'), { icon: 'hard-drive', href: driveUrl('#/settings') })),
     row(t('sign_out'), null, small(t('sign_out'), { icon: 'log-out', onclick: () => signOut() })));
 
+  // the account of SavOffice, the same in every app: deleted by SavDrive, which keeps it (auth.delete)
+  const del = () => {
+    const f = u.hasPassword ? h('sav-input', { label: t('password'), type: 'password', 'password-toggle': true, autocomplete: 'current-password' }) : null;
+    dialog({ title: t('delete_account'), width: '28rem', body: h('div.form', h('p', t('delete_account_text')), f), actions: [{ label: t('cancel') }, { label: t('delete_forever'), danger: true, run: async () => { await api('auth.delete', { password: f?.value || '' }); await signOut(); } }] });
+  };
   const data = () => section(t('s_account'), null,
-    row(t('export_data'), t('export_data_t'), small(t('export_data'), { icon: 'download', href: API + '?r=photos.export', download: 'savphotos-data.json' })));
+    row(t('export_data'), t('export_data_t'), small(t('export_data'), { icon: 'download', href: API + '?r=photos.export', download: 'savphotos-data.json' })),
+    u.master ? null : row(t('delete_account'), t('delete_account_short'), btn(t('delete_account'), { icon: 'trash-2', variant: 'danger', appearance: 'soft', size: 'sm', onclick: del })));
 
   const SECTIONS = [['account', 'user', t('g_account'), account], ['photos', 'images', t('s_photos'), () => [photos(), labels(), smart(), maps()]], ['look', 'palette', t('s_look'), look], ['data', 'database', t('s_account'), data]];
   const tabs = h('sav-tabs.otabs', { placement: mobile() ? null : 'start', active: SECTIONS.some((s) => s[0] === want) ? want : 'account' }, SECTIONS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body())));

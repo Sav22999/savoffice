@@ -109,7 +109,7 @@ const SETTINGS = [
   ['account', 'user', 'g_account', 's_drive sign_out'],
   ['photos', 'images', 's_photos', 's_source grid_size file_types keep_versions s_labels_show s_rescan s_memories s_dupes s_faces s_animals s_cats s_face_contacts s_osm'],
   ['look', 'palette', 's_look', 'theme language ~label'],
-  ['data', 'database', 's_account', 'export_data'],
+  ['data', 'database', 's_account', 'export_data delete_account'],
 ];
 const settingsPages = () => window.SavOffice?.settingsPages?.(SETTINGS, t) || [];
 

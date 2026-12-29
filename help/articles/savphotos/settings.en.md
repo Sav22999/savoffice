@@ -59,5 +59,7 @@ All of it happens after the photos arrive; nothing is sent to other services.
 
 **Download my data** downloads a JSON file with your albums, settings and what SavPhotos read from your photos. The photos are in SavDrive. See [Download your data](help:savoffice/download-data).
 
+**Delete the account** deletes the account of SavOffice in every app, for good, with everything in it. It asks for your password. See [Delete the account](help:savoffice/delete-account).
+
 > [!tip]
 > The [[settings]] button at the top right of the People page opens the settings of recognition directly.

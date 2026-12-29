@@ -59,5 +59,7 @@ Tutto avviene dopo l’arrivo delle foto; nulla viene inviato ad altri servizi.
 
 **Scarica i miei dati** scarica un file JSON con gli album, le impostazioni e quello che SavPhotos ha letto dalle tue foto. Le foto sono in SavDrive. Vedi [Scaricare i tuoi dati](help:savoffice/download-data).
 
+**Elimina l’account** elimina l’account di SavOffice in tutte le app, per sempre, con tutto quello che contiene. Chiede la password. Vedi [Eliminare l’account](help:savoffice/delete-account).
+
 > [!tip]
 > Il pulsante [[settings]] in alto a destra della pagina Persone apre direttamente le impostazioni del riconoscimento.
