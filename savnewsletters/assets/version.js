@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.1';
+export const VERSION = '1.4.2';
 
 export const CHANGES = [
+  {
+    v: '1.4.2', date: '2026-12-29', items: [
+      ['On the card of a group the labels «Owner» and «Set up the outgoing address» are no longer cut', 'Sulla scheda di un gruppo le etichette «Proprietario» e «Configura l’indirizzo di uscita» non sono più tagliate'],
+    ],
+  },
   {
     v: '1.4.1', date: '2026-12-29', items: [
       ['Improve, rephrase, expand or shorten the selected text with an open-source AI model that runs on your computer, with Ollama: right click on the selection, «Rewrite with local AI». The text does not leave the computer; you can switch it off in «Spelling and grammar»', 'Migliora, riformula, espandi o riduci il testo selezionato con un modello di AI open source che gira sul tuo computer, con Ollama: clic destro sulla selezione, «Riscrivi con l’AI locale». Il testo non esce dal computer; si spegne in «Ortografia e grammatica»'],

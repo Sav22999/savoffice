@@ -1372,7 +1372,9 @@ body { font: 400 15px/1.5 var(--sav-font); -webkit-tap-highlight-color: transpar
 /* home: the groups as cards */
 .gcard { --sav-radius-lg: 16px; --sav-card-padding: 0; cursor: pointer; }
 .gthumb { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; padding: 1rem 1rem .8rem; border-radius: 15px 15px 0 0; background: color-mix(in oklab, var(--g) 12%, var(--sav-color-surface)); }
-.gbadges { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-end; }
+.gbadges { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-end; min-width: 0; } .gbadges sav-badge { max-width: 100%; min-width: 0; }
+/* a long one («Set up the outgoing address») takes two lines instead of going out of the card */
+.gbadges sav-badge::part(base) { width: auto; max-width: 100%; height: auto; padding-block: .15rem; white-space: normal; line-height: 1.25; text-align: left; border-radius: 12px; }
 .ginfo { display: grid; gap: .2rem; padding: .8rem 1rem 1rem; } .ginfo b { font-weight: 600; font-size: 1.02rem; } .ginfo small { color: var(--sav-color-text-muted); }
 .gnums { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin-top: .3rem; font-size: .82rem; color: var(--sav-color-text-muted); } .gnums sav-icon { vertical-align: -2px; } .gnums .hl { color: var(--warn); font-weight: 600; }
 .quick { --sav-card-padding: 1rem 1.2rem 1.2rem; display: block; } .quick .qhead h2 { margin: 0 0 .7rem; }
