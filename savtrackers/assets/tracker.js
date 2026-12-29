@@ -339,7 +339,7 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   put(root, frame);
   drawViews(); drawRail(); drawPanel(); draw();
   document.title = `${tracker.name} – SavTrackers`;
-  commands([tracker.name, [own ? ['plus', t('new_item'), newItem, 'Alt+Shift+N'] : null, own && hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null, hasLeft ? ['panel-left', t('my_trackers'), () => toggleLeft()] : null,
+  commands([tracker.name, [own ? ['plus', t('new_item'), newItem, 'Alt+Shift+N'] : null, own && hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null, ['search', t('search'), () => search.focus(), '/'], hasLeft ? ['panel-left', t('my_trackers'), () => toggleLeft()] : null,
     ...TABS.map(([k, ic]) => [ic, tabName(k), () => setTab(k, true)]), ...views.map((v) => [VIEW_ICONS[v], t('view_' + v), () => setView(v)]),
     own ? ['user-plus', t('share_tracker'), shareDlg] : null, own ? ['download', t('download'), downloadDialog] : null, ['printer', t('print'), () => print()], own && BARS && !mobile() ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null]]);
 

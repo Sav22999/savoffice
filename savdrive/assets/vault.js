@@ -443,7 +443,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
   const dropSort = () => drop(h('sav-button', { icon: 'arrow-up-down', size: 'sm', appearance: 'ghost', variant: 'neutral', caret: true, title: t('sort'), label: t('sort') }, h('span.lbl', t('sort_' + (prefs().sort || 'name')))),
     () => ['name', 'updated', 'size'].map((k) => ['', t('sort_' + k), () => { setPrefs({ sort: k }).catch(() => {}); draw(); }, { check: (prefs().sort || 'name') === k }]), { placement: 'bottom-end', label: t('sort') });
   function setCommands(list) {
-    commands([t('vault'), [['folder-plus', t('new_folder'), () => newFolder()], ['upload', t('upload_files'), upFiles], ['folder-up', t('upload_folder'), upDir], ['lock', t('vault_lock'), () => lockNow()]]],
+    commands([t('vault'), [['folder-plus', t('new_folder'), () => newFolder()], ['upload', t('upload_files'), upFiles], ['folder-up', t('upload_folder'), upDir], ['lock', t('vault_lock'), () => lockNow()], list.length ? ['square-check', t('select_all'), () => { items().forEach((x) => sel.add(x.id)); draw(); }, 'Mod+A'] : null]],
       [t('places'), [['hard-drive', t('my_drive'), '#/'], ['clock', t('recent'), '#/recent'], ['trash', t('trash'), '#/trash']]],
       list.length ? [t('in_here'), list.slice(0, 60).map((x) => [x.kind === 'folder' ? 'folder' : kindOf(x).ic, x.name, () => openItem(x), null, x.kind === 'folder' ? t('folder_l') : bytes(x.size)])] : null);
   }

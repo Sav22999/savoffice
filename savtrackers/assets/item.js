@@ -310,7 +310,7 @@ export async function itemScreen(root, src, iid, editing) {
   put(root, frame);
   drawRail(); drawPanel(); draw();
   document.title = `${draft.title || t('untitled')} – ${tracker.name}`;
-  commands([tracker.name, [own ? ['plus', t('new_item'), () => newItem().catch(fail)] : null, own ? ['pencil', editing ? t('mode_read') : t('mode_edit'), () => goMode(!editing), 'E'] : null, own ? ['user-plus', t('share_item'), share] : null, ctx.cook ? ['chef-hat', t('cook_mode'), ctx.cook] : null,
+  commands([tracker.name, [own ? ['check', t('k_save'), () => save(), 'Mod+S'] : null, own ? ['plus', t('new_item'), () => newItem().catch(fail)] : null, own ? ['pencil', editing ? t('mode_read') : t('mode_edit'), () => goMode(!editing), 'E'] : null, own ? ['user-plus', t('share_item'), share] : null, ctx.cook ? ['chef-hat', t('cook_mode'), ctx.cook] : null,
     hasLeft ? ['panel-left', t('items_panel'), () => toggleLeft()] : null, ...TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)]), own ? ['trash', t('to_trash'), () => del().catch(fail)] : null]]);
 
   const keys = (e) => {

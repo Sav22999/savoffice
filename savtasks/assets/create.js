@@ -25,7 +25,7 @@ export const isMatrix = (l) => l?.view === 'board' && l.columns?.length === 4 &&
 
 // ------------------------------------------------------------------ what can be made
 
-const KINDS = [
+export const KINDS = [
   ['task', 'circle-check', 'nk_task', 'nk_task_t'],
   ['list', 'list-checks', 'nk_list', 'nk_list_t'],
   ['board', 'square-kanban', 'nk_board', 'nk_board_t'],

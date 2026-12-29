@@ -9912,7 +9912,8 @@
       const shown = (this._shown = words.length ? all.filter(hit).sort((a, b) => rank(b) - rank(a)) : all);
       this._a = Math.min(this._a || 0, Math.max(0, shown.length - 1));
       const keys = (s) => s ? `<span class="kb">${s.split('+').map((k) => `<span>${esc(keyName(k, this))}</span>`).join('')}</span>` : '';
-      const hl = (t) => { let h = esc(t); for (const w of words) h = h.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<mark>$1</mark>'); return h; };
+      const rx = words.length && new RegExp(`(${[...words].sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'ig'); // one pass: a word never matches inside the mark of another
+      const hl = (t) => (rx ? String(t || '').split(rx).map((x, i) => (i % 2 ? `<mark>${esc(x)}</mark>` : esc(x))).join('') : esc(t));
       let html = '', group = null;
       shown.forEach((c, i) => {
         if ((c.group || '') !== group) { group = c.group || ''; if (group) html += `<div class="grp" role="presentation">${esc(group)}</div>`; }

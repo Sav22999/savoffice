@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.8';
+export const VERSION = '1.6.9';
 
 export const CHANGES = [
+  {
+    v: '1.6.9', date: '2026-12-29', items: [
+      ['The search of actions (⌘J or Ctrl+J) finds each section of the settings, also by the names of what is in it, and opens also while you write in a field; the actions of a menu carry the name of what they act on', 'La ricerca delle azioni (⌘J o Ctrl+J) trova ogni sezione delle impostazioni, anche dai nomi di ciò che contiene, e si apre anche mentre scrivi in un campo; le azioni di un menu portano il nome di ciò su cui agiscono'],
+    ],
+  },
   {
     v: '1.6.8', date: '2026-12-29', items: [
       ['The heading of the panels of the editor has its right size again', 'La testata dei pannelli dell’editor ha di nuovo la misura giusta'],

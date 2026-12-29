@@ -92,15 +92,26 @@ export async function signOut() {
   go('#/welcome');
 }
 
+/** The sections of the settings (options.js) for the search of actions: address, icon, name, the settings in it. */
+const SETTINGS = [
+  ['account', 'user', 'g_account', 'your_name password sign_in_ways @two_step @web_search sign_out'],
+  ['space', 'hard-drive', 'space', 'trash ver_space chk_row'],
+  ['drive', 'folder', 'g_drive', 'view sort create_office keep_versions'],
+  ['finder', 'monitor-smartphone', 'dav_tab', 'dav_title =WebDAV'],
+  ['look', 'palette', 'look_app', 'theme language ~label'],
+  ['data', 'database', 'your_data', 'export_data delete_account'],
+];
+const settingsPages = () => window.SavOffice?.settingsPages?.(SETTINGS, t) || [];
+
 /**
  * The search of actions (⌘J / Ctrl+J, from ../assets/savoffice/savoffice.js): groups of [icon, label, address or function,
  * shortcut, description] of the screen that is open, then the pages of SavDrive (the apps of SavOffice are added by it).
  */
 export function commands(...groups) {
   const item = ([icon, label, to, shortcut, description]) => ({ icon, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
-  const pages = S.user ? [['hard-drive', t('my_drive'), '#/'], S.user.activated ? ['settings', t('settings'), '#/settings'] : null, S.user.master ? ['shield', t('admin'), '#/admin'] : null, ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+  const pages = S.user ? [['hard-drive', t('my_drive'), '#/'], ...(S.user.activated ? [['settings', t('settings'), '#/settings'], ...settingsPages()] : []), S.user.master ? ['shield', t('admin'), '#/admin'] : null, ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['log-in', t('sign_in'), '#/signin'], ['user-plus', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
-  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavDrive', items: pages.filter(Boolean).map(item) }]);
+  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: typeof list === 'function' ? () => list().filter(Boolean).map(item) : list.filter(Boolean).map(item) })), { label: 'SavDrive', items: pages.filter(Boolean).map(item) }]);
 }
 
 // ------------------------------------------------------------------ signing in

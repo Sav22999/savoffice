@@ -543,6 +543,10 @@ export async function notebookScreen(root, id) {
   // ---------------------------------------------------------------- the sheets on the side
   const side = h('aside.side', { 'aria-label': t('sheets') });
   const thumbs = new Map();
+  const sheetMove = (sh) => [
+    ['arrow-up', t('sheet_up'), () => moveSheet(sh, -1), { disabled: idx(sh) === 0 }], ['arrow-down', t('sheet_down'), () => moveSheet(sh, 1), { disabled: idx(sh) === sheets.length - 1 }],
+    '-', ['trash', t('sheet_delete'), () => removeSheet(sh), { danger: true }],
+  ];
   let sideOpen = P.side ?? !mobile();
   function buildSide() {
     const list = h('div.thumbs');
@@ -550,9 +554,7 @@ export async function notebookScreen(root, id) {
     sheets.forEach((sh, n) => {
       const pic = h('div.tpic', { style: `aspect-ratio:${W}/${H}` });
       const menu = drop(h('sav-button.tmenu', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => [
-        ['file-plus', t('add_sheet_after'), () => addSheet(idx(sh) + 1)], ['copy-plus', t('sheet_dup'), () => dupSheet(sh)],
-        ['arrow-up', t('sheet_up'), () => moveSheet(sh, -1), { disabled: idx(sh) === 0 }], ['arrow-down', t('sheet_down'), () => moveSheet(sh, 1), { disabled: idx(sh) === sheets.length - 1 }],
-        '-', ['trash', t('sheet_delete'), () => removeSheet(sh), { danger: true }],
+        ['file-plus', t('add_sheet_after'), () => addSheet(idx(sh) + 1)], ['copy-plus', t('sheet_dup'), () => dupSheet(sh)], ...sheetMove(sh),
       ], { placement: 'bottom-start', label: t('sheet_n', { n: idx(sh) + 1 }) });
       const tile = h('div.thumb', { 'data-id': sh.id, draggable: ro ? 'false' : 'true', tabindex: '0', role: 'button', 'aria-label': t('sheet_n', { n: n + 1 }) }, pic, h('div.tfoot', h('span', String(n + 1)), menu));
       tile.addEventListener('click', (e) => { if (e.composedPath().some((x) => x.localName === 'sav-dropdown')) return; goSheet(idx(sh)); if (mobile()) toggleSide(false); });
@@ -1150,6 +1152,13 @@ export async function notebookScreen(root, id) {
   let gs = 1; // Safari: the pinch of the trackpad
   scroller.addEventListener('gesturestart', (e) => { e.preventDefault(); gs = 1; });
   scroller.addEventListener('gesturechange', (e) => { e.preventDefault(); const sb = scroller.getBoundingClientRect(); setZ(z * e.scale / gs, e.clientX - sb.left, e.clientY - sb.top); gs = e.scale; });
+  /** What can be done with the things selected on a sheet: the right click, as in SavWhiteboard, and the search of actions. */
+  const selMenu = (sh, at) => {
+    const one = sel.size === 1 ? sh.items.get([...sel][0]) : null;
+    return [
+      ['scissors', t('cut_sel'), () => copySel(true), { kbd: 'Mod+X' }], ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }], ['clipboard-paste', t('paste'), () => pasteFromMenu(sh, at), { kbd: 'Mod+V' }], ['copy-plus', t('duplicate_sel'), () => duplicate(), { kbd: 'Mod+D' }], canRefresh(one) ? ['refresh-cw', t('obj_refresh'), () => refreshObject(sh, one.id)] : null, one?.lk ? ['external-link', t('obj_open', { app: appOf(one.lk) }), () => openSource(one.lk)] : null, one?.lk ? ['unlink', t('obj_detach'), () => detach(sh, one.id)] : null, '-', ['bring-to-front', t('front'), () => arrange(true), { kbd: ']' }], ['send-to-back', t('back'), () => arrange(false), { kbd: '[' }], '-', ['trash', t('delete_sel'), () => removeSel(), { danger: true, kbd: 'Del' }],
+    ];
+  };
   // the right click (or a long press) on a sheet: what the thing under it can do, in the menu of SavOffice (SavOffice.context);
   // with a finger that writes, the column says data-so-draw: a finger held still is a stroke, not a menu
   stack.soMenu = (e) => {
@@ -1160,11 +1169,8 @@ export async function notebookScreen(root, id) {
     if (!sh) return null;
     const [x, y] = toPage(sh, e.clientX, e.clientY), hit = topAt(sh, x, y, tol());
     if (hit && !(selSheet === sh && sel.has(hit.id))) select(sh, [hit.id]);
-    const has = selSheet === sh && sel.size > 0, one = has && sel.size === 1 ? sh.items.get([...sel][0]) : null;
-    // as in SavWhiteboard
-    return has ? [
-      ['scissors', t('cut_sel'), () => copySel(true), { kbd: 'Mod+X' }], ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }], ['clipboard-paste', t('paste'), () => pasteFromMenu(sh, [x, y]), { kbd: 'Mod+V' }], ['copy-plus', t('duplicate_sel'), () => duplicate(), { kbd: 'Mod+D' }], canRefresh(one) ? ['refresh-cw', t('obj_refresh'), () => refreshObject(sh, one.id)] : null, one?.lk ? ['external-link', t('obj_open', { app: appOf(one.lk) }), () => openSource(one.lk)] : null, one?.lk ? ['unlink', t('obj_detach'), () => detach(sh, one.id)] : null, '-', ['bring-to-front', t('front'), () => arrange(true), { kbd: ']' }], ['send-to-back', t('back'), () => arrange(false), { kbd: '[' }], '-', ['trash', t('delete_sel'), () => removeSel(), { danger: true, kbd: 'Del' }],
-    ] : [['clipboard-paste', t('paste'), () => pasteFromMenu(sh, [x, y]), { kbd: 'Mod+V' }], ['square-check', t('select_all'), () => { setTool('select'); select(sh, sh.order); }, { kbd: 'Mod+A', disabled: !sh.order.length }], ['image', t('insert_image'), () => pickImage(sh, [x, y])], canScan() ? ['scan-line', t('tool_scan'), () => startScan(sh, [x, y])] : null, '-', ['file-plus', t('add_sheet_after'), () => addSheet(idx(sh) + 1)]];
+    const has = selSheet === sh && sel.size > 0;
+    return has ? selMenu(sh, [x, y]) : [['clipboard-paste', t('paste'), () => pasteFromMenu(sh, [x, y]), { kbd: 'Mod+V' }], ['square-check', t('select_all'), () => { setTool('select'); select(sh, sh.order); }, { kbd: 'Mod+A', disabled: !sh.order.length }], ['image', t('insert_image'), () => pickImage(sh, [x, y])], canScan() ? ['scan-line', t('tool_scan'), () => startScan(sh, [x, y])] : null, '-', ['file-plus', t('add_sheet_after'), () => addSheet(idx(sh) + 1)]];
   };
   function markDraw() { stack.toggleAttribute('data-so-draw', mode === 'ink' && tool !== 'select' && tool !== 'hand' && !P.penOnly); }
   /** Fingers draw (touch-action none) or, with a stylus, scroll the column as usual. */
@@ -1561,7 +1567,18 @@ export async function notebookScreen(root, id) {
   put(root, wrap);
   // the search of actions (⌘J / Ctrl+J): the tools, the menu and the downloads, as in the bar
   const asCmd = (list) => list.filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]);
-  commands([t('tools'), TOOLS.map(([k, ic, key]) => [ic, t('tool_' + k), () => setTool(k), key])],
+  // what depends on the moment (the way of writing, the selection, the sheet in front) is asked each time the search opens
+  const now = () => { const sh = sheets[cur], n = t('sheet_n', { n: cur + 1 }) + ' › '; return [
+    ro ? null : mode === 'ink' ? ['keyboard', t('mode_doc'), () => setMode('doc'), 'Mod+Shift+M'] : ['pen-line', t('mode_ink'), () => setMode('ink'), 'Mod+Shift+M'],
+    ...(ro || mode !== 'ink' ? [] : [['square-check', t('select_all'), () => { setTool('select'); select(sh, sh.order); }, 'Mod+A'], ...Object.entries(SHAPE_ICONS).map(([k, ic]) => [ic, t('tool_shape') + ' › ' + t('s_' + k), () => { setOpt('shape', { k }); tb.shape.button.icon = ic; setTool('shape'); buildProps(); }]),
+      ['eraser', t('tool_eraser') + ' › ' + t('er_partial'), () => { setOpt('eraser', { mode: 'partial' }); setTool('eraser'); }], ['eraser', t('tool_eraser') + ' › ' + t('er_whole'), () => { setOpt('eraser', { mode: 'whole' }); setTool('eraser'); }]]),
+    cur < sheets.length - 1 ? ['arrow-down', t('next_sheet'), () => goSheet(cur + 1), 'PageDown'] : null, cur ? ['arrow-up', t('prev_sheet'), () => goSheet(cur - 1), 'PageUp'] : null,
+    ...(ro ? [] : [...sheetMove(sh).filter((x) => Array.isArray(x) && !x[3]?.disabled).map(([ic, l, fn]) => [ic, n + l, fn])]),
+    ...(mode === 'doc' ? Object.values(DB).filter((b) => !b.isConnected).flatMap((b) => window.SavOffice?.buttonsOf?.(b) || []) : []), // the tools taken off the bar
+  ]; };
+  commands([t('cmd_selected'), () => (!ro && mode === 'ink' && sel.size && selSheet ? asCmd(selMenu(selSheet)) : [])],
+    ro ? null : [t('tools'), TOOLS.map(([k, ic, key]) => [ic, t('tool_' + k), () => { if (mode === 'doc') setMode('ink'); setTool(k); }, key])],
+    [t('sheets'), now],
     [t('more_tools'), [['undo-2', t('undo'), () => undo(), 'Mod+Z'], ['redo-2', t('redo'), () => redo(), 'Mod+Shift+Z'], ['notebook', t('sheet_paper'), () => paperB.button.click()], ...asCmd(moreList())]],
     [t('download_as'), asCmd(dlList)]);
   document.title = title + ' – SavNotebooks';

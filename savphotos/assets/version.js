@@ -1,6 +1,12 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.5';
+export const VERSION = '1.4.6';
 export const CHANGES = [
+  {
+    v: '1.4.6', date: '2026-12-29', items: [
+      ['In the search of actions there are also what you can do with the chosen photos, the album, the person and the duplicates', 'Nella ricerca delle azioni ci sono anche ciò che si può fare con le foto scelte, l’album, la persona e i duplicati'],
+      ['The search of actions (⌘J or Ctrl+J) finds each section of the settings, also by the names of what is in it, and opens also while you write in a field; the actions of a menu carry the name of what they act on', 'La ricerca delle azioni (⌘J o Ctrl+J) trova ogni sezione delle impostazioni, anche dai nomi di ciò che contiene, e si apre anche mentre scrivi in un campo; le azioni di un menu portano il nome di ciò su cui agiscono'],
+    ],
+  },
   {
     v: '1.4.5', date: '2026-12-29', items: [
       ['When you choose an album, the list has its right spacing again', 'Quando scegli un album, l’elenco ha di nuovo la spaziatura giusta'],

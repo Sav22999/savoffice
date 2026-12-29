@@ -749,6 +749,7 @@ export async function home(root, a, b, c) {
   // bar: the ⋮ of the selection bar, without what the bar already shows (download, move, star, trash) and without its head
   const selMenu = (bar = false) => {
     const chosen = data.items.filter((x) => sel.has(x.id)), ids = [...sel], allStar = chosen.every((x) => x.starred), all = (need) => chosen.every((x) => can(x, need));
+    if (!chosen.length) return []; // the bar of a selection just undone, asked by the search of actions
     return tidy([bar ? null : { head: t(ids.length === 1 ? 'n_selected_1' : 'n_selected', { n: ids.length }) }, ...(where === 'trash'
       ? [['rotate-ccw', t('restore'), () => restore(ids)], '-', ['trash-2', t('delete_forever'), () => destroy(ids), { danger: true }]]
       : [all('owner') && !chosen.some((x) => x.special) ? ['send', t('temp_link'), () => tempLinkOf(chosen)] : null,
@@ -979,6 +980,10 @@ export async function home(root, a, b, c) {
         ...Object.entries(KINDS).map(([k, x]) => ['file-plus', t('new_kind', { kind: t(x.k) }), () => newOffice(k), null, x.name])]],
       [t('places'), [...PLACES().map((d) => [d.icon, d.label, placeHref(d.id)]),
         where === 'trash' && items.length ? ['trash-2', t('empty_trash'), emptyTrash] : null]],
+      // what the right click and the keys do here, asked each time the search opens (what is selected, what was copied)
+      [t('in_here'), () => [data.items.length && !data.items.every((x) => sel.has(x.id)) ? ['square-check', t('select_all'), () => { data.items.forEach((x) => sel.add(x.id)); draw(); }, 'Mod+A'] : null, sel.size ? ['x', t('clear_sel'), () => { sel.clear(); draw(); }, 'Esc'] : null,
+        where !== 'trash' && !VIEWS[where] && !data.q && writable() && clipGet() ? ['clipboard-paste', t('paste_n', { n: clipGet().ids.length }), () => clipPaste(here()), 'Mod+V'] : null,
+        ['refresh-cw', t('refresh'), () => load(search.value.trim(), true)]]],
       items.length ? [t('in_here'), items.slice(0, 60).map((x) => [x.kind === 'folder' ? 'folder' : kindOf(x).ic, x.name, () => open(x), null, x.kind === 'folder' ? t('folder_l') : bytes(x.size)])] : null);
   }
 

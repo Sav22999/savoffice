@@ -68,8 +68,8 @@ export async function groupScreen(root, where, tab) {
     requestAnimationFrame(down);
   }, 200);
   if (first && G().src.code && !G().me && !guestAs(G().src.code) && G().members.length) setTimeout(() => whoAreYou(), 250);
-  commands([G().group.name, [canWrite() ? ['plus', t('add_expense'), () => openExpense(), 'Alt+Shift+N'] : null, canWrite() ? ['hand-coins', t('add_transfer'), () => openExpense(null, { kind: 'transfer' })] : null,
-    ...tabsOf().map(([k, ic], i) => [ic, t('tab_' + k), () => setTab(k), String(i + 1)]), personal() ? null : ['message-square', t('comments'), () => commentsPanel()], personal() ? null : ['user-plus', t('share'), () => shareDialog()],
+  commands([G().group.name, () => [canWrite() ? ['plus', t('add_expense'), () => openExpense(), 'Alt+Shift+N'] : null, canWrite() ? ['hand-coins', t('add_transfer'), () => openExpense(null, { kind: 'transfer' })] : null,
+    ...tabsOf().map(([k, ic], i) => [ic, t('tab_' + k), () => setTab(k), String(i + 1)]), personal() ? null : ['message-square', t('comments'), () => commentsPanel()], personal() ? null : ['user-plus', shareLabel(sharedWith()), () => shareDialog()], ['search', t('search_expenses'), () => { if (sc.tab !== 'expenses') setTab('expenses'); requestAnimationFrame(() => document.querySelector('.eq')?.focus()); }, '/'],
     G().me && canWrite() && G().via === 'account' ? ['file-up', t('import_bank'), () => importBank()] : null, S.user ? ['pie-chart', t('my_spending'), '#/spending'] : null, S.user ? ['layout-grid', t('my_groups'), '#/'] : null]]);
   const onKey = (e) => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || document.querySelector('sav-dialog[open], sav-drawer[open]')) return;

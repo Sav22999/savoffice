@@ -1,6 +1,7 @@
 /** Tools of the editor: command palette, find and replace, versions, overview, slides from a text, styles, groups. */
 import {
     ago,
+    appCommands,
     api,
     btn,
     confirmBox,
@@ -253,6 +254,16 @@ export function addFeatures(ed) {
         if (fn) setTimeout(fn, 60);
     });
     document.body.append(pal);
+    // what depends on the moment, asked each time the search opens (SavOffice.commands): what the right click on the elements
+    // selected and on the slide offers, and what only the keys or the closed panel do
+    const row = (head) => (i) => Array.isArray(i) && !i[5] ? {icon: i[0], label: (head ? head + ' › ' : '') + i[1], run: i[2], shortcut: i[4] || ''} : null;
+    const one = (icon, label, run, shortcut) => ({icon, label, run, shortcut});
+    window.SavOffice?.commands([
+        {label: t('cmd_selected'), items: () => (E && ed.sel.size ? [...ed.contextItems().map(row()), one('layers', t('forward'), () => ed.zorder('up'), C + ']'), one('layers', t('backward'), () => ed.zorder('down'), C + '['),
+            ...(ed.simple ? [] : ['left', 'center', 'right', 'top', 'middle', 'bottom'].map((k) => one('layers', t('al_' + k), () => ed.align(k)))), ...(!ed.simple && ed.sel.size > 2 ? [one('layers', t('dist_h'), () => ed.align('dh')), one('layers', t('dist_v'), () => ed.align('dv'))] : [])] : [])},
+        {label: t('slide'), items: () => (E ? [...ed.slideItems().filter((i) => /^arrow-/.test(i[0])).map(row(t('slide'))), one('undo-2', t('undo'), () => deck.undo(), C + 'Z'), one('redo-2', t('redo'), () => deck.redo(), isMac ? '⇧⌘Z' : 'Ctrl+Y'), one('layers', t('cmd_select_all'), () => ed.selectAll(), C + 'A')] : [])},
+        appCommands(),
+    ]);
     ed.palette = () => pal.show();
     return () => pal.remove();
 }

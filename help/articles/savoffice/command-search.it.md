@@ -12,7 +12,7 @@ In ogni app di SavOffice [[key:Mod+J]] apre la ricerca dei comandi: scrivi quell
 
 ## Aprirla
 
-- [[key:Mod+J]] da tastiera (premilo di nuovo per chiuderla);
+- [[key:Mod+J]] da tastiera, anche mentre scrivi in un campo (premilo di nuovo per chiuderla);
 - il pulsante [[commands]] nella barra in alto, accanto alla [griglia delle app](help:savoffice/apps-grid);
 - sui telefoni, dove il pulsante non c’è: tieni premuto e scegli [[commands]] nel menu.
 
@@ -22,7 +22,8 @@ I risultati sono divisi in gruppi:
 
 | Gruppo | Cosa contiene |
 |---|---|
-| quelli dell’app | le azioni della schermata aperta |
+| quelli dell’app | le azioni della schermata aperta; negli editor anche quello che puoi fare con ciò che è selezionato e quello che sta nei pannelli chiusi |
+| **Impostazioni ›** | ogni sezione delle impostazioni: si trova anche con il nome di un’impostazione che contiene |
 | **Per la selezione** | quello che puoi fare con l’elemento che hai appena toccato (un messaggio, un’attività, una scheda…), come con il suo clic destro |
 | **Questa pagina** | la home dell’app e **Cerca in questa pagina** |
 | **Su questa pagina** | i pulsanti delle barre, le voci dei menu, gli interruttori (**Attiva:** / **Disattiva:**), le scelte degli elenchi e le schede (**Vai a:**) |

@@ -12,7 +12,7 @@ In every SavOffice app [[key:Mod+J]] opens the search of commands: type what you
 
 ## Open it
 
-- [[key:Mod+J]] on the keyboard (press it again to close it);
+- [[key:Mod+J]] on the keyboard, also while you write in a field (press it again to close it);
 - the [[commands]] button in the top bar, next to the [apps grid](help:savoffice/apps-grid);
 - on phones, where the button is not there: press and hold and choose [[commands]] in the menu.
 
@@ -22,7 +22,8 @@ The results are in groups:
 
 | Group | What it holds |
 |---|---|
-| the app’s own | the actions of the screen that is open |
+| the app’s own | the actions of the screen that is open; in the editors also what you can do with what is selected, and what is in the panels that are closed |
+| **Settings ›** | each section of the settings: found also by the name of a setting that is in it |
 | **For the selection** | what you can do with the thing you just touched (a message, a task, a card…), as with its right click |
 | **This page** | the home of the app and **Search this page** |
 | **On this page** | the buttons of the bars, the items of the menus, the switches (**Turn on:** / **Turn off:**), the choices of lists and the tabs (**Go to:**) |

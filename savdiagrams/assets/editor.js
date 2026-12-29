@@ -944,23 +944,28 @@ export async function editorScreen(root, id, opt = {}) {
     startEdit(n);
   });
   svg.addEventListener('contextmenu', (e) => { e.preventDefault(); if (action || gesture) return; const [x, y] = toWorld(e.clientX, e.clientY); context(e.clientX, e.clientY, topAt(x, y)); });
+  /** What can be done with the things selected: the right click (cmIt: a comment on them, for who can), and the search of actions. */
+  function selMenu(list, cmIt, at) {
+    const one = list.length === 1 ? list[0] : null;
+    // (the line after «Edit the text» only when it is there: this menu is shown as it is, a line on top would stay)
+    return [
+      ...(one ? [['type', t('edit_text'), () => startEdit(one), { kbd: 'Enter' }], one.t === 'node' ? ['git-branch-plus', t('add_child'), () => addChild(one), { kbd: 'Tab' }] : null, one && cmIt ? cmIt : null, '-'] : []),
+      ['scissors', t('cut_sel'), () => copySel(true), { kbd: 'Mod+X' }], ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }], ['clipboard-paste', t('paste'), () => pasteFromMenu(...at), { kbd: 'Mod+V' }], ['copy-plus', t('duplicate_sel'), () => duplicate(), { kbd: 'Mod+D' }],
+      '-', ['bring-to-front', t('front'), () => arrange('front'), { kbd: ']' }], ['send-to-back', t('back'), () => arrange('back'), { kbd: '[' }],
+      list.length > 1 ? ['group', t('group'), () => group(true), { kbd: 'Mod+G' }] : null, list.some((i) => i.g) ? ['ungroup', t('ungroup'), () => group(false), { kbd: 'Mod+Shift+G' }] : null,
+      [list.every((i) => i.lk) ? 'lock-open' : 'lock', t(list.every((i) => i.lk) ? 'unlock' : 'lock'), () => lock(!list.every((i) => i.lk)), { kbd: 'Mod+L' }],
+      one?.t === 'node' ? ['network', t('layout_tree'), () => autoLayout('down', one.id)] : null,
+      '-', ['trash', t('delete_sel'), () => removeSel(), { danger: true, kbd: 'Del' }],
+    ];
+  }
   function context(cx, cy, hit) {
     // on an empty spot: the menu of the canvas, not the one of what was chosen
     if (hit && !sel.has(hit.id)) select([hit.id]); else if (!hit && sel.size) select([]);
-    const [x, y] = toWorld(cx, cy), list = selItems(), one = list.length === 1 ? list[0] : null;
+    const [x, y] = toWorld(cx, cy), list = selItems();
     // a comment on what is under the pointer (or on the whole diagram), for who can comment
     const cmIt = cm && ['commenter', 'editor', 'owner'].includes(role) && !D.suspended ? ['message-square', t('cm_add'), () => toggleComments(true)] : null;
     if (ro) return ctxAt(cx, cy, [list.length ? ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }] : null, cmIt, ['square-check', t('select_all'), () => select(order), { kbd: 'Mod+A', disabled: !order.length }], '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }]]);
-    // (the line after «Edit the text» only when it is there: this menu is shown as it is, a line on top would stay)
-    ctxAt(cx, cy, list.length ? [
-      ...(one ? [['type', t('edit_text'), () => startEdit(one), { kbd: 'Enter' }], one.t === 'node' ? ['git-branch-plus', t('add_child'), () => addChild(one), { kbd: 'Tab' }] : null, one && cmIt ? cmIt : null, '-'] : []),
-      ['scissors', t('cut_sel'), () => copySel(true), { kbd: 'Mod+X' }], ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }], ['clipboard-paste', t('paste'), () => pasteFromMenu(x, y), { kbd: 'Mod+V' }], ['copy-plus', t('duplicate_sel'), () => duplicate(), { kbd: 'Mod+D' }],
-      '-', ['bring-to-front', t('front'), () => arrange('front'), { kbd: ']' }], ['send-to-back', t('back'), () => arrange('back'), { kbd: '[' }],
-      list.length > 1 ? ['group', t('group'), () => group(true), { kbd: 'Mod+G' }] : null, list.some((i) => i.g) ? ['ungroup', t('ungroup'), () => group(false), { kbd: 'Mod+Shift+G' }] : null,
-      [list.every((i) => i.lk) ? 'lock-open' : 'lock', t(list.every((i) => i.lk) ? 'unlock' : 'lock'), () => lock(!list.every((i) => i.lk))],
-      one?.t === 'node' ? ['network', t('layout_tree'), () => autoLayout('down', one.id)] : null,
-      '-', ['trash', t('delete_sel'), () => removeSel(), { danger: true, kbd: 'Del' }],
-    ] : [['clipboard-paste', t('paste'), () => pasteFromMenu(x, y), { kbd: 'Mod+V' }], ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A', disabled: !order.length }],
+    ctxAt(cx, cy, list.length ? selMenu(list, cmIt, [x, y]) : [['clipboard-paste', t('paste'), () => pasteFromMenu(x, y), { kbd: 'Mod+V' }], ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A', disabled: !order.length }],
       '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], ['palette', t('diagram_look'), () => lookB.button.click()]]); // as in SavWhiteboard
   }
 
@@ -1457,8 +1462,13 @@ export async function editorScreen(root, id, opt = {}) {
   wrap.append(cmarks, top, ro ? null : h('div.dock', props, tools), note, zoom, map, cm ? cpanel : null);
   put(root, wrap);
   const asCmd = (list) => list.filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]);
+  // what the selection can do, asked each time the search opens; the panel of the selection is on the page, and is found there
+  const middle = () => toWorld(size().l + size().w / 2, size().t + size().h / 2);
+  const onSel = () => { const list = selItems(), one = list.length === 1 ? list[0] : null; return list.length ? [...asCmd(selMenu(list, null, middle())), one?.t === 'node' ? ['git-branch-plus', t('add_sibling'), () => addSibling(one), 'Mod+Enter'] : null,
+    ['arrow-up', t('forward'), () => arrange('up'), 'Mod+]'], ['arrow-down', t('backward'), () => arrange('down'), 'Mod+['],
+    ...(list.filter((i) => i.t === 'node').length > 1 ? [['left', 'align-start-vertical'], ['center', 'align-center-vertical'], ['right', 'align-end-vertical'], ['top', 'align-start-horizontal'], ['middle', 'align-center-horizontal'], ['bottom', 'align-end-horizontal']].map(([k, ic]) => [ic, t('a_' + k), () => alignSel(k)]) : [])] : []; };
   if (ro) commands([t('more_tools'), asCmd(moreList())], [t('download_as'), asCmd(dlList)]);
-  else commands([t('tools'), [['mouse-pointer-2', t('tool_select'), () => setTool('select'), 'Alt+Shift+V'], ['hand', t('tool_hand'), () => setTool('hand'), 'Alt+Shift+H'], ['connector', t('tool_connect'), () => setTool('connect'), 'Alt+Shift+C'], ['type', t('tool_text'), () => setTool('text'), 'Alt+Shift+T'], ...[...PRESETS.values()].filter((p) => p.k && p.k !== 'text').map((p) => [SHAPE_ICON[p.id] || SHAPE_ICON[p.k] || 'shapes', t('s_' + p.id), () => setTool('shape', p.id)]), ...RELATIONS.map((id) => ['connector', t('s_' + id), () => { edgeKind = PRESETS.get(id); setTool('connect'); edgeKind = PRESETS.get(id); }])]],
+  else commands([t('cmd_selected'), onSel], [t('tools'), [['mouse-pointer-2', t('tool_select'), () => setTool('select'), 'Alt+Shift+V'], ['hand', t('tool_hand'), () => setTool('hand'), 'Alt+Shift+H'], ['connector', t('tool_connect'), () => setTool('connect'), 'Alt+Shift+C'], ['type', t('tool_text'), () => setTool('text'), 'Alt+Shift+T'], ...[...PRESETS.values()].filter((p) => p.k && p.k !== 'text').map((p) => [SHAPE_ICON[p.id] || SHAPE_ICON[p.k] || 'shapes', t('s_' + p.id), () => setTool('shape', p.id)]), ...RELATIONS.map((id) => ['connector', t('s_' + id), () => { edgeKind = PRESETS.get(id); setTool('connect'); edgeKind = PRESETS.get(id); }])]],
     [t('more_tools'), [['undo-2', t('undo'), () => undo(), 'Mod+Z'], ['redo-2', t('redo'), () => redo(), 'Mod+Shift+Z'], ['palette', t('diagram_look'), () => lookB.button.click()], ...asCmd(layoutList), ...asCmd(moreList())]],
     [t('download_as'), asCmd(dlList)]);
   document.title = title + ' – SavDiagrams';

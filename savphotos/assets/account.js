@@ -99,10 +99,19 @@ const asItem = ([ic, label, to]) => [ic, label, typeof to === 'function' ? to : 
 window.SavOffice?.context?.add?.((target) => {
   if (!target?.closest?.('main') || target.closest(OWN)) return null;
   for (let n = target; n && n !== document.body; n = n.parentElement) if (typeof n.soMenu === 'function') return null;
-  const list = pageFn ? pageFn() : screen.flatMap(([, l]) => l.filter(Boolean).map(asItem));
+  const list = pageFn ? pageFn() : screen.flatMap(([, l]) => (typeof l === 'function' ? l() : l).filter(Boolean).map(asItem));
   const l = (list || []).filter(Boolean);
   return l.length ? l : null;
 });
+
+/** The sections of the settings (options.js) for the search of actions: address, icon, name, the settings in it. */
+const SETTINGS = [
+  ['account', 'user', 'g_account', 's_drive sign_out'],
+  ['photos', 'images', 's_photos', 's_source grid_size file_types keep_versions s_labels_show s_rescan s_memories s_dupes s_faces s_animals s_cats s_face_contacts s_osm'],
+  ['look', 'palette', 's_look', 'theme language ~label'],
+  ['data', 'database', 's_account', 'export_data'],
+];
+const settingsPages = () => window.SavOffice?.settingsPages?.(SETTINGS, t) || [];
 
 /** The search of actions (⌘J / Ctrl+J, from ../assets/savoffice/savoffice.js): the screen's own, then the pages of SavPhotos. */
 export function commands(...groups) {
@@ -110,9 +119,11 @@ export function commands(...groups) {
   if (!screen.length) pageFn = null;
   const item = ([ic, label, to, shortcut, description]) => ({ icon: ic, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
   const ok = S.user && S.photos?.allowed;
-  const pages = ok ? [...places().map(([k, ic, to]) => [ic, t(k), to]), ['settings', t('settings'), '#/settings'], S.user.master ? ['shield', t('admin'), '#/admin'] : null, ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+  const pages = ok ? [...places().map(([k, ic, to]) => [ic, t(k), to]), ['settings', t('settings'), '#/settings'], ...settingsPages(), S.user.master ? ['shield', t('admin'), '#/admin'] : null, ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['log-in', t('sign_in'), () => toDrive('signin')], ['sparkles', t('changelog'), '#/changelog']];
-  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavPhotos', items: pages.filter(Boolean).map(item) }]);
+  // what the right click on the empty space does here (pageMenu), asked each time the search opens: what is chosen, the album, the person
+  const own = () => { const had = new Set(screen.flatMap(([, l]) => (typeof l === 'function' ? l() : l).filter(Boolean).map((x) => x[1]))); return (pageFn?.() || []).filter((x) => Array.isArray(x) && x[2] && !x[3]?.disabled && !had.has(x[1])).map(([ic, label, run, o]) => ({ icon: ic, label, run, shortcut: o?.kbd })); };
+  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: typeof list === 'function' ? () => list().filter(Boolean).map(item) : list.filter(Boolean).map(item) })), { label: t('cmd_here'), items: ok ? own : [] }, { label: 'SavPhotos', items: pages.filter(Boolean).map(item) }]);
 }
 
 // ------------------------------------------------------------------ the frame: header with the search, side menu (as in SavDrive)

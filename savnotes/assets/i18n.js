@@ -259,6 +259,7 @@ const T = {
   f_sans: ['Sans', 'Senza grazie'], f_serif: ['Serif', 'Con grazie'], f_mono: ['Monospace', 'Monospaziato'], f_hand: ['Handwriting', 'Calligrafico'],
   undo: ['Undo', 'Annulla'], redo: ['Redo', 'Ripeti'], zoom_in: ['Zoom in', 'Ingrandisci'], zoom_out: ['Zoom out', 'Riduci'], zoom_fit: ['Fit the width', 'Adatta alla larghezza'], zoom_100: ['Actual size (100%)', 'Dimensione reale (100%)'],
   full_screen: ['Full screen', 'Schermo intero'], exit_full: ['Leave full screen', 'Esci da schermo intero'], view: ['View', 'Vista'],
+  cmd_selected: ['What is selected', 'Ciò che è selezionato'],
   sheets: ['Sheets', 'Fogli'], sheet_n: ['Sheet {n}', 'Foglio {n}'], sheet_of: ['{n} of {m}', '{n} di {m}'], add_sheet: ['Add a sheet', 'Aggiungi un foglio'], add_sheet_before: ['New sheet before the first', 'Nuovo foglio prima del primo'], add_release: ['Let go to add a sheet', 'Rilascia per aggiungere un foglio'],
   flow: ['Turning the sheets', 'Scorrimento dei fogli'], flow_v: ['One under the other', 'Uno sotto l’altro'], flow_h: ['Side by side, like a book', 'Affiancati, come un libro'],
   scrolling: ['Scrolling', 'Scorrimento'], scroll_free: ['Natural', 'Naturale'], scroll_snap: ['Whole sheets', 'A fogli interi'], scroll_t: ['Natural: it stops where you stop. Whole sheets: it always comes to rest on a sheet, as when turning a page.', 'Naturale: si ferma dove ti fermi. A fogli interi: si ferma sempre su un foglio, come quando giri pagina.'], add_sheet_after: ['New sheet after this', 'Nuovo foglio dopo questo'],

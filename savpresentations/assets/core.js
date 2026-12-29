@@ -361,6 +361,21 @@ export const copyText = async (s) => {
         prompt(t('copy_manual'), s);
     }
 };
+/** The sections of the settings (settings.js) for the search of actions: address, icon, name, the settings in it. */
+const SETTINGS = [
+    ['account', 'user', 'account', 'your_name change_password sign_in_ways @two_step @web_search sign_out'],
+    ['new', 'plus', 'new_decks', 'format theme_new font_head font_body transition slide_numbers'],
+    ['editor', 'pencil', 'editor', 'mode set_snap set_guides set_grid set_notes_bar set_spell'],
+    ['sharing', 'user-plus', 'sharing', 'access_new link_role_new mail_share mail_comments'],
+    ['device', 'cloud-off', 'offline_sec', 'offline_decks'],
+    ['look', 'palette', 'look_app', 'theme language ~label'],
+    ['data', 'database', 'your_data', 'export_data delete_account'],
+];
+/** The pages of the app in the search of actions (SavOffice.commands): the presentations, the settings and their sections, what's new. */
+export const appCommands = () => ({label: 'SavPresentations', items: state.user ? [{icon: 'layout-grid', label: t('my_decks'), run: () => go('./')}, {icon: 'settings', label: t('settings'), run: () => go('./#/settings')},
+    ...(window.SavOffice?.settingsPages?.(SETTINGS, t) || []).map(([icon, label, to, , description]) => ({icon, label, description, run: () => go('./' + to)})),
+    state.user.master ? {icon: 'shield', label: t('admin'), run: () => go('?p=admin')} : null, {icon: 'sparkles', label: t('changelog'), run: () => go('?p=changelog')}].filter(Boolean) : []});
+
 export const go = (path) => {
     history.pushState(null, '', path);
     dispatchEvent(new PopStateEvent('popstate'));

@@ -884,6 +884,17 @@ export async function boardScreen(root, id) {
     if (hit && (hit.t === 'text' || hit.t === 'note')) startEdit(hit);
     else if (!hit) { const o = opt('text'), fs = r2(o.fs / V.z); startEdit({ id: uid(), t: 'text', x: r2(x), y: r2(y - fs * .62), w: 0, text: '', c: inkOn(o.c, settings.bg), fs, ff: o.ff, al: o.al, b: !!o.b }, true); }
   });
+  /** What can be done with the things selected: the right click, and the search of actions. */
+  const selMenu = (at) => {
+    const one = sel.size === 1 ? items.get([...sel][0]) : null, ed = canEdit();
+    return [
+      ed && (one?.t === 'text' || one?.t === 'note') ? ['type', t('edit_text'), () => startEdit(one)] : null, '-',
+      ed ? ['scissors', t('cut_sel'), () => copySel(true), { kbd: 'Mod+X' }] : null, ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }], ed ? ['clipboard-paste', t('paste'), () => pasteFromMenu(...at), { kbd: 'Mod+V' }] : null, ed ? ['copy-plus', t('duplicate_sel'), () => duplicate(), { kbd: 'Mod+D' }] : null,
+      ed && canRefresh(one) ? ['refresh-cw', t('obj_refresh'), () => refreshObject(one.id)] : null, one?.lk ? ['external-link', t('obj_open', { app: appOf(one.lk) }), () => openSource(one.lk)] : null, ed && one?.lk ? ['unlink', t('obj_detach'), () => detach(one.id)] : null,
+      ...(ed ? ['-', ['bring-to-front', t('front'), () => arrange(true), { kbd: ']' }], ['send-to-back', t('back'), () => arrange(false), { kbd: '[' }], '-', ['trash', t('delete_sel'), () => removeSel(), { danger: true, kbd: 'Del' }]] : []),
+      canComment() ? '-' : null, canComment() ? ['message-square-plus', t('cm_pin'), () => pinAt(...at)] : null,
+    ];
+  };
   // the right click (or a long press) on the board: what the thing under it can do, in the menu of SavOffice (SavOffice.context);
   // with a finger on a tool that draws, the board says data-so-draw: a finger held still is a stroke, not a menu
   svg.soMenu = (e) => {
@@ -894,14 +905,8 @@ export async function boardScreen(root, id) {
     // on an empty spot: the menu of the canvas, not the one of what was chosen
     if (hit && !sel.has(hit.id)) select([hit.id]); else if (!hit && sel.size) select([]);
     // as in SavDiagrams; a board only to look at (viewer) gets what does not change it: copy, the original, the view
-    const has = sel.size > 0, one = sel.size === 1 ? items.get([...sel][0]) : null, ed = canEdit();
-    return has ? [
-      ed && (one?.t === 'text' || one?.t === 'note') ? ['type', t('edit_text'), () => startEdit(one)] : null, '-',
-      ed ? ['scissors', t('cut_sel'), () => copySel(true), { kbd: 'Mod+X' }] : null, ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }], ed ? ['clipboard-paste', t('paste'), () => pasteFromMenu(x, y), { kbd: 'Mod+V' }] : null, ed ? ['copy-plus', t('duplicate_sel'), () => duplicate(), { kbd: 'Mod+D' }] : null,
-      ed && canRefresh(one) ? ['refresh-cw', t('obj_refresh'), () => refreshObject(one.id)] : null, one?.lk ? ['external-link', t('obj_open', { app: appOf(one.lk) }), () => openSource(one.lk)] : null, ed && one?.lk ? ['unlink', t('obj_detach'), () => detach(one.id)] : null,
-      ...(ed ? ['-', ['bring-to-front', t('front'), () => arrange(true), { kbd: ']' }], ['send-to-back', t('back'), () => arrange(false), { kbd: '[' }], '-', ['trash', t('delete_sel'), () => removeSel(), { danger: true, kbd: 'Del' }]] : []),
-      canComment() ? '-' : null, canComment() ? ['message-square-plus', t('cm_pin'), () => pinAt(x, y)] : null,
-    ] : [
+    const has = sel.size > 0, ed = canEdit();
+    return has ? selMenu([x, y]) : [
       ed ? ['clipboard-paste', t('paste'), () => pasteFromMenu(x, y), { kbd: 'Mod+V' }] : null, ed ? ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A', disabled: !order.length }] : null, ed ? ['image', t('insert_image'), () => pickImage([x, y])] : null,
       '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], ed ? ['palette', t('board_look'), () => lookB.button.click()] : null,
       canComment() ? '-' : null, canComment() ? ['message-square-plus', t('cm_pin'), () => pinAt(x, y)] : null,
@@ -1419,8 +1424,13 @@ export async function boardScreen(root, id) {
   put(root, wrap);
   // the search of actions (⌘J / Ctrl+J): the tools, the menu and the downloads, as in the bar
   const asCmd = (list) => list.filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]);
-  commands([t('tools'), TOOLS.map(([k, ic, key]) => [ic, t('tool_' + k), () => setTool(k), key])],
-    [t('more_tools'), [...(cm ? [['message-square', t('comments'), () => toggleComments()]] : []), ['undo-2', t('undo'), () => undo(), 'Mod+Z'], ['redo-2', t('redo'), () => redo(), 'Mod+Shift+Z'], ['palette', t('board_look'), () => lookB.button.click()], ...asCmd(moreList())]],
+  // (asked each time the search opens: what is selected, and what can be done here, change)
+  const middle = () => toWorld(size().l + size().w / 2, size().t + size().h / 2);
+  commands([t('cmd_selected'), () => (sel.size ? asCmd(selMenu(middle())) : [])],
+    [t('tools'), () => [...TOOLS.filter(([k]) => canEdit() || k === 'hand' || (k === 'comment' && canComment())).map(([k, ic, key]) => [ic, t('tool_' + k), () => setTool(k), key]),
+      ...(canEdit() ? [...Object.entries(SHAPE_ICONS).map(([k, ic]) => [ic, t('tool_shape') + ' › ' + t('s_' + k), () => { setOpt('shape', { k }); tb.shape.button.icon = ic; setTool('shape'); buildProps(); }]),
+        ['eraser', t('tool_eraser') + ' › ' + t('er_partial'), () => { setOpt('eraser', { mode: 'partial' }); setTool('eraser'); }], ['eraser', t('tool_eraser') + ' › ' + t('er_whole'), () => { setOpt('eraser', { mode: 'whole' }); setTool('eraser'); }]] : [])]],
+    [t('more_tools'), () => [...(cm ? [['message-square', t('comments'), () => toggleComments()]] : []), ...(canEdit() ? [['undo-2', t('undo'), () => undo(), 'Mod+Z'], ['redo-2', t('redo'), () => redo(), 'Mod+Shift+Z'], ['palette', t('board_look'), () => lookB.button.click()]] : []), ...asCmd(moreList()).filter((x) => x[1] !== t('comments'))]],
     [t('download_as'), asCmd(dlList)]);
   document.title = title + ' – SavWhiteboard';
   setStatus('saved');

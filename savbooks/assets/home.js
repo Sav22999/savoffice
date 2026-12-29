@@ -10,7 +10,7 @@ import { importFile } from './actions.js';
 import { reportDialog, shareDialog } from './share.js';
 import { can } from './actions.js';
 import { did, historyDialog, HISTORY_ICON, undoText } from '../../assets/savoffice/undo.js';
-import { addBtn, epubCard, onDevice, shelfNote } from './shelf.js';
+import { addBtn, epubCard, onDevice, pickEpubs, shelfNote } from './shelf.js';
 import { shareLabel } from '../../assets/savoffice/levels.js';
 import { download, fileName, imageIds, toHtml, toMarkdown, toSavboo, toText } from './files.js';
 import { coverThumb, fetchSavDocument, savDocumentsDialog, toBookEpub } from './book.js';
@@ -190,7 +190,7 @@ export async function home(root, view = '', arg = '') {
   function draw() {
     drawSide();
     // the search of actions (⌘J / Ctrl+J): a new book (from a template, SavDocuments or a file), the views and folders, the books to open
-    commands([t('new_l'), [['plus', t('new_doc'), () => newDialog(folders, folder?.id, 'blank', mineTpl())], ['file-input', t('from_sd'), () => fromSavDocuments(folder?.id), null, t('from_sd_t')], ['file-up', t('open_file'), () => importFile(folder?.id), null, t('open_book_t')], ...Object.keys(TEMPLATES).map((id) => ['book', tplName(id), () => newDialog(folders, folder?.id, id, mineTpl()), null, catName(TEMPLATES[id].cat)])]],
+    commands([t('new_l'), [['plus', t('new_doc'), () => newDialog(folders, folder?.id, 'blank', mineTpl())], ['file-input', t('from_sd'), () => fromSavDocuments(folder?.id), null, t('from_sd_t')], ['file-up', t('open_file'), () => importFile(folder?.id), null, t('open_book_t')], ['book-open', t('ep_add'), () => pickEpubs()], ...Object.keys(TEMPLATES).map((id) => ['book', tplName(id), () => newDialog(folders, folder?.id, id, mineTpl()), null, catName(TEMPLATES[id].cat)])]],
       [t('home'), [...Object.keys(V).map((v) => [V[v][1], t(V[v][0]), '#/' + v]), ...folders.map((f) => ['folder', f.name, '#/f/' + f.id, null, t('folders')])]],
       [t('recent'), (LS ? LS.out(docs) : docs).filter((d) => !d.deleted).sort(SORT.opened).slice(0, 80).map((d) => ['book-open', d.title, () => go('#/d/' + d.id), null, d.mine ? '' : d.owner || ''])],
       epubs.length ? [t('ep_shelf'), epubs.slice(0, 80).map((e) => ['book-open', e.title, () => go('#/e/' + e.id), null, e.author])] : null);
@@ -231,7 +231,7 @@ export async function home(root, view = '', arg = '') {
     return [h('p.muted', t('templates_n', { n: Object.keys(TEMPLATES).length })), ...TPL_CATS.flatMap((c) => [h('h2', catName(c)), h('div.grid.tpls', Object.keys(TEMPLATES).filter((k) => TEMPLATES[k].cat === c).map((k) => tplCard(k, () => use(k))))]), h('h2', t('my_templates')), mine.length ? h('div.grid.tpls', mine.map((d) => tile(d.title, () => use(d.id), { class: 'tpl' }, h('div.tthumb', thumb(d)), h('span', d.title)))) : h('p.muted', t('my_templates_hint'))];
   }
   function folderMenu(f) {
-    return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => folderItems(f));
+    return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => folderItems(f), { label: f.name });
   }
   /** What can be done with a folder: its ⋮ in the title and the right click (a long press) on it in the side menu. */
   function folderItems(f) {

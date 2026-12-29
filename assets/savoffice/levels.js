@@ -112,6 +112,8 @@ const CSS = `.so-lv-help{margin-top:.6rem}.so-lv-note{margin:.7rem 0 0;font-size
 @media (max-width:640px){:is(.person:has(> .pinfo .so-lv-until),.prow:has(> .grow .so-lv-until)){flex-wrap:wrap;row-gap:.3rem}
 :is(.person:has(> .pinfo .so-lv-until) > .pinfo,.prow:has(> .grow .so-lv-until) > .grow){flex:1 1 calc(100% - 3.5rem)}
 :is(.person:has(> .pinfo .so-lv-until),.prow:has(> .grow .so-lv-until)) > sav-select{flex:1;margin-left:calc(34px + .7rem)}}
+:is(.share,.wshare) .inv:has(> sav-select ~ sav-select){flex-wrap:wrap}:is(.share,.wshare) .inv:has(> sav-select ~ sav-select) > sav-input{flex:1 1 100%}
+:is(.share,.wshare) .inv:has(> sav-select ~ sav-select) > sav-select{flex:1 1 8rem;width:auto}
 .so-lv-dlg .so-lv-stack{display:grid;gap:.8rem;grid-template-columns:minmax(0,1fr)}.so-lv-dlg p{margin:0;color:var(--sav-color-text-muted,#667);font-size:.88rem}
 .so-lv-dlg sav-radio-group{flex-wrap:wrap}.so-lv-dlg .so-lv-err{color:var(--sav-color-danger,#c22);font-size:.82rem}
 .so-lv-mail{display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;align-items:center;margin-top:.55rem}

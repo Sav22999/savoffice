@@ -105,6 +105,7 @@ const T = {
   and_privacy: ["and the", "e l’"],
   apply: ["Apply", "Applica"],
   automatic: ["Automatic", "Automatico"],
+  cmd_cells: ["Cells", "Celle"],
   bad_ref: ["That is not a cell or a range (e.g. B7, A1:C9).", "Non è una cella o un intervallo (es. B7, A1:C9)."],
   bd_all: ["All borders", "Tutti i bordi"],
   bd_bottom: ["Bottom", "Sotto"],

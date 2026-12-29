@@ -1,5 +1,5 @@
 /** Entry point: who is signed in, which screen to show. */
-import {$, get, go, h, state} from './core.js';
+import {$, appCommands, get, go, h, state} from './core.js';
 import {lang, setLang, t} from './i18n.js';
 import {fontFaces} from './themes.js';
 import {skeleton} from '../../assets/savoffice/skeleton.js';
@@ -47,7 +47,7 @@ async function route() {
     if (current?.leave) await current.leave();
     current = null;
     // the search of actions (⌘J / Ctrl+J): the pages of the app; the home and the editor add their own
-    window.SavOffice?.commands(state.user ? [{label: 'SavPresentations', items: [{icon: 'layout-grid', label: t('my_decks'), run: () => go('./')}, {icon: 'settings', label: t('settings'), run: () => go('./#/settings')}, state.user.master ? {icon: 'shield', label: t('admin'), run: () => go('?p=admin')} : null, {icon: 'sparkles', label: t('changelog'), run: () => go('?p=changelog')}].filter(Boolean)}] : []);
+    window.SavOffice?.commands([appCommands()]);
     document.body.className = 'sav-base';
     app.textContent = '';
     document.querySelectorAll('body > sav-dialog').forEach((d) => d.hide?.());

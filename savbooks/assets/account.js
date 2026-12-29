@@ -39,6 +39,18 @@ export const langButton = () => btn(h('span.lbl', getLang() === 'it' ? 'English'
 export const credit = () => h('footer.credit', h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('a', { href: '../', rel: 'noopener' }, 'SavOffice'), h('a.sm-credit', { href: 'https://www.saveriomorelli.com', rel: 'noopener' }, (getLang() === 'it' ? 'Sviluppato da' : 'Developed by') + ' Saverio Morelli'), h('a.vlink', { href: '#/changelog', title: t('changelog') }, 'v' + VERSION), h('span.grow'), langSwitch());
 // on phones the footer is not shown: its language, privacy, terms and version are in the menu of the account (assets/savoffice/savoffice.js)
 window.SavOffice?.footer?.('SavBooks', credit, useLang);
+/** The sections of the settings (options.js) for the search of actions: address, icon, name, the settings in it. */
+const SETTINGS = [
+  ['account', 'user', 'g_account', 'your_name password sign_in_ways @two_step @web_search sign_out'],
+  ['new', 'plus', 'g_defaults', 'o_size o_orient look font doc_lang all_options'],
+  ['editor', 'pencil', 'g_editor', 'g_spellcheck g_autoformat g_bubble g_rulers g_outline toolbar_reset'],
+  ['sharing', 'user-plus', 'sharing', 'access_new link_role_new mail_share mail_cm'],
+  ['offline', 'cloud-off', 'offline_title', 'offline_keep offline_clear'],
+  ['look', 'palette', 'look_app', 'theme language ~label'],
+  ['data', 'database', 'your_data', 'export_data delete_account'],
+];
+const settingsPages = () => window.SavOffice?.settingsPages?.(SETTINGS, t) || [];
+
 /**
  * The search of actions (⌘J or Ctrl+J, the same in every app of SavOffice: ../assets/savoffice/savoffice.js): what this
  * screen can do, as groups [label, [[icon, label, run or '#/address', shortcut, description]…]], then the pages of the app.
@@ -46,9 +58,9 @@ window.SavOffice?.footer?.('SavBooks', credit, useLang);
  */
 export function commands(...groups) {
   const item = ([icon, label, to, shortcut, description]) => ({ icon, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
-  const pages = S.user ? [['layout-grid', t('home'), '#/'], ['settings', t('settings'), '#/settings'], S.user.master ? ['shield', t('admin'), '#/admin'] : null, ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+  const pages = S.user ? [['layout-grid', t('home'), '#/'], ['settings', t('settings'), '#/settings'], ...settingsPages(), S.user.master ? ['shield', t('admin'), '#/admin'] : null, ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
-  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavBooks', items: pages.filter(Boolean).map(item) }]);
+  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: typeof list === 'function' ? () => list().filter(Boolean).map(item) : list.filter(Boolean).map(item) })), { label: 'SavBooks', items: pages.filter(Boolean).map(item) }]);
 }
 
 export function userMenu() {

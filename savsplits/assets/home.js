@@ -117,7 +117,7 @@ export async function homeScreen(root, view = '') {
   function card(g) {
     // two pieces, as the cards of SavSchedules and SavDocuments, so the line is not cut: the total is on the page of the group
     const meta = [g.kind === 'personal' ? t('personal_title') : t('n_people', { n: g.people }), g.expenses ? when(g.updated) : t('no_expenses_yet')].join(' · ');
-    const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), (LS ? LS.into(menuOf(g), g.id, g.name) : menuOf(g)).filter(Boolean), { placement: 'bottom-end' });
+    const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), (LS ? LS.into(menuOf(g), g.id, g.name) : menuOf(g)).filter(Boolean), { placement: 'bottom-end', label: g.name });
     more.addEventListener('click', (e) => e.stopPropagation());
     const badge = g.kind === 'personal' ? h('div.cbadges', h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, icon('user'), ' ', t('personal_badge')))
       : !g.owner && g.me ? h('div.cbadges', h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, icon('users'), ' ', t('shared_with_me'))) : null;

@@ -13,7 +13,7 @@ import { elementsPanel, formatPanel, imageDialog, imagesPanel, pageForm, styleFo
 import { charsDialog, diagramDialog, drawDialog, linkDialog, mathDialog, noteDialog, tableDialog, refreshSheet, sheetDialog } from './inserts.js';
 import { reportDialog, shareDialog } from './share.js';
 import { can, importFile, pickFile } from './actions.js';
-import { prefs, ownShortcuts, setPrefs, userMenu } from './account.js';
+import { commands, prefs, ownShortcuts, setPrefs, userMenu } from './account.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const TYPES = ['p', 'title', 'subtitle', 'h1', 'h2', 'h3', 'h4', 'lead', 'small', 'drop', 'blockquote', 'pre'];
@@ -988,6 +988,16 @@ export async function openWriter(root, pid, opt = {}) {
   group(t('tools'), [...moreItems().filter((x) => Array.isArray(x)), ['panel-left', t('outline'), () => toggleLeft()]]);
   pal.addEventListener('sav-select', (e) => { const fn = cmds[e.detail.value]; if (fn) setTimeout(() => { const r = fn(); if (r?.catch) r.catch(fail); }, 80); });
   document.body.append(pal);
+  // and what depends on the moment, asked each time the search opens (SavOffice.commands): the format of the text also when its
+  // button was taken off the bar or has only a key, what the bar over a table or an object does, the bar at the bottom
+  const of = (el, ic) => window.SavOffice?.buttonsOf?.(el, ic) || [], noKeys = () => { ed.ed.focus({ preventScroll: true }); if (W.lastCaret && !ed.sel) ed.setCaret(W.lastCaret); };
+  const fresh = () => { if (document.activeElement === ed.ed || ed.sel) selection(ed.state()); return true; }; // the bars of what is selected now, also after a window was closed
+  commands([t('format_tab'), () => (editable && fresh() ? [['undo-2', t('undo'), () => ed.undo(), K('Mod+Z')], ['redo-2', t('redo'), () => ed.undo(true), K('Mod+Shift+Z')],
+    ...FMT_ITEMS().filter(([k]) => !/^(type|font|size|color|mark|paint)$/.test(k)).flatMap(([k]) => of(B[k])),
+    ['paint-roller', t('copy_format'), () => { act(() => { W.clip = ed.copyFormat(); }); toast(t('format_copied'), 'neutral'); }, K('Mod+Alt+C')], W.clip ? ['paint-roller', t('paste_format'), () => act(() => ed.pasteFormat(W.clip)), K('Mod+Alt+V')] : null,
+    ['clipboard-type', t('paste_plain'), () => pasteFromMenu(true, noKeys), K('Mod+Shift+V')]] : [])],
+  [t('tab_comments'), () => (W.canComment ? [['message-square-text', t('c_add'), () => startComment(), K('Mod+Alt+M')]] : [])],
+  [t('cmd_object'), () => (editable ? of(objbar) : [])], [t('cmd_view'), () => STATUS_ITEMS().flatMap(([k]) => of(SB[k]))]);
 
   // ------------------------------------------------------------------ beginning and end
 

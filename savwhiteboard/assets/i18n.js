@@ -222,7 +222,7 @@ const T = {
   color: ['Colour', 'Colore'], size: ['Size', 'Spessore'], fill: ['Fill', 'Riempimento'], no_fill: ['No fill', 'Nessun riempimento'], dashed: ['Dashed', 'Tratteggiata'], font: ['Typeface', 'Carattere'], font_size: ['Text size', 'Dimensione del testo'],
   f_sans: ['Sans', 'Senza grazie'], f_serif: ['Serif', 'Con grazie'], f_mono: ['Monospace', 'Monospaziato'], f_hand: ['Handwriting', 'Calligrafico'], bold: ['Bold', 'Grassetto'], align: ['Alignment', 'Allineamento'],
   al_left: ['Left', 'A sinistra'], al_center: ['Centre', 'Al centro'], al_right: ['Right', 'A destra'], paper: ['Paper', 'Carta'], ink: ['Ink', 'Inchiostro'],
-  er_partial: ['Erase only where it passes', 'Cancella solo dove passa'], er_whole: ['Erase whole items', 'Cancella elementi interi'], eraser_mode: ['Eraser', 'Gomma'],
+  er_partial: ['Erase only where it passes', 'Cancella solo dove passa'], cmd_selected: ['What is selected', 'Ciò che è selezionato'], er_whole: ['Erase whole items', 'Cancella elementi interi'], eraser_mode: ['Eraser', 'Gomma'],
   undo: ['Undo', 'Annulla'], redo: ['Redo', 'Ripeti'], zoom_in: ['Zoom in', 'Ingrandisci'], zoom_out: ['Zoom out', 'Riduci'], zoom_fit: ['Show everything', 'Mostra tutto'], zoom_100: ['Actual size (100%)', 'Dimensione reale (100%)'],
   full_screen: ['Full screen', 'Schermo intero'], exit_full: ['Leave full screen', 'Esci da schermo intero'],
   board_look: ['Look of the board', 'Aspetto della lavagna'], background: ['Background', 'Sfondo'], pattern: ['Watermark', 'Filigrana'], pattern_gap: ['Spacing', 'Spaziatura'], pattern_color: ['Colour of the watermark', 'Colore della filigrana'], auto: ['Automatic', 'Automatico'],

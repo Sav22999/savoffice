@@ -154,7 +154,7 @@ const T = {
   // the viewer
   previous: ['Previous', 'Precedente'],
   next: ['Next', 'Successiva'],
-  details: ['Details', 'Dettagli'],
+  details: ['Details', 'Dettagli'], cmd_here: ['Here', 'Qui'],
   no_preview: ['This browser cannot show this format.', 'Questo browser non sa mostrare questo formato.'],
   download_original: ['Download the original', 'Scarica l’originale'],
   show_in_drive: ['Show in SavDrive', 'Mostra in SavDrive'],

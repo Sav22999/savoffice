@@ -2066,7 +2066,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
  * SavOffice — the search of actions, the same in every app of the suite: ⌘J on a Mac, Ctrl+J elsewhere (the "mod+j" of
  * SavDocuments and SavPresentations). It is the <sav-command> of SavComponents; each screen tells what it can do with
  * SavOffice.commands([{label, items: [{icon, label, run | href, shortcut, description, keywords}]}]) and the other apps of
- * SavOffice are always there. An editor with a palette of its own (SavDocuments, SavPresentations) opens that one.
+ * SavOffice are always there. The items may be a function: it is asked each time the search opens (what depends on the
+ * selection, a panel that is closed: SavOffice.buttonsOf). An editor with a palette of its own (SavDocuments, SavPresentations) opens that one.
  * SavOffice.palette() opens it from a button; SavOffice.paletteKey is how the shortcut is written ("⌘J" / "Ctrl+J").
  */
 (() => {
@@ -2168,6 +2169,40 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   }
   /** A command that opens another app: its address, or its own window in SavOffice for Mac. */
   const appCommand = (l) => ([id, name, itx, en]) => ({ icon: 'grip', label: name, description: l ? itx : en, keywords: 'app savoffice', ...(DESK ? { run: () => DESK.open(id) } : { href: new URL(id + '/', base()).href }) });
+  /** A group whose items are a function: asked now. */
+  const asked = (g) => { if (typeof g.items !== 'function') return g; try { return { ...g, items: g.items() || [] }; } catch (e) { console.error(e); return { ...g, items: [] }; } };
+  /**
+   * The buttons of a panel that is not on the page (built for this, never shown), as actions [icon, name, run]: "Dynamics ›
+   * Forte" with the title of the fold they are in, and the items of its menus. Only the enabled ones with a name.
+   */
+  function buttonsOf(el, icon = '') {
+    const out = [], inside = (sel) => (el ? [...(el.matches?.(sel) ? [el] : []), ...el.querySelectorAll(sel)] : []);
+    const away = (b) => { const x = b.closest('[hidden]'); return !!x && x !== el && el.contains(x); };
+    for (const d of inside('sav-dropdown')) {
+      const trig = d.querySelector(':scope > [slot="trigger"]'), head = nameOf(trig || d);
+      trig?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+      for (const m of d.querySelectorAll(':scope > sav-menu-item')) if (!m.hasAttribute('disabled') && itemName(m)) out.push([m.querySelector('[slot="prefix"]')?.getAttribute('name') || icon, (head ? head + ' › ' : '') + itemName(m), () => d.choose(m), keyOf(m)]);
+    }
+    for (const b of inside('sav-button, button')) {
+      if (b.hasAttribute('disabled') || b.slot === 'trigger' || away(b)) continue;
+      const name = nameOf(b), head = b.closest('sav-details')?.getAttribute('summary') || '';
+      if (name.length > (head ? 0 : 1) && name.length <= 60) out.push([b.getAttribute('icon') || icon, head && fold(head) !== fold(name) ? head + ' › ' + name : name, () => b.click(), keyOf(b)]);
+    }
+    return out;
+  }
+  /**
+   * The sections of the settings of an app, as actions ("Settings › Reminders"), found also by the names of the settings in
+   * them: list is [[key of the address, icon, name, 'names of its settings']…], names being keys of the texts of the app
+   * (t), "@key" of the sign-in window (Identity), "~key" of the sections of the home,
+   * "=Name" as it is written.
+   */
+  function settingsPages(list, t) {
+    const name = (k) => (k[0] === '=' ? k.slice(1) : k[0] === '@' ? window.Identity?.text?.(k.slice(1)) : k[0] === '~' ? window.SavOffice?.home?.text?.(k.slice(1)) : t(k));
+    return list.map(([key, icon, label, rows]) => [icon, t('settings') + ' › ' + t(label), '#/settings/' + key, null, rows.split(' ').map(name).filter(Boolean).join(', ')]);
+  }
+  // a shortcut is shown only with a modifier when it is a letter or a figure: a letter alone is never a shortcut of SavOffice
+  // (it would fire while typing, or by mistake), so one written that way by an app is left out rather than shown
+  const okKey = (k) => { k = String(k || '').trim(); return /^[a-z0-9]$/i.test(k) ? '' : k; };
   function fill() {
     fns.clear();
     const l = it(), cur = current(), list = [];
@@ -2177,11 +2212,9 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const helpUrl = new URL('help/' + (cur ? cur + '/' : '') + '?lang=' + (l ? 'it' : 'en'), base()).href;
     const help = { label: l ? 'Aiuto' : 'Help', items: [{ icon: 'so-help', label: l ? 'Guida di ' + curName : curName + ' help', description: l ? 'Come si usa, passo per passo, con le icone e i nomi che vedi' : 'How to use it, step by step, with the icons and names you see', keywords: 'guida help manuale manual aiuto documentazione documentation come how', run: () => window.open(helpUrl, '_blank', 'noopener') }] };
     let n = 0;
-    // a shortcut is shown only with a modifier when it is a letter or a figure: a letter alone is never a shortcut of SavOffice
-    // (it would fire while typing, or by mistake), so one written that way by an app is left out rather than shown
-    const okKey = (k) => { k = String(k || '').trim(); return /^[a-z0-9]$/i.test(k) ? '' : k; };
     // what the screen tells, what the selection can do, the page, the options on it, the other apps
-    const told = [...(window.SavOffice?.driveCommands?.() || []), ...groups], pc = pageCommands();
+    const drive = window.SavOffice?.driveCommands?.() || [], inDrive = new Set(drive.flatMap((g) => (g.items || []).filter(Boolean).map((c) => fold(c.label)))); // (the menu ⋮ of an app has them too: once)
+    const told = [...drive, ...groups.map(asked).map((g) => (inDrive.size && g?.items ? { ...g, items: g.items.filter((c) => c && !inDrive.has(fold(c.label))) } : g))], pc = pageCommands();
     const smart = smartCommands([...told, ...pc].flatMap((g) => (g?.items || []).filter(Boolean).map((c) => fold(c.label))));
     for (const g of [...told, smart.sel, ...pc, smart.page, help, apps]) for (const c of (g?.items || []).filter(Boolean)) {
       const id = 'c' + n++;
@@ -2201,37 +2234,90 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   addEventListener('focusin', (e) => { const t = e.composedPath()[0]; if (e.isTrusted && outside(t) && t !== document.body) lastTarget = t; }, true);
   const visible = (x) => x.isConnected && x.offsetParent !== null && !x.closest('sav-command, .so-ctx, [hidden], sav-dialog:not([open]), sav-drawer:not([open])') && !x.hasAttribute('disabled');
   const nameOf = (x) => (x.getAttribute('label') || x.getAttribute('aria-label') || x.getAttribute('title') || (x.parentElement?.localName === 'sav-tooltip' ? x.parentElement.getAttribute('content') : '') || x.textContent || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim();
+  // a button that every card or row has (⋮, Remove): the name of the card or row it is in, so that it is clear what it acts on
+  const ROW = 'sav-card, li, tr, article, [role="listitem"], [role="row"]';
+  // the shortcut written beside a button (in its tooltip or title: "Bold (⌘B)") or an item of a menu (<kbd slot="suffix">)
+  const KEYS = /\(((?:[⌘⌥⇧⌃]|(?:Ctrl|Alt|Shift|Maiusc)\+)[^()]*|F\d+|Esc|Del|Canc)\)\s*$/;
+  const keyOf = (x) => x.querySelector?.(':scope > kbd[slot="suffix"]')?.textContent.trim() || ((x.parentElement?.localName === 'sav-tooltip' ? x.parentElement.getAttribute('content') : '') || x.getAttribute('title') || '').match(KEYS)?.[1] || '';
+  // the name of an item of a menu, without the shortcut written beside it
+  const itemName = (m) => [...m.childNodes].filter((n) => !(n instanceof Element && n.slot)).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
+  // (its title: a heading, or what is called a name or a title; else the longest of its bold words, not a number or a month)
+  const itemOf = (x) => {
+    const c = x.closest(ROW), text = (n) => (n?.textContent || '').replace(/\s+/g, ' ').trim();
+    return (text(c?.querySelector('h2, h3, h4, [class*="name"], [class*="title"]')) || [...(c?.querySelectorAll('b, strong') || [])].map(text).sort((a, b) => b.length - a.length)[0] || c?.getAttribute('aria-label') || '').slice(0, 48);
+  };
+  /** What a list (sav-select) or a segmented control (sav-radio-group) can become: "Style: Title". */
+  function choices(se, head = '', skip = null) {
+    const name = nameOf(se.querySelector('[slot="label"]') || (se.localName === 'sav-select' || se.getAttribute('label') || se.getAttribute('aria-label') ? se : document.createElement('i')));
+    if (!name || name.length > 60) return [];
+    // a long list (time zones, currencies) is one action that goes to it: its choices would bury all the rest
+    if (se.querySelectorAll('option').length > MANY) return [{ icon: 'list', label: (head ? head + ' › ' : '') + name, run: () => { se.scrollIntoView({ block: 'center' }); se.focus?.(); } }];
+    return [...se.querySelectorAll('option, sav-radio')].filter((op) => (op.value ?? op.getAttribute('value')) !== se.value && !op.hasAttribute('disabled')).map((op) => [op, op.localName === 'option' ? op.textContent.trim() : nameOf(op)]).filter(([, l]) => l && !/^#[0-9a-f]{3,8}$/i.test(l) && !(se.localName === 'sav-radio-group' && skip?.has(plain(l)))).map(([op, l]) => ({ // (not a colour without a name, nor what the app lists by itself)
+      icon: 'list', label: (head ? head + ' › ' : '') + name + ': ' + l,
+      run: () => { se.value = op.localName === 'option' ? op.value : op.getAttribute('value'); se.dispatchEvent(new Event('change', { bubbles: true })); se.dispatchEvent(new Event('input', { bubbles: true })); },
+    }));
+  }
+  const MANY = 40;
+  const PER_NAME = 12; // of the same button, the first cards only: the others with their right click, or when they are chosen
+  const tally = (names) => { const m = new Map(); for (const n of names) m.set(n, (m.get(n) || 0) + 1); return m; };
+  // the same words with another sign between them ("New: Document", "New › Document") are the same action
+  const plain = (x) => fold(x).replace(/\s*[›:…]\s*/g, ' ').trim();
   function smartCommands(known) {
-    const l = it(), seen = new Set(known), sel = [], page = [];
-    const push = (list, c) => { const k = fold(c.label); if (!c.label || seen.has(k)) return; seen.add(k); list.push(c); };
+    const l = it(), seen = new Set(known.map(plain)), sel = [], page = [];
+    const push = (list, c) => { const k = plain(c.label); if (!c.label || seen.has(k)) return; seen.add(k); list.push(c); };
     // what is chosen: the item under the last click or focus (a message, a task, a card…), as its right click
     const t = lastTarget?.isConnected ? lastTarget : null;
     if (t && window.SavOffice?.context?.items) {
-      for (const x of window.SavOffice.context.items(t, null, { general: false })) if (Array.isArray(x) && x[2] && !x[3]?.disabled) push(sel, { icon: String(x[0] || '').replace(/^so-/, ''), label: x[1], run: x[2] });
+      for (const x of window.SavOffice.context.items(t, null, { general: false })) if (Array.isArray(x) && x[2] && !x[3]?.disabled) push(sel, { icon: x[0] || '', label: x[1], run: x[2] });
     }
     // the menus of the page: their items, made when they open (drop() of the apps), are asked as a press on their button would
-    for (const d of document.querySelectorAll('sav-dropdown')) {
-      if (d.classList.contains('so-ctx') || d.closest('sav-command')) continue;
-      const trig = d.querySelector(':scope > [slot="trigger"]');
-      if (!trig || !visible(trig)) continue;
-      const head = nameOf(trig);
+    const menus = [...document.querySelectorAll('sav-dropdown')].filter((d) => !d.classList.contains('so-ctx') && !d.closest('sav-command')).map((d) => [d, d.querySelector(':scope > [slot="trigger"]')]).filter(([, trig]) => trig && visible(trig));
+    const many = tally(menus.map(([, trig]) => nameOf(trig))), done = new Map();
+    for (const [d, trig] of menus) {
+      const own = nameOf(trig);
+      const row = d.closest(ROW), dots = /^ellipsis/.test(trig.getAttribute('icon') || ''), label = (d.getAttribute('label') || '').trim();
+      let head = own, item = '';
+      if (many.get(own) > 1 || dots) { // a ⋮ says what it is of, even when it is the only one
+        const n = (done.get(own) || 0) + 1;
+        done.set(own, n);
+        item = (row || dots) && label && label !== own ? label : row ? itemOf(d) : '';
+        if (n > PER_NAME) continue;
+        head = item || own;
+      }
       if (!d.open) trig.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
       for (const m of d.querySelectorAll(':scope > sav-menu-item')) {
         if (m.hasAttribute('disabled')) continue;
-        // its name without the shortcut written beside it (<kbd slot="suffix">), and not again what the app lists already
-        const name = [...m.childNodes].filter((n) => !(n instanceof Element && n.slot)).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
-        if (!name || seen.has(fold(name))) continue;
-        push(page, { icon: m.querySelector('[slot="prefix"]')?.getAttribute('name') || '', label: head && head !== name ? head + ' › ' + name : name, run: () => (d.choose ? d.choose(m) : m.click()) });
+        const name = itemName(m); // not again what the app lists already
+        if (!name || (!(item && row) && seen.has(plain(name)))) continue;
+        push(page, { icon: m.querySelector('[slot="prefix"]')?.getAttribute('name') || '', label: head && head !== name ? head + ' › ' + name : name, shortcut: keyOf(m), run: () => (d.choose ? d.choose(m) : m.click()) });
       }
     }
-    // the buttons of the bars and of the panels
-    for (const b of document.querySelectorAll('sav-button, button[aria-label], button[title]')) {
-      if (b.slot === 'trigger' || b.closest('sav-dropdown > [slot="trigger"], sav-popover > [slot="trigger"]') || !visible(b)) continue;
-      if (b.closest('.so-cmd, [data-so-palette]')) continue; // the button that opens this very search (an editor's: in its tooltip)
-      const name = nameOf(b);
-      if (name.length < 2 || name.length > 60) continue;
-      push(page, { icon: b.getAttribute('icon') || '', label: name, run: () => b.click() });
+    // the small windows of a button (the look, the paper, the filters): opening them, and the buttons and switches inside
+    for (const d of document.querySelectorAll('sav-popover')) {
+      const trig = d.querySelector(':scope > [slot="trigger"]');
+      if (!trig || !visible(trig) || d.closest('sav-command')) continue;
+      const head = nameOf(trig) || d.getAttribute('heading') || '';
+      if (head.length < 2 || head.length > 60) continue;
+      push(page, { icon: trig.getAttribute('icon') || '', label: head, run: () => (d.show ? d.show() : trig.click()) });
+      if (d.open) continue; // its buttons are in sight
+      for (const b of d.querySelectorAll('sav-button, sav-switch, [role="button"][aria-label]')) { // (the last ones: the tiles of a choice, as the papers)
+        const name = trig.contains(b) || b.hasAttribute('disabled') || b.closest('[hidden]') || b.closest('sav-popover') !== d ? '' : nameOf(b);
+        if (name.length > 1 && name.length <= 60 && !seen.has(plain(name))) push(page, { icon: b.getAttribute('icon') || (b.localName === 'sav-switch' ? 'toggle-left' : ''), label: head + ' › ' + name, run: () => b.click() });
+      }
+      for (const se of d.querySelectorAll('sav-select, sav-radio-group')) if (!se.hasAttribute('disabled') && !se.closest('[hidden]')) choices(se, head).slice(0, 12).forEach((c) => push(page, c));
     }
+    // the buttons of the bars and of the panels
+    const buttons = [...document.querySelectorAll('sav-button, button[aria-label], button[title]')].filter((b) => !(b.slot === 'trigger' || b.closest('sav-dropdown > [slot="trigger"], sav-popover > [slot="trigger"]') || !visible(b))
+      && !b.closest('.so-cmd, [data-so-palette]')).map((b) => [b, nameOf(b)]).filter(([, name]) => name.length > 1 && name.length <= 60); // not the button that opens this very search (an editor's: in its tooltip)
+    const same = tally(buttons.map(([, name]) => name)), had = new Map();
+    for (const [b, name] of buttons) {
+      const item = same.get(name) > 1 ? itemOf(b) : '';
+      if (item) { const n = (had.get(name) || 0) + 1; had.set(name, n); if (n > PER_NAME) continue; }
+      push(page, { icon: b.getAttribute('icon') || '', label: item && item !== name ? item + ' › ' + name : name, shortcut: keyOf(b), run: () => b.click() });
+    }
+    // the star (or the bookmark) of the thing open: only one on the page, and not on yet (those of the cards are in their menus)
+    const stars = [...document.querySelectorAll('sav-favourite-button')].filter((b) => visible(b) && !b.closest(ROW));
+    if (stars.length === 1 && !stars[0].hasAttribute('pressed') && nameOf(stars[0]).length > 1) push(page, { icon: stars[0].getAttribute('icon') || 'star', label: nameOf(stars[0]), run: () => (stars[0].toggle ? stars[0].toggle() : stars[0].click()) });
     // switches and checkboxes: on or off
     for (const sw of document.querySelectorAll('sav-switch, sav-checkbox')) {
       if (!visible(sw)) continue;
@@ -2239,13 +2325,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       if (!name || name.length > 70) continue;
       push(page, { icon: 'toggle-left', label: (sw.checked ? (l ? 'Disattiva: ' : 'Turn off: ') : (l ? 'Attiva: ' : 'Turn on: ')) + name, run: () => sw.click() });
     }
-    // the choices of the lists (a select with a name)
-    for (const se of document.querySelectorAll('sav-select')) {
-      if (!visible(se)) continue;
-      const name = nameOf(se.querySelector('[slot="label"]') || se) || se.getAttribute('label') || '';
-      if (!name) continue;
-      for (const op of se.querySelectorAll('option')) if (op.value !== se.value && op.textContent.trim()) push(page, { icon: 'list', label: name + ': ' + op.textContent.trim(), run: () => { se.value = op.value; se.dispatchEvent(new Event('change', { bubbles: true })); se.dispatchEvent(new Event('input', { bubbles: true })); } });
-    }
+    // the choices of the lists and of the segmented controls (those with a name)
+    for (const se of document.querySelectorAll('sav-select, sav-radio-group')) if (visible(se)) choices(se, '', seen).forEach((c) => push(page, c));
     // the tabs (of a panel, of a page)
     for (const tb of document.querySelectorAll('sav-tab[label], sav-bottom-nav-item[label]')) {
       if (!tb.isConnected || tb.closest('sav-command, sav-dialog:not([open])')) continue;
@@ -2264,6 +2345,12 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     if (window.SavOffice?.ai?.can()) items.push({ icon: 'so-sparkles', label: window.SavOffice.ai.label(), keywords: 'ai ia ollama migliora riformula espandi riduci improve rephrase expand shorten', run: () => window.SavOffice.ai.open() });
     return items.length ? [{ label: l ? 'Questa pagina' : 'This page', items }] : [];
   }
+  /** The caret or the selection of the text being written, put back when the search closes: the browser gives the focus back to
+   *  the text with the caret at its beginning, and the action chosen worked there instead of where the person was. */
+  function keepPlace(p) {
+    const a = document.activeElement, s = getSelection(), r = a?.isContentEditable && s.rangeCount && a.contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null;
+    if (r) p.addEventListener('sav-hide', () => { if (document.activeElement === a && a.contains(r.startContainer) && a.contains(r.endContainer)) { const x = getSelection(); x.removeAllRanges(); x.addRange(r); } }, { once: true });
+  }
   /** the palette of an editor (SavDocuments, SavPresentations), when there is one on the page */
   const own = () => [...document.querySelectorAll('sav-command')].find((x) => !('savoffice' in x.dataset));
   /**
@@ -2274,7 +2361,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     if (!o || o._soDressed) return;
     o._soDressed = true;
     const show = o.show.bind(o);
-    o.show = (...a) => { extend(o); return show(...a); };
+    o.show = (...a) => { if (!o.open) { extend(o); keepPlace(o); } return show(...a); };
     o.addEventListener('sav-select', (e) => { const fn = fns.get(e.detail?.value); if (fn) setTimeout(() => { try { const r = fn(); if (r?.catch) r.catch((x) => console.error(x)); } catch (x) { console.error(x); } }, 60); });
   }
   function extend(o) {
@@ -2293,6 +2380,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         op.value = id; op.textContent = c.label;
         if (c.icon) op.dataset.icon = c.icon;
         if (c.description) op.dataset.description = c.description;
+        if (okKey(c.shortcut)) op.dataset.shortcut = okKey(c.shortcut);
         if (c.href) op.dataset.href = c.href; else fns.set(id, c.run);
         op.dataset.keywords = synonyms(c.label + ' ' + (c.description || ''), c.keywords || '');
         g.append(op);
@@ -2300,8 +2388,11 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       o.append(g);
     };
     const known = [...o.querySelectorAll('option')].map((op) => fold(op.textContent));
-    const smart = smartCommands(known);
-    for (const g of [...(window.SavOffice?.driveCommands?.() || []), smart.sel, ...pageCommands(), smart.page].filter(Boolean)) add(g.label, g.items || []);
+    const smart = smartCommands([...known, ...groups.map(asked).flatMap((g) => (g.items || []).filter(Boolean).map((c) => fold(c.label)))]);
+    // what the app tells with SavOffice.commands too (its pages, the sections of its settings), if the editor has not got it
+    const fresh = (g) => ({ label: g.label, items: (g.items || []).filter((c) => c && !c.disabled && !known.includes(fold(c.label))) });
+    const told = groups.map(asked).map(fresh);
+    for (const g of [...(window.SavOffice?.driveCommands?.() || []).map(fresh), smart.sel, ...pageCommands(), smart.page, ...told].filter(Boolean)) add(g.label, g.items || []);
     add('SavOffice', (window.SavOffice?.appsOrdered?.() || window.SavOffice?.apps || APPS).filter((a) => a[0] !== cur && reachable(a[0])).map(appCommand(l)));
   }
   // the palettes of the editors, as soon as they are on the page
@@ -2314,20 +2405,23 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     if (o) { dress(o); return o.show(); }
     pal ||= build();
     fill();
+    if (!pal.open) keepPlace(pal);
     pal.show();
   }
-  document.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.repeat || e.altKey || e.shiftKey || !(IS_MAC ? e.metaKey : e.ctrlKey) || e.key.toLowerCase() !== 'j') return;
+  // heard before the page (capture): many fields keep their keys for themselves, and the search has to open from them too; the
+  // palette of an editor that has the same shortcut then finds the key already answered
+  addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey || e.shiftKey || !(IS_MAC ? e.metaKey : e.ctrlKey) || e.key.toLowerCase() !== 'j') return;
     e.preventDefault();
-    if (pal?.open) return pal.hide();
-    const o = own();
-    if (o) { dress(o); if (!o.open) o.show(); return; }
+    if (e.repeat) return;
+    const o = own() || pal;
+    if (o?.open) return o.hide();
     open();
-  });
-  // an editor whose palette opens with its own shortcut: dressed just before (this listener runs first)
-  addEventListener('keydown', (e) => { if ((IS_MAC ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'j') { const o = own(); if (o) { dress(o); if (!o.open) extend(o); } } }, true);
+  }, true);
   window.SavOffice = Object.assign(window.SavOffice || {}, {
     commands(list) { groups = (list || []).filter(Boolean); if (pal?.open) fill(); },
+    buttonsOf,
+    settingsPages,
     palette: open,
     paletteKey: IS_MAC ? '⌘J' : 'Ctrl+J',
   });

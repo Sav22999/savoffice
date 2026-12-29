@@ -987,6 +987,14 @@ export async function openSheet(root, pid, opt = {}) {
     if (all) eachSel((rr, cc) => { if (dvAt(rr, cc)?.k === 'check' && cellOk(sh, rr, cc)) m[key(rr, cc)] = put1(rr, cc); }, { max: 5000 });
     change([{ t: 'cells', s: sh.id, m }]);
   }
+  // what the keys do on the cells chosen: the search of actions (setCmds) has it too
+  const fillDown = () => { const g = cur(); if (g.r2 > g.r1) doFill({ ...g, r2: g.r1 }, g); };
+  const fillRight = () => { const g = cur(); if (g.c2 > g.c1) doFill({ ...g, c2: g.c1 }, g); };
+  const writeToday = () => writeHere({ v: todaySerial(), s: { nf: presets(lang)[9][1] } });
+  const writeNow = () => writeHere({ v: nowSerial() % 1, s: { nf: 'hh:mm' } });
+  const selCols = () => grid.select({ ranges: [{ r1: 1, r2: MAX_ROWS, c1: cur().c1, c2: cur().c2 }], r: 1, c: act().c }, 'col');
+  const selRows = () => grid.select({ ranges: [{ r1: cur().r1, r2: cur().r2, c1: 1, c2: MAX_COLS }], r: act().r, c: 1 }, 'row');
+  const besideSheet = (d) => { const vis = book.sheets.filter((s) => !s.hidden), i = vis.indexOf(sh); switchTo(vis[(i + d + vis.length) % vis.length].id); };
   const onKey = (e, force) => {
     if (editing || (!force && e.target !== wrap && e.target !== sink) || e.isComposing) return;
     const mod = e.ctrlKey || e.metaKey, k = e.key, { r, c } = grid.sel.focus && e.shiftKey ? grid.sel.focus : act();
@@ -1004,7 +1012,7 @@ export async function openSheet(root, pid, opt = {}) {
     if (k === 'Tab') { e.preventDefault(); const g = cur(); if (grid.sel.ranges.length === 1 && (g.r1 !== g.r2 || g.c1 !== g.c2)) moveInside(0, e.shiftKey ? -1 : 1); else setSel(r, c + (e.shiftKey ? -1 : 1), false, [0, e.shiftKey ? -1 : 1]); return; }
     if (k === 'Home') { e.preventDefault(); setSel(mod ? 1 : r, 1, e.shiftKey, [1, 1]); return; }
     if (k === 'End' && mod) { e.preventDefault(); setSel(Math.max(1, ext.r), Math.max(1, ext.c), e.shiftKey, [-1, -1]); return; }
-    if (k === 'PageDown' || k === 'PageUp') { e.preventDefault(); if (mod) { const vis = book.sheets.filter((s) => !s.hidden), i = vis.indexOf(sh); const n2 = vis[(i + (k === 'PageDown' ? 1 : -1) + vis.length) % vis.length]; switchTo(n2.id); return; } setSel(r + (k === 'PageDown' ? 1 : -1) * grid.page(), c, e.shiftKey, [k === 'PageDown' ? 1 : -1, 0]); return; }
+    if (k === 'PageDown' || k === 'PageUp') { e.preventDefault(); if (mod) { besideSheet(k === 'PageDown' ? 1 : -1); return; } setSel(r + (k === 'PageDown' ? 1 : -1) * grid.page(), c, e.shiftKey, [k === 'PageDown' ? 1 : -1, 0]); return; }
     if (k === 'F2') { e.preventDefault(); startEdit('edit'); return; }
     if (k === 'Escape') { if (grid.copyBox) { grid.copyBox = null; clip = null; grid.overlay(); } return; }
     if ((k === 'Delete' || k === 'Backspace') && !mod) { e.preventDefault(); clearSel('values'); return; }
@@ -1018,20 +1026,20 @@ export async function openSheet(root, pid, opt = {}) {
       if (lk === '5') { e.preventDefault(); toggleStyle('k'); return; }
       if (lk === '1') { e.preventDefault(); formatDialog(); return; }
       if (lk === 'a') { e.preventDefault(); const g = region(sh, r, c); const g0 = cur(); if (g.r1 === g.r2 && g.c1 === g.c2 || (g0.r1 === g.r1 && g0.r2 === g.r2 && g0.c1 === g.c1 && g0.c2 === g.c2)) grid.select({ ranges: [{ r1: 1, c1: 1, r2: MAX_ROWS, c2: MAX_COLS }], r: 1, c: 1 }, 'all'); else grid.select({ ranges: [g], r, c }, 'all'); return; }
-      if (lk === 'd') { e.preventDefault(); const g = cur(); if (g.r2 > g.r1) doFill({ ...g, r2: g.r1 }, g); return; }
-      if (lk === 'r') { e.preventDefault(); const g = cur(); if (g.c2 > g.c1) doFill({ ...g, c2: g.c1 }, g); return; }
-      if (k === ';' || k === ',' && false) { e.preventDefault(); writeHere(e.shiftKey ? { v: nowSerial() % 1, s: { nf: 'hh:mm' } } : { v: todaySerial(), s: { nf: presets(lang)[9][1] } }); return; }
-      if (k === ':') { e.preventDefault(); writeHere({ v: nowSerial() % 1, s: { nf: 'hh:mm' } }); return; }
+      if (lk === 'd') { e.preventDefault(); fillDown(); return; }
+      if (lk === 'r') { e.preventDefault(); fillRight(); return; }
+      if (k === ';' || k === ',' && false) { e.preventDefault(); if (e.shiftKey) writeNow(); else writeToday(); return; }
+      if (k === ':') { e.preventDefault(); writeNow(); return; }
       if (lk === 'f' || lk === 'h') { e.preventDefault(); setTab('find', true); return; }
       if (lk === 'p') { e.preventDefault(); if (!lim.noDownload) printSheet(); return; }
       if (lk === 's') { e.preventDefault(); if (isGuest) needAccount(t('save_account')); else if (isLocal) saveLocal(); else W.sync?.flush(); return; }
       if (lk === 'l' && e.shiftKey) { e.preventDefault(); toggleFilter(); return; }
-      if (k === ' ') { e.preventDefault(); grid.select({ ranges: [{ r1: 1, r2: MAX_ROWS, c1: cur().c1, c2: cur().c2 }], r: 1, c }, 'col'); return; }
+      if (k === ' ') { e.preventDefault(); selCols(); return; }
       if (k === '+' || k === '=') { e.preventDefault(); insertCells(); return; }
       if (k === '-') { e.preventDefault(); deleteCells(); return; }
       if (k === 'Enter') return;
     }
-    if (e.shiftKey && k === ' ' && !mod) { e.preventDefault(); grid.select({ ranges: [{ r1: cur().r1, r2: cur().r2, c1: 1, c2: MAX_COLS }], r, c: 1 }, 'row'); return; }
+    if (e.shiftKey && k === ' ' && !mod) { e.preventDefault(); selRows(); return; }
     if (e.altKey && (k === '=' || e.code === 'Equal')) { e.preventDefault(); autosum('SUM'); return; }
     if (e.ctrlKey && e.altKey && e.code === 'KeyM' && W.canComment) { e.preventDefault(); startComment(); return; }
     if (e.shiftKey && k === 'F11') { e.preventDefault(); addSheet(); return; }
@@ -1671,12 +1679,13 @@ export async function openSheet(root, pid, opt = {}) {
   });
   // a long press opens the menu on phones
   // a long press on a tab (phones, tablets) opens the same menu: SavOffice.context hears it as a right click
-  function sheetMenu(s, x, y) {
-    if (!editable) return;
+  function sheetMenu(s, x, y) { if (editable) ctxAt(x, y, sheetItems(s), { label: s.name }); }
+  /** What can be done with a sheet: the menu of its tab, and "Sheet1 › Rename" in ⌘J. */
+  function sheetItems(s) {
     const i = book.sheets.indexOf(s), vis = book.sheets.filter((q) => !q.hidden);
     const rules = isOwner && !isLocal ? [['users', t('sheet_perm'), () => permDialog(s)], ['lock', t('protect_cells'), () => protectDialog(s)], '-'] : [];
-    if (!sheetOk(s)) return ctxAt(x, y, rules.length ? rules : [['lock', t('sheet_ro'), null, { disabled: true }]], { label: s.name });
-    ctxAt(x, y, [...rules, ['pencil', t('rename'), () => renameSheet(s)], ['copy-plus', t('duplicate'), () => dupSheet(s)], ['palette', t('tab_color'), () => colorDialog(s)], ['arrow-left', t('move_left'), () => change([{ t: 'movsheet', id: s.id, after: book.sheets[i - 2]?.id || '' }]), { disabled: i === 0 }], ['arrow-right', t('move_right'), () => change([{ t: 'movsheet', id: s.id, after: book.sheets[i + 1]?.id || s.id }]), { disabled: i === book.sheets.length - 1 }], ['eye-off', t('hide_sheet'), () => { change([{ t: 'sheet', id: s.id, p: { hidden: true } }]); if (s === sh) switchTo(vis.find((q) => q !== s)?.id); }, { disabled: vis.length < 2 }], ['grid-3x3', t(s.grid === false ? 'grid_show' : 'grid_hide'), () => change([{ t: 'sheet', id: s.id, p: { grid: s.grid === false } }])], '-', ['trash', t('delete'), () => delSheet(s), { danger: true, disabled: book.sheets.length < 2 }]], { label: s.name });
+    if (!sheetOk(s)) return rules.length ? rules : [['lock', t('sheet_ro'), null, { disabled: true }]];
+    return [...rules, ['pencil', t('rename'), () => renameSheet(s)], ['copy-plus', t('duplicate'), () => dupSheet(s)], ['palette', t('tab_color'), () => colorDialog(s)], ['arrow-left', t('move_left'), () => change([{ t: 'movsheet', id: s.id, after: book.sheets[i - 2]?.id || '' }]), { disabled: i === 0 }], ['arrow-right', t('move_right'), () => change([{ t: 'movsheet', id: s.id, after: book.sheets[i + 1]?.id || s.id }]), { disabled: i === book.sheets.length - 1 }], ['eye-off', t('hide_sheet'), () => { change([{ t: 'sheet', id: s.id, p: { hidden: true } }]); if (s === sh) switchTo(vis.find((q) => q !== s)?.id); }, { disabled: vis.length < 2 }], ['grid-3x3', t(s.grid === false ? 'grid_show' : 'grid_hide'), () => change([{ t: 'sheet', id: s.id, p: { grid: s.grid === false } }])], '-', ['trash', t('delete'), () => delSheet(s), { danger: true, disabled: book.sheets.length < 2 }]];
   }
   async function addSheet() {
     if (!(await keeps('sheets'))) return;
@@ -2085,7 +2094,18 @@ export async function openSheet(root, pid, opt = {}) {
       E ? ['list-ordered', t('sort_more'), () => sortDialog()] : null, E ? ['funnel', t(sh.filter ? 'filter_off' : 'filter_on'), () => toggleFilter(), 'Mod+Shift+L'] : null, E ? ['chart-column', t('insert_chart'), () => chartDialog()] : null,
       E ? ['paint-bucket', t('cond_format'), () => cfDialog()] : null, E ? ['list-collapse', t('dv_dropdown'), () => dvDialog('list')] : null, E ? ['square-check', t('dv_check'), () => dvDialog('check')] : null, E ? ['list-checks', t('validation'), () => dvDialog()] : null, ['square-function', t('g_title'), () => guide()], ['square-function', t('functions'), () => functionDialog()],
       W.canComment && can(data.doc.role, 'commenter') ? ['message-square-text', t('c_add'), () => startComment(), 'Mod+Alt+M'] : null, W.canComment ? ['sticky-note', t('n_add'), () => startComment(true)] : null,
-      isOwner && !isLocal ? ['lock', t('protect_cells'), () => protectDialog(sh)] : null, editable ? ['plus', t('add_sheet'), () => addSheet(), 'Shift+F11'] : null, window.SavOffice?.bars ? ['settings-2', window.SavOffice.bars.menuLabel(), () => toolbarDialog()] : null]],
+      isOwner && !isLocal ? ['lock', t('protect_cells'), () => protectDialog(sh)] : null, editable ? ['plus', t('add_sheet'), () => addSheet(), 'Shift+F11'] : null, mobile() && window.SavOffice?.bars ? ['settings-2', window.SavOffice.bars.menuLabel(), () => toolbarDialog()] : null]],
+    // asked each time the search opens: what the keys, the headers and the tab of the sheet do, and the tools not in the bar
+    [t('cmd_cells'), () => {
+      const g = cur(), listed = new Set([t('format_cells'), one('ins_rows_above'), one('ins_cols_left'), t('insert_chart'), t('dv_dropdown'), t('dv_check'), t('g_title'), t('c_add'), t('find'), t('print')]);
+      const keep = (x) => Array.isArray(x) && x[2] && !x[3]?.disabled && x[0] !== 'eraser' && !listed.has(x[1]) && listed.add(x[1]);
+      return [...(E ? [['pencil', t('edit_cell'), () => startEdit('edit'), 'F2'], g.r2 > g.r1 ? ['arrow-down-to-line', t('fill_down'), fillDown, 'Mod+D'] : null, g.c2 > g.c1 ? ['arrow-right-to-line', t('fill_right'), fillRight, 'Mod+R'] : null,
+        ['clock', t('today'), writeToday, 'Mod+;'], ['clock', t('now_time'), writeNow, 'Mod+Shift+;'], ['eraser', t('clear_values'), () => clearSel('values'), 'Del']] : []),
+        ['columns-3', t('sel_col'), selCols, 'Mod+Space'], ['rows-3', t('sel_row'), selRows, 'Shift+Space'],
+        ...cellItems({ head: 'row' }).filter(keep), ...cellItems({ head: 'col' }).filter(keep),
+        ...(E ? Object.keys(B).filter((k) => B[k] && !B[k].isConnected).flatMap((k) => window.SavOffice?.buttonsOf?.(B[k]) || []).filter(keep) : [])].map((x) => x && [x[0], x[1], x[2], typeof x[3] === 'object' ? x[3]?.kbd : x[3]]);
+    }],
+    editable ? [sh.name, () => [...sheetItems(sh).filter((x) => Array.isArray(x) && x[2] && !x[3]?.disabled).map(([ic, l, fn]) => [ic, sh.name + ' › ' + l, fn]), book.sheets.filter((s) => !s.hidden).length > 1 ? ['arrow-right', t('next_sheet'), () => besideSheet(1), 'Mod+PageDown'] : null]] : null,
     [t('more'), [shareB ? ['user-plus', shareLabel(W.shared), () => shareB.click()] : null, lim.noDownload ? null : ['download', t('download'), () => downloadDialog()], ...moreItems().filter(Array.isArray).filter((x) => x[0] !== 'download' && x[2]).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd])]],
     [t('sheets'), book.sheets.filter((s) => !s.hidden && s !== sh).map((s) => ['sheet', s.name, () => switchTo(s.id)])]);
   }

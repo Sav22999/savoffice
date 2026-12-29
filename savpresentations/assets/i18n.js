@@ -652,6 +652,8 @@ auto_version|Automatic|Automatica
 chart|Chart|Grafico
 column|Column|Colonna
 copy_style|Copy style|Copia stile
+cmd_selected|What is selected|Ciò che è selezionato
+cmd_select_all|Select all|Seleziona tutto
 ct_area|Area|Area
 ct_bar|Columns|Colonne
 ct_donut|Ring|Ciambella

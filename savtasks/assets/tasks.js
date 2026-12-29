@@ -28,7 +28,7 @@ import { parseQuick } from './parse.js';
 import { openTask, describeRule, listDialog } from './task.js';
 import { boardView } from './board.js';
 import { ganttView } from './gantt.js';
-import { isMatrix, newDialog } from './create.js';
+import { isMatrix, KINDS, newDialog } from './create.js';
 import { tableView } from './table.js';
 import { addDialog } from './add.js';
 import { habitsView, habitsToday } from './habits.js';
@@ -142,9 +142,10 @@ export async function tasksScreen(root, view, arg) {
     if (l) commentsPanel(l, (id) => openTask(id, screen.ctx));
   }
   // the search of actions (⌘J / Ctrl+J): new, the views of the side, the lists to open
-  commands([t('new_l'), [['plus', t('new_l'), () => newTaskDialog(screen)], ['list-plus', t('new_list_dots'), () => newDialog(screen.ctx, { kind: 'list' })], ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
-    [t('views'), [['sun', t('v_today'), '#/today'], ['calendar-days', t('v_upcoming'), '#/upcoming'], ['inbox', inbox()?.name || t('inbox'), '#/inbox'], ['star', t('v_starred'), '#/starred'], ['circle-check', t('v_done'), '#/done'], prefs().schedules !== false ? ['vote', t('v_schedules'), '#/schedules'] : null, S.classes && prefs().classes !== false ? ['graduation-cap', t('v_classes'), '#/classes'] : null, ['timer', t('v_time'), '#/time'], ['trash', t('trash'), '#/trash'], S.timer ? ['square', t('tt_stop'), () => stopTimer().then(() => screen.draw()).catch(fail)] : null]],
-    [t('my_lists'), S.lists.filter((l) => !l.inbox && !l.archived).map((l) => [l.icon || 'list', l.name, '#/l/' + l.id])]);
+  commands([t('new_l'), [['plus', t('new_l'), () => newTaskDialog(screen)], ['circle-check', t('k_new'), () => { const f = root.querySelector('.qadd'); if (f) f.focus(); else newTaskDialog(screen); }, 'Alt+Shift+N'], ['list-plus', t('new_list_dots'), () => newDialog(screen.ctx, { kind: 'list' })], ...KINDS.filter(([k]) => k !== 'task' && k !== 'list').map(([k, ic, name, text]) => [ic, t('new_l') + ' › ' + t(name), () => newDialog(screen.ctx, { kind: k }), null, t(text)]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
+    [t('views'), [['sun', t('v_today'), '#/today', 'Alt+Shift+T'], ['calendar-days', t('v_upcoming'), '#/upcoming', 'Alt+Shift+U'], ['inbox', inbox()?.name || t('inbox'), '#/inbox', 'Alt+Shift+I'], ['star', t('v_starred'), '#/starred', 'Alt+Shift+S'], ['circle-check', t('v_done'), '#/done'], prefs().schedules !== false ? ['vote', t('v_schedules'), '#/schedules'] : null, S.classes && prefs().classes !== false ? ['graduation-cap', t('v_classes'), '#/classes'] : null, ['timer', t('v_time'), '#/time'], ['trash', t('trash'), '#/trash'], S.timer ? ['square', t('tt_stop'), () => stopTimer().then(() => screen.draw()).catch(fail)] : null]],
+    // (asked each time the search opens: a list just made, archived or renamed, the labels in use)
+    [t('my_lists'), () => [...S.lists.filter((l) => !l.inbox).map((l) => [l.icon || 'list', l.name, '#/l/' + l.id, null, l.archived ? t('archived') : null]), ...[...new Set(openOnes().flatMap((x) => x.tags))].slice(0, 24).map((g) => ['tag', '#' + g, '#/tag/' + encodeURIComponent(g)])]]);
   if (S.pendingFile) import('./files.js').then((m) => m.openPending());
   addEventListener('keydown', screen.onKey);
   document.addEventListener('visibilitychange', screen.onVis);
@@ -715,7 +716,7 @@ function sortMenu(l, sc) {
 }
 
 function listMenu(l, sc) {
-  return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), () => listItems(l, sc), { placement: 'bottom-end', label: t('more') });
+  return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), () => listItems(l, sc), { placement: 'bottom-end', label: l.name || t('more') });
 }
 /** What the ⋮ of a list offers; also the right click (a long press) on the list in the side menu. */
 function listItems(l, sc) {

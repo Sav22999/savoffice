@@ -530,7 +530,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
   addEventListener('keydown', keys);
 
   commands([title(), [
-    mode !== 'pick' ? ['upload', t('upload_files'), async () => { const { chooseFiles } = await import('./upload.js'); chooseFiles(); }] : null,
+    mode !== 'pick' ? ['upload', t('ctx_upload'), async () => { const { chooseFiles } = await import('./upload.js'); chooseFiles(); }] : null,
     ['square-check', t('select_all'), () => { for (const x of grid.items) sel.add(x.id); grid.redraw(); drawHead(); }],
     mode === 'album' ? ['image-plus', t('add_photos'), '#/pick/' + album.id] : null,
   ]]);
