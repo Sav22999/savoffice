@@ -2,7 +2,7 @@ SavOffice is an office suite: 29 apps (documents, spreadsheets, presentations, P
 
 How to try it
 1. The first screen is the grid of the apps. Open SavDocuments and press "Sign in" (or "Use without an account": editors work without one, nothing is saved).
-2. Sign in with the test account given above. The sign-in is one for all the apps.
+2. On the sign-in page press "Continue with SavAccount" and use the email and password given above (no code is needed; the first time you are asked to accept the terms). The sign-in is one for all the apps.
 3. In SavDocuments press New to write a document, then print it, share it or export it (Word, PDF).
 4. In the Finder, open a Word, Excel or PDF file with SavOffice: it is opened by the right app.
 
