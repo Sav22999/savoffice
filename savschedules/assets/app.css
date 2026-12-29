@@ -198,7 +198,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 /* the page of the schedule wears its colour: its buttons too, as the themed forms of SavForms */
 .pub .pmain { --sav-color-primary: var(--c); --sav-color-on-primary: var(--ci, #fff); --sav-color-focus: var(--c); }
 .pub { min-height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(180deg, color-mix(in oklab, var(--c) var(--tint), var(--sav-color-bg)) 0, var(--sav-color-bg) 26rem); }
-.phead { display: flex; align-items: center; gap: .5rem; width: 100%; max-width: 60rem; margin: 0 auto; padding: .9rem clamp(1rem, 3vw, 1.5rem); padding-top: max(.9rem, env(safe-area-inset-top)); }
+header.phead { display: flex; align-items: center; gap: .5rem; width: 100%; max-width: 60rem; margin: 0 auto; padding: .9rem clamp(1rem, 3vw, 1.5rem); padding-top: max(.9rem, env(safe-area-inset-top)); }
 .pmain { width: 100%; max-width: 52rem; margin: 0 auto; padding: .5rem clamp(1rem, 3vw, 1.5rem) 3rem; display: grid; gap: 1.1rem; align-content: start; }
 .pub > .credit { width: 100%; max-width: 60rem; margin: auto auto 0; padding: 1rem clamp(1rem, 3vw, 1.5rem); }
 .phero { position: relative; overflow: hidden; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 22px; box-shadow: 0 10px 30px rgb(20 30 60 / .06); }

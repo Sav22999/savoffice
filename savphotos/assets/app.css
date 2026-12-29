@@ -267,9 +267,9 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the same yell
 .iadd:hover .iaddc, .iadd:focus-visible .iaddc { border-color: var(--sav-color-primary); color: var(--sav-color-primary); } .iadd > span:last-child { color: var(--sav-color-text-muted); } .iface img { width: 3.2rem; height: 3.2rem; border-radius: 50%; object-fit: cover; background: var(--thumb); } .iface span { font-size: .74rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 
 /* all the details of the file */
-.alld { display: grid; gap: .8rem; } .alist { display: grid; gap: 1rem; max-height: 60vh; overflow: auto; }
-.alist h4 { margin: 0 0 .35rem; font-size: .75rem; letter-spacing: .06em; color: var(--sav-color-text-muted); } .alist dl { margin: 0; display: grid; gap: .25rem; }
-.alist dl > div { display: grid; grid-template-columns: minmax(8rem, 40%) minmax(0, 1fr); gap: .6rem; font-size: .84rem; } .alist dt { color: var(--sav-color-text-muted); overflow-wrap: anywhere; } .alist dd { margin: 0; overflow-wrap: anywhere; }
+.alld { display: grid; gap: .8rem; } .alld .alist { display: grid; gap: 1rem; max-height: 60vh; overflow: auto; }
+.alld .alist h4 { margin: 0 0 .35rem; font-size: .75rem; letter-spacing: .06em; color: var(--sav-color-text-muted); } .alld .alist dl { margin: 0; display: grid; gap: .25rem; }
+.alld .alist dl > div { display: grid; grid-template-columns: minmax(8rem, 40%) minmax(0, 1fr); gap: .6rem; font-size: .84rem; } .alld .alist dt { color: var(--sav-color-text-muted); overflow-wrap: anywhere; } .alld .alist dd { margin: 0; overflow-wrap: anywhere; }
 
 /* the map of the photos */
 .wmap { position: relative; height: min(60vh, 34rem); min-height: 18rem; border-radius: 18px; overflow: hidden; border: 1px solid var(--sav-color-border); background: var(--msea); touch-action: none; cursor: grab; outline: none; -webkit-user-select: none; user-select: none; }
