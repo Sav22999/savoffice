@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.7';
+export const VERSION = '1.3.8';
 
 export const CHANGES = [
+  {
+    v: '1.3.8', date: '2026-12-29', items: [
+      ['The address of a file in Recent or Favourites opens its preview, or the folder: links from outside, such as widgets, get straight to it.', 'L\'indirizzo di un file in Recenti o Preferiti apre la sua anteprima, o la cartella: i collegamenti da fuori, come i widget, ci arrivano subito.'],
+    ],
+  },
   {
     v: '1.3.7', date: '2026-12-29', items: [
       ['The keys typed in the search of actions no longer act on what is selected in the page behind', 'I tasti premuti nella ricerca delle azioni non agiscono più su ciò che è selezionato nella pagina dietro'],

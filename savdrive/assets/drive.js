@@ -548,6 +548,9 @@ export async function home(root, a, b, c) {
   // --- header
   const search = h('sav-input.hsearch', { type: 'search', placeholder: t('search_drive'), value: q, clearable: true, pill: true, 'aria-label': t('search_drive') }, icon('search', { slot: 'prefix' }));
   let to;
+  // #/recent/<id>, #/starred/<id>: one of the files there, open (the widget of SavDrive for iPhone)
+  const first = (a === 'recent' || a === 'starred') && b ? b : '';
+  if (first) history.replaceState(null, '', '#/' + a);
   const pageHash = where === 'search' ? '#/' : location.hash || '#/'; // the address of the place, back once the search is emptied
   search.addEventListener('input', () => { clearTimeout(to); to = setTimeout(() => { const v = search.value.trim(); if (where === 'vault') { if (v) go('#/search/' + encodeURIComponent(v)); return; } if (v) history.replaceState(null, '', '#/search/' + encodeURIComponent(v)); else if (location.hash.startsWith('#/search/')) history.replaceState(null, '', pageHash); load(v); }, 300); });
   search.addEventListener('keydown', (e) => { if (e.key === 'Escape') { search.value = ''; go('#/'); } });
@@ -1834,6 +1837,8 @@ export async function home(root, a, b, c) {
   }
 
   await load(q);
+  const asked = first && alive ? data.items.find((x) => x.id === first) : null;
+  if (asked) { if (asked.kind === 'folder') go('#/f/' + asked.id); else preview(asked); }
   // Recent stays current: files opened or changed in another tab (at once), in another app or device (every 15 s while it
   // is on show, and when you come back to the tab). Not while a window or a menu is open over it, nor with files chosen
   let liveT = 0;
