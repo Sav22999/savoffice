@@ -2,7 +2,7 @@
 SavAuthenticator makes the one-time codes of two-step verification (TOTP and HOTP, RFC 6238 and RFC 4226). It is for anyone who protects their accounts with a second step and wants the codes on all their devices. It is one of the apps of SavOffice, published on its own for people who want only this one.
 
 2. HOW TO TRY IT
-On the first page press "Sign in", then "Continue with SavAccount", and use the email and password given above (no code is needed; the first time you are asked to accept the terms).
+On the first page press "Sign in", enter the email and password given above and press "Sign in" (no code is needed). "Continue with SavAccount" also works, with the same email and password.
 a. Sign in with the demo account. The first time, choose a PIN for the Vault: it encrypts the codes on the device. Write down the recovery password that is shown.
 b. Press Add and type a key by hand. Sample key to try: JBSWY3DPEHPK3PXP, with any name. The 6-digit code appears and changes every 30 seconds.
 c. On iPhone and iPad a QR code can be scanned with the camera; an image or a file of another authenticator app can be imported.

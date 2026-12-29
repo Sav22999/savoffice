@@ -2,7 +2,7 @@
 SavReads is a read-later list and a feed reader. It is for people who find articles during the day and want to read them later, without distractions. It is one of the apps of SavOffice, published on its own for people who want only this one.
 
 2. HOW TO TRY IT
-On the first page press "Sign in", then "Continue with SavAccount", and use the email and password given above (no code is needed; the first time you are asked to accept the terms).
+On the first page press "Sign in", enter the email and password given above and press "Sign in" (no code is needed). "Continue with SavAccount" also works, with the same email and password.
 a. Sign in with the demo account. Press New > Save an article and paste the address of any public article: it is saved and opens on a clean page.
 b. In the article, select some text to highlight it and add a note; the text button changes font, size and background.
 c. New > Add a feed: give the address of a site or of its RSS feed; its new articles appear in the list.

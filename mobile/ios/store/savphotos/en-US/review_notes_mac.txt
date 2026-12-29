@@ -2,7 +2,7 @@
 SavPhotos is an online gallery for a person's own photos and videos. It is for people who want them in order by day, on every device, and want to share an album. It is one of the apps of SavOffice, published on its own for people who want only this one.
 
 2. HOW TO TRY IT
-On the first page press "Sign in", then "Continue with SavAccount", and use the email and password given above (no code is needed; the first time you are asked to accept the terms).
+On the first page press "Sign in", enter the email and password given above and press "Sign in" (no code is needed). "Continue with SavAccount" also works, with the same email and password.
 a. Sign in with the demo account. Press Upload and choose some photos: they appear under the day they were taken.
 b. Select photos to make an album; "Share" in the album gives a link.
 c. Places and Memories fill by themselves from the dates and positions of the photos.

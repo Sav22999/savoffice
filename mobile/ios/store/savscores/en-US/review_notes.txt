@@ -2,7 +2,7 @@
 SavScores is a music notation editor. It is for students, teachers, choirs and amateur or professional musicians who need to write, hear, print and share sheet music. It is one of the apps of SavOffice, published on its own for people who want only this one.
 
 2. HOW TO TRY IT
-On the first page press "Sign in", then "Continue with SavAccount", and use the email and password given above (no code is needed; the first time you are asked to accept the terms).
+On the first page press "Sign in", enter the email and password given above and press "Sign in" (no code is needed). "Continue with SavAccount" also works, with the same email and password.
 a. Without an account: open the app and press "Browse the Catalogue" to look at a score, play it and open it in the editor.
 b. With the demo account: press New (or a template), choose a duration, tap the staff to add notes, press Play to hear them.
 c. The menu exports to PDF, MusicXML, MIDI and PNG, and prints. "Share" gives a link or invites a person by email.
