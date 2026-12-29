@@ -101,7 +101,7 @@ export async function signOut() {
 /** The sections of the settings (options.js) for the search of actions: address, icon, name, the settings in it. */
 const SETTINGS = [
   ['account', 'user', 'g_account', 'your_name password sign_in_ways @two_step @web_search sign_out'],
-  ['scores', 'file-music', 'g_scores', 'note_names timbre sound_input metronome play_chords mail_share mail_cm def_paper def_sp'],
+  ['scores', 'file-music', 'g_scores', 'note_names timbre sound_input metronome play_chords mail_share mail_cm blocked_authors def_paper def_sp'],
   ['look', 'palette', 'look_app', 'theme language ~label'],
   ['data', 'database', 'your_data', 'export_data delete_account'],
 ];

@@ -3,7 +3,7 @@ title: Il Catalogo
 summary: Spartiti gratuiti per tutti: cercali per titolo, compositore, strumento, genere e difficoltà, ascoltali, scaricali, copiali tra i tuoi e segnala ciò che viola le regole.
 category: share
 order: 10
-keywords: catalogo, spartiti gratuiti, gratis, pubblico dominio, CC0, cerca, compositore, compositori, raccolte, ascolta, scarica, copia, segnala, biblioteca, esterno, fonti esterne, OpenScore, Lieder, quartetti d’archi, Bach, Beethoven, Mozart
+keywords: catalogo, spartiti gratuiti, gratis, pubblico dominio, CC0, cerca, compositore, compositori, raccolte, ascolta, scarica, copia, segnala, blocca, biblioteca, esterno, fonti esterne, OpenScore, Lieder, quartetti d’archi, Bach, Beethoven, Mozart
 ---
 
 ## Che cos’è
@@ -44,7 +44,7 @@ Vedi tutte le pagine, come sono stampate, e a fianco:
 - [[download]]: .savsco, PDF, MusicXML, MIDI, PNG, o **Stampa**;
 - [[icon:heart|Mi piace]] (anche per gli spartiti delle fonti esterne), **Aggiungi a una raccolta** (vedi [Il mio Catalogo e le raccolte](help:savscores/collections));
 - [[icon:share-2|Condividi]]: sul telefono apre la condivisione del dispositivo, altrove copia il link;
-- [[icon:flag|Segnala]].
+- [[icon:flag|Segnala]] e [[icon:ban|Blocca l’autore]].
 
 Sotto: la descrizione, strumenti, tonalità, metro, battute, genere e difficoltà; se è un’**Opera originale** o un’**Opera di pubblico dominio**; chi l’ha pubblicato e quando, quante volte è stato ascoltato e copiato. Uno spartito nato dalla copia di un altro dice **Basato su…**, con il link all’originale.
 
@@ -59,3 +59,7 @@ Ogni spartito si pubblica dall’editor: vedi [Pubblicare nel Catalogo](help:sav
 ## Segnalare
 
 Se uno spartito o una raccolta viola le regole, per esempio è protetto dal diritto d’autore, premi [[icon:flag|Segnala]], scegli **Cosa c’è che non va** e aggiungi una nota. Senza account ti chiede anche un’email. La segnalazione la leggono gli amministratori di SavOffice; chi ha pubblicato non vede chi l’ha inviata.
+
+## Bloccare un autore
+
+Premi [[icon:ban|Blocca l’autore]] nella pagina di uno spartito o di una raccolta per non vedere più, nel Catalogo, ciò che quella persona pubblica. Non lo saprà. Per rivederlo: **Impostazioni › Spartiti › Autori bloccati**, poi **Sblocca**. Serve un account.

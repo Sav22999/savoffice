@@ -435,6 +435,7 @@ async function scorePage(main, id) {
   const colB = drop(h('sav-button', { variant: 'neutral', appearance: 'outline', caret: true }, icon('library-big', { slot: 'prefix' }), t('add_col')), colItems, { label: t('add_col') });
   const shareB = iconBtn('share-2', t('share'), () => share(location.href, p.title));
   const reportB = p.mine ? null : iconBtn('flag', t('report'), () => report('score', p.id, p.title));
+  const blockB = p.mine || p.kind === 'sys' ? null : blockBtn({ id: p.id }, p);
 
   // the owner: change it (its score, then «Update the publication»), or take it out
   const own = p.mine ? h('div.pown', p.score ? btn(t('pub_mine_edit'), { size: 'sm', icon: 'pencil', onclick: () => toApp('#/s/' + p.score) }) : null,
@@ -449,7 +450,8 @@ async function scorePage(main, id) {
     p.status === 'suspended' ? h('sav-alert', { variant: 'danger', open: true }, t('pub_suspended_t'), p.note ? h('div.small', p.note) : null) : null,
     h('div.pplay', playB, speedSel),
     h('p.muted.small.playhint', t('play_tap')),
-    h('div.pacts', copyB, dlB, h('span.plike', likeB, likeN), colB, shareB, reportB),
+    h('div.pacts', copyB, dlB, h('span.plike', likeB, likeN), colB, shareB, reportB, blockB),
+    p.blocked ? h('p.muted.small', t('author_blocked', { x: p.by })) : null,
     h('p.muted.small.openhint', t(member() ? 'open_in_m' : 'open_in_g')),
     member() ? null : invite(),
     own,
@@ -624,6 +626,36 @@ function report(kind, id, what) {
   reportDialog({ what, signedIn: !!S.user, reasons: REASONS, send: (b) => api('report.add', { kind, id, ...b }).catch((e) => { throw new Error(errText(e)); }) });
 }
 
+/**
+ * «Block the author» of a score ({id}) or of a collection ({col}); x: it, with its author (by) and whether it is blocked
+ * already. The Catalogue then leaves out what they publish, for this account only; the list is in the settings.
+ */
+function blockBtn(of, x) {
+  if (x.blocked) return iconBtn('undo-2', t('unblock_x', { x: x.by }), () => blockedDialog(() => nav(location.search)));
+  return iconBtn('ban', t('block_author'), async () => {
+    if (!member()) return needAccount(t('need_block'));
+    if (!(await confirm(t('block_x', { x: x.by }), t('block_author_t'), t('block')))) return;
+    try { await api('pub.block', of); } catch (e) { return fail(e); }
+    toast(t('author_blocked', { x: x.by }), 'success');
+    nav(listUrl());
+  });
+}
+
+/** The authors blocked by the account, to see them again (also from the settings). onchange: after one was taken out. */
+export async function blockedDialog(onchange) {
+  let { authors } = await api('pub.blocked');
+  const box = h('div');
+  const draw = () => put(box, authors.length ? h('sav-list', { appearance: 'plain' }, authors.map((a) => h('sav-list-item', a.name, btn(t('unblock'), { size: 'sm', appearance: 'outline', slot: 'suffix', onclick: async () => {
+    try { await api('pub.block', { off: a.id }); } catch (e) { return fail(e); }
+    authors = authors.filter((y) => y !== a);
+    draw();
+    toast(t('author_unblocked', { x: a.name }), 'success');
+    onchange?.();
+  } })))) : h('p.muted', t('blocked_none')));
+  draw();
+  dialog({ title: t('blocked_authors'), width: '28rem', body: h('div', h('p.muted.small', t('blocked_authors_t')), box), actions: [{ label: t('close'), primary: true }] });
+}
+
 // ------------------------------------------------------------------ collections
 
 /** A new collection (o.add: a published score to put in it) or the words of one (c). Resolves the collection, or null. */
@@ -664,7 +696,8 @@ async function colPage(main, id) {
       c.public ? iconBtn('share-2', t('share'), () => share(location.href, c.title)) : null,
       own ? btn(t('col_edit'), { size: 'sm', icon: 'pencil', onclick: async () => { const x = await colDialog(c); if (x) nav(location.search); } }) : null,
       own ? btn(t('col_delete'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: async () => { if (!(await confirm(t('col_delete'), t('col_delete_t'), t('col_delete')))) return; await api('col.delete', { id: c.id }); toApp('#/published'); } }) : null,
-      own ? null : iconBtn('flag', t('report'), () => report('collection', c.id, c.title))),
+      own ? null : iconBtn('flag', t('report'), () => report('collection', c.id, c.title)),
+      own ? null : blockBtn({ col: c.id }, c)),
     c.status === 'suspended' ? h('sav-alert', { variant: 'danger', open: true }, t('col_suspended_t'), c.note ? h('div.small', c.note) : null) : null,
     c.about ? h('p.pabout', c.about) : null,
     h('p.muted.small', [t('col_by', { x: c.by }), nOf(c.count, 'col_1', 'col_n')].join(' · ')));

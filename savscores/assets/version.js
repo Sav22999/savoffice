@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.15.0';
+export const VERSION = '1.16.0';
 
 export const CHANGES = [
+  {
+    v: '1.16.0', date: '2026-12-29', items: [
+      ['Catalogue: «Block the author» on the page of a score or of a collection: you no longer see what they publish. The list is in Settings › Scores.', 'Catalogo: «Blocca l’autore» nella pagina di uno spartito o di una raccolta: non vedi più ciò che pubblica. L’elenco è in Impostazioni › Spartiti.'],
+    ],
+  },
   {
     v: '1.15.0', date: '2026-12-29', items: [
       ['What you change in the instruments while the score plays is heard at once, without a pause: turning one off or on, another instrument, its volume while you drag it, silence, transposition, the speed, the metronome and the chords', 'Quello che cambi negli strumenti mentre lo spartito suona si sente subito, senza pausa: disattivarne o riattivarne uno, un altro strumento, il suo volume mentre lo trascini, il silenzio, la trasposizione, la velocità, il metronomo e gli accordi'],

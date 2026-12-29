@@ -3,7 +3,7 @@ title: The Catalogue
 summary: Free scores for everyone: search them by title, composer, instrument, genre and level, listen to them, download them, copy them among yours and report what breaks the rules.
 category: share
 order: 10
-keywords: catalogue, catalog, free sheet music, free, public domain, CC0, search, composer, composers, collections, listen, download, copy, report, library, external, OpenScore, Lieder, string quartets, Bach, Beethoven, Mozart
+keywords: catalogue, catalog, free sheet music, free, public domain, CC0, search, composer, composers, collections, listen, download, copy, report, block, library, external, OpenScore, Lieder, string quartets, Bach, Beethoven, Mozart
 ---
 
 ## What it is
@@ -44,7 +44,7 @@ You see every page, as printed, and beside it:
 - [[download]]: .savsco, PDF, MusicXML, MIDI, PNG, or **Print**;
 - [[icon:heart|Like]] (also for the scores of external sources), **Add to a collection** (see [My Catalogue and collections](help:savscores/collections));
 - [[icon:share-2|Share]]: on a phone it opens the sharing of the device, elsewhere it copies the link;
-- [[icon:flag|Report]].
+- [[icon:flag|Report]] and [[icon:ban|Block the author]].
 
 Below: the description, instruments, key, time signature, measures, genre and level; whether it is an **Original work** or a **Public domain work**; who published it and when, how many times it was played and copied. A score born from a copy of another says **Based on…**, with a link to the original.
 
@@ -59,3 +59,7 @@ Any score is published from the editor: see [Publish to the Catalogue](help:savs
 ## Report
 
 If a score or a collection breaks the rules, for example because it is protected by copyright, press [[icon:flag|Report]], choose **What is wrong** and add a note. Without an account it also asks for an email. The administrators of SavOffice read the report; who published it does not see who sent it.
+
+## Block an author
+
+Press [[icon:ban|Block the author]] on the page of a score or of a collection to no longer see, in the Catalogue, what that person publishes. They are not told. To see it again: **Settings › Scores › Blocked authors**, then **Unblock**. An account is needed.

@@ -73,6 +73,22 @@ function liked_set(?array $u, array $ids): array
     return array_fill_keys(array_map('intval', q('SELECT pub_id FROM ' . t('sc_likes') . " WHERE user_id = ? AND pub_id IN ($in)", array_merge([$u['id']], $ids))->fetchAll(PDO::FETCH_COLUMN)), true);
 }
 
+/**
+ * For a list of the Catalogue: leaves out what the authors blocked by the account published (what SavScores publishes itself
+ * always stays). $as: the table with their user_id. Returns [the condition, its values].
+ */
+function not_blocked(?array $u, string $as): array
+{
+    if (!$u) return ['1 = 1', []];
+    return [($as === 'p' ? "(p.kind = 'sys' OR " : '(') . "NOT EXISTS (SELECT 1 FROM " . t('sc_blocks') . " b WHERE b.user_id = ? AND b.author_id = $as.user_id))", [$u['id']]];
+}
+
+/** Whether the account blocked the author of a publication or of a collection. */
+function is_blocked(?array $u, array $x): bool
+{
+    return $u && ($x['kind'] ?? '') !== 'sys' && (bool)q('SELECT 1 FROM ' . t('sc_blocks') . ' WHERE user_id = ? AND author_id = ?', [$u['id'], $x['user_id']])->fetchColumn();
+}
+
 /** Cards of rows, with the likes of the account. */
 function pub_cards(array $rows, ?array $u, bool $own = false): array
 {
@@ -117,12 +133,12 @@ function pub_fields(array $b, string $lang): array
 
 /**
  * The list of the Catalogue: q (title, composer, name shown), ins, genre, level, kind, composer (exact), sort (recent |
- * popular | title), page. Returns [rows, more].
+ * popular | title), page. $u: the account that looks, without the authors it blocked. Returns [rows, more].
  */
-function pub_search(array $g): array
+function pub_search(array $g, ?array $u = null): array
 {
-    $where = ["p.status = 'active'"];
-    $args = [];
+    [$seen, $args] = not_blocked($u, 'p');
+    $where = ["p.status = 'active'", $seen];
     $qq = s($g, 'q', 80);
     if ($qq !== '') {
         $like = '%' . addcslashes($qq, '%_\\') . '%';

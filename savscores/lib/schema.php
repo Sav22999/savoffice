@@ -19,6 +19,7 @@
  * sc_cols       a collection of published scores of an account (private, or public: then in the Catalogue too);
  *               status: active | suspended (by a master, with a note)
  * sc_col_items  the scores of a collection, in order
+ * sc_blocks     the authors an account does not want to see in the Catalogue (author_id), with the name they had then
  * sc_reports    (not made here) the reports of a published score or of a public collection: the shared moderation of
  *               SavOffice, ../../identity/moderation.php, which creates it the first time
  * sc_scores.origin  the published score a score was copied from (shown as «Based on» when it is published in its turn)
@@ -145,6 +146,17 @@ function sc_schema_statements(string $p): array
             KEY `ix_pub` (`pub_id`),
             CONSTRAINT `fk_{$p}scci_col` FOREIGN KEY (`col_id`) REFERENCES `{$p}sc_cols` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}scci_pub` FOREIGN KEY (`pub_id`) REFERENCES `{$p}sc_pubs` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_blocks` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `user_id` INT UNSIGNED NOT NULL,
+            `author_id` INT UNSIGNED NOT NULL,
+            `byname` VARCHAR(80) NOT NULL DEFAULT '',
+            `created_at` DATETIME NOT NULL,
+            UNIQUE KEY `uq_author` (`user_id`, `author_id`),
+            KEY `ix_author` (`author_id`),
+            CONSTRAINT `fk_{$p}scb_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}scb_author` FOREIGN KEY (`author_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
         ) $e",
     ];
 }

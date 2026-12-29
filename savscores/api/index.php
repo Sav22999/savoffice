@@ -7,8 +7,8 @@
  *               auth.reset, auth.profile, auth.export, auth.delete
  * Scores:       sc.init, sc.prefs, sc.get, sc.create, sc.save, sc.duplicate, sc.star, sc.trash, sc.restore, sc.delete, sc.empty_trash
  * Catalogue:    without an account: pub.list, pub.get, pub.thumb, pub.composers, pub.cols, pub.col, pub.played;
- *               with one: pub.of, pub.publish, pub.unpublish, pub.copy, pub.like, pub.mine, col.save, col.delete, col.add,
- *               col.remove, col.order (lib/catalog.php)
+ *               with one: pub.of, pub.publish, pub.unpublish, pub.copy, pub.like, pub.mine, pub.block, pub.blocked, col.save,
+ *               col.delete, col.add, col.remove, col.order (lib/catalog.php)
  * Reports:      report.add (anybody: a score or a public collection of the Catalogue), master.reports, master.report,
  *               master.suspend: the shared moderation of SavOffice (mod_route() of ../../identity/moderation.php)
  *
@@ -389,7 +389,7 @@ switch ($r) {
         $likes = q('SELECT p.pid FROM ' . t('sc_likes') . ' l JOIN ' . t('sc_pubs') . ' p ON p.id = l.pub_id WHERE l.user_id = ?', [$u['id']])->fetchAll(PDO::FETCH_COLUMN);
         $likes = array_merge($likes, array_map(fn($x) => 'x:' . $x, q('SELECT ext_id FROM ' . t('sc_ext_likes') . ' WHERE user_id = ?', [$u['id']])->fetchAll(PDO::FETCH_COLUMN)));
         send_json(['app' => 'SavScores', 'exported' => gmdate('c'), 'account' => ['name' => $u['name'], 'email' => $u['email'], 'created' => iso($u['created_at'])],
-            'prefs' => profile_prefs($p), 'scores' => $scores, 'catalogue' => ['published' => $pubs, 'collections' => $cols, 'likes' => $likes]]);
+            'prefs' => profile_prefs($p), 'scores' => $scores, 'catalogue' => ['published' => $pubs, 'collections' => $cols, 'likes' => $likes, 'blocked' => q('SELECT byname FROM ' . t('sc_blocks') . ' WHERE user_id = ?', [$u['id']])->fetchAll(PDO::FETCH_COLUMN)]]);
 
     case 'auth.delete':
         $u = writer(true);
@@ -725,7 +725,7 @@ switch ($r) {
         only('GET');
         library_ensure(); // the library of SavScores, there from the start (lib/library.php)
         $u = visitor();
-        [$rows, $more] = pub_search($_GET);
+        [$rows, $more] = pub_search($_GET, $u);
         send_json(['ok' => true, 'scores' => pub_cards($rows, $u), 'more' => $more]);
 
     case 'pub.get':
@@ -737,7 +737,7 @@ switch ($r) {
         $origin = $p['origin'] ? q('SELECT pid, title, byname FROM ' . t('sc_pubs') . " WHERE id = ? AND status = 'active'", [$p['origin']])->fetch() : null;
         $score = $own && $p['score_id'] ? q('SELECT sid FROM ' . t('sc_scores') . ' WHERE id = ? AND trashed_at IS NULL', [$p['score_id']])->fetchColumn() : null;
         $out = pub_card($p, $u ? (bool)liked_set($u, [(int)$p['id']]) : false, $own || ($u && is_master($u))) + ['about' => $p['about'], 'settings' => clean_settings(json_decode((string)$p['settings'], true)), 'list' => json_decode((string)$p['items'], true) ?: [],
-            'origin' => $origin ? ['id' => $origin['pid'], 'title' => $origin['title'], 'by' => $origin['byname']] : null, 'mine' => $own];
+            'origin' => $origin ? ['id' => $origin['pid'], 'title' => $origin['title'], 'by' => $origin['byname']] : null, 'mine' => $own, 'blocked' => !$own && is_blocked($u, $p)];
         $out['score'] = $score ?: null; // the score it was published from, for its owner (to change it and publish it again)
         if (!empty($_GET['peek'])) {
             // the picture of a card: its first measures only (a quartet is more than a megabyte)
@@ -884,6 +884,25 @@ switch ($r) {
         q('UPDATE ' . t('sc_pubs') . ' SET likes = (SELECT COUNT(*) FROM ' . t('sc_likes') . ' WHERE pub_id = ?) WHERE id = ?', [$p['id'], $p['id']]);
         send_json(['ok' => true, 'likes' => (int)q('SELECT likes FROM ' . t('sc_pubs') . ' WHERE id = ?', [$p['id']])->fetchColumn()]);
 
+    case 'pub.block':
+        // {id: a published score | col: a public collection}: the account sees no more, in the Catalogue, what its author
+        // publishes; {off: id}: again (its id in pub.blocked). The author is not told
+        $u = writer();
+        $b = body();
+        if (!empty($b['off'])) {
+            q('DELETE FROM ' . t('sc_blocks') . ' WHERE id = ? AND user_id = ?', [(int)$b['off'], $u['id']]);
+            send_json(['ok' => true]);
+        }
+        $x = !empty($b['col']) ? col_seen((string)$b['col'], $u) : pub_seen((string)($b['id'] ?? ''), $u);
+        if ((int)$x['user_id'] === (int)$u['id'] || ($x['kind'] ?? '') === 'sys') fail('forbidden', 403);
+        q('INSERT IGNORE INTO ' . t('sc_blocks') . ' (user_id, author_id, byname, created_at) VALUES (?,?,?,?)', [$u['id'], $x['user_id'], $x['byname'], now_utc()]);
+        send_json(['ok' => true]);
+
+    case 'pub.blocked':
+        // the authors the account blocked, newest first
+        $u = reader();
+        send_json(['ok' => true, 'authors' => array_map(fn($x) => ['id' => (int)$x['id'], 'name' => $x['byname'], 'at' => iso($x['created_at'])], q('SELECT id, byname, created_at FROM ' . t('sc_blocks') . ' WHERE user_id = ? ORDER BY id DESC', [$u['id']])->fetchAll())]);
+
     case 'pub.mine':
         // what the account has in the Catalogue: its publications (also suspended, with the note), its collections, what it likes
         $u = reader();
@@ -903,7 +922,8 @@ switch ($r) {
         only('GET');
         $page = max(0, min(200, (int)($_GET['page'] ?? 0)));
         $like = '%' . addcslashes(s($_GET, 'q', 80), '%_\\') . '%';
-        $rows = q('SELECT c.* FROM ' . t('sc_cols') . " c WHERE c.public = 1 AND c.status = 'active' AND (c.title LIKE ? OR c.about LIKE ? OR c.byname LIKE ?) AND EXISTS (SELECT 1 FROM " . t('sc_col_items') . ' i JOIN ' . t('sc_pubs') . " p ON p.id = i.pub_id WHERE i.col_id = c.id AND p.status = 'active') ORDER BY c.updated_at DESC LIMIT " . (PUB_PAGE + 1) . ' OFFSET ' . $page * PUB_PAGE, [$like, $like, $like])->fetchAll();
+        [$seen, $args] = not_blocked(visitor(), 'c');
+        $rows = q('SELECT c.* FROM ' . t('sc_cols') . " c WHERE c.public = 1 AND c.status = 'active' AND (c.title LIKE ? OR c.about LIKE ? OR c.byname LIKE ?) AND EXISTS (SELECT 1 FROM " . t('sc_col_items') . ' i JOIN ' . t('sc_pubs') . " p ON p.id = i.pub_id WHERE i.col_id = c.id AND p.status = 'active') AND $seen ORDER BY c.updated_at DESC LIMIT " . (PUB_PAGE + 1) . ' OFFSET ' . $page * PUB_PAGE, array_merge([$like, $like, $like], $args))->fetchAll();
         send_json(['ok' => true, 'cols' => array_map('col_card', array_slice($rows, 0, PUB_PAGE)), 'more' => count($rows) > PUB_PAGE]);
 
     case 'pub.col':
@@ -912,8 +932,9 @@ switch ($r) {
         $u = visitor();
         $c = col_seen((string)($_GET['id'] ?? ''), $u);
         $own = $u && (int)$c['user_id'] === (int)$u['id'];
-        $rows = q('SELECT ' . PUB_CARD_COLS . ' FROM ' . t('sc_col_items') . ' i JOIN ' . t('sc_pubs') . ' p ON p.id = i.pub_id WHERE i.col_id = ?' . ($own ? '' : " AND p.status = 'active'") . ' ORDER BY i.pos, i.added_at', [$c['id']])->fetchAll();
-        send_json(['ok' => true, 'col' => col_card($c, $own || ($u && is_master($u))) + ['mine' => $own], 'scores' => pub_cards($rows, $u, $own)]);
+        [$seen, $args] = not_blocked($u, 'p');
+        $rows = q('SELECT ' . PUB_CARD_COLS . ' FROM ' . t('sc_col_items') . ' i JOIN ' . t('sc_pubs') . ' p ON p.id = i.pub_id WHERE i.col_id = ?' . ($own ? '' : " AND p.status = 'active'") . " AND $seen ORDER BY i.pos, i.added_at", array_merge([$c['id']], $args))->fetchAll();
+        send_json(['ok' => true, 'col' => col_card($c, $own || ($u && is_master($u))) + ['mine' => $own, 'blocked' => !$own && is_blocked($u, $c)], 'scores' => pub_cards($rows, $u, $own)]);
 
     case 'col.save':
         // {id?, title, about, byname, public, add?}: a new collection (add: a published score to put in it at once), or its words
