@@ -191,6 +191,7 @@ const T = {
   strike: ['Strikethrough', 'Barrato'], align_left: ['Align left', 'Allinea a sinistra'], align_center: ['Centre', 'Centra'], align_right: ['Align right', 'Allinea a destra'],
   indent_more: ['Increase indent', 'Aumenta rientro'], indent_less: ['Decrease indent', 'Riduci rientro'], hr: ['Horizontal line', 'Linea orizzontale'], undo: ['Undo', 'Annulla'], redo: ['Redo', 'Ripeti'],
   more: ['More', 'Altro'],
+  msg_next: ['Next message', 'Messaggio successivo'], msg_prev: ['Previous message', 'Messaggio precedente'], msg_close: ['Close the message', 'Chiudi il messaggio'], sel_none: ['Clear the selection', 'Togli la selezione'],
   open: ['Open', 'Apri'], n_selected: ['{n} selected', '{n} selezionati'],
   open_win: ['Open in a window', 'Apri in una finestra'], new_tab: ['Open in a new tab', 'Apri in una nuova scheda'], preview: ['Preview', 'Anteprima'], open_inbox_m: ['Open the inbox', 'Apri la posta in arrivo'],
   drop_attach: ['Drop the files to attach them', 'Rilascia i file per allegarli'], drop_attach_t: ['Any kind of file, up to 20 MB in all', 'File di ogni tipo, fino a 20 MB in tutto'],

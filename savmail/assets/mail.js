@@ -684,6 +684,10 @@ function previewAtt(m, start) {
 // ------------------------------------------------------------------ writing
 
 async function openCompose(o) {
+  // from the right click of a row the message may not have been opened yet: its text and its attachments are asked first
+  if (/^(reply|all|forward)$/.test(o.mode) && o.msg && o.msg.html === undefined) {
+    try { o = { ...o, msg: { ...o.msg, ...(M.open && key(M.open) === key(o.msg) && M.open.html !== undefined ? M.open : await ask(o.msg)) } }; } catch (e) { fail(e); return; }
+  }
   const { composeDialog } = await import('./compose.js');
   const a = o.a || o.msg?.a || (M.view.kind === 'box' ? M.view.a : S.accounts[0].id);
   composeDialog({ ...o, a, sent: () => { if (/^(sent|drafts)$/.test(M.view.kind === 'all' ? M.view.role : '') || M.view.kind === 'box') setTimeout(() => refresh(false), 800); if (o.msg) { const r = M.rows.find((x) => key(x) === key(o.msg)); if (r && o.mode !== 'forward') { r.answered = true; drawList(); } } } });
@@ -703,7 +707,7 @@ addEventListener('keydown', () => { inMenu = !!document.querySelector('sav-dropd
 function keys(e) {
   // over a dialog no key of the mail works, except in the window of a message: there they are about that message
   const over = [...document.querySelectorAll('sav-dialog[open]')], w = win && over.length === 1 && over[0] === win.d ? win : null;
-  if (inMenu || e.defaultPrevented || e.metaKey || e.ctrlKey || (over.length && !w) || /^(input|textarea|sav-input|sav-chip-input)$/i.test(e.target.localName || '') || e.target.isContentEditable) return;
+  if (inMenu || e.defaultPrevented || e.metaKey || e.ctrlKey || (over.length && !w) || /^(input|textarea|sav-input|sav-chip-input|sav-command)$/i.test(e.target.localName || '') || e.target.isContentEditable) return; // (sav-command: what is typed in the search of actions is not for the mail behind it)
   // a letter is a shortcut only with ⌥⇧ (Alt+Shift), never alone: read from the key itself (on a Mac ⌥ changes the character)
   const L = e.altKey && e.shiftKey && /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : null;
   if ((e.altKey && !L) || (!L && /^[a-z]$/i.test(e.key))) return;
@@ -724,8 +728,33 @@ function keys(e) {
   else if (k === 'Escape') { if (M.sel.size) { M.sel.clear(); drawList(); } else if (M.open) closeMessage(); }
 }
 
+const SHORTCUTS = { reply: 'Alt+Shift+R', 'reply-all': 'Alt+Shift+A', forward: 'Alt+Shift+F', archive: 'Alt+Shift+E', mail: 'Alt+Shift+U', trash: '#', 'trash-2': '#' };
+/**
+ * What the search of actions offers now (asked each time it opens): the message being written, or the messages chosen, or
+ * the one open, with the same items as their right click and the same keys.
+ */
+function nowCommands() {
+  const writing = document.querySelector('sav-dialog.compose[open]');
+  if (writing) return writing.actions?.() || [];
+  const m = win ? win.m : M.open, chosen = win ? [win.m] : picked(), open = !!m && chosen.length === 1 && key(chosen[0]) === key(m);
+  // the message open instead of its row: it has the text too
+  const list = open ? [m] : chosen, one = list.length === 1 ? list[0] : null, i = !win && m ? M.rows.findIndex((x) => key(x) === key(m)) : -1;
+  return [
+    // answering needs the text of the message: only the one open has it
+    ...(list.length ? msgItems(list, null, { reader: true }) : []).filter((x) => Array.isArray(x) && x[0] !== 'folder-input' && !x[3]?.disabled && (one?.html !== undefined || !/^(reply|reply-all|forward)$/.test(x[0]))).map(([ic, label, run]) => [ic, label, run, SHORTCUTS[ic]]),
+    ...(list.length ? moveItems(list).filter(Array.isArray).slice(0, 40).map(([ic, label, run]) => [ic, `${t('move_to')} › ${label}`, run]) : []),
+    ...(open ? [...(m.atts || []).slice(0, 20).map((x, n) => ['eye', `${t('preview')} › ${x.name}`, () => previewAtt(m, n)]),
+      !win && !onePane() ? ['mail-open', t('open_win'), () => openWindow(m)] : null,
+      m.unsubscribe && /^https:/.test(m.unsubscribe) ? ['bell-off', t('unsubscribe'), () => window.open(m.unsubscribe, '_blank', 'noopener,noreferrer')] : null] : []),
+    i >= 0 && M.rows[i + 1] ? ['chevron-down', t('msg_next'), () => openMessage(M.rows[i + 1]), '↓'] : null,
+    i > 0 ? ['chevron-up', t('msg_prev'), () => openMessage(M.rows[i - 1]), '↑'] : null,
+    !win && M.rows.length && M.sel.size < M.rows.length ? ['square-check', t('select_all'), () => { M.rows.forEach((x) => M.sel.add(key(x))); drawList(); }] : null,
+    !win && M.sel.size ? ['x', t('sel_none'), () => { M.sel.clear(); drawList(); }, 'Esc'] : null,
+    !win && open && !M.sel.size ? ['arrow-left', t('msg_close'), () => closeMessage(), 'Esc'] : null,
+  ];
+}
 function setCommands() {
-  commands([t('mail'), [
+  commands([t('message'), nowCommands], [t('mail'), [
     ['square-pen', t('compose'), () => openCompose({ mode: 'new' }), 'Alt+Shift+C'],
     ['search', t('search_mail'), () => els.search.focus(), '/'],
     ['refresh-cw', t('refresh'), () => refresh(true)],

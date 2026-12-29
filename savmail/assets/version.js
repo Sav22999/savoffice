@@ -1,7 +1,15 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.24';
+export const VERSION = '1.0.25';
 
 export const CHANGES = [
+  {
+    v: '1.0.25', date: '2026-12-29', items: [
+      ['The search of actions (⌘J or Ctrl+J) answers, moves and archives the message open or the ones chosen, and has every button of the window where you write', 'La ricerca delle azioni (⌘J o Ctrl+J) risponde, sposta e archivia il messaggio aperto o quelli scelti, e ha tutti i pulsanti della finestra in cui scrivi'],
+      ['The search of actions (⌘J or Ctrl+J) finds each section of the settings, also by the names of what is in it, and opens also while you write in a field; the actions of a menu carry the name of what they act on', 'La ricerca delle azioni (⌘J o Ctrl+J) trova ogni sezione delle impostazioni, anche dai nomi di ciò che contiene, e si apre anche mentre scrivi in un campo; le azioni di un menu portano il nome di ciò su cui agiscono'],
+      ['The keys typed in the search of actions no longer act on what is selected in the page behind', 'I tasti premuti nella ricerca delle azioni non agiscono più su ciò che è selezionato nella pagina dietro'],
+      ['Replying to or forwarding a message from the right click, without opening it first, quotes its text and keeps its attachments', 'Rispondendo o inoltrando un messaggio dal clic destro, senza prima aprirlo, ci sono il suo testo citato e i suoi allegati'],
+    ],
+  },
   {
     v: '1.0.24', date: '2026-12-29', items: [
       ['Improve, rephrase, expand or shorten the selected text with an open-source AI model that runs on your computer, with Ollama: right click on the selection, «Rewrite with local AI». The text does not leave the computer; you can switch it off in «Spelling and grammar»', 'Migliora, riformula, espandi o riduci il testo selezionato con un modello di AI open source che gira sul tuo computer, con Ollama: clic destro sulla selezione, «Riscrivi con l’AI locale». Il testo non esce dal computer; si spegne in «Ortografia e grammatica»'],

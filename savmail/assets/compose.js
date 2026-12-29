@@ -118,6 +118,8 @@ export function composeDialog(o) {
 
   const cmd = (c, v) => { ed.focus(); document.execCommand(c, false, v); dirty = true; };
   const link = () => { const u = prompt(t('link_address'), 'https://'); if (u && /^(https?:|mailto:)/i.test(u)) cmd('createLink', u); };
+  // the browser keeps one history for the whole page: what was typed in the search of actions (⌘J) is in it too, and is stepped over
+  const undo = () => { const was = ed.innerHTML; for (let i = 0; i < 40 && ed.innerHTML === was; i++) cmd('undo'); };
   // the buttons of the bar: which ones and in what order is a choice of each person (⋮ → Customise the bar), kept in the account
   const TOOLS = {
     bold: ['bold', t('bold'), () => cmd('bold'), 'Mod+B'], italic: ['italic', t('italic'), () => cmd('italic'), 'Mod+I'], underline: ['underline', t('underline'), () => cmd('underline'), 'Mod+U'],
@@ -125,7 +127,7 @@ export function composeDialog(o) {
     quote: ['quote', t('quote'), () => cmd('formatBlock', 'blockquote')], link: ['link', t('link'), link], clear: ['remove-formatting', t('clear_format'), () => cmd('removeFormat')],
     left: ['text-align-start', t('align_left'), () => cmd('justifyLeft')], center: ['text-align-center', t('align_center'), () => cmd('justifyCenter')], right: ['text-align-end', t('align_right'), () => cmd('justifyRight')],
     indent: ['list-indent-increase', t('indent_more'), () => cmd('indent')], outdent: ['list-indent-decrease', t('indent_less'), () => cmd('outdent')], hr: ['separator-horizontal', t('hr'), () => cmd('insertHorizontalRule')],
-    undo: ['undo-2', t('undo'), () => cmd('undo'), 'Mod+Z'], redo: ['redo-2', t('redo'), () => cmd('redo'), 'Mod+Shift+Z'],
+    undo: ['undo-2', t('undo'), undo, 'Mod+Z'], redo: ['redo-2', t('redo'), () => cmd('redo'), 'Mod+Shift+Z'],
   };
   const bar = h('div.cbar');
   const more = mobile() || !window.SavOffice?.bars ? null : drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), title: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => [['settings-2', window.SavOffice.bars.menuLabel(), () => toolsDialog(TOOLS, drawBar)]], { placement: 'bottom-end' });
@@ -212,6 +214,10 @@ export function composeDialog(o) {
   const d = h('sav-dialog.compose.keep', { label: title, style: '--width:min(54rem, calc(100vw - 2rem))', 'sheet-on-mobile': true },
     h('div.cform', S.accounts.length > 1 ? fromSel : null, h('div.crow', toF, ccBtn), ccF, bccF, subj, bar, ed, attList, err),
     discard, draftBtn, sendBtn);
+  // for the search of actions (mail.js): the window, then every button of the bar, the ones left out of it too (not Redo:
+  // typing in the search empties what could be done again)
+  d.actions = () => [['send', t('send'), () => send(), 'Mod+Enter'], ['file-pen', t('save_draft'), () => draftBtn.click()], ['paperclip', t('attach'), () => pickFiles()], ccBtn.hidden ? null : ['at-sign', t('cc_bcc'), () => ccBtn.click()],
+    ...Object.entries(TOOLS).filter(([k]) => k !== 'redo').map(([, x]) => x), window.SavOffice?.bars && !mobile() ? ['settings-2', window.SavOffice.bars.menuLabel(), () => toolsDialog(TOOLS, drawBar)] : null, ['trash', t('discard'), () => discard.click()]];
   document.body.append(d);
   // files dropped anywhere while the message is being written are attached (the veil of every app: SavOffice.dropOpen)
   const stopDrop = window.SavOffice?.dropOpen?.({ icon: 'paperclip', dialog: d, when: () => d.isConnected, title: t('drop_attach'), note: t('drop_attach_t'), drop: (e) => { files.push(...[...e.dataTransfer.files].filter((f) => f.size || f.type)); dirty = true; drawAtts(); } });
