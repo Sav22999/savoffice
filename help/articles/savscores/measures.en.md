@@ -14,12 +14,15 @@ You need not count: in a measure what is missing is a rest, and a note longer th
 
 | To | Do this |
 |---|---|
-| add a measure at the end | [[key:Mod+B]], **Add measures** under the pages on the left, or [[icon:plus|Add measures at the end]] at the top |
+| add a measure at the end | [[key:Mod+B]], **Add at the end** under the pages on the left, or [[icon:plus|Add measures at the end]] at the top |
 | add four at the end | [[key:Mod+Shift+B]], or **Add 4 measures** in the **Layout** palette |
-| insert one before the selected one | [[key:Insert]], [[more]] › **Insert a measure before**, or right-click the measure |
+| insert one after the selected one | [[key:M]], **After** under the pages on the left, [[icon:m-after|After]] at the top, or right-click the measure |
+| insert one before the selected one | [[key:Shift+M]] (or [[key:Insert]]), **Before** under the pages on the left, [[icon:m-before|Before]] at the top, or right-click the measure |
 | delete the selected measures | [[key:Mod+Delete]], [[more]] › **Delete the measures**, or the right click |
 
 When you add measures at the end, the final barline moves to the end. A score keeps at least one measure. Measures are added and removed in every instrument together.
+
+The new measure is selected, so pressing [[key:M]] again adds another one after it. With several measures selected, the new one goes before the first or after the last of them; with nothing selected, at the beginning or at the end of the score. **Before** and **After** are also in [[more]] and, on a phone too, in the [[icon:sliders-horizontal|Format]] panel of the selected measure.
 
 To empty a measure without deleting it, select it and press [[key:Delete]].
 

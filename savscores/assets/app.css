@@ -434,4 +434,6 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .over .cmk { pointer-events: all; cursor: pointer; } .over .cmk path { fill: #f2b33d; stroke: #9a6a10; stroke-width: .12; } .over .cmk text { font: 700 .95px system-ui, sans-serif; fill: #3d2a00; }
 /* who can only read and comment: the score without the tools */
 .sc.ro .nbar { display: none; }
-.sc.ro .eleft > sav-button, .sc.ro .sfoot .sline { display: none; }
+.addm { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; } .addm > :first-child { grid-column: 1 / -1; }
+.addn { margin: .5rem 0 .3rem; }
+.sc.ro .addm, .sc.ro .sfoot .sline { display: none; }

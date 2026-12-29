@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.12.6';
+export const VERSION = '1.13.0';
 
 export const CHANGES = [
+  {
+    v: '1.13.0', date: '2026-12-29', items: [
+      ['A new measure right after the selected one (M) or right before it (Shift+M): also with the buttons «Before» and «After» under the pages, in the title bar, in the Format panel, in ⋮ and in the menu of the right click', 'Una nuova battuta subito dopo quella selezionata (M) o subito prima (Maiusc+M): anche con i pulsanti «Prima» e «Dopo» sotto le pagine, nella barra del titolo, nel pannello Formato, in ⋮ e nel menu del tasto destro'],
+      ['A measure inserted before the first one keeps the time signature, the key and the tempo at the beginning of the score', 'Una battuta inserita prima della prima lascia tempo, tonalità e andamento all’inizio dello spartito'],
+    ],
+  },
   {
     v: '1.12.6', date: '2026-12-29', items: [
       ['In the Format panel the buttons «Instruments», «Page» and «Transpose» are back inside it: some of them were beyond its right edge', 'Nel pannello Formato i pulsanti «Strumenti», «Pagina» e «Trasporta» sono di nuovo al loro posto: alcuni finivano oltre il bordo destro'],

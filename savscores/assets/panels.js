@@ -4,7 +4,7 @@
  * title and credits) and the sound; each panel applies a change as soon as it is made. And the windows: transposing,
  * a time signature or a tempo of one's own.
  */
-import { btn, dialog, field, h, icon, num, put, select, toast } from './ui.js';
+import { K, btn, dialog, field, h, icon, num, put, select, toast } from './ui.js';
 import { t } from './i18n.js';
 import { musicSvg, keySvg } from './musicons.js';
 import { CLEFS, DURS, DYNS, FAMILIES, INSTRUMENT, INSTRUMENTS, KEY_NAMES, NOTE_LANGS, clone, emptyMeasure, keyName, makePart, midiOf, nameOf, spell, uid, drumAt, fixAll } from './model.js';
@@ -105,7 +105,7 @@ export function buildProps(ed) {
     if (e.art?.length) out.push(h('div.chips', e.art.map((a) => h('sav-tag', { size: 'sm', removable: true, 'onsav-remove': () => ed.toggleArt(a) }, t('art_' + a)))));
   }
   const mi = ed.selMeasure();
-  if (mi !== null && mi !== undefined && ed.measures()[mi]) out.push(measureProps(ed, mi));
+  if (mi !== null && mi !== undefined && ed.measures()[mi]) out.push(measureProps(ed, mi), h('div.stack.addn', h('span.muted.small', t('add_measures')), h('div.prow.wrap', btn(t('m_before'), { size: 'sm', icon: 'm-before', title: t('m_before_t') + ' (' + K('Shift+M') + ')', onclick: () => ed.addMeasure(false) }), btn(t('m_after'), { size: 'sm', icon: 'm-after', title: t('m_after_t') + ' (' + K('M') + ')', onclick: () => ed.addMeasure(true) }))));
   if (!out.length) out.push(h('sav-empty-state', { icon: 'mouse-pointer-click', heading: t('nothing_sel'), text: t('nothing_sel_t') }));
   out.push(h('div.pfoot', h('h3.ph', t('score')), h('div.prow.wrap', btn(t('instruments'), { size: 'sm', icon: 'users', onclick: () => ed.openPanel('instruments') }), btn(t('page_tab'), { size: 'sm', icon: 'panel-top', onclick: () => ed.openPanel('page') }), btn(t('transpose'), { size: 'sm', icon: 'arrow-up-down', onclick: () => transposeDialog(ed) }))));
   return out;

@@ -748,6 +748,16 @@ export async function editorScreen(root, id) {
     if (last.bl === 'final') { const l2 = { ...last }; delete l2.bl; list[ms.length - 1] = l2; list[list.length - 1] = { ...list[list.length - 1], bl: 'final' }; }
     applyMeasures(list);
   }
+  /** A new measure before (or after) the selected ones; with nothing selected, at the beginning (or at the end). The new one
+   *  is selected, so the same key again adds another one; while writing notes the cursor stays where it is. */
+  function addMeasure(after) {
+    if (ro) { roNote(); return; }
+    const count = measures().length, mi = selMeasure(), last = sel?.k === 'range' ? sel.m1 : mi, ks = keys().length;
+    const at = after ? (last ?? count - 1) + 1 : mi ?? 0, s0 = sel?.k === 'range' ? sel.s0 : Math.max(0, keys().indexOf(selStaff())), s1 = sel?.k === 'range' ? sel.s1 : s0;
+    if (at >= count) appendMeasures(1); else insertMeasures(1, at);
+    if (input.on) { if (caret && caret.mi >= at) { caret = { ...caret, mi: caret.mi + 1 }; paint(); } return; }
+    select({ k: 'range', m0: at, m1: at, s0: Math.min(s0, ks - 1), s1: Math.min(s1, ks - 1) });
+  }
   async function deleteMeasures() {
     const m0 = sel?.k === 'range' ? sel.m0 : selMeasure(), m1 = sel?.k === 'range' ? sel.m1 : m0;
     if (m0 === null || m0 === undefined) return;
@@ -967,7 +977,7 @@ export async function editorScreen(root, id) {
   const ed = {
     get settings() { return settings; }, get sel() { return sel; }, get input() { return input; }, get info() { return info; }, it, measures, keys, selEvents, selEv, selMeasure, selStaff, partOf,
     setSettings, patchMeasure, measureProps, setTime, setKey, setClef, setAcc, toggleArt, setDyn, setHead, setBeam, setStem, addLine, removeLinesOf, toRest, toggleTie, toggleDot, setDuration, tuplet, flipStem,
-    insertMeasures, appendMeasures, deleteMeasures, startText, nextMark, select, setInput, mapEvents, mapNotes, applyMeasures, transposeSel, change, all, order: () => order, keyOf,
+    insertMeasures, appendMeasures, addMeasure, deleteMeasures, startText, nextMark, select, setInput, mapEvents, mapNotes, applyMeasures, transposeSel, change, all, order: () => order, keyOf,
     get prefs() { return P; }, noteLang, buildKeys: () => { if (keysBox.firstChild) buildKeys(); }, setPref: (x) => { P = { ...P, ...x }; setPrefs(x).catch(() => {}); }, play, stopPlay, playing, setTimbre, openPanel: (k) => setTab(k), render: () => { info = walk(all(), settings); render(); },
   };
   // the bar of the notes
@@ -1065,7 +1075,7 @@ export async function editorScreen(root, id) {
     mine ? ['user-plus', t('share') + '…', () => openShare()] : null,
     mine ? ['send', t('pub_menu'), () => publish()] : null,
     '-',
-    ['plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }], ['between-vertical-start', t('insert_measure'), () => insertMeasures(1), { kbd: 'Ins' }], ['trash-2', t('delete_measures'), () => deleteMeasures(), { kbd: 'Mod+Del' }],
+    ['plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }], ['m-before', t('insert_measure'), () => addMeasure(false), { kbd: 'Shift+M' }], ['m-after', t('insert_after'), () => addMeasure(true), { kbd: 'M' }], ['trash-2', t('delete_measures'), () => deleteMeasures(), { kbd: 'Mod+Del' }],
     ['file-up', t('add_from_file'), () => importFile()],
     '-', ['square-check', t('select_all'), () => select({ k: 'range', m0: 0, m1: measures().length - 1, s0: 0, s1: keys().length - 1 }, true), { kbd: 'Mod+A' }],
     ['zoom-in', t('zoom_in'), () => setZoom(zoom * 1.15), { kbd: 'Mod+=' }], ['zoom-out', t('zoom_out'), () => setZoom(zoom / 1.15), { kbd: 'Mod+-' }], ['scan', t('zoom_width'), () => fitWidth()],
@@ -1083,18 +1093,18 @@ export async function editorScreen(root, id) {
   // it, undo and redo, what goes on the score; on the right Play, download, ⋮ and the account
   const homeA = h('a.ehome', { href: guest ? '#/welcome' : '#/', title: t('back_home'), 'aria-label': t('back_home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
   const insB = h('span.ins.mhide', iconBtn('mic-vocal', t('lyrics'), () => startText('lyr'), { kbd: 'Mod+L' }), iconBtn('hash', t('chord'), () => startText('ch'), { kbd: 'Mod+K' }), iconBtn('type', t('staff_text'), () => startText('tx'), { kbd: 'Mod+T' }),
-    iconBtn('m-mark', t('rehearsal'), () => measureProps({ mark: nextMark() }), { kbd: 'Mod+M' }), iconBtn('plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }));
+    iconBtn('m-mark', t('rehearsal'), () => measureProps({ mark: nextMark() }), { kbd: 'Mod+M' }), iconBtn('m-before', t('m_before_t'), () => addMeasure(false), { kbd: 'Shift+M' }), iconBtn('m-after', t('m_after_t'), () => addMeasure(true), { kbd: 'M' }), iconBtn('plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }));
   // between the title and ⋮ the buttons each person chose (⋮ → Customise the bars); Play is always there
-  const TB = { undo: undoB, redo: redoB, lyrics: insB.children[0], chord: insB.children[1], text: insB.children[2], mark: insB.children[3], append: insB.children[4], play: playG, download: downloadB, comments: cmB, share: shareB };
-  const TB_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['lyrics', 'mic-vocal', t('lyrics')], ['chord', 'hash', t('chord')], ['text', 'type', t('staff_text')], ['mark', 'm-mark', t('rehearsal')], ['append', 'plus', t('append_measures')], ['play', 'play', t('play'), { lock: true }], ['comments', 'message-square', t('comments')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]];
-  const TB_DEF = ['undo', 'redo', '|', 'lyrics', 'chord', 'text', 'mark', 'append', '~', 'play', '|', 'download', 'comments', 'share'];
-  const NARROW = new Set(['lyrics', 'chord', 'text', 'mark', 'append', '|', '_']); // not on phones (as before: room for the title)
+  const TB = { undo: undoB, redo: redoB, lyrics: insB.children[0], chord: insB.children[1], text: insB.children[2], mark: insB.children[3], before: insB.children[4], after: insB.children[5], append: insB.children[6], play: playG, download: downloadB, comments: cmB, share: shareB };
+  const TB_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['lyrics', 'mic-vocal', t('lyrics')], ['chord', 'hash', t('chord')], ['text', 'type', t('staff_text')], ['mark', 'm-mark', t('rehearsal')], ['before', 'm-before', t('insert_measure')], ['after', 'm-after', t('insert_after')], ['append', 'plus', t('append_measures')], ['play', 'play', t('play'), { lock: true }], ['comments', 'message-square', t('comments')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]];
+  const TB_DEF = ['undo', 'redo', '|', 'lyrics', 'chord', 'text', 'mark', 'before', 'after', 'append', '~', 'play', '|', 'download', 'comments', 'share'];
+  const NARROW = new Set(['lyrics', 'chord', 'text', 'mark', 'before', 'after', 'append', '|', '_']); // not on phones (as before: room for the title)
   const top = h('header.stop'), titleBox = h('div.etitle', { 'data-so-name': '' }, titleIn, status), accountBox = h('span.mhide', userMenu());
   const layoutTitle = () => { let l = barList('title', TB_DEF, TB_ITEMS); if (!l.includes('~')) l = [...l, '~']; top.replaceChildren(homeA, titleBox, ...l.map((k) => { const e = barEl(k, TB); e?.classList.toggle('mhide', NARROW.has(k)); return e; }).filter(Boolean), hereBox, moreB, accountBox); };
   layoutTitle();
   /** Without the tools (Read only, Comment): no undo and nothing to add from the title bar. */
   // on a small phone Comments and Share leave the bar (the bar at the bottom and ⋮ have them), so ⋮ stays on the screen
-  const roBits = () => { cmB?.classList.toggle('p430', !ro); shareB.classList.toggle('p400', !ro); for (const b of [TB.undo, TB.redo, TB.lyrics, TB.chord, TB.text, TB.mark, TB.append]) if (b) b.style.display = ro ? 'none' : ''; };
+  const roBits = () => { cmB?.classList.toggle('p430', !ro); shareB.classList.toggle('p400', !ro); for (const b of [TB.undo, TB.redo, TB.lyrics, TB.chord, TB.text, TB.mark, TB.before, TB.after, TB.append]) if (b) b.style.display = ro ? 'none' : ''; };
   roBits();
   syncCmB();
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice, a tab for each bar. */
@@ -1136,9 +1146,11 @@ export async function editorScreen(root, id) {
   // on the left the pages, small (as the slides in SavPresentations): one press goes to that page
   const strip = h('div.strip', { role: 'list', 'aria-label': t('pages_tab') });
   // «Add measures» under the pages: soft, as the «Add …» buttons inside the panels of the suite
-  const addMB = h('sav-button', { icon: 'plus', appearance: 'soft', variant: 'primary', size: 'sm', block: true, title: t('append_measures') + ' (' + K('Mod+B') + ')' }, t('add_measures'));
+  const addMB = h('sav-button', { icon: 'plus', appearance: 'soft', variant: 'primary', size: 'sm', block: true, title: t('append_measures') + ' (' + K('Mod+B') + ')' }, t('add_end'));
   addMB.addEventListener('click', () => appendMeasures(1));
-  const left = h('aside.eleft', strip, addMB);
+  // under it, a new measure next to the selected one
+  const sideB = (after) => { const b = h('sav-button', { appearance: 'soft', variant: 'neutral', size: 'sm', block: true, title: t(after ? 'm_after_t' : 'm_before_t') + ' (' + K(after ? 'M' : 'Shift+M') + ')' }, t(after ? 'm_after' : 'm_before')); b.addEventListener('click', () => addMeasure(after)); return b; };
+  const left = h('aside.eleft', strip, h('div.addm', addMB, sideB(false), sideB(true)));
   let stripT = 0, curPage = 0;
   const drawStrip = () => { clearTimeout(stripT); stripT = setTimeout(() => {
     if (gone || !L) return;
@@ -1347,7 +1359,7 @@ export async function editorScreen(root, id) {
       '-',
       ...playWays().slice(1),
       '-',
-      ['plus', t('insert_measure'), () => insertMeasures(1)], ['trash-2', t('delete_measures'), () => deleteMeasures(), { danger: true }],
+      ['m-before', t('insert_measure'), () => addMeasure(false), { kbd: 'Shift+M' }], ['m-after', t('insert_after'), () => addMeasure(true), { kbd: 'M' }], ['trash-2', t('delete_measures'), () => deleteMeasures(), { danger: true }],
     ]);
   });
 
@@ -1381,7 +1393,8 @@ export async function editorScreen(root, id) {
     if (k === 'Escape') { if (input.on) setInput(false); else if (sel) select(null, true); return; }
     if (low === 'n' && !e.shiftKey) { e.preventDefault(); setInput(!input.on); return; }
     if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); toRest(); return; }
-    if (k === 'Insert') { e.preventDefault(); insertMeasures(1); return; }
+    if (k === 'Insert') { e.preventDefault(); addMeasure(e.shiftKey); return; }
+    if (low === 'm' && !e.altKey) { e.preventDefault(); addMeasure(!e.shiftKey); return; }
     if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (e.altKey && e.shiftKey) transposeSel('dia', k === 'ArrowUp'); else if (e.altKey) chordNote(k === 'ArrowUp' ? 1 : -1); else transposeSel('semi', k === 'ArrowUp'); return; }
     if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); if (e.shiftKey && sel) { const mi = selMeasure(), ks = keys(), si = ks.indexOf(selStaff()); const a = sel.k === 'range' ? sel : { m0: mi, m1: mi, s0: si, s1: si }; const m1 = Math.max(a.m0, Math.min(measures().length - 1, a.m1 + (k === 'ArrowRight' ? 1 : -1))); select({ k: 'range', m0: a.m0, m1, s0: a.s0, s1: a.s1 }, true); return; } step(k === 'ArrowLeft' ? -1 : 1); return; }
     if (/^Digit[1-7]$/.test(e.code) && !e.altKey && !e.shiftKey) { e.preventDefault(); setDuration([64, 32, 16, 8, 4, 2, 1][+e.code.slice(5) - 1], 0); return; }
@@ -1441,7 +1454,7 @@ export async function editorScreen(root, id) {
     dialog({ title: t('shortcuts'), width: '40rem', body: h('div.kbs', row('N', t('input_mode')), row('1 … 7', t('k_durations')), row('A … G', t('k_letters')), row('Shift+A … G', t('k_chord')), row('Alt+2 … 9', t('k_interval')), row('0', t('rest')), row('.', t('dot')), row('+', t('tie')),
       row('↑ ↓', t('k_semitone')), row('Mod+↑ ↓', t('k_octave')), row('Alt+Shift+↑ ↓', t('k_step')), row('- = #', t('k_accidentals')), row('← →', t('k_move')), row('Mod+← →', t('k_measure')), row('Mod+Alt+↑ ↓', t('k_staff')), row('Shift+← →', t('k_extend')),
       row('Mod+Alt+1 / 2', t('voice')), row('Mod+3', t('triplet')), row('X', t('flip')), row('S', t('slur')), row('< >', t('k_hairpins')), row('Mod+L', t('lyrics')), row('Mod+K', t('chord')), row('Mod+T', t('staff_text')), row('Mod+M', t('rehearsal')),
-      row('R', t('k_repeat')), row('Mod+C / X / V', t('k_clipboard')), row('Del', t('to_rest')), row('Mod+B', t('append_measures')), row('Ins', t('insert_measure')), row('Mod+Del', t('delete_measures')), row('Space', t('play') + ' / ' + t('pause')), row('Shift+Space', t('play_start')), row('I', t('instruments')), row('Shift+P', t('keyboard')), row('Mod+Z', t('undo')), row('Mod+Shift+Z', t('redo')), row('Mod+P', t('print')),
+      row('R', t('k_repeat')), row('Mod+C / X / V', t('k_clipboard')), row('Del', t('to_rest')), row('Mod+B', t('append_measures')), row('Shift+M', t('insert_measure')), row('M', t('insert_after')), row('Mod+Del', t('delete_measures')), row('Space', t('play') + ' / ' + t('pause')), row('Shift+Space', t('play_start')), row('I', t('instruments')), row('Shift+P', t('keyboard')), row('Mod+Z', t('undo')), row('Mod+Shift+Z', t('redo')), row('Mod+P', t('print')),
       h('p.muted.small', t('k_hint'))) });
   }
 

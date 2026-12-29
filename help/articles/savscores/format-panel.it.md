@@ -43,6 +43,8 @@ Sotto la nota (o da sola, se hai selezionato una battuta) c’è la **Battuta** 
 | **Interruzione dopo** | **A capo** o **Nuova pagina** dopo questa battuta |
 | **Anacrusi (battiti)** | solo nella prima battuta: quanti movimenti ha il levare |
 
+**Prima** e **Dopo**, sotto questi campi, aggiungono una battuta vuota accanto a questa ([Battute](help:savscores/measures)).
+
 Con più battute selezionate, stanghetta, volta e interruzione vanno su tutte.
 
 ## Lo spartito

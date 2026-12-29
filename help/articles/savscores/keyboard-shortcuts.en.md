@@ -68,7 +68,8 @@ While you type lyrics: [[key:Space]] goes to the next note, [[key:-]] joins the 
 | Action | Keys |
 |---|---|
 | Add a measure at the end; four | [[key:Mod+B]]; [[key:Mod+Shift+B]] |
-| Insert a measure before | [[key:Insert]] |
+| Insert a measure after the selected one | [[key:M]] |
+| Insert a measure before the selected one | [[key:Shift+M]] (or [[key:Insert]]) |
 | Delete the measures | [[key:Mod+Delete]] |
 
 ## Playback, view and files
@@ -85,5 +86,3 @@ While you type lyrics: [[key:Space]] goes to the next note, [[key:-]] joins the 
 
 In the home: [[key:Mod+F]] searches, [[key:Mod+Z]] undoes the last action. The shortcuts shared by every app are in [Keyboard shortcuts](help:savoffice/keyboard-shortcuts).
 
-> [!tip]
-> Many Mac keyboards have no Insert key: use [[more]] › **Insert a measure before**, or right-click the measure.

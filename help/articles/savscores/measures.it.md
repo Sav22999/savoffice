@@ -14,12 +14,15 @@ Non devi contare: in una battuta quello che manca è una pausa, e una nota più 
 
 | Per | Fai così |
 |---|---|
-| aggiungere una battuta alla fine | [[key:Mod+B]], **Aggiungi battute** sotto le pagine a sinistra, o [[icon:plus|Aggiungi battute alla fine]] in alto |
+| aggiungere una battuta alla fine | [[key:Mod+B]], **Aggiungi alla fine** sotto le pagine a sinistra, o [[icon:plus|Aggiungi battute alla fine]] in alto |
 | aggiungerne quattro alla fine | [[key:Mod+Shift+B]], o **Aggiungi 4 battute** nella tavolozza **Impaginazione** |
-| inserirne una prima di quella selezionata | [[key:Insert]], [[more]] › **Inserisci una battuta prima**, o il clic destro sulla battuta |
+| inserirne una dopo quella selezionata | [[key:M]], **Dopo** sotto le pagine a sinistra, [[icon:m-after|Dopo]] in alto, o il clic destro sulla battuta |
+| inserirne una prima di quella selezionata | [[key:Shift+M]] (o [[key:Insert]]), **Prima** sotto le pagine a sinistra, [[icon:m-before|Prima]] in alto, o il clic destro sulla battuta |
 | eliminare le battute selezionate | [[key:Mod+Delete]], [[more]] › **Elimina le battute**, o il clic destro |
 
 Quando aggiungi battute alla fine, la stanghetta finale si sposta in fondo. Uno spartito tiene almeno una battuta. Le battute si aggiungono e si tolgono in tutti gli strumenti insieme.
+
+La battuta nuova resta selezionata: premendo ancora [[key:M]] ne aggiungi un’altra dopo. Con più battute selezionate la nuova va prima della prima o dopo l’ultima; senza niente di selezionato, all’inizio o alla fine dello spartito. **Prima** e **Dopo** sono anche in [[more]] e, pure sul telefono, nel pannello [[icon:sliders-horizontal|Formato]] della battuta selezionata.
 
 Per svuotare una battuta senza eliminarla, selezionala e premi [[key:Delete]].
 

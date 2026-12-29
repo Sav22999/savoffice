@@ -68,7 +68,8 @@ Mentre scrivi il testo: [[key:Space]] va alla nota successiva, [[key:-]] unisce 
 | Azione | Tasti |
 |---|---|
 | Aggiungi una battuta alla fine; quattro | [[key:Mod+B]]; [[key:Mod+Shift+B]] |
-| Inserisci una battuta prima | [[key:Insert]] |
+| Inserisci una battuta dopo quella selezionata | [[key:M]] |
+| Inserisci una battuta prima di quella selezionata | [[key:Shift+M]] (o [[key:Insert]]) |
 | Elimina le battute | [[key:Mod+Delete]] |
 
 ## Ascolto, vista e file
@@ -85,5 +86,3 @@ Mentre scrivi il testo: [[key:Space]] va alla nota successiva, [[key:-]] unisce 
 
 Nella home: [[key:Mod+F]] cerca, [[key:Mod+Z]] annulla l’ultima azione. Le scorciatoie comuni a tutte le app sono in [Le scorciatoie da tastiera](help:savoffice/keyboard-shortcuts).
 
-> [!tip]
-> Sul Mac molte tastiere non hanno il tasto Ins: usa [[more]] › **Inserisci una battuta prima**, o il clic destro sulla battuta.

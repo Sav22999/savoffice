@@ -17,7 +17,7 @@ From the left:
 - the SavScores icon: back to **All scores**;
 - the **title**: click it and type to rename the score. Under it, how the saving is going ([How a score is saved](help:savscores/saving));
 - [[undo]] and [[redo]];
-- [[icon:mic-vocal|Lyrics]], [[icon:hash|Chord symbol]], [[icon:type|Staff text]], **Rehearsal mark** and [[icon:plus|Add measures at the end]];
+- [[icon:mic-vocal|Lyrics]], [[icon:hash|Chord symbol]], [[icon:type|Staff text]], **Rehearsal mark**, a measure [[icon:m-before|before]] or [[icon:m-after|after]] the selected one and [[icon:plus|Add measures at the end]];
 - [[icon:play|Play]], with [[icon:chevron-down|More ways to play]] and [[icon:square|Stop]] (see [Listen to the score](help:savscores/play));
 - [[download]]: the formats and **Print** (see [Open, download and print](help:savscores/files));
 - [[more]]: the **More** menu, below;
@@ -33,7 +33,7 @@ On a computer you choose which buttons the bar of the notes and the bar at the t
 
 ## On the left: the pages
 
-The pages, small: press one to go to it. Below them, **Add measures** puts a measure at the end. [[icon:panel-left|Show or hide the pages]], at the bottom left, hides them and the score takes all the room.
+The pages, small: press one to go to it. Below them, **Add at the end** puts a measure at the end, **Before** and **After** one next to the selected measure. [[icon:panel-left|Show or hide the pages]], at the bottom left, hides them and the score takes all the room.
 
 ## In the middle: the page
 
@@ -62,7 +62,7 @@ The status line says what is selected: measure, beat, instrument, voice, name an
 - **Title and credits**, **Instruments**, **Page setup**, **Sound and tempo**: they open their panel;
 - **Transpose** ([Transpose](help:savscores/transpose));
 - **Publish to the Catalogue** ([Publish to the Catalogue](help:savscores/publish));
-- **Add measures at the end**, **Insert a measure before**, **Delete the measures**, **Add music from a file** ([Measures](help:savscores/measures));
+- **Add measures at the end**, **Insert a measure before**, **Insert a measure after**, **Delete the measures**, **Add music from a file** ([Measures](help:savscores/measures));
 - [[select-all]], [[zoom-in]], [[zoom-out]], [[fit]], [[fullscreen]];
 - **Customise the bars** (above);
 - [[shortcuts]] ([Keyboard shortcuts](help:savscores/keyboard-shortcuts));

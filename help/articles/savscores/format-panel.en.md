@@ -43,6 +43,8 @@ Under the note (or alone, if you selected a measure) is the **Measure** with its
 | **Break after** | **New system** or **New page** after this measure |
 | **Upbeat (beats)** | only in the first measure: how many beats the pickup has |
 
+**Before** and **After**, under these fields, add an empty measure next to it ([Measures](help:savscores/measures)).
+
 With several measures selected, the barline, the ending and the break go on all of them.
 
 ## The score

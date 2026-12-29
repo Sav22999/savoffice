@@ -17,7 +17,7 @@ Da sinistra:
 - l’icona di SavScores: torna a **Tutti gli spartiti**;
 - il **titolo**: fai clic e scrivi per rinominare lo spartito. Sotto, lo stato del salvataggio ([Come si salva uno spartito](help:savscores/saving));
 - [[undo]] e [[redo]];
-- [[icon:mic-vocal|Testo]], [[icon:hash|Sigla dell’accordo]], [[icon:type|Testo sul pentagramma]], **Lettera di prova** e [[icon:plus|Aggiungi battute alla fine]];
+- [[icon:mic-vocal|Testo]], [[icon:hash|Sigla dell’accordo]], [[icon:type|Testo sul pentagramma]], **Lettera di prova**, una battuta [[icon:m-before|prima]] o [[icon:m-after|dopo]] quella selezionata e [[icon:plus|Aggiungi battute alla fine]];
 - [[icon:play|Riproduci]], con [[icon:chevron-down|Altri modi di riprodurre]] e [[icon:square|Ferma]] (vedi [Ascoltare lo spartito](help:savscores/play));
 - [[download]]: i formati e **Stampa** (vedi [Aprire, scaricare e stampare](help:savscores/files));
 - [[more]]: il menu **Altro**, sotto;
@@ -33,7 +33,7 @@ Sul computer scegli quali pulsanti stanno nella barra delle note e nella barra i
 
 ## A sinistra: le pagine
 
-Le pagine in piccolo: premine una per andarci. Sotto, **Aggiungi battute** mette una battuta in fondo. [[icon:panel-left|Mostra o nascondi le pagine]], in basso a sinistra, le nasconde e lo spartito prende tutto lo spazio.
+Le pagine in piccolo: premine una per andarci. Sotto, **Aggiungi alla fine** mette una battuta in fondo, **Prima** e **Dopo** una accanto a quella selezionata. [[icon:panel-left|Mostra o nascondi le pagine]], in basso a sinistra, le nasconde e lo spartito prende tutto lo spazio.
 
 ## Al centro: la pagina
 
@@ -62,7 +62,7 @@ La riga di stato dice cosa è selezionato: battuta, movimento, strumento, voce, 
 - **Titolo e crediti**, **Strumenti**, **Impostazione pagina**, **Suono e velocità**: aprono il loro pannello;
 - **Trasporta** ([Trasportare](help:savscores/transpose));
 - **Pubblica nel Catalogo** ([Pubblicare nel Catalogo](help:savscores/publish));
-- **Aggiungi battute alla fine**, **Inserisci una battuta prima**, **Elimina le battute**, **Aggiungi musica da un file** ([Battute](help:savscores/measures));
+- **Aggiungi battute alla fine**, **Inserisci una battuta prima**, **Inserisci una battuta dopo**, **Elimina le battute**, **Aggiungi musica da un file** ([Battute](help:savscores/measures));
 - [[select-all]], [[zoom-in]], [[zoom-out]], [[fit]], [[fullscreen]];
 - **Personalizza le barre** (sopra);
 - [[shortcuts]] ([Le scorciatoie da tastiera](help:savscores/keyboard-shortcuts));

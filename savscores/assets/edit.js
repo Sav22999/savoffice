@@ -316,6 +316,12 @@ export function rebar(measures, settings, mi, ts, tsym) {
 
 export function insertMeasures(measures, settings, at, n = 1) {
   const add = Array.from({ length: n }, () => emptyMeasure(settings));
+  // before the first one: the time signature, the key and the tempo of the beginning stay at the beginning
+  if (at === 0 && n && measures.length) {
+    const first = { ...measures[0] };
+    for (const k of ['ts', 'tsym', 'key', 'tempo']) if (first[k] !== undefined) { add[0][k] = first[k]; delete first[k]; }
+    return [...add, first, ...measures.slice(1)];
+  }
   return [...measures.slice(0, at), ...add, ...measures.slice(at)];
 }
 /** Measures taken away: what they started (time signature, key, clefs) moves to the measure after them. */

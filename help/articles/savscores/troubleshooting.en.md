@@ -46,7 +46,7 @@ The selected note cannot be split into that group: choose another duration. See 
 
 ## I have no Insert key
 
-Many computers, Macs among them, do not have one: use [[more]] › **Insert a measure before**, or right-click the measure.
+Many computers, Macs among them, do not have one: press [[key:Shift+M]] for a measure before the selected one, [[key:M]] for one after ([Measures](help:savscores/measures)).
 
 ## Can I share a score with someone to write it together?
 

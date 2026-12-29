@@ -46,7 +46,7 @@ La nota selezionata non si divide in quel gruppo: scegli una durata diversa. Ved
 
 ## Non ho il tasto Ins
 
-Molti computer, come i Mac, non lo hanno: usa [[more]] › **Inserisci una battuta prima**, o il clic destro sulla battuta.
+Molti computer, come i Mac, non lo hanno: premi [[key:Shift+M]] per una battuta prima di quella selezionata, [[key:M]] per una dopo ([Battute](help:savscores/measures)).
 
 ## Posso condividere uno spartito con qualcuno per scriverci insieme?
 
