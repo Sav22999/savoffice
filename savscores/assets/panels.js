@@ -192,10 +192,14 @@ export function instrumentsPanel(ed, redraw) {
     const clefs = p.staves.map((st, k) => select(p.staves.length > 1 ? t('clef') + ' ' + (k + 1) : t('clef'), CLEFS.map((c) => [c, t('clef_' + c)]), st.clef, (v) => { st.clef = v; commit(); }));
     const tr = num(t('transposition'), p.tr, (v) => { p.tr = Math.round(v); commit(); }, { min: -36, max: 36 });
     const move = (d) => { const j = i + d; if (j < 0 || j >= parts.length) return; [parts[i], parts[j]] = [parts[j], parts[i]]; commit(true); };
-    return h('sav-card.icard', { appearance: 'outlined' }, h('div.ihead', h('b', `${i + 1}. ${p.name || INSTRUMENT[p.ins]?.[it ? 2 : 1]}`), h('span.spacer'),
+    // turned off for now: out of the page, the playback and the prints, with its notes kept; the last one on stays on
+    const lastOn = !p.off && parts.filter((x) => !x.off).length < 2;
+    const toggle = () => { if (p.off) delete p.off; else p.off = 1; commit(true); };
+    return h('sav-card.icard' + (p.off ? '.off' : ''), { appearance: 'outlined' }, h('div.ihead', h('b', `${i + 1}. ${p.name || INSTRUMENT[p.ins]?.[it ? 2 : 1]}`), p.off ? h('sav-badge', { appearance: 'soft', variant: 'neutral', size: 'sm' }, t('part_off')) : null, h('span.spacer'),
+      btn('', { icon: p.off ? 'eye-off' : 'eye', size: 'sm', appearance: 'ghost', title: t(p.off ? 'turn_on' : lastOn ? 'part_last_on' : 'turn_off'), disabled: lastOn || null, onclick: toggle }),
       btn('', { icon: 'arrow-up', size: 'sm', appearance: 'ghost', title: t('move_up'), disabled: i === 0 || null, onclick: () => move(-1) }), btn('', { icon: 'arrow-down', size: 'sm', appearance: 'ghost', title: t('move_down'), disabled: i === parts.length - 1 || null, onclick: () => move(1) }),
       btn('', { icon: 'trash-2', size: 'sm', appearance: 'ghost', variant: 'danger', title: t('remove'), disabled: parts.length < 2 || null, onclick: () => { parts.splice(i, 1); commit(true); } })),
-    name, abbr, ins, h('div.grid2', staves, tr), ...clefs);
+    ...(p.off ? [h('p.muted.small', t('part_off_t')), btn(t('turn_on'), { size: 'sm', icon: 'eye', onclick: toggle })] : [name, abbr, ins, h('div.grid2', staves, tr), ...clefs]));
   });
   const addSel = select(t('add_instrument'), famOptions, 'violin');
   const add = btn(t('add'), { icon: 'plus', size: 'sm', onclick: () => { parts.push(makePart(addSel.value, it, parts.length)); commit(true); } });
@@ -210,6 +214,7 @@ export function soundPanel(ed) {
   const sw = (key, label, on) => { const x = h('sav-switch', { size: 'sm', checked: on || null }, label); x.addEventListener('change', () => ed.setPref({ [key]: x.checked })); return x; };
   const timbre = select(t('timbre'), [['', t('timbre_acoustic')], ['digital', t('timbre_digital')]], P.timbre || '', (v) => ed.setTimbre(v || ''));
   const rows = s.parts.map((p, i) => {
+    if (p.off) return null;
     const r = h('sav-range', { label: p.name || INSTRUMENT[p.ins]?.[ed.it ? 2 : 1], value: Math.round((p.vol ?? .8) * 100), min: 0, max: 100, step: 5, 'show-value': true, unit: '%' });
     const mute = h('sav-switch', { size: 'sm', checked: !p.mute || null, 'aria-label': t('audible') });
     const save = () => { const parts = clone(ed.settings.parts); parts[i] = { ...parts[i], vol: +r.value / 100, mute: mute.checked ? undefined : 1 }; if (!parts[i].mute) delete parts[i].mute; ed.setSettings({ parts }); };

@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.13.0';
+export const VERSION = '1.14.0';
 
 export const CHANGES = [
+  {
+    v: '1.14.0', date: '2026-12-29', items: [
+      ['Instruments can be turned off for now, with the eye on their card in the Instruments panel: an instrument that is off is not on the page, in the playback or in the print, and its notes are kept until you turn it on again', 'Gli strumenti si possono disattivare per un po’, con l’occhio nella loro scheda nel pannello Strumenti: uno strumento disattivato non è nella pagina, nell’ascolto e nella stampa, e le sue note restano finché non lo riattivi'],
+    ],
+  },
   {
     v: '1.13.0', date: '2026-12-29', items: [
       ['A new measure right after the selected one (M) or right before it (Shift+M): also with the buttons «Before» and «After» under the pages, in the title bar, in the Format panel, in ⋮ and in the menu of the right click', 'Una nuova battuta subito dopo quella selezionata (M) o subito prima (Maiusc+M): anche con i pulsanti «Prima» e «Dopo» sotto le pagine, nella barra del titolo, nel pannello Formato, in ⋮ e nel menu del tasto destro'],

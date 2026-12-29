@@ -71,7 +71,7 @@ export function schedule(score, opt = {}) {
     for (let b = 0; b < w.len; b += beat) beats.push({ t: t + b * spt, strong: b === 0 });
     for (const [sk, vs] of Object.entries(m.s || {})) {
       const p = partOf[sk];
-      if (!p) continue;
+      if (!p || p.off) continue;
       const ins = INSTRUMENT[p.ins] || INSTRUMENT.piano, drums = p.ins === 'drums';
       vs.forEach((voice, v) => {
         let at = 0;

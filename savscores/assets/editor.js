@@ -13,7 +13,7 @@ import { btn, confirm, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, mob
 import { getLang, t } from './i18n.js';
 import { S, api, guests, isGuest } from './store.js';
 import { commands, go, ownShortcuts, prefs, setPrefs, userMenu } from './account.js';
-import { CLEF_MID, DURS, INSTRUMENT, STEPS, cleanItems, cleanSettings, clone, drumAt, emptyMeasure, fixAll, keyAlters, midiOf, nameOf, plainTicks, restEvent, staffKeys, ticksOf, uid, walk } from './model.js';
+import { CLEF_MID, DURS, INSTRUMENT, STEPS, cleanItems, cleanSettings, clone, drumAt, emptyMeasure, fixAll, keyAlters, midiOf, nameOf, plainTicks, restEvent, staffKeys, staffKeysOn, ticksOf, uid, walk } from './model.js';
 import { layout, writtenKey } from './engrave.js';
 import { G } from './glyphs.js';
 // the symbol of each rest (as engrave.js draws them), for the rest that follows the mouse with the Rest tool
@@ -75,7 +75,7 @@ export async function editorScreen(root, id) {
   const all = () => order.map((k) => items.get(k)).filter(Boolean);
   const measures = () => all().filter((x) => x.t === 'm');
   const doc = () => ({ title, settings, items: all() });
-  const keys = () => staffKeys(settings);
+  const keys = () => staffKeysOn(settings); // the staves on the page: those of an instrument turned off are left alone
   const partOf = (sk) => settings.parts.find((p) => sk.startsWith(p.id + '.'));
   let info = walk(all(), settings);
 
@@ -175,8 +175,16 @@ export async function editorScreen(root, id) {
     settings = after;
     applyMeasures(fixed, [], [before, after]);
   }
+  let lastKeys = keys().join();
   function afterChange() {
     info = walk(all(), settings);
+    // staves came or went (an instrument added, moved, turned off): what was selected there no longer is
+    const ks = keys();
+    if (ks.join() !== lastKeys) {
+      lastKeys = ks.join();
+      if (sel?.k === 'range' || (sel && !ks.includes(selEv()?.sk))) sel = null;
+      if (caret && !ks.includes(caret.sk)) { caret = null; if (input.on) setInput(false); }
+    }
     render();
     undoB.button.disabled = !hist.length; redoB.button.disabled = !fut.length;
     refreshProps();
@@ -393,7 +401,8 @@ export async function editorScreen(root, id) {
     });
     while (pageEls.length > L.pages.length) pageEls.pop().box.remove();
     paint();
-    pagesLabel.textContent = L.pages.length === 1 ? t('pages_1') : t('pages_n', { n: L.pages.length });
+    const nOff = settings.parts.filter((p) => p.off).length;
+    pagesLabel.textContent = (L.pages.length === 1 ? t('pages_1') : t('pages_n', { n: L.pages.length })) + (nOff ? ' · ' + (nOff === 1 ? t('off_1') : t('off_n', { n: nOff })) : '');
     drawStrip();
   }
   function resize() { const k = px(); pageEls.forEach((el) => { el.box.style.width = Math.round(el.page.w * k) + 'px'; el.box.style.height = Math.round(el.page.h * k) + 'px'; }); zoomLabel.textContent = Math.round(zoom * 100) + '%'; }
@@ -1428,7 +1437,7 @@ export async function editorScreen(root, id) {
   const onPaste = (e) => { if (gone || typing(e)) return; const s = e.clipboardData?.getData('text/plain') || ''; if (s.startsWith(CLIP)) { e.preventDefault(); pasteData(s); } };
   /** A score of a file added at the end of this one (its parts in the order of these; the others left out). */
   function appendScore(d) {
-    const ks = keys(), theirs = staffKeys(d.settings), list = measures().slice();
+    const ks = staffKeys(settings), theirs = staffKeys(d.settings), list = measures().slice();
     let added = 0;
     for (const m of d.items.filter((x) => x.t === 'm')) {
       const s = {};

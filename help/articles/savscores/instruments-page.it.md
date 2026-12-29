@@ -3,7 +3,7 @@ title: Strumenti e pagina
 summary: Aggiungi, ordina e cambia gli strumenti e i loro pentagrammi, la batteria, la carta, la grandezza del pentagramma, il titolo e i crediti.
 category: create
 order: 40
-keywords: strumenti, parti, aggiungi strumento, pentagrammi, nome breve, chiave, batteria, percussioni, carta, A4, Letter, orizzontale, grandezza pentagramma, titolo, sottotitolo, compositore, paroliere, copyright
+keywords: disattivare strumento, nascondere strumento, strumenti, parti, aggiungi strumento, pentagrammi, nome breve, chiave, batteria, percussioni, carta, A4, Letter, orizzontale, grandezza pentagramma, titolo, sottotitolo, compositore, paroliere, copyright
 ---
 
 ## Strumenti
@@ -15,12 +15,25 @@ Apri il pannello [[icon:users|Strumenti]] a destra, o premi [[key:I]]. Vedi gli 
 **Cambiare**, nella scheda di ogni strumento:
 
 - [[move-up]] e [[move-down]] lo spostano; [[icon:trash-2|Rimuovi]] lo toglie, con tutte le sue note (uno spartito ha bisogno di almeno uno strumento);
+- [[icon:eye|Disattiva per ora]] lo toglie per un po’ senza cancellare niente ([qui sotto](#disattivare-uno-strumento));
 - **Nome** e **Nome breve**: il nome davanti al primo sistema e quello abbreviato davanti agli altri;
 - **Strumento**: lo cambia con un altro, per esempio un violino che diventa flauto; suono, trasposizione e chiavi seguono il nuovo strumento, e così il nome, se non l’avevi cambiato;
 - **Pentagrammi**: da 1 a 4, con la **Chiave** di ognuno;
 - **Trasposizione**, in semitoni, per gli strumenti traspositori ([Trasportare](help:savscores/transpose)).
 
 Il volume di ogni strumento, e l’interruttore per zittirlo, sono nel pannello [[icon:audio-lines|Suono]] ([Ascoltare lo spartito](help:savscores/play)).
+
+## Disattivare uno strumento
+
+Per vedere e sentire solo alcuni strumenti, premi [[icon:eye|Disattiva per ora]] nella scheda degli altri. Uno strumento disattivato:
+
+- non è nella pagina, nell’ascolto, nella stampa e nei file PDF, PNG, SVG e MIDI;
+- conserva le sue note, anche quando aggiungi o elimini battute, e resta disattivato quando riapri lo spartito;
+- ha la scritta **Disattivato** nella sua scheda, e la barra in basso dice quanti sono disattivati.
+
+Premi [[icon:eye-off|Riattiva]] per riaverlo com’era. Almeno uno strumento resta attivo. I file .savsco e MusicXML hanno sempre tutti gli strumenti.
+
+> Per zittire uno strumento ma continuare a vederlo nella pagina, usa il suo interruttore nel pannello [[icon:audio-lines|Suono]]. Chi apre lo spartito con te, o dal suo link, lo vede con gli stessi strumenti disattivati.
 
 ## La batteria
 

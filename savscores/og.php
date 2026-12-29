@@ -46,6 +46,7 @@ try {
             $set = json_decode((string)$s['settings'], true) ?: [];
             $parts = [];
             foreach ($set['parts'] ?? [] as $x) {
+                if (!empty($x['off'])) continue;
                 $n = trim((string)($x['name'] ?? '')) ?: ($INS[$x['ins'] ?? ''][$it ? 1 : 0] ?? '');
                 $n = preg_replace('/\s+(I{1,3}|IV|\d)$/u', '', $n);
                 if ($n !== '' && !in_array($n, $parts, true)) $parts[] = $n;
@@ -61,6 +62,7 @@ try {
             $row = q('SELECT settings, thumb FROM ' . t('sc_pubs') . ' WHERE id = ?', [$p['id']])->fetch();
             $parts = [];
             foreach ((json_decode((string)($row['settings'] ?? ''), true)['parts'] ?? []) as $x) {
+                if (!empty($x['off'])) continue;
                 $n = trim((string)($x['name'] ?? '')) ?: ($INS[$x['ins'] ?? ''][$it ? 1 : 0] ?? '');
                 $n = preg_replace('/\s+(I{1,3}|IV|\d)$/u', '', $n); // Violino I, Violino II: Violino
                 if ($n !== '' && !in_array($n, $parts, true)) $parts[] = $n;

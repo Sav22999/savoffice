@@ -198,9 +198,11 @@ function clean_settings($s): array
             'ins' => in_array($p['ins'] ?? null, SC_INS, true) ? $p['ins'] : 'piano', 'staves' => $staves, 'tr' => sc_int($p['tr'] ?? 0, -36, 36, 0),
             'vol' => is_numeric($p['vol'] ?? null) ? round(max(0, min(1, (float)$p['vol'])), 2) : .8];
         if (!empty($p['mute'])) $q['mute'] = 1;
+        if (!empty($p['off'])) $q['off'] = 1; // turned off: not drawn and not played, its notes stay
         $parts[] = $q;
     }
     if (!$parts) $parts = [['id' => 'p1', 'name' => '', 'abbr' => '', 'ins' => 'piano', 'staves' => [['clef' => 'G'], ['clef' => 'F']], 'tr' => 0, 'vol' => .8]];
+    if (!array_filter($parts, fn($p) => empty($p['off']))) unset($parts[0]['off']); // one is always on
     $pg = is_array($s['page'] ?? null) ? $s['page'] : [];
     $page = ['size' => in_array($pg['size'] ?? null, ['a4', 'letter'], true) ? $pg['size'] : 'a4', 'sp' => is_numeric($pg['sp'] ?? null) ? round(max(1, min(3, (float)$pg['sp'])), 2) : 1.75];
     if (!empty($pg['land'])) $page['land'] = 1;

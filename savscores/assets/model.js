@@ -2,7 +2,7 @@
  * The score and what it may contain. A score is {title, settings, items}:
  *
  * settings  {sub, composer, lyricist, copy, desc, parts, page, view} (desc: the description of the piece, what it is and means)
- *   parts   [{id, name, abbr, ins, staves: [{clef}], tr, vol, mute}]: ins the instrument (INSTRUMENTS), tr the transposition
+ *   parts   [{id, name, abbr, ins, staves: [{clef}], tr, vol, mute, off}]: off, turned off for now (not drawn, not played, its notes stay); ins the instrument (INSTRUMENTS), tr the transposition
  *           in semitones from what is written to what sounds (a clarinet in B♭: -2), vol 0…1
  *   page    {size: a4 | letter, sp: the staff space in mm, land: landscape}
  * items     the measures in order (t: 'm') and the lines between two notes (t: 'sp'), each with an id made here.
@@ -261,13 +261,14 @@ export function cleanItems(list) {
 export function cleanPart(p, i) {
   const ins = INSTRUMENT[p?.ins] ? p.ins : 'piano';
   const staves = Array.isArray(p?.staves) && p.staves.length ? p.staves.slice(0, 4).map((s) => ({ clef: pick(s?.clef, CLEFS, 'G') })) : INSTRUMENT[ins][5].map((c) => ({ clef: c }));
-  return { id: id(p?.id) || 'p' + (i + 1), name: str(p?.name, 60), abbr: str(p?.abbr, 20), ins, staves, tr: clamp(p?.tr, -36, 36, 0), vol: isNum(p?.vol) ? Math.max(0, Math.min(1, p.vol)) : .8, ...(p?.mute ? { mute: 1 } : {}) };
+  return { id: id(p?.id) || 'p' + (i + 1), name: str(p?.name, 60), abbr: str(p?.abbr, 20), ins, staves, tr: clamp(p?.tr, -36, 36, 0), vol: isNum(p?.vol) ? Math.max(0, Math.min(1, p.vol)) : .8, ...(p?.mute ? { mute: 1 } : {}), ...(p?.off ? { off: 1 } : {}) };
 }
 export function cleanSettings(s) {
   s = s && typeof s === 'object' ? s : {};
   const parts = (Array.isArray(s.parts) ? s.parts : []).slice(0, MAX_PARTS).map(cleanPart);
   const seen = new Set();
   for (const p of parts) { while (seen.has(p.id)) p.id = 'p' + uid().slice(1, 6); seen.add(p.id); }
+  if (parts.length && parts.every((p) => p.off)) delete parts[0].off; // one is always on
   const pg = s.page && typeof s.page === 'object' ? s.page : {};
   const out = { sub: str(s.sub, 160), composer: str(s.composer, 120), lyricist: str(s.lyricist, 120), copy: str(s.copy, 200), parts: parts.length ? parts : [cleanPart({ ins: 'piano' }, 0)],
     page: { size: pick(pg.size, ['a4', 'letter'], 'a4'), sp: isNum(pg.sp) ? Math.max(1, Math.min(3, Math.round(pg.sp * 100) / 100)) : 1.75, ...(pg.land ? { land: 1 } : {}) } };
@@ -280,7 +281,11 @@ export function cleanSettings(s) {
   if (s.view && typeof s.view === 'object') out.view = { z: isNum(s.view.z) ? Math.max(.25, Math.min(4, s.view.z)) : 1, ...(s.view.mode === 'scroll' ? { mode: 'scroll' } : {}) };
   return out;
 }
-export const staffKeys = (settings) => settings.parts.flatMap((p) => p.staves.map((_, i) => p.id + '.' + i));
+const keysOf = (parts) => parts.flatMap((p) => p.staves.map((_, i) => p.id + '.' + i));
+export const staffKeys = (settings) => keysOf(settings.parts);
+/** The instruments that are on, and their staves: what is drawn, played, printed and selected. */
+export const partsOn = (settings) => settings.parts.filter((p) => !p.off);
+export const staffKeysOn = (settings) => keysOf(partsOn(settings));
 
 // ------------------------------------------------------------------ making scores
 

@@ -13,7 +13,7 @@
  * as crescents, lyrics centred under the notes, systems justified to the width of the page.
  */
 import { G } from './glyphs.js';
-import { CLEF_MID, WHOLE, keyAlters, measureTicks, nameOf, prettyChord, ticksOf, walk } from './model.js';
+import { CLEF_MID, WHOLE, keyAlters, measureTicks, nameOf, partsOn, prettyChord, ticksOf, walk } from './model.js';
 
 const STAFF_LINE = .13, STEM = .12, BEAM = .5, BEAM_GAP = .75, LEDGER = .16, THIN = .16, THICK = .5;
 const PAPER = { a4: [210, 297], letter: [215.9, 279.4] };
@@ -175,7 +175,7 @@ function accColumns(x) {
 export function engrave(score, opt = {}) {
   const { settings } = score, items = score.items || [];
   const it = !!opt.it;
-  const parts = settings.parts, staves = [];
+  const parts = partsOn(settings), staves = [];
   for (const p of parts) p.staves.forEach((s, i) => staves.push({ key: p.id + '.' + i, part: p, idx: i, n: p.staves.length }));
   const info = walk(items, settings);
   const lines = items.filter((x) => x.t === 'sp');

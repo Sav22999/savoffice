@@ -4,6 +4,7 @@
  * endings, jumps, dynamics, ties), so the file sounds as SavScores does.
  */
 import { schedule } from './play.js';
+import { partsOn } from './model.js';
 
 const PPQ = 480;
 const vlq = (n) => { const out = [n & 0x7f]; while ((n >>= 7)) out.unshift((n & 0x7f) | 0x80); return out; };
@@ -23,11 +24,12 @@ export function toMidi(score) {
   // the times in seconds become ticks at a fixed tempo of 120, so changes of tempo are already in the times
   const s = schedule(score), bpm = 120, tps = (PPQ * bpm) / 60;
   const tick = (t) => Math.round(t * tps);
-  const head = chunk('MThd', [0, 1, 0, score.settings.parts.length + 1, (PPQ >> 8) & 255, PPQ & 255]);
+  const on = partsOn(score.settings);
+  const head = chunk('MThd', [0, 1, 0, on.length + 1, (PPQ >> 8) & 255, PPQ & 255]);
   const mpq = Math.round(60000000 / bpm);
   const meta = [{ tick: 0, order: 0, bytes: [0xff, 0x51, 3, (mpq >> 16) & 255, (mpq >> 8) & 255, mpq & 255] }, { tick: 0, order: 0, bytes: [0xff, 0x03, ...vlq(str(score.title || 'SavScores').length), ...str(score.title || 'SavScores')] }];
   const tracks = [track(meta)];
-  score.settings.parts.forEach((p) => {
+  on.forEach((p) => {
     const mine = s.notes.filter((n) => n.part === p.id);
     const ch = mine[0]?.ch ?? 0, program = mine[0]?.program ?? 0, name = p.name || p.ins;
     const ev = [{ tick: 0, order: 0, bytes: [0xff, 0x03, ...vlq(str(name).length), ...str(name)] }];

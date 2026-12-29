@@ -84,7 +84,7 @@ function pub_cards(array $rows, ?array $u, bool $own = false): array
 function pub_instruments(array $settings): array
 {
     $out = [];
-    foreach ($settings['parts'] ?? [] as $p) if (!in_array($p['ins'], $out, true)) $out[] = $p['ins'];
+    foreach ($settings['parts'] ?? [] as $p) if (empty($p['off']) && !in_array($p['ins'], $out, true)) $out[] = $p['ins'];
     return $out;
 }
 

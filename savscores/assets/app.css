@@ -240,6 +240,8 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .pfoot { display: grid; gap: .5rem; margin-top: .3rem; padding-top: .7rem; border-top: 1px solid var(--sav-color-border); } .prow.wrap { flex-wrap: wrap; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } .grid2 { align-items: end; } .grid2 > * { min-width: 0; } .grid2 > sav-switch { align-self: end; margin-bottom: .4rem; } .grid2 > sav-number-input { min-width: 0; width: 100%; }
 .ilist { display: grid; gap: .5rem; max-height: 56vh; overflow: auto; padding: 2px; } .ilist.inpanel { max-height: none; overflow: visible; } .icard { --sav-card-padding: .6rem .7rem; } .icard::part(body) { display: grid; gap: .5rem; }
+.sfoot > .muted.small { white-space: nowrap; flex: none; }
+.icard.off .ihead b { color: var(--sav-color-text-muted); font-weight: 600; } .icard .ihead b { min-width: 0; overflow-wrap: anywhere; }
 .ihead { display: flex; align-items: center; gap: .3rem; } .ihead .spacer { flex: 1; }
 .mix { width: min(20rem, 80vw); padding: .3rem; } .mixrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .6rem; }
 .ngrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; } .ngrid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
