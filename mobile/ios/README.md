@@ -43,7 +43,8 @@ Then open `SavOffice.xcodeproj` with Xcode, or:
   keep the previews of the system.
 - **Encryption**: only the one of the system. The pages use Web Crypto; the oldest PDF protections (RC4), which Web Crypto
   does not have, are asked to CommonCrypto (`rc4` in `PageController.swift`, `savpdfs/assets/crypt.js`), and the previews
-  carry a pdf.js without its ciphers (`../quicklook/build.mjs`). A cipher written or bundled here changes the answers on
+  carry a pdf.js without its ciphers (`../quicklook/build.mjs`). The ffmpeg of SavConverter carries AES code of its
+  own, for encrypted videos, which nothing in the app calls. A cipher written or bundled here changes the answers on
   export compliance in App Store Connect.
 - **Donations**: the invitations of the pages are hidden here (`savoffice-ios.js`), for the rules of the App Store.
 - `com.saverio.savoffice://savnotes` opens an app.
