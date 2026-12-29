@@ -14,3 +14,8 @@ English only, in `<app>/store/en-US/images/`: `phoneScreenshots/1…n.png` (1080
 
 `saverio.png` is the photo of the last picture. Fonts: Bebas Neue (`savpresentations/fonts`), Inter and Stack Sans
 Notch (`assets/fonts`). Chrome: `/Applications/Google Chrome.app`, or the path in `$CHROME`.
+
+## App Store (SavOffice for iPhone, iPad and Mac)
+
+`node tools/store/apple.mjs <raw dir>` draws `apple.html` (a Mac window, a tablet, a phone, with a title in the colours of each
+app) into `mobile/ios/store/en-US/images/`; the raw screens it needs and their sizes are at the top of the script.
