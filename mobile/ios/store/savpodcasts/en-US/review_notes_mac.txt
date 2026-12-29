@@ -3,7 +3,7 @@ SavPodcasts is a podcast player. It is for people who listen to podcasts on more
 
 2. HOW TO TRY IT
 On the first page press "Sign in", then "Continue with SavAccount", and use the email and password given above (no code is needed; the first time you are asked to accept the terms).
-a. Sign in with the demo account. Press "Add a podcast", look for any podcast by name and follow it.
+a. Sign in with the demo account. Press "Add podcast", look for any podcast by name and follow it.
 b. Open an episode and press Play: the player has speed, skips, a timer and the queue. The sound goes on in the background.
 c. An address of any public podcast feed can be added too, and an OPML file imported.
 d. User content: subscriptions are private to the account. The app has no public area.
