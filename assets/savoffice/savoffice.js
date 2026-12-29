@@ -101,6 +101,22 @@
   if (document.body) watch(document.body); else addEventListener('DOMContentLoaded', () => watch(document.body));
 })();
 
+/* iPhone: a field with a text under 16px (most of ours, the cells of a sheet, the text of a document) enlarges the whole page
+ * when it gets the focus, and the page stays enlarged. While someone writes, the page keeps its scale; out of the field it can
+ * be enlarged with two fingers as before. Only there: the other systems never enlarge it by themselves. */
+(() => {
+  if (window.__savofficeScale || !window.CSS?.supports?.('-webkit-touch-callout', 'none')) return;
+  window.__savofficeScale = true;
+  const FIELD = 'input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=range], [type=file], [type=color]), textarea, select, [contenteditable]:not([contenteditable="false"])';
+  const LIMIT = ', maximum-scale=1';
+  const hold = (on) => {
+    const m = document.querySelector('meta[name="viewport"]');
+    if (m) m.content = m.content.replace(LIMIT, '') + (on ? LIMIT : '');
+  };
+  document.addEventListener('focusin', (e) => { if (e.composedPath()[0]?.matches?.(FIELD)) hold(true); }, true);
+  document.addEventListener('focusout', () => hold(false), true);
+})();
+
 /* The initials of an account or of a contact: white on the colour of the person. The apps write both on sav-avatar itself
  * (style="background:hsl(…);color:#fff"), but the component gives its text a colour of its own: here it takes the one written. */
 (() => {
