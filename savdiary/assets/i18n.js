@@ -243,6 +243,7 @@ const T = {
   pages_1: ['1 page', '1 pagina'],
   pages_n: ['{n} pages', '{n} pagine'],
   open: ['Open', 'Apri'],
+  go_field: ['Go to', 'Vai a'],
   see_day: ['See in the calendar', 'Vedi nel calendario'],
   copy_text: ['Copy the text', 'Copia il testo'],
   no_text: ['A page without words', 'Una pagina senza parole'],

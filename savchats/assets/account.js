@@ -59,15 +59,28 @@ export async function signOut() {
   go('#/welcome');
 }
 
+/** The sections of the settings (options.js) for the search of actions: address, icon, name, the settings in it. */
+const SETTINGS = [
+  ['account', 'user', 'g_account', 'your_name password sign_in_ways @two_step @web_search sign_out'],
+  ['messages', 'message-square-text', 'g_messages', 'tick_sent show_time seconds show_date date_sep bubble_color theirs_color wall show_names show_avatars use_contacts big_emoji linkify link_preview osm_maps reset_look'],
+  ['chats', 'messages-square', 'g_chats', 'enter_sends list_preview files_space'],
+  ['privacy', 'eye-off', 'g_privacy', 'share_name nick my_pres send_delivered send_read send_typing show_typing blocked_list'],
+  ['notify', 'bell', 'g_notify', 'notify notify_text sound'],
+  ['security', 'lock-keyhole', 'g_security', 'autolock my_id fingerprint vault_pin vault_keys forget'],
+  ['look', 'palette', 'look_app', 'theme language ~label'],
+  ['data', 'database', 'your_data', 'export_all import_title export_data delete_account'],
+];
+const settingsPages = () => window.SavOffice?.settingsPages?.(SETTINGS, t) || [];
+
 /**
  * The search of actions (⌘J or Ctrl+J, the same in every app of SavOffice: ../assets/savoffice/savoffice.js): what this
  * screen can do, as groups [label, [[icon, label, run or '#/address', shortcut, description]…]], then the pages of the app.
  */
 export function commands(...groups) {
   const item = ([ic, label, to, shortcut, description]) => ({ icon: ic, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
-  const pages = S.user ? [['message-circle', t('nav_chats'), '#/'], ['archive', t('nav_archived'), '#/archived'], ['contact', t('nav_contacts'), '#/contacts', 'Alt+K'], ['qr-code', t('my_id'), () => import('./contacts.js').then((m) => m.myProfile())], ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+  const pages = S.user ? [['message-circle', t('nav_chats'), '#/'], ['archive', t('nav_archived'), '#/archived'], ['contact', t('nav_contacts'), '#/contacts', 'Alt+K'], ['trash', t('trash'), '#/trash'], ['qr-code', t('my_id'), () => import('./contacts.js').then((m) => m.myProfile())], ['settings', t('settings'), '#/settings'], ...settingsPages(), ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
-  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavChats', items: pages.map(item) }]);
+  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: typeof list === 'function' ? () => list().filter(Boolean).map(item) : list.filter(Boolean).map(item) })), { label: 'SavChats', items: pages.map(item) }]);
 }
 
 // ------------------------------------------------------------------ signing in

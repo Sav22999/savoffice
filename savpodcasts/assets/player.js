@@ -19,7 +19,7 @@
 import { btn, drop, h, iconBtn, put, soItems, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, EPS, api, keep } from './store.js';
-import { prefs, setPrefs } from './account.js';
+import { PLAYER, prefs, setPrefs } from './account.js';
 
 const NOW_KEY = 'savpodcasts-now';
 const SKIP = 10; // the step of the 10-second buttons of sav-audio, also for headphones and keys
@@ -316,6 +316,27 @@ const playerMenu = (big) => () => (!cur ? null : soItems([
   '-',
   ['x', t('close_player'), () => close()],
 ]));
+
+/** For the search of actions (⌘J), on every page while an episode is in the player: its controls (speed and volume too, which are in sav-audio), the sleep timer, the queue. */
+PLAYER.items = () => {
+  if (!cur) return [];
+  const rate = audio.playbackRate, mini = dock.classList.contains('mini'), here = location.hash === '#/e/' + cur.id; // its own page has these already
+  return [
+    here ? null : [isPlaying() ? 'pause' : 'play', t(isPlaying() ? 'pause' : 'resume'), () => toggle(), 'Space', cur.title],
+    ['rotate-ccw', t('k_back'), () => seek(position() - SKIP), 'J'], ['skip-forward', t('k_ahead'), () => seek(position() + SKIP), 'L'],
+    S.queue.length ? ['skip-forward', t('next_ep'), () => next(), null, S.queue[0].title] : null,
+    ...SPEEDS.filter((v) => v !== rate).map((v) => ['headphones', `${t('def_speed')} › ${v}×`, () => { audio.playbackRate = v; }]),
+    [audio.muted ? 'volume-2' : 'volume-x', t(audio.muted ? 'unmute' : 'mute'), () => { audio.muted = !audio.muted; }],
+    sleepAt || sleepEnd ? ['timer', `${t('sleep')} › ${t('sleep_off')}`, () => setSleep(0), null, sleepAt ? t('sleep_left', { t: sleepText() }) : t('sleep_end')] : null,
+    ...[5, 15, 30, 45, 60, 90].map((n) => ['timer', `${t('sleep')} › ${t('sleep_min', { n })}`, () => setSleep(n)]),
+    sleepEnd ? null : ['timer', `${t('sleep')} › ${t('sleep_end')}`, () => setSleep('end')],
+    sheet?.open ? null : ['chevron-up', t('open_player'), () => openSheet()],
+    [mini ? 'chevron-up' : 'chevron-down', t(mini ? 'show_player' : 'hide_player'), () => setMini(!mini)],
+    here ? null : ['info', t('ep_page'), () => { sheet?.hide?.(); location.hash = '#/e/' + cur.id; }],
+    here ? null : ['podcast', t('go_podcast'), () => { sheet?.hide?.(); location.hash = '#/p/' + cur.feed; }],
+    ['x', t('close_player'), () => close()],
+  ];
+};
 
 /** The player bar hidden (a small pill) or shown; remembered in this browser. */
 function setMini(on, quiet = false) {

@@ -119,7 +119,13 @@ export async function podcastScreen(root, id) {
   put(body, headBox, p.problem && p.ready ? h('sav-alert', { variant: 'warning', appearance: 'soft', class: 'ph-warn' }, t('feed_problem')) : null,
     h('div.eptools', search, sortSel, S.user ? onlySel : null, count), list, moreBox);
   fill();
-  commands([p.title, [['play', t('play'), () => eps[0] && play(eps.find((e) => !e.done) || eps[0])], ['link', t('copy_feed'), () => copyText(p.url)]]]);
+  // asked each time: followed or not, the first episode to play
+  commands([p.title, () => {
+    const first = eps.find((e) => !e.done) || eps[0];
+    return [first ? [...playItem(first), null, first.title] : null, p.sub ? null : ['plus', t('follow'), async () => { await follow(p, true); p.sub = true; drawHead(); }],
+      ['search', t('search_eps'), () => search.focus()], ...menuItems().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn]),
+      p.sub ? ['x', t('unfollow'), async () => { if (!(await confirm(t('unfollow'), p.title, t('unfollow')))) return; await follow(p, false); p.sub = false; drawHead(); }] : null];
+  }]);
   // seen: its episodes so far are no longer new
   if (p.sub && S.user) {
     api('pod.seen', { id: p.id }).catch(() => {});

@@ -8,7 +8,7 @@ import { EPS, S, api, keep, pod } from './store.js';
 import { G } from './guest.js';
 import { commands } from './account.js';
 import { frame } from './shell.js';
-import { cover, day, dur, epContext, epMenu, follow } from './eps.js';
+import { cover, day, dur, epContext, epMenu, follow, playItem } from './eps.js';
 import { clock, current, isPlaying, play, playAt, position } from './player.js';
 import { notes } from './podcast.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
@@ -64,5 +64,6 @@ export async function episodeScreen(root, id) {
   box._upd();
   const text = ep.descr ? times(notes(ep.descr), ep) : null;
   put(body, box, h('section.enotes', h('h2', t('notes')), text ? h('div.notes', text) : h('p.muted', t('no_notes'))));
-  commands([ep.title, [['play', t('play'), () => play(ep)], ['podcast', t('go_podcast'), '#/p/' + p.id]]]);
+  // asked each time: play or pause, queued or not, played or not (what the ⋮ of the page does is here once)
+  commands([ep.title, () => [playItem(ep), ...epMenu(ep, { page: false })().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn])]]);
 }

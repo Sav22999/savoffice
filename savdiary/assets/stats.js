@@ -50,7 +50,7 @@ export function statsScreen(root, want) {
 
   function draw() {
     if (gone) return;
-    commands([t('nav_stats'), PERIODS.map(([k]) => ['calendar-range', t('p_' + k), () => { period = k; history.replaceState(null, '', '#/stats/' + k); draw(); }])]);
+    commands([t('nav_stats'), PERIODS.filter(([k]) => k !== period).map(([k]) => ['calendar-range', t('p_' + k), () => { period = k; history.replaceState(null, '', '#/stats/' + k); draw(); }])]);
     const top = head(t('nav_stats'), segmented(t('period'), period, PERIODS.map(([k]) => [k, '=' + t('p_' + k + '_s'), t('p_' + k)]), (v) => { period = v; history.replaceState(null, '', '#/stats/' + v); draw(); }), lockBtn());
     const closed = gate(draw);
     if (closed) { put(box, top, closed); return; }

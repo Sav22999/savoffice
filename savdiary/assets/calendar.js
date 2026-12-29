@@ -25,7 +25,7 @@ export function calendarScreen(root, ym) {
   function draw() {
     if (gone) return;
     document.title = monthName(y, m) + ' – SavDiary';
-    commands([t('nav_calendar'), [['chevron-left', t('prev_month'), () => move(-1)], ['chevron-right', t('next_month'), () => move(1)], ['calendar-check', t('today'), () => { y = +now.slice(0, 4); m = +now.slice(5, 7); move(0); }]]]);
+    commands([t('nav_calendar'), [['pen-line', t('write_today'), '#/new/' + now, 'Alt+N'], ['chevron-left', t('prev_month'), () => move(-1), 'Alt+←'], ['chevron-right', t('next_month'), () => move(1), 'Alt+→'], ['calendar-check', t('today'), () => { y = +now.slice(0, 4); m = +now.slice(5, 7); move(0); }]]]);
     const right = [
       lockBtn(),
     ];
@@ -74,7 +74,7 @@ export function calendarScreen(root, ym) {
   const onLock = () => draw();
   const onCounts = () => draw();
   const onKey = (e) => {
-    if (e.defaultPrevented || document.querySelector('sav-dialog[open]') || /^(input|textarea)$/i.test(e.target.tagName) || e.target.localName?.startsWith('sav-input')) return;
+    if (e.defaultPrevented || document.querySelector('sav-dialog[open]') || /^(input|textarea)$/i.test(e.target.tagName) || /^sav-(input|command)/.test(e.target.localName || '')) return; // (nor what is typed in the search of actions)
     if (e.key === 'ArrowLeft' && e.altKey) { e.preventDefault(); move(-1); }
     if (e.key === 'ArrowRight' && e.altKey) { e.preventDefault(); move(1); }
   };

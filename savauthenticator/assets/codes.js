@@ -190,7 +190,7 @@ export async function codesScreen(root, place = 'codes') {
   // ---------------------------------------------------------------- the page
   function draw() {
     if (gone) return;
-    commands([t('nav_codes'), [...ADD().map(([, ic, label, run]) => [ic, label, run]), isOpen() ? ['lock', t('lock'), () => lock(), 'Alt+L'] : ['lock-open', t('va_unlock'), () => tryUnlock()]]]);
+    commands([t('nav_codes'), [...ADD().map(([, ic, label, run]) => [ic, label, run]), isOpen() ? ['lock', t('lock'), () => lock(), 'Alt+L'] : ['lock-open', t('va_unlock'), () => tryUnlock(), 'Alt+L']]]);
     clearTimeout(timer);
     cards = [];
     const right = [];
@@ -202,7 +202,7 @@ export async function codesScreen(root, place = 'codes') {
         setPrefs({ sort: k, ...seed }).catch(fail);
         draw();
       };
-      right.push(drop(h('sav-button', { icon: 'arrow-up-down', appearance: 'ghost', variant: 'neutral', size: 'sm', caret: true }, h('span.lbl', t('sort_' + by))), [
+      right.push(drop(h('sav-button', { label: `${t('sort')}: ${t('sort_' + by)}`, icon: 'arrow-up-down', appearance: 'ghost', variant: 'neutral', size: 'sm', caret: true }, h('span.lbl', t('sort_' + by))), [
         { head: t('sort') }, ...SORTS.map((k) => [SORT_ICON[k], t('sort_' + k), () => choose(k), { check: by === k }]),
       ], { placement: 'bottom-end', label: t('sort') }));
     }

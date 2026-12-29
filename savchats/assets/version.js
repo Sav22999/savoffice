@@ -1,7 +1,13 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.22.2';
+export const VERSION = '1.22.3';
 
 export const CHANGES = [
+  {
+    v: '1.22.3', date: '2026-12-29', items: [
+      ['With the Vault open, the search of actions (⌘J or Ctrl+J) opens a chat by its name; there are also the trash and the change of your last message', 'Con il Vault aperto, la ricerca delle azioni (⌘J o Ctrl+J) apre una chat dal suo nome; ci sono anche il cestino e la modifica del tuo ultimo messaggio'],
+      ['The search of actions (⌘J or Ctrl+J) finds each section of the settings, also by the names of what is in it, and opens also while you write in a field; the actions of a menu carry the name of what they act on', 'La ricerca delle azioni (⌘J o Ctrl+J) trova ogni sezione delle impostazioni, anche dai nomi di ciò che contiene, e si apre anche mentre scrivi in un campo; le azioni di un menu portano il nome di ciò su cui agiscono'],
+    ],
+  },
   {
     v: '1.22.2', date: '2026-12-28', items: [
       ['The page you see before signing in is new: in the installed app it is a few screens to swipe, with «Sign in» and «Start for free» always at hand; on the web it is a page with pictures made for your screen, phone, tablet or computer', 'La pagina che vedi prima di accedere è nuova: nell’app installata sono poche schermate da scorrere, con «Accedi» e «Inizia gratis» sempre a portata di mano; sul web è una pagina con immagini fatte per il tuo schermo, telefono, tablet o computer'],

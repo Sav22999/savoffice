@@ -2266,9 +2266,10 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const l = it(), seen = new Set(known.map(plain)), sel = [], page = [];
     const push = (list, c) => { const k = plain(c.label); if (!c.label || seen.has(k)) return; seen.add(k); list.push(c); };
     // what is chosen: the item under the last click or focus (a message, a task, a card…), as its right click
+    // (not the undo of the browser: after typing in the search it would undo those words)
     const t = lastTarget?.isConnected ? lastTarget : null;
     if (t && window.SavOffice?.context?.items) {
-      for (const x of window.SavOffice.context.items(t, null, { general: false })) if (Array.isArray(x) && x[2] && !x[3]?.disabled) push(sel, { icon: x[0] || '', label: x[1], run: x[2] });
+      for (const x of window.SavOffice.context.items(t, null, { general: false })) if (Array.isArray(x) && x[2] && !x[3]?.disabled && !/^so-(undo|redo)-2$/.test(x[0])) push(sel, { icon: x[0] || '', label: x[1], run: x[2] });
     }
     // the menus of the page: their items, made when they open (drop() of the apps), are asked as a press on their button would
     const menus = [...document.querySelectorAll('sav-dropdown')].filter((d) => !d.classList.contains('so-ctx') && !d.closest('sav-command')).map((d) => [d, d.querySelector(':scope > [slot="trigger"]')]).filter(([, trig]) => trig && visible(trig));
@@ -2417,6 +2418,13 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const o = own() || pal;
     if (o?.open) return o.hide();
     open();
+  }, true);
+  // the keys typed in the search stay in it: the page behind hears them as coming from <sav-command>, not from a field, and
+  // Delete or Backspace would have acted on what is selected there (its own keys are answered inside it, before)
+  const held = new WeakSet(), hold = (e) => e.stopPropagation();
+  addEventListener('keydown', (e) => {
+    const o = e.target instanceof Element && e.target.localName === 'sav-command' ? e.target : null;
+    if (o && !held.has(o)) { held.add(o); for (const k of ['keydown', 'keypress', 'keyup']) o.addEventListener(k, hold); }
   }, true);
   window.SavOffice = Object.assign(window.SavOffice || {}, {
     commands(list) { groups = (list || []).filter(Boolean); if (pal?.open) fill(); },

@@ -1,7 +1,13 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.27';
+export const VERSION = '1.0.28';
 
 export const CHANGES = [
+  {
+    v: '1.0.28', date: '2026-12-29', items: [
+      ['In the search of actions (⌘J or Ctrl+J) there are also where the results go and every section', 'Nella ricerca delle azioni (⌘J o Ctrl+J) ci sono anche dove vanno i risultati e tutte le sezioni'],
+      ['The search of actions (⌘J or Ctrl+J) finds each section of the settings, also by the names of what is in it, and opens also while you write in a field; the actions of a menu carry the name of what they act on', 'La ricerca delle azioni (⌘J o Ctrl+J) trova ogni sezione delle impostazioni, anche dai nomi di ciò che contiene, e si apre anche mentre scrivi in un campo; le azioni di un menu portano il nome di ciò su cui agiscono'],
+    ],
+  },
   {
     v: '1.0.27', date: '2026-12-28', items: [
       ['A notebook of SavNotebooks turned into a PDF or a picture now has its typed text too', 'Un quaderno di SavNotebooks trasformato in PDF o in immagine ora ha anche il testo battuto'],

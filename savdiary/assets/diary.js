@@ -104,7 +104,7 @@ export async function diaryScreen(root, place = 'diary') {
   // the same items in the ⋮ of a card and in its right click (SavOffice.context reads el.soMenu)
   const itemsOf = (x) => (x.trashed ? [['rotate-ccw', t('restore'), () => restore([x])], '-', ['trash-2', t('delete_forever'), () => forever([x]), { danger: true }]]
     : [['folder-open', t('open'), () => go('#/page/' + x.uid)], [x.page.fav ? 'star-off' : 'star', t(x.page.fav ? 'unstar' : 'star_add'), () => star(x)], ['calendar-days', t('see_day'), () => go('#/calendar/' + x.page.date.slice(0, 7))], '-', ['trash', t('to_trash'), () => toTrash([x]), { danger: true }]]);
-  const menuOf = (x) => drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm', class: 'emore' }), () => itemsOf(x), { placement: 'bottom-end' });
+  const menuOf = (x) => drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm', class: 'emore' }), () => itemsOf(x), { placement: 'bottom-end', label: x.page.title?.slice(0, 48) || parseDay(x.page.date).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) }); // (the label: which page, in the search of actions)
   const cardOf = (x) => { const c = card(x, { menu: menuOf(x) }); if (c) c.soMenu = () => soItems(itemsOf(x)); return c; };
 
   // ---------------------------------------------------------------- the filters
@@ -141,6 +141,16 @@ export async function diaryScreen(root, place = 'diary') {
     pop.addEventListener('sav-show', () => { pop.querySelector('.fpanel')?.remove(); pop.append(filterPanel()); });
     return pop;
   }
+  /** The filters for the search of actions: by mood, only with photos, away with all of them. */
+  function filterCommands() {
+    const f = S.filter, on = (v) => (f.moods || []).includes(v);
+    const set = (k, v) => { S.filter = { ...S.filter, [k]: v }; shown = STEP; draw(); };
+    return [
+      ...MOODS.slice().reverse().filter((m) => !on(m.v)).map((m) => ['sliders-horizontal', `${t('filters')} › ${t(m.k)}`, () => set('moods', [m.v]), null, t('mood')]),
+      f.photos ? null : ['image', `${t('filters')} › ${t('f_photos')}`, () => set('photos', true)],
+      active(f) ? ['x', t('f_clear'), () => { S.filter = {}; shown = STEP; draw(); }] : null,
+    ];
+  }
   /** What is filtered now, as chips that take each away. */
   function activeChips() {
     const f = S.filter, out = [];
@@ -173,7 +183,7 @@ export async function diaryScreen(root, place = 'diary') {
   // ---------------------------------------------------------------- the page
   function draw() {
     if (gone) return;
-    commands([t(TITLES[place]), [['pen-line', t('write_today'), '#/new/' + today(), 'Alt+N'], isOpen() ? ['lock', t('lock'), () => lock(), 'Alt+L'] : null]]);
+    commands([t(TITLES[place]), () => [['pen-line', t('write_today'), '#/new/' + today(), 'Alt+N'], ...(isOpen() && place !== 'trash' ? filterCommands() : [])]]);
     const right = [];
     if (isOpen() && place !== 'trash') right.push(filterButton());
     if (isOpen() && place === 'trash' && counts().trash) right.push(btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'outline', onclick: async () => { if (!(await confirm(t('empty_trash_q'), t('empty_trash_t'), t('empty_trash')))) return; try { await emptyTrash(); } catch (e) { fail(e); } } }));

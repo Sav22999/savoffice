@@ -5,7 +5,7 @@
 import { btn, dropBtn, empty, fail, h, put, select, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, keep } from './store.js';
-import { commands, go, prefs, setPrefs } from './account.js';
+import { commands, followedCommands, go, prefs, setPrefs } from './account.js';
 import { frame, head } from './shell.js';
 import { epRow, podCard } from './eps.js';
 import { needAccount } from './guest.js';
@@ -51,7 +51,7 @@ export function libraryScreen(root, tab = 'podcasts') {
   tabs.addEventListener('sav-tab-show', (e) => { history.replaceState(null, '', '#/library/' + e.detail.name); draw(e.detail.name); });
   frame(root, 'library', head(t('nav_library'), dropBtn('ellipsis-vertical', t('more'), () => [['file-up', t('import_opml'), () => importOpml().then((n) => n && draw('podcasts'))], S.subs.length ? ['download', t('export_opml'), exportOpml] : null], { caret: false, placement: 'bottom-end' })), tabs);
   document.title = t('nav_library') + ' – SavPodcasts';
-  commands([t('nav_library'), [['file-up', t('import_opml'), () => importOpml()], ['download', t('export_opml'), exportOpml], ...TABS.map(([k, ic, label]) => [ic, t(label), () => go('#/library/' + k)])]]);
+  commands([t('nav_library'), [['file-up', t('import_opml'), () => importOpml()], ['download', t('export_opml'), exportOpml], ...TABS.map(([k, ic, label]) => [ic, t(label), () => go('#/library/' + k)])]], followedCommands());
 
   async function draw(k) {
     const pane = panes[k];

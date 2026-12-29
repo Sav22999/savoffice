@@ -6,7 +6,7 @@
 import { btn, empty, fail, h, primary, put, soItems, toggle } from './ui.js';
 import { t } from './i18n.js';
 import { EPS, S, api, keep } from './store.js';
-import { commands, prefs, setPrefs } from './account.js';
+import { commands, followedCommands, prefs, setPrefs } from './account.js';
 import { frame, head, section } from './shell.js';
 import { cover, dur, epContext, epMenu, epRow, forget } from './eps.js';
 import { clock, current, isPlaying, play, position } from './player.js';
@@ -79,7 +79,7 @@ export async function homeScreen(root) {
   const body = h('div.homeb', skeleton('rows', { head: false }));
   const main = frame(root, 'home', head(t('nav_home'), status), body);
   document.title = 'SavPodcasts';
-  commands();
+  commands([t('add_podcast'), [['rss', t('add_feed'), () => import('./discover.js').then((m) => m.addFeed())], ['file-up', t('import_opml'), () => import('./library.js').then((m) => m.importOpml())]]], followedCommands());
   let hide = !!prefs().hidePlayed, more = false, latest = [];
 
   // what was left half listened and what was listened to the end come from any podcast, followed or not;

@@ -13,7 +13,7 @@ import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { hideSpoilers, photoOf, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
 import { markPlayed, markSpoiler, activity, actOf, canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
-import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
+import { chatCommands, frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
 import { pollDialog, pollView, closePoll } from './polls.js';
@@ -501,9 +501,9 @@ async function chatScreen(root, c, archived) {
     if (shown === told) return;
     told = shown;
     const panels = tabsOf(c).map(([k, ic]) => (k === 'find' ? [ic, t('find_chat'), findInChat, 'Mod+F', t('find_chat_t')] : [ic, t(k === 'info' ? 'chat_info' : 'tab_' + k), () => setTab(k, true)]));
-    commands([convName(c), [...panels, ctx.attach && !c.left ? ['paperclip', t('attach'), ctx.attach] : null, ...chatMenu(c).filter(Array.isArray).map(([ic, label, run]) => [ic, label, run])]],
+    commands([convName(c), [...panels, ctx.attach && !c.left ? ['paperclip', t('attach'), ctx.attach] : null, ctx.write && !c.left ? ['message-square-text', t('write'), ctx.write] : null, ctx.editLast && !c.left ? ['pencil', t('k_edit_last'), ctx.editLast, '↑'] : null, ...chatMenu(c).filter(Array.isArray).map(([ic, label, run]) => [ic, label, run])]],
       [t(archived ? 'nav_archived' : 'nav_chats'), [mobile() ? null : ['search', t('search_ph'), findChats], mobile() ? null : ['panel-left', t('chat_list'), toggleLeft], vaultCommand()]],
-      newCommands());
+      newCommands(), chatCommands());
   };
   reg();
   let raf = 0;
@@ -1201,14 +1201,19 @@ async function convView(pane, c, o = {}) {
     try { await sendMsg(c, { text, reply, lp }); } catch (e) { fail(e); }
   };
   sendBtn.addEventListener('click', send);
+  /** My last message, to edit (↑ in the empty box, or the search of actions): true when it can be. */
+  function editLast() {
+    const last = [...box.list].reverse().find((m) => m.me && !m.del && m.t !== 'sys');
+    if (last && !canEdit(c, last)) { if (last.text) toast(t(c.noEdit ? 'err_ch_edit_off' : 'err_ch_edit_late'), 'neutral'); return false; }
+    if (last) startEdit(last);
+    return !!last;
+  }
   ta.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       // Enter sends (Settings › Chats), or only Ctrl/⌘+Enter; Shift+Enter is always a new line
       if (pref('enter') || e.metaKey || e.ctrlKey) { e.preventDefault(); send(); }
     } else if (e.key === 'ArrowUp' && !ta.value) {
-      const last = [...box.list].reverse().find((m) => m.me && !m.del && m.t !== 'sys');
-      if (last && !canEdit(c, last)) { if (last.text) toast(t(c.noEdit ? 'err_ch_edit_off' : 'err_ch_edit_late'), 'neutral'); return; }
-      if (last) { e.preventDefault(); startEdit(last); }
+      if (editLast()) e.preventDefault();
     } else if (e.key === 'Escape' && (replyTo || editing)) { e.preventDefault(); e.stopPropagation(); if (editing) ta.value = ''; replyTo = null; editing = null; showReply(); }
   });
   let draftT = 0;
@@ -1480,7 +1485,7 @@ async function convView(pane, c, o = {}) {
   const tick = setInterval(() => { if (box.list.some((m) => m.exp && m.exp < now())) sweep(c).then(() => drawMsgs()).catch(() => {}); }, 15000);
   if (!mobile()) setTimeout(() => ta.focus(), 60);
   // what the panels of the screen need: the messages loaded, going to one, the viewer of a picture
-  if (o.ctx) Object.assign(o.ctx, { attach: () => { if (!c.left) pickFiles(); }, msgs: () => box.list.filter((m) => !m.exp || m.exp > now()), jump, viewer, hasMore: () => !!box.more, more: async () => { if (!box.more) return false; box = await loadMsgs(c.uid, true); drawMsgs(false); return true; } });
+  if (o.ctx) Object.assign(o.ctx, { attach: () => { if (!c.left) pickFiles(); }, write: () => ta.focus(), editLast, msgs: () => box.list.filter((m) => !m.exp || m.exp > now()), jump, viewer, hasMore: () => !!box.more, more: async () => { if (!box.more) return false; box = await loadMsgs(c.uid, true); drawMsgs(false); return true; } });
   return async () => {
     removeEventListener('ch-change', onChange);
     document.removeEventListener('visibilitychange', onVis);

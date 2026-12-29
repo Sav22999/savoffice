@@ -3,7 +3,7 @@ import { btn, dialog, drop, errText, h, icon, primary, put, segmented, toast, fa
 import { getLang, locale, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { VERSION } from './version.js';
-import { lock } from './vault.js';
+import { isOpen, lock, unlock } from './vault.js';
 import { face as moodFace } from './art.js';
 import { emotionColor, emotionName } from './model.js';
 
@@ -75,15 +75,26 @@ export async function signOut() {
   go('#/welcome');
 }
 
+/** The sections of the settings (options.js) for the search of actions: address, icon, name, the settings in it. */
+const SETTINGS = [
+  ['account', 'user', 'g_account', 'your_name password sign_in_ways @two_step @web_search sign_out'],
+  ['diary', 'book-open', 'g_diary', 'g_fields week_start space reset_defaults'],
+  ['security', 'lock-keyhole', 'g_security', 'autolock vault_pin vault_keys forget'],
+  ['backup', 'archive', 'g_backup', 'bk_enc bk_md bk_json bk_import'],
+  ['look', 'palette', 'look_app', 'theme language ~label'],
+  ['data', 'database', 'your_data', 'export_data delete_account'],
+];
+const settingsPages = () => window.SavOffice?.settingsPages?.(SETTINGS, t) || [];
+
 /**
  * The search of actions (⌘J or Ctrl+J, the same in every app of SavOffice: ../assets/savoffice/savoffice.js): what this
  * screen can do, as groups [label, [[icon, label, run or '#/address', shortcut, description]…]], then the pages of the app.
  */
 export function commands(...groups) {
   const item = ([ic, label, to, shortcut, description]) => ({ icon: ic, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
-  const pages = S.user ? [['book-open', t('nav_diary'), '#/'], ['calendar-days', t('nav_calendar'), '#/calendar'], ['chart-line', t('nav_stats'), '#/stats'], ['star', t('nav_favs'), '#/favourites'], ['trash-2', t('nav_trash'), '#/trash'], ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+  const pages = S.user ? [['book-open', t('nav_diary'), '#/'], ['calendar-days', t('nav_calendar'), '#/calendar'], ['chart-line', t('nav_stats'), '#/stats'], ['star', t('nav_favs'), '#/favourites'], ['trash-2', t('nav_trash'), '#/trash'], ['settings', t('settings'), '#/settings'], ...settingsPages(), ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
-  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavDiary', items: pages.map(item) }]);
+  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: typeof list === 'function' ? () => list().filter(Boolean).map(item) : list.filter(Boolean).map(item) })), { label: 'SavDiary', items: () => [S.user ? [isOpen() ? 'lock' : 'lock-open', t(isOpen() ? 'lock' : 'va_unlock'), () => (isOpen() ? lock() : unlock()), 'Alt+L'] : null, ...pages].filter(Boolean).map(item) }]);
 }
 
 // ------------------------------------------------------------------ signing in

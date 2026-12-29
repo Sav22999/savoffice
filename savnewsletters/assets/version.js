@@ -1,7 +1,13 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.2';
+export const VERSION = '1.4.3';
 
 export const CHANGES = [
+  {
+    v: '1.4.3', date: '2026-12-29', items: [
+      ['The search of actions (⌘J or Ctrl+J) has every block, the format of the text, the settings of the group and the newsletters by subject', 'La ricerca delle azioni (⌘J o Ctrl+J) ha tutti i blocchi, il formato del testo, le impostazioni del gruppo e le newsletter per oggetto'],
+      ['The keys typed in the search of actions no longer act on what is selected in the page behind', 'I tasti premuti nella ricerca delle azioni non agiscono più su ciò che è selezionato nella pagina dietro'],
+    ],
+  },
   {
     v: '1.4.2', date: '2026-12-29', items: [
       ['On the card of a group the labels «Owner» and «Set up the outgoing address» are no longer cut', 'Sulla scheda di un gruppo le etichette «Proprietario» e «Configura l’indirizzo di uscita» non sono più tagliate'],

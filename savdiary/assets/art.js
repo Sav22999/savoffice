@@ -23,12 +23,15 @@ export const face = (v, size = 28, o = {}) => h('span.face', { html: faceSvg(v, 
 export function moodPicker(value, onpick, o = {}) {
   let cur = value || 0;
   const box = h('div.moods', { role: 'radiogroup', 'aria-label': t('mood') });
+  // its name in the search of actions (⌘J): "Mood › Good"; the one chosen, pressed again, goes
+  const said = (m) => `${t('mood')} › ${t(cur === m.v ? 'clear' : m.k)}`;
   const btns = MOODS.map((m) => {
     const b = h('button.moodb', { type: 'button', role: 'radio', 'aria-checked': String(cur === m.v), 'aria-label': t(m.k), title: t(m.k), tabindex: cur === m.v || (!cur && m.v === 3) ? 0 : -1, style: `--c:${m.color}` }, face(m.v, o.size || 40, { label: false }), o.names === false ? null : h('small', t(m.k)));
+    b.setAttribute('label', said(m));
     b.addEventListener('click', () => set(cur === m.v ? 0 : m.v, true));
     return b;
   });
-  const set = (v, tell) => { cur = v; btns.forEach((b, i) => { b.setAttribute('aria-checked', String(cur === i + 1)); b.tabIndex = cur === i + 1 || (!cur && i === 2) ? 0 : -1; }); if (tell) onpick(cur); };
+  const set = (v, tell) => { cur = v; btns.forEach((b, i) => { b.setAttribute('aria-checked', String(cur === i + 1)); b.setAttribute('label', said(MOODS[i])); b.tabIndex = cur === i + 1 || (!cur && i === 2) ? 0 : -1; }); if (tell) onpick(cur); };
   box.addEventListener('keydown', (e) => {
     const i = btns.indexOf(document.activeElement);
     if (i < 0) return;

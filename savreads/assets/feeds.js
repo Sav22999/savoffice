@@ -7,7 +7,7 @@
 import { btn, dropBtn, empty, h, icon, iconBtn, put, segmented, select, soItems, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, setCounts } from './store.js';
-import { commands, go, prefs, setPrefs } from './account.js';
+import { commands, feedCommands, go, prefs, setPrefs } from './account.js';
 import { frame, head } from './shell.js';
 import { addFeed, feedActions, folderActions, importFile, pickFile, refreshFeeds, saveUrl } from './actions.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
@@ -106,5 +106,6 @@ export async function feedsScreen(root, kind = '', arg = '') {
   // new articles while the page is open
   const onFeeds = () => { if (!main.isConnected) return removeEventListener('rd-feeds', onFeeds); load(true); };
   addEventListener('rd-feeds', onFeeds);
-  commands([t('feeds'), [['rss', t('add_feed'), () => addFeed()], ['check-check', t('mark_all'), markAll], ['refresh-cw', t('refresh'), () => refresh()]]]);
+  commands([t('feeds'), [['rss', t('add_feed'), () => addFeed()], ['check-check', t('mark_all'), markAll], ['refresh-cw', t('refresh'), () => refresh()],
+    feed || folder !== null ? null : ['file-up', t('import_opml'), async () => importFile('opml', await pickFile('.opml,.xml,text/xml,text/x-opml'))]]], feedCommands());
 }

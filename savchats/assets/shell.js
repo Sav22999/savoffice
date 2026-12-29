@@ -8,6 +8,7 @@ import { t } from './i18n.js';
 import { S, unreadTotal } from './store.js';
 import { brand, commands, credit, go, userMenu } from './account.js';
 import { isOpen, lock, unlock } from './vault.js';
+import { convName } from './data.js';
 
 // the Trash last, as in the other apps of SavOffice (its count: what is in it)
 const PLACES = [['chats', 'message-circle', 'nav_chats', '#/'], ['archived', 'archive', 'nav_archived', '#/archived'], ['contacts', 'contact', 'nav_contacts', '#/contacts'], ['trash', 'trash', 'trash', '#/trash'], ['settings', 'settings', 'settings', '#/settings']]; // Settings: privacy, receipts, status… a tap away, on phones too
@@ -36,6 +37,10 @@ const withContacts = (fn) => () => import('./contacts.js').then((m) => m[fn]());
 export const newCommands = () => [t('new'), [['message-circle-plus', t('new_chat'), withContacts('newChatDialog'), 'Alt+N'], ['users', t('new_group'), withContacts('newGroupDialog')],
   ['user-plus', t('add_contact'), withContacts('addContactDialog')], ['mail', t('invite_contact'), withContacts('inviteDialog')], ['file-up', t('open_file'), () => import('./chats.js').then((m) => m.openFile())]]];
 export const vaultCommand = () => [isOpen() ? 'lock' : 'lock-open', t('k_lock'), async () => { if (isOpen()) lock(); else if (await unlock()) go(location.hash); }, 'Alt+L'];
+
+/** The chats by name, asked each time the search opens: only while the Vault is open, never the one on screen. */
+export const chatCommands = () => [t('nav_chats'), () => (isOpen() ? [...S.convs.values()].filter((c) => (c.rev || S.last.get(c.uid)) && !c.trashed && !c.archived && c.uid !== S.open)
+  .sort((a, b) => (S.last.get(b.uid)?.at || b.created || 0) - (S.last.get(a.uid)?.at || a.created || 0)).slice(0, 40).map((c) => [c.type === 'g' ? 'users' : 'message-circle', convName(c), '#/c/' + c.uid]) : [])];
 
 /** The big button on top of the side. */
 export function newMenu() {
@@ -89,7 +94,7 @@ export function frame(root, active) {
   put(root, h('div.home.chhome', h('header.htop', brand(), sbox, h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), bar));
   // the search of actions (⌘J): what the home makes, the search of the bar, the Vault (asked again when it locks or opens)
   const findHome = () => { const f = sbox.querySelector('sav-input'); f?.focus(); f?.select?.(); };
-  const reg = () => commands(newCommands(), [t('search'), [['search', t('search_ph'), findHome, 'Mod+F'], vaultCommand()]]);
+  const reg = () => commands(newCommands(), [t('search'), [['search', t('search_ph'), findHome, 'Mod+F'], vaultCommand()]], chatCommands());
   reg();
   const again = (vault) => {
     if (!side.isConnected) { removeEventListener('ch-change', onChange); removeEventListener('ch-lock', again); return; }

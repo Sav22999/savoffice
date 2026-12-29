@@ -149,7 +149,7 @@ export async function compressScreen(root) {
     r.draw = () => {
       const run = j.state === 'running', wait = j.state === 'waiting', done = j.state === 'done', bad = j.state === 'error', off = j.state === 'cancelled', unsup = j.state === 'unsupported';
       const from = h('div.jfile', h('span.jic', { 'data-kind': j.kind }, icon(iconOf(j.from)), h('span.jtag', j.from ? tagOf(j.from) : '?')),
-        h('div.jname', h('b', { title: j.name }, j.name), h('small', [bytes(j.size), j.from ? labelOf(j.from) : t('unknown_format')].join(' · '))));
+        h('div.jname', h('b', { title: j.name }, j.name), ' ', h('small', [bytes(j.size), j.from ? labelOf(j.from) : t('unknown_format')].join(' · '))));
       const out = j.from ? outOf(j.from, j.level) : '';
       const pick = unsup ? h('span.muted.small', t('err_unsupported'))
         : (run || wait) ? h('span.jlv', t('lv_' + j.level))
@@ -214,7 +214,13 @@ export async function compressScreen(root) {
   addEventListener('cp-search', drawList);
   addEventListener('keydown', keys);
   drawList();
-  commands([t('nav_compress'), [['file-up', t('open_file'), () => pickDevice(), 'Mod+O'], ['hard-drive', t('open_drive'), () => pickDrive()], ['shrink', t('compress'), () => compressAll(), 'Mod+Enter']]], [t('tl_title'), TOOLS.map((x) => [x[1], t(x[2]), () => useTool(x)])]);
+  // the search of actions (⌘J), asked each time it opens: how many files to do, the choices not taken now (before any file too)
+  commands([t('nav_compress'), () => {
+    const todo = S.queue.filter((j) => ['ready', 'error', 'cancelled'].includes(j.state)).length;
+    return [['file-up', t('open_file'), () => pickDevice(), 'Mod+O'], ['hard-drive', t('open_drive'), () => pickDrive()], todo ? ['shrink', todo > 1 ? t('compress_n', { n: todo }) : t('compress'), () => compressAll(), 'Mod+Enter'] : null,
+      ...LEVELS.filter((l) => l !== allLevel.value).map((l) => ['gauge', `${t('level_all')} › ${t('lv_' + l)}`, () => { allLevel.value = l; allLevel.dispatchEvent(new Event('change')); }, null, t('lv_' + l + '_t')]),
+      ...(S.user ? ['download', 'drive', 'both'] : []).filter((d) => d !== destSel.value).map((d) => [d === 'download' ? 'download' : 'hard-drive', `${t('dest')} › ${t('dest_' + d)}`, () => { destSel.value = d; destSel.dispatchEvent(new Event('change')); }])];
+  }], [t('tl_title'), TOOLS.map((x) => [x[1], t(x[2]), () => useTool(x)])]);
   return () => off();
 }
 

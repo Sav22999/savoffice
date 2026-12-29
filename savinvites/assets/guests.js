@@ -139,6 +139,22 @@ export async function guestsView(box, E, o = {}) {
       richText(p.body)))) : h('p.muted.small', t('board_empty')));
   }
 
+  /** For the search of actions (⌘J), asked each time it opens: only what this host can do. */
+  o.actions?.(() => {
+    const trash = filter === 'trash', to = (f) => () => { filter = f; draw(); }, n = (k) => live().filter((g) => k === 'all' || g.answer === k).length;
+    if (trash) return [['arrow-left', t('back_guests'), to('all')], own && binned().length ? ['trash-2', t('empty_trash'), emptyBin] : null,
+      ...(can ? binned().slice(0, 40).map((g) => ['rotate-ccw', `${g.name} › ${t('restore')}`, async () => { apply(await api('inv.guest.restore', { id: E.id, guests: [g.id] })); toast(t('restored'), 'success'); }]) : [])];
+    return [
+      can ? ['plus', t('add_guest'), () => editGuest(null)] : null,
+      can && R.event.counts.maybe ? ['bell', t('remind_maybe'), remindMaybe] : null,
+      can ? ['megaphone', `${t('board')} › ${t('news')}`, () => { const f = box.querySelector('.icompose sav-textarea'); f?.scrollIntoView({ block: 'center' }); f?.focus(); }, null, t('board_host_t')] : null,
+      live().length ? ['file-spreadsheet', t('download_csv'), downloadCsv] : null,
+      ['receipt', t('split_costs'), () => window.open(splitsLink(), '_blank', 'noopener'), null, t('split_costs_t')],
+      ...['all', 'yes', 'maybe', 'no', 'wait'].filter((k) => k !== filter && n(k)).map((k) => [k === 'all' ? 'users' : ANS[k][1], `${t('answer')} › ${t(k === 'all' ? 'all_answers' : 'a_' + k)}`, to(k), null, String(n(k))]),
+      binned().length ? ['trash', t('trash'), () => { query = ''; to('trash')(); }, null, t('guests')] : null,
+      ...(can ? live().slice(0, 40).map((g) => ['pencil', `${g.name} › ${t('edit')}`, () => editGuest(g)]) : []),
+    ];
+  });
   draw();
   return () => {};
 }

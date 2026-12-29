@@ -591,8 +591,9 @@ export async function editorScreen(root, id, tab = 'edit', cmLink = null) {
   });
   // a field left: what the others changed meanwhile is drawn now
   panel.addEventListener('focusout', () => setTimeout(() => { if (stale && !gone && !panel.matches(':focus-within')) { stale = false; redrawPanel(); } }, 60));
+  let guestActions = null; // what the page of the guests tells the search of actions, while it is on screen
   async function show(v) {
-    leaveGuests?.(); leaveGuests = null;
+    leaveGuests?.(); leaveGuests = guestActions = null;
     mode = v;
     // the guests are a part of their own for the comments
     if (v === 'guests') cmPick('guests'); else if (cmAt === 'guests') cmPick(focusK || '');
@@ -606,7 +607,7 @@ export async function editorScreen(root, id, tab = 'edit', cmLink = null) {
       if (gone) return;
       const gbox = h('div.eguests');
       put(center, gbox);
-      leaveGuests = await guestsView(gbox, E, { role: E.role, refreshHead, shareDialog: () => share(), back: () => show('edit'), panel: (k) => { show('edit'); setTab(k, true); } });
+      leaveGuests = await guestsView(gbox, E, { role: E.role, refreshHead, shareDialog: () => share(), back: () => show('edit'), actions: (f) => { guestActions = f; }, panel: (k) => { show('edit'); setTab(k, true); } });
       document.title = t('tab_guests') + ' – ' + (E.title || t('untitled'));
       return;
     }
@@ -614,12 +615,12 @@ export async function editorScreen(root, id, tab = 'edit', cmLink = null) {
     paintPreview();
     document.title = (E.title || t('untitled')) + ' – SavInvites';
   }
-  commands([t('tab_edit'), [ro && E.status === 'draft' ? null : [E.status === 'draft' ? 'send' : 'user-plus', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : share())], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
+  commands([t('guests'), () => guestActions?.() || []], [t('tab_edit'), [ro && E.status === 'draft' ? null : [E.status === 'draft' ? 'send' : 'user-plus', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : share())], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
     coB ? ['users-round', t('cohosts'), openCohosts] : null,
     cm ? ['message-square', t('comments'), () => toggleComments()] : null,
     ...TABS.map(([k, ic, l]) => [ic, t(l), () => { show('edit'); setTab(k, true); }]), ['panel-left', t('parts_panel'), () => toggleLeft()]]],
     // what ⋮ does, as in SavForms
-    [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ...moreList().filter((x) => Array.isArray(x) && x[0] !== 'eye').map(([ic, l, fn]) => [ic, l, fn]), BARS && !mobile() ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['arrow-left', t('back_invites'), '#/']].filter(Boolean)]);
+    [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ...moreList().filter((x) => Array.isArray(x) && !['eye', 'users-round', 'message-square'].includes(x[0])).map(([ic, l, fn]) => [ic, l, fn]), BARS && !mobile() ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['arrow-left', t('back_invites'), '#/']].filter(Boolean)]);
   toggleLeft(frame.classList.contains('left-open'));
   await show(tab === 'guests' ? 'guests' : 'edit');
   // the comments: who can only comment finds them open (and who only reads, when there are some); not on phones, where

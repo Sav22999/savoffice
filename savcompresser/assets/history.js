@@ -112,7 +112,7 @@ export async function historyScreen(root, kind = 'all') {
   const off = () => removeEventListener('cp-search', draw);
   addEventListener('cp-search', draw);
   draw();
-  commands([t(TITLE[kind]), [['trash-2', t('clear_history'), () => clearBtn.click()]]]);
+  commands([t(TITLE[kind]), () => [!recent && jobs.length ? ['trash-2', t('clear_history'), () => clearBtn.click()] : null]]);
   return off;
 }
 

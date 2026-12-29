@@ -220,7 +220,7 @@ export async function readerScreen(root, kind, id) {
   };
   if (!isItem) paintHls();
 
-  const hlDot = (c) => h('button.hlc.hl-' + hlName(c), { type: 'button', style: hlStyle(c), title: t('hl_add'), 'aria-label': t('hl_add') + ' · ' + c, onmousedown: (e) => e.preventDefault(), onclick: () => addHl(c) });
+  const hlDot = (c) => h('button.hlc.hl-' + hlName(c), { type: 'button', style: hlStyle(c), title: t('hl_add'), 'aria-label': t('hl_add') + (isHex(c) ? ' · ' + c : ' › ' + t('hl_' + c)), onmousedown: (e) => e.preventDefault(), onclick: () => addHl(c) });
   const mine = h('span.hlmine'); // the colour chosen last with the picker, ready for the next words
   const hlBar = h('div.hlbar', { role: 'toolbar', 'aria-label': t('hl_add'), hidden: true },
     COLORS.map((c) => hlDot(c)), mine, iconBtn('rainbow', t('other_color'), () => otherColor(), { place: 'top' }),
@@ -350,13 +350,31 @@ export async function readerScreen(root, kind, id) {
   if (isItem && a.unread && prefs().openRead !== false) api('rd.items.read', { ids: [a.id], read: true }).then(setCounts).catch(() => {});
 
   const onKey = (e) => {
-    if (e.target.closest?.('sav-input, sav-textarea, input, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest?.('sav-input, sav-textarea, input, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey || e.composedPath().some((n) => n.localName === 'sav-command')) return; // Esc closes the search of actions, not the article
     if (e.key === 'Escape' && !document.querySelector('sav-dialog[open], sav-drawer[open], sav-popover[open]')) { e.preventDefault(); back(); }
   };
   addEventListener('keydown', onKey);
   const leaveVisible = () => { if (document.visibilityState === 'hidden') send(true); };
   document.addEventListener('visibilitychange', leaveVisible);
-  commands([t('appearance'), [['external-link', t('open_original'), () => window.open(a.url || a.link, '_blank', 'noopener,noreferrer')], !isItem ? ['highlighter', t('hl_panel'), () => openPanel()] : null, !isItem ? ['archive', t(a.archived ? 'unarchive' : 'archive'), () => setA({ archived: !a.archived })] : null]]);
+  // the search of actions (⌘J), asked each time it opens: the article as it is now, the words selected, the size of the text
+  const size = (d) => () => { setPrefs({ rSize: Math.max(14, Math.min(28, (prefs().rSize || 19) + d)) }).catch(() => {}); applyLook(el); paintTop(); };
+  const hlCommands = () => {
+    if (isItem || !selRange || !String(getSelection()).trim()) return [];
+    const r = selRange.cloneRange(), add = (c, note) => () => { selRange = r; return addHl(c, note); }; // the selection may be gone by then
+    return [...COLORS.map((c) => ['highlighter', `${t('hl_add')} › ${t('hl_' + c)}`, add(c)]), ['message-square-text', t('hl_note'), add(prefs().hlColor || 'yellow', true)]];
+  };
+  commands([t('nav_highlights'), hlCommands],
+    [a.title, () => (isItem ? [
+      a.link ? (a.saved ? ['bookmark', t('open_saved'), '#/a/' + a.saved] : ['bookmark-plus', t('save_later'), async () => { const s = await saveUrl(a.link, { item: a.id, source: 'feed', title: a.title }); a.saved = s.id; paintTop(); }]) : null,
+      a.link ? ['external-link', t('open_original'), () => window.open(a.link, '_blank', 'noopener,noreferrer')] : null,
+      a.link ? ['link', t('copy_link'), () => navigator.clipboard.writeText(a.link).then(() => toast(t('copied'), 'success'))] : null,
+    ] : [
+      ['highlighter', t('hl_panel'), () => openPanel()], ['message-square-text', t('note'), () => { note.scrollIntoView({ block: 'center' }); note.focus(); }],
+      ...articleMenu(a, { onChange: () => { paintTop(); paintTags(); }, onDelete: () => go('#/'), highlights: () => hls })().filter(Array.isArray).map(([ic, l, fn, o]) => [ic || (o?.img ? 'external-link' : ''), l, fn]),
+      ['refresh-cw', t('refetch'), () => refetch()],
+    ]).concat([['arrow-left', t('back'), () => back(), 'Esc']])],
+    [t('appearance'), () => [(prefs().rSize || 19) < 28 ? ['a-large-small', t('text_bigger'), size(1)] : null, (prefs().rSize || 19) > 14 ? ['a-large-small', t('text_smaller'), size(-1)] : null,
+      ...['auto', 'light', 'sepia', 'dark'].filter((v) => v !== (prefs().rTheme || 'auto')).map((v) => ['type', `${t('page')} › ${t('t_' + v)}`, () => { setPrefs({ rTheme: v }).catch(() => {}); applyLook(el); paintTop(); }])]]);
   return () => {
     clearTimeout(timer);
     send(true);

@@ -3,6 +3,7 @@ import { btn, dialog, drop, errText, h, icon, primary, put, segmented, toast, fa
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { VERSION } from './version.js';
+import { sections } from './shell.js';
 
 export const go = (x) => { if (location.hash === x) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = x; };
 
@@ -72,15 +73,26 @@ export async function signOut() {
   go('#/welcome');
 }
 
+/** The sections of the settings (options.js) for the search of actions: address, icon, name, the settings in it. */
+const SETTINGS = [
+  ['account', 'user', 'g_account', 'your_name password sign_in_ways @two_step @web_search sign_out'],
+  ['compression', 'shrink', 'g_comp', 'level_default dest reset_defaults'],
+  ['engine', 'cpu', 'g_engine', 'engine_video engine_licence'],
+  ['office', 'grip', 'with_office', 'drive_folder'],
+  ['look', 'palette', 'look_app', 'theme language ~label'],
+  ['data', 'database', 'your_data', 'export_data delete_account'],
+];
+const settingsPages = () => window.SavOffice?.settingsPages?.(SETTINGS, t) || [];
+
 /**
  * The search of actions (⌘J or Ctrl+J, the same in every app of SavOffice: ../assets/savoffice/savoffice.js): what this
  * screen can do, as groups [label, [[icon, label, run or '#/address', shortcut, description]…]], then the pages of the app.
  */
 export function commands(...groups) {
   const item = ([ic, label, to, shortcut, description]) => ({ icon: ic, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
-  const pages = S.user ? [['shrink', t('nav_compress'), '#/'], ['history', t('nav_history'), '#/history'], ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+  const pages = S.user ? [...sections().map((d) => [d.icon, d.label, d.to]), ['settings', t('settings'), '#/settings'], ...settingsPages(), ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], guestAllowed() ? ['user', t('guest_try'), () => guestStart()] : null, ['sparkles', t('changelog'), '#/changelog']].filter(Boolean);
-  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavCompresser', items: pages.map(item) }]);
+  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: typeof list === 'function' ? () => list().filter(Boolean).map(item) : list.filter(Boolean).map(item) })), { label: 'SavCompresser', items: pages.map(item) }]);
 }
 
 // ------------------------------------------------------------------ signing in

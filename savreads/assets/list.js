@@ -7,7 +7,7 @@
 import { btn, confirm, dialog, drop, dropBtn, empty, fail, favBtn, h, icon, iconBtn, put, soItems, toast } from './ui.js';
 import { day, t, when } from './i18n.js';
 import { S, api, minutes, setCounts } from './store.js';
-import { commands, go, prefs, setPrefs } from './account.js';
+import { commands, feedCommands, tagCommands, go, prefs, setPrefs } from './account.js';
 import { frame, head } from './shell.js';
 import { readPending, saveDialog, tagActions, toNotes, toTasks } from './actions.js';
 import { keepOffline } from './offline.js';
@@ -157,7 +157,7 @@ export async function listScreen(root, view, arg = '') {
   addEventListener('rd-saved', onSaved);
   if (S.counts.pending) readPending();
   if (view === 'unread' && !S.offline) keepOffline(items);
-  commands([t('places'), [['bookmark-plus', t('save_article'), () => saveDialog()], ['square-check', t('select'), () => { main.classList.add('selecting'); paintHead(); }]]]);
+  commands([t('places'), [['bookmark-plus', t('save_article'), () => saveDialog()], ['square-check', t('select'), () => { main.classList.add('selecting'); paintHead(); }]]], tagCommands(), feedCommands());
 }
 
 // ------------------------------------------------------------------ highlights, all together

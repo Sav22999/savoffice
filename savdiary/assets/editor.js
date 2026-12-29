@@ -86,7 +86,7 @@ export async function editorScreen(root, uid, newDay) {
     const row = h('div.swatches.big');
     const paint = () => row.querySelectorAll('.sw').forEach((b) => { const on = b.dataset.c === p.color; b.setAttribute('aria-pressed', String(on)); b.replaceChildren(on ? icon('check') : ''); });
     const pick = (c) => { p.color = c; paint(); other.show_?.(COLORS.includes(c) ? '' : c); touched(); };
-    for (const c of COLORS) row.append(h('button.sw', { type: 'button', 'data-c': c, style: `--c:${c}`, 'aria-label': c, title: c, onclick: () => pick(p.color === c ? '' : c) }));
+    for (const c of COLORS) row.append(h('button.sw', { type: 'button', 'data-c': c, style: `--c:${c}`, label: `${t('color')} › ${c}`, 'aria-label': c, title: c, onclick: () => pick(p.color === c ? '' : c) }));
     const other = colorPop(t('color_other'), COLORS.includes(p.color) ? '' : p.color, (c) => { p.color = c; paint(); touched(); }, { none: t('color_none'), list: COLORS, trigger: h('sav-button.cbtn', { size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'palette' }, t('color_other')) });
     paint();
     return sec('color', 'palette', t('color'), h('p.muted.small', t('color_t')), row, h('div.prow', other, btn(t('color_none'), { size: 'sm', appearance: 'ghost', onclick: () => pick('') })));
@@ -182,7 +182,7 @@ export async function editorScreen(root, uid, newDay) {
   function weatherField() {
     const row = h('div.weather', { role: 'group', 'aria-label': t('weather') });
     const paint = () => row.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === p.weather)));
-    for (const [w, ic] of WEATHER) row.append(h('button.wb', { type: 'button', 'data-w': w, title: t('w_' + w), 'aria-label': t('w_' + w), onclick: () => { p.weather = p.weather === w ? '' : w; paint(); touched(); } }, icon(ic), h('small', t('w_' + w))));
+    for (const [w, ic] of WEATHER) row.append(h('button.wb', { type: 'button', 'data-w': w, label: `${t('weather')} › ${t('w_' + w)}`, title: t('w_' + w), 'aria-label': t('w_' + w), onclick: () => { p.weather = p.weather === w ? '' : w; paint(); touched(); } }, icon(ic), h('small', t('w_' + w))));
     paint();
     return sec('weather', 'cloud-sun', t('weather'), row);
   }
@@ -257,7 +257,6 @@ export async function editorScreen(root, uid, newDay) {
     if (closed) { put(box, closed); return; }
     if (!p) { load(); }
     if (!p) { put(box, empty('file-x', t('page_gone'), t('page_gone_t'), h('div.prow.center', btn(t('back_list'), { icon: 'arrow-left', onclick: () => go('#/') })))); return; }
-    commands([t('page'), [['save', t('save'), () => save(), 'Mod+S'], ['arrow-left', t('back_list'), () => back()], x ? ['trash', t('to_trash'), () => toTrash()] : null]]);
     document.title = (p.title || longDay(p.date)) + ' – SavDiary';
     status = h('span.status', { role: 'status', 'aria-live': 'polite' });
     show(x && !dirty ? 'saved' : 'dirty');
@@ -300,6 +299,15 @@ export async function editorScreen(root, uid, newDay) {
       h('div.fields', fields),
       hidden.length ? h('p.muted.small.center.hiddenf', t('fields_hidden', { n: hidden.length }), ' ', h('a', { href: '#/settings/diary' }, t('fields_choose'))) : null);
     if (!uid && !p.text) setTimeout(() => text.focus?.(), 60);
+    // the search of actions (⌘J), asked each time it opens; nothing of the page is offered once the Vault is locked
+    commands([t('page'), () => (!isOpen() || !p ? [] : [
+      ['save', t('save'), () => save(), 'Mod+S'], ['arrow-left', t('back_list'), () => back(), 'Esc'],
+      [p.fav ? 'star-off' : 'star', t(p.fav ? 'unstar' : 'star_add'), () => { p.fav = !p.fav; fav.toggleAttribute('pressed', p.fav); touched(); }],
+      photoCard && p.photos.length < S.perPage ? ['image-plus', t('photo_add'), async () => photoCard.more(await chooseFiles())] : null,
+      ...fields.map((c) => [c.querySelector('.fhead sav-icon')?.getAttribute('name') || '', `${t('go_field')} › ${c.querySelector('.fhead h3').textContent}`, () => c.scrollIntoView({ block: 'center', behavior: 'smooth' })]),
+      ['calendar-days', t('see_day'), () => go('#/calendar/' + p.date.slice(0, 7))],
+      x ? ['trash', t('to_trash'), () => toTrash()] : null,
+    ])]);
   }
 
   /** The name of the view the page was opened from, when it is not the diary itself. */
@@ -321,7 +329,7 @@ export async function editorScreen(root, uid, newDay) {
   const onKey = (e) => {
     if (e.defaultPrevented) return;
     if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); dirty = dirty || !x; save().then(() => { if (x) toast(t('st_saved'), 'success', { duration: 1500 }); }); }
-    if (e.key === 'Escape' && !document.querySelector('sav-dialog[open], sav-drawer[open], sav-popover[open], sav-dropdown[open]') && !e.composedPath().some((n) => /^(sav-date-picker|sav-time-picker|sav-chip-input)$/.test(n.localName || ''))) { e.preventDefault(); back(); }
+    if (e.key === 'Escape' && !document.querySelector('sav-dialog[open], sav-drawer[open], sav-popover[open], sav-dropdown[open]') && !e.composedPath().some((n) => /^(sav-date-picker|sav-time-picker|sav-chip-input|sav-command)$/.test(n.localName || ''))) { e.preventDefault(); back(); }
   };
   const onUnload = (e) => { if (dirty || saving) { save(); e.preventDefault(); e.returnValue = ''; } };
   const onDrop = (e) => { if (!photoCard || !e.dataTransfer?.files?.length) return; e.preventDefault(); photoCard.more([...e.dataTransfer.files]); };

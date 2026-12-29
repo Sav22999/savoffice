@@ -309,7 +309,7 @@ export function previewDialog(html, title) {
  * The editor. With nl it edits a newsletter; with tpl ({id, name, doc}; id 0 = new) it edits a template of the group:
  * the title field is the template's name, it saves to tpl.save and has no sending actions.
  */
-export function editorView(root, {group, nl, tpl, role, onBack, onChange, frame = () => []}) {
+export function editorView(root, {group, nl, tpl, role, onBack, onChange, commands, frame = () => []}) {
     const isTpl = !!tpl;
     const narrow = () => matchMedia('(max-width: 900px)').matches; // a phone: no customising of the bars, as in the other apps
     if (isTpl) nl = {id: 0, rev: 0, subject: tpl.name, preheader: '', lang: '', doc: tpl.doc};
@@ -760,7 +760,7 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange, frame 
     document.addEventListener('keydown', function onKey(ev) {
         if (!document.body.contains(shell)) return document.removeEventListener('keydown', onKey);
         const mod = ev.metaKey || ev.ctrlKey;
-        if (mod && ev.key.toLowerCase() === 'z' && !ev.target.closest('[contenteditable], input, textarea')) {
+        if (mod && ev.key.toLowerCase() === 'z' && !ev.target.closest('[contenteditable], input, textarea, sav-command')) {
             ev.preventDefault();
             ev.shiftKey ? redo() : undo();
         }
@@ -769,7 +769,7 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange, frame 
             save();
         }
         // the block chosen: Delete (or Backspace) removes it, Escape lets it go; never while writing, never over a window
-        const writing = ev.target.closest && ev.target.closest('[contenteditable], input, textarea, sav-input, sav-textarea, sav-select, sav-color-picker, sav-range');
+        const writing = ev.target.closest && ev.target.closest('[contenteditable], input, textarea, sav-input, sav-textarea, sav-select, sav-color-picker, sav-range, sav-command');
         if (!mod && !writing && E.selected && !document.querySelector('sav-dialog[open]')) {
             if (ev.key === 'Delete' || ev.key === 'Backspace') {
                 ev.preventDefault();
@@ -1626,6 +1626,55 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange, frame 
             failToast(e);
         }
     }
+
+    // ---------------------------------------------------------------- the search of actions (⌘J)
+
+    /** The formatting of the text being written: the words selected are kept, as the search takes the keyboard. */
+    function textCommands() {
+        const s = getSelection(), n = s.rangeCount && s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement), ce = n && n.closest('.ce');
+        if (!ce || !R.mail.contains(ce) || s.isCollapsed) return [];
+        const range = s.getRangeAt(0).cloneRange();
+        const cmd = (c, v = null) => () => {
+            ce.focus();
+            const x = getSelection();
+            x.removeAllRanges();
+            x.addRange(range);
+            document.execCommand(c, false, v);
+            ce.dispatchEvent(new Event('input'));
+        };
+        return Object.entries(richTools(cmd)).filter(([k]) => k !== 'undo' && k !== 'redo').map(([, [ic, label, run]]) => [ic, label, () => run({preventDefault() {}})]);
+    }
+
+    /** What can be done with the block chosen (or the one next to it chosen). */
+    function blockCommands() {
+        const all = blocks().flatMap((b) => [b, ...(b.type === 'columns' ? b.cols.flatMap((c) => c.blocks) : [])]), at = all.findIndex((b) => b.id === E.selected);
+        const pick = (b) => () => {
+            selectBlock(b.id);
+            R.mail.querySelector(`[data-id="${b.id}"]`)?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+        };
+        const near = [at > 0 ? ['up', t('block_prev'), pick(all[at - 1]), null, t('block_' + all[at - 1].type)] : null, all[at + 1] ? ['down', t('block_next'), pick(all[at + 1]), null, t('block_' + all[at + 1].type)] : null];
+        const r = E.selected && locate(E.selected);
+        if (!r) return near;
+        const id = E.selected, name = t('block_' + r.list[r.i].type);
+        return [r.i > 0 ? ['up', t('move_up'), () => move(id, r.i - 1), null, name] : null, r.i < r.list.length - 1 ? ['down', t('move_down'), () => move(id, r.i + 2), null, name] : null,
+            ['dup', t('duplicate'), () => duplicate(id), null, name], ['trash', t('k_delete_block'), () => remove(id), 'Delete', name], ...near, ['x', t('k_deselect'), () => selectBlock(null), 'Esc']];
+    }
+
+    const openPanel = (k) => () => {
+        if (narrow()) return mobileTab(k);
+        E.panel = k;
+        drawInspector();
+    };
+    const PANEL_HAS = {details: ['preheader', 'audience'], elements: [], format: ['block_style'], look: ['accent', 'text_color', 'background', 'page_color', 'font', 'corners', 'page_width']};
+    commands?.([t('format'), textCommands], [t('block_chosen'), blockCommands],
+        [nl.subject || t('untitled'), () => [
+            ['save', t('save'), () => save(), 'Mod+S'], ['eye', t('preview'), preview],
+            isTpl ? null : [canSchedule ? 'calendar' : 'send', t(canSchedule ? 'schedule' : 'propose'), submit], isTpl ? null : ['mail', t('send_test'), sendTest],
+            isTpl ? null : ['layout', t('save_template'), saveTemplate], isTpl ? null : ['download', t('download_savnew'), downloadFile],
+            E.undo.length ? ['undo', t('undo'), undo, 'Mod+Z'] : null, E.redo.length ? ['redo-2', t('redo'), redo, 'Mod+Shift+Z'] : null,
+            isTpl ? null : ['trash-2', t('delete_draft'), () => discard.click()], ['back', t('back'), () => back.querySelector('a').click()]]],
+        [t('add_block'), BLOCKS.map((type) => [type, t('add_block') + ' › ' + t('block_' + type), () => insert(type)])],
+        [t('panels'), PANELS.map(([k, ic, l, title]) => [ic, t(l), openPanel(k), null, [t(title), ...PANEL_HAS[k].map((x) => t(x))].join(' · ')])]);
 
     // ---------------------------------------------------------------- start
 

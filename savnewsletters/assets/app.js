@@ -292,11 +292,14 @@ function changelogPage() {
  * The search of actions (⌘J or Ctrl+J, the same in every app of SavOffice: ../assets/savoffice/savoffice.js): what this
  * screen can do, as groups [label, [[icon, label, run or '#/address', shortcut, description]…]], then the pages of the app.
  */
+/** What the page of the account has, in the words of its cards: found from the search of actions. */
+const accountParts = () => [t('profile'), t('app_lang'), t(S.user.hasPassword ? 'change_password' : 'set_password'), window.Identity?.text('methods'), window.Identity?.text('two_step'), window.SavOffice?.spell?.label(), window.Identity?.text('web_search'), t('delete_account')].filter(Boolean).join(' · ');
+
 function commands(...groups) {
     const item = ([ic, label, to, shortcut, description]) => ({icon: ic ? ico(ic) : '', label, shortcut, description, run: typeof to === 'function' ? to : () => go(to)});
-    const pages = S.user ? [['layout-grid', t('my_groups'), '#/'], ['user', t('account'), '#/account'], S.user.master ? ['shield', t('master'), '#/master'] : null, ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('logout'), () => logout()]]
+    const pages = S.user ? [['layout-grid', t('my_groups'), '#/'], ['user', t('account'), '#/account', null, accountParts()], S.user.master ? ['shield', t('master'), '#/master'] : null, ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('logout'), () => logout()]]
         : [['', t('sign_in'), '#/signin'], ['sparkles', t('changelog'), '#/changelog']];
-    window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({label, items: list.filter(Boolean).map(item)})), {label: 'SavNewsletters', items: pages.filter(Boolean).map(item)}]);
+    window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({label, items: typeof list === 'function' ? () => list().filter(Boolean).map(item) : list.filter(Boolean).map(item)})), {label: 'SavNewsletters', items: pages.filter(Boolean).map(item)}]);
 }
 
 function shell(content, side = {}) {
@@ -872,7 +875,16 @@ async function groupPage(id, tab) {
     gsc.bar = bar;
     commands([g.name, [writer ? ['plus', t('new_newsletter'), () => newNewsletter(g), 'Alt+Shift+N'] : null, ...tabs.map(([k, ic], i) => [ic, t('tab_' + k), () => setTab(k), String(i + 1)]),
         ['user-plus', t('share'), () => shareDialog(g)], admin && g.status === 'active' ? ['pencil', t('edit'), () => editDialog(g)] : null,
-        writer ? ['file-up', t('open_file'), () => openGroupFile(g)] : null]],
+        writer ? ['layout', t('new_template'), async () => { if (gsc.tab !== 'templates') await setTab('templates'); gsc.newTemplate?.(); }] : null,
+        writer ? ['file-up', t('open_file'), () => openGroupFile(g)] : null,
+        admin && g.status === 'active' ? ['file-up', t('import_csv'), () => importDialog(g)] : null,
+        admin ? ['download', t('export_csv'), () => { location.href = 'api/?r=sub.export&group=' + g.id; }] : null,
+        // the cards of the settings, each on its own (tabSettings)
+        ...(admin ? ['sending', 'page_custom', 'widget', 'group_terms'].map((k, i) => ['settings', t('tab_settings') + ' › ' + t(k), async () => {
+            if (gsc.tab !== 'settings') await setTab('settings');
+            gsc.el.querySelectorAll('.tab-body[data-tab="settings"] > .scard')[i]?.scrollIntoView({block: 'start', behavior: 'smooth'});
+        }]) : [])]],
+        [t('tab_newsletters'), () => (gsc?.list || []).slice(0, 60).map((n) => ['mail', n.subject || t('untitled'), '#/g/' + g.id + '/n/' + n.id, null, t('st_' + n.status)])],
         [t('my_groups'), (cache.groups || []).filter((x) => x.id !== g.id).map((x) => ['users', x.name, '#/g/' + x.id])]);
     await fillTab();
     if (openShare) shareDialog(g);
@@ -886,7 +898,7 @@ function setTab(k) {
     if (gsc.bar && gsc.bar.active !== k) gsc.bar.setAttribute('active', k);
     const nav = gsc.el && gsc.el.querySelector('sav-bottom-nav');
     if (nav) nav.setAttribute('current', k);
-    fillTab();
+    return fillTab();
 }
 
 async function fillTab() {
@@ -1091,7 +1103,7 @@ async function newsletterPage(gid, nid) {
     document.title = (n.subject || t('untitled')) + ' · SavNewsletters';
     if (r.canEdit && g.status === 'active') {
         put(app, h('div.editor-root'));
-        editorView(app.firstChild, {group: g, nl: n, role: g.role, onBack: () => go('#/g/' + g.id), onChange: () => newsletterPage(gid, nid), frame: () => [officeApps(), userMenu()]});
+        editorView(app.firstChild, {group: g, nl: n, role: g.role, onBack: () => go('#/g/' + g.id), onChange: () => newsletterPage(gid, nid), commands, frame: () => [officeApps(), userMenu()]});
         return;
     }
     const frame = h('iframe.preview-frame.inline', {title: n.subject, sandbox: 'allow-same-origin allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer'});
@@ -1181,6 +1193,7 @@ async function newsletterPage(gid, nid) {
                 ['sending', 'sent'].includes(n.status) && n.total ? h('sav-progress-bar', {value: Math.round(100 * (n.sent + n.failed) / n.total), label: t('delivered')}) : null,
                 h('div.stack', buttons))),
     ], {color: g.page.accent || null});
+    commands([g.name, [['back', g.name, '#/g/' + g.id]]]); // (the buttons on the side are found by themselves)
 }
 
 // ---------------------------------------------------------------- subscribers
@@ -1396,6 +1409,7 @@ async function tabTemplates(g, body) {
             },
         ], {wide: true});
     };
+    if (gsc) gsc.newTemplate = writer ? pickBase : null; // for the search of actions
     const delTpl = async (o) => {
         if (!(await confirmDialog(t('delete_tpl_title'), t('delete_tpl_text', {name: o.name}), t('delete_forever'), true))) return;
         await api('tpl.delete', {group: g.id, id: o.id}).catch(failToast);
@@ -1450,7 +1464,7 @@ async function templatePage(gid, tid) {
     if (!tpl || !atLeast(g.role, 'moderator') || g.status !== 'active') return failPage({code: 'not_found'}, '#/g/' + gid + '/templates', {current: 'g:' + gid});
     document.title = tpl.name + ' · SavNewsletters';
     put(app, h('div.editor-root'));
-    editorView(app.firstChild, {group: g, tpl: {id: tpl.id, name: tpl.name, doc: tpl.doc}, role: g.role, onBack: () => go('#/g/' + gid + '/templates'), frame: () => [officeApps(), userMenu()]});
+    editorView(app.firstChild, {group: g, tpl: {id: tpl.id, name: tpl.name, doc: tpl.doc}, role: g.role, onBack: () => go('#/g/' + gid + '/templates'), commands, frame: () => [officeApps(), userMenu()]});
 }
 
 // ---------------------------------------------------------------- share: the people of the group and its links

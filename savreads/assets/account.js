@@ -73,15 +73,31 @@ export async function signOut() {
   go('#/welcome');
 }
 
+/** The sections of the settings (options.js) for the search of actions: address, icon, name, the settings in it. */
+const SETTINGS = [
+  ['account', 'user', 'g_account', 'your_name password sign_in_ways @two_step @web_search sign_out'],
+  ['reading', 'book-open', 'g_reading', 'font size line width page wpm show_images auto_archive'],
+  ['feeds', 'rss', 'g_feeds_s', 'feeds_unread open_read'],
+  ['saving', 'bookmark-plus', 'g_saving', 'bookmarklet share_target by_link'],
+  ['offline', 'cloud-off', 'g_offline', 'offline'],
+  ['look', 'palette', 'look_app', 'theme language ~label'],
+  ['data', 'database', 'your_data', 'export_data imp_pocket imp_instapaper imp_savrea exp_savrea import_opml export_opml delete_account'],
+];
+const settingsPages = () => window.SavOffice?.settingsPages?.(SETTINGS, t) || [];
+
+/** The tags, and the feeds followed with their folders, for the search of actions: opened by their name. */
+export const tagCommands = () => [t('tags'), () => (S.counts.tags || []).map((x) => ['tag', '#' + x.name, '#/tag/' + encodeURIComponent(x.name)])];
+export const feedCommands = () => [t('feeds'), () => [...[...new Set(S.subs.map((f) => f.folder).filter(Boolean))].sort().map((d) => ['folder', d, '#/feeds/d/' + encodeURIComponent(d)]), ...S.subs.slice(0, 80).map((f) => ['rss', f.title, '#/feeds/f/' + f.id])]];
+
 /**
  * The search of actions (⌘J or Ctrl+J, the same in every app of SavOffice: ../assets/savoffice/savoffice.js): what this
  * screen can do, as groups [label, [[icon, label, run or '#/address', shortcut, description]…]], then the pages of the app.
  */
 export function commands(...groups) {
   const item = ([icon, label, to, shortcut, description]) => ({ icon, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
-  const pages = S.user ? [['inbox', t('nav_unread'), '#/'], ['star', t('nav_starred'), '#/starred'], ['archive', t('nav_archive'), '#/archive'], ['highlighter', t('nav_highlights'), '#/highlights'], ['rss', t('nav_feeds'), '#/feeds'], ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+  const pages = S.user ? [['inbox', t('nav_unread'), '#/'], ['star', t('nav_starred'), '#/starred'], ['archive', t('nav_archive'), '#/archive'], ['highlighter', t('nav_highlights'), '#/highlights'], ['rss', t('nav_feeds'), '#/feeds'], ['settings', t('settings'), '#/settings'], ...settingsPages(), ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
-  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavReads', items: pages.map(item) }]);
+  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: typeof list === 'function' ? () => list().filter(Boolean).map(item) : list.filter(Boolean).map(item) })), { label: 'SavReads', items: pages.map(item) }]);
 }
 
 // ------------------------------------------------------------------ signing in

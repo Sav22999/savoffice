@@ -177,7 +177,7 @@ export async function convertScreen(root) {
     r.draw = () => {
       const run = j.state === 'running', wait = j.state === 'waiting', done = j.state === 'done', bad = j.state === 'error', off = j.state === 'cancelled', unsup = j.state === 'unsupported';
       const from = h('div.jfile', h('span.jic', { 'data-kind': j.kind }, icon(j.combo ? 'images' : iconOf(j.from)), h('span.jtag', j.combo ? '+' + j.combo.length : j.from ? tagOf(j.from) : '?')),
-        h('div.jname', h('b', { title: j.name }, j.name), h('small', [bytes(j.size), j.from ? labelOf(j.from) : t('unknown_format')].join(' · '))));
+        h('div.jname', h('b', { title: j.name }, j.name), ' ', h('small', [bytes(j.size), j.from ? labelOf(j.from) : t('unknown_format')].join(' · '))));
       const why = unsup ? j.why : !run && !wait && !done && jobBlock(j); // what this browser lacks for it
       const pick = unsup ? h('span.muted.small', t(j.why ? 'nb_title' : 'err_unsupported')) : (j.combo || run || wait || done) ? h('span.jto', tagOf(j.to)) : targetSelect(j, (v) => { j.to = v; j.opt = {}; r.draw(); drawAll(); });
       const opts = !unsup && !run && !wait && !done && hasOptions(j) ? iconBtn('sliders-horizontal', t('options'), () => optionsDialog(j, r)) : null;
@@ -233,7 +233,12 @@ export async function convertScreen(root) {
   addEventListener('cv-search', drawList);
   addEventListener('keydown', keys);
   drawList();
-  commands([t('nav_convert'), [['file-up', t('open_file'), () => pickDevice(), 'Mod+O'], ['hard-drive', t('open_drive'), () => pickDrive()], ['arrow-right-left', t('convert'), () => convertAll(), 'Mod+Enter']]], [t('tl_title'), TOOLS.map((x) => [x[1], t(x[2]), () => useTool(x)])]);
+  // the search of actions (⌘J), asked each time it opens: how many files to do, the choices not taken now (before any file too)
+  commands([t('nav_convert'), () => {
+    const todo = S.queue.filter((j) => j.to && ['ready', 'error', 'cancelled'].includes(j.state) && !jobBlock(j)).length;
+    return [['file-up', t('open_file'), () => pickDevice(), 'Mod+O'], ['hard-drive', t('open_drive'), () => pickDrive()], todo ? ['arrow-right-left', todo > 1 ? t('convert_n', { n: todo }) : t('convert'), () => convertAll(), 'Mod+Enter'] : null,
+      ...(S.user ? ['download', 'drive', 'both'] : []).filter((d) => d !== destSel.value).map((d) => [d === 'download' ? 'download' : 'hard-drive', `${t('dest')} › ${t('dest_' + d)}`, () => { destSel.value = d; destSel.dispatchEvent(new Event('change')); }])];
+  }], [t('tl_title'), TOOLS.map((x) => [x[1], t(x[2]), () => useTool(x)])]);
   return () => off();
 }
 

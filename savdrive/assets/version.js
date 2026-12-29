@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.6';
+export const VERSION = '1.3.7';
 
 export const CHANGES = [
+  {
+    v: '1.3.7', date: '2026-12-29', items: [
+      ['The keys typed in the search of actions no longer act on what is selected in the page behind', 'I tasti premuti nella ricerca delle azioni non agiscono più su ciò che è selezionato nella pagina dietro'],
+    ],
+  },
   {
     v: '1.3.6', date: '2026-12-29', items: [
       ['In the search of actions there are also select all, clear the selection, paste and refresh', 'Nella ricerca delle azioni ci sono anche seleziona tutto, annulla la selezione, incolla e aggiorna'],

@@ -75,15 +75,30 @@ export async function signOut() {
   go('#/welcome');
 }
 
+/** The sections of the settings (options.js) for the search of actions: address, icon, name, the settings in it. */
+const SETTINGS = [
+  ['account', 'user', 'g_account', 'your_name password sign_in_ways @two_step @web_search sign_out'],
+  ['playback', 'headphones', 'g_playback', 'def_speed autoplay'],
+  ['home', 'home', 'g_home', 'show_continue show_new hide_played show_again'],
+  ['look', 'palette', 'look_app', 'theme language ~label'],
+  ['data', 'database', 'your_data', 'export_data import_opml export_opml delete_account'],
+];
+const settingsPages = () => window.SavOffice?.settingsPages?.(SETTINGS, t) || [];
+
+/** The podcasts followed, for the search of actions (home, library): opened by their name. */
+export const followedCommands = () => [t('following'), () => S.subs.slice(0, 80).map((p) => ['podcast', p.title, '#/p/' + p.id])];
+/** What the player can do now, for the search of actions: player.js puts it here once it is there (it imports this file). */
+export const PLAYER = { items: () => [] };
+
 /**
  * The search of actions (⌘J or Ctrl+J, the same in every app of SavOffice: ../assets/savoffice/savoffice.js): what this
  * screen can do, as groups [label, [[icon, label, run or '#/address', shortcut, description]…]], then the pages of the app.
  */
 export function commands(...groups) {
   const item = ([icon, label, to, shortcut, description]) => ({ icon, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
-  const pages = S.user ? [['home', t('nav_home'), '#/'], ['compass', t('nav_discover'), '#/discover'], ['library', t('nav_library'), '#/library'], ['list-music', t('nav_queue'), '#/queue'], ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
-    : [['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
-  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavPodcasts', items: pages.map(item) }]);
+  const pages = S.user ? [['home', t('nav_home'), '#/'], ['compass', t('nav_discover'), '#/discover'], ['library', t('nav_library'), '#/library'], ['list-music', t('nav_queue'), '#/queue'], ['settings', t('settings'), '#/settings'], ...settingsPages(), ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+    : [['compass', t('nav_discover'), '#/discover'], ['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
+  window.SavOffice?.commands([...[...groups, [t('player'), () => PLAYER.items()]].filter(Boolean).map(([label, list]) => ({ label, items: typeof list === 'function' ? () => list().filter(Boolean).map(item) : list.filter(Boolean).map(item) })), { label: 'SavPodcasts', items: pages.map(item) }]);
 }
 
 // ------------------------------------------------------------------ signing in

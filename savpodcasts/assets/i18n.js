@@ -197,7 +197,7 @@ const T = {
   // player
   player: ['Player', 'Lettore'], open_player: ['Open the player', 'Apri il lettore'], hide_player: ['Hide the player', 'Nascondi il lettore'], show_player: ['Show the player', 'Mostra il lettore'],
   sleep: ['Sleep timer', 'Timer di spegnimento'], sleep_off: ['Off', 'Spento'], sleep_end: ['At the end of the episode', 'Alla fine dell’episodio'], sleep_min: ['{n} minutes', '{n} minuti'], sleep_set: ['It stops in {n} minutes', 'Si ferma tra {n} minuti'], sleep_set_end: ['It stops at the end of the episode', 'Si ferma alla fine dell’episodio'], sleep_left: ['Stops in {t}', 'Si ferma tra {t}'],
-  next_ep: ['Next in the queue', 'Successivo nella coda'], close_player: ['Close the player', 'Chiudi il lettore'],
+  mute: ['Mute', 'Disattiva l’audio'], unmute: ['Unmute', 'Riattiva l’audio'], next_ep: ['Next in the queue', 'Successivo nella coda'], close_player: ['Close the player', 'Chiudi il lettore'],
 };
 
 let lang = (() => { try { return localStorage.getItem('savpodcasts-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
