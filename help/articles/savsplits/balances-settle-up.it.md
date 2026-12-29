@@ -3,7 +3,7 @@ title: Saldi e pareggiare
 summary: Leggere i saldi di tutti, i pagamenti per pareggiare con il minor numero di mosse, come pagare una persona e segnare un pagamento come fatto.
 category: features
 order: 10
-keywords: saldi, pareggiare, chi deve a chi, debiti, pagare, rimborsare, segna come pagato, IBAN, PayPal, riepilogo
+keywords: saldi, pareggiare, chi deve a chi, debiti, pagare, rimborsare, segna come pagato, IBAN, PayPal, riepilogo, promemoria, ricordare, email, SavMail
 ---
 
 SavSplits calcola da solo quanto deve dare o ricevere ognuno. Tutti i saldi insieme fanno sempre zero.
@@ -40,9 +40,13 @@ Se una persona ha scritto **Come pagare questa persona** (IBAN, link PayPal.me, 
 
 Si scrive nella scheda **Persone**: vedi [Le persone di un gruppo](help:savsplits/people).
 
+## Ricordarlo a qualcuno
+
+Sul pagamento di una persona che ha un account, [[icon:bell|Ricorda via email]] › **Manda il promemoria** le manda un’email con quanto deve, a chi, e il link al gruppo. Il suo indirizzo resta nascosto, e ne riceve al massimo uno ogni 12 ore.
+
 ## Mandare il riepilogo
 
-[[copy]] **Copia il riepilogo**, accanto a **Per pareggiare**, copia chi paga chi in un testo da incollare in una chat, con il link del gruppo se è attivo.
+[[copy]] **Copia il riepilogo**, accanto a **Per pareggiare**, copia chi paga chi in un testo da incollare in una chat, con il link del gruppo se è attivo. [[icon:mail|Manda chi paga chi con SavMail]] apre lo stesso testo in un nuovo messaggio.
 
 > [!note]
 > SavSplits non sposta denaro: paga nel modo che usi di solito, poi segnalo come pagato.

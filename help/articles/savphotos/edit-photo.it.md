@@ -62,6 +62,8 @@ Per tornare alla foto di partenza premi [[icon:rotate-ccw|Ricomincia]].
 - [[icon:copy-plus|Salva una copia]] (la scelta di base): la foto modificata viene salvata accanto all’originale, nella stessa cartella, con *(modificata)* nel nome. L’originale resta com’è.
 - [[icon:save|Sostituisci l’originale]]: la foto modificata prende il posto di quella di prima, con lo stesso nome, gli stessi album e la stessa stella. SavPhotos te lo chiede prima (**Sostituire l’originale?**): con **Tieni il contenuto di prima come versione** acceso la foto com’era resta tra le sue [versioni](help:savphotos/versions) per 30 giorni, spento viene eliminata.
 
+Se la foto è stata cambiata altrove mentre la modificavi, **Il file è cambiato nel frattempo** ti fa scegliere: **Mantieni entrambi**, **Sostituisci con la mia** o **Scarta la mia**.
+
 Un JPEG modificato resta JPEG e tiene i suoi dettagli (data, fotocamera, luogo); PNG e WebP restano tali, AVIF e BMP diventano JPEG, e tengono almeno la data di scatto. Una foto molto grande viene salvata a 16 megapixel al massimo. Dopo il salvataggio volti, animali e tipologie della foto vengono cercati di nuovo.
 
 Se premi Salva senza aver cambiato nulla, leggi **Non hai ancora modificato nulla**.

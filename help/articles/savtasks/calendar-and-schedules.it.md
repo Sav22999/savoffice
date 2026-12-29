@@ -1,12 +1,12 @@
 ---
-title: SavCalendar e SavSchedules
-summary: Le attività con scadenza nel calendario, un’attività che diventa un evento o un sondaggio per trovare una data, e quello che SavSchedules ti chiede.
+title: SavCalendar, SavSchedules e SavClasses
+summary: Le attività con scadenza nel calendario, un’attività che diventa un evento o un sondaggio per trovare una data, e quello che SavSchedules e SavClasses ti chiedono.
 category: features
 order: 80
-keywords: calendario, SavCalendar, SavSchedules, evento, sondaggio, data, prenotazione, Doodle
+keywords: calendario, SavCalendar, SavSchedules, evento, sondaggio, data, prenotazione, Doodle, SavClasses, compiti, scuola
 ---
 
-SavTasks, SavCalendar e SavSchedules usano lo stesso account, quindi lavorano insieme.
+SavTasks, SavCalendar, SavSchedules e SavClasses usano lo stesso account, quindi lavorano insieme.
 
 ## Le attività nel calendario
 
@@ -54,3 +54,12 @@ La vista [[icon:vote|Da SavSchedules]] raccoglie quello che SavSchedules ti chie
 Premine uno per aprirlo in SavSchedules, dove si cambia. Le stesse cose compaiono anche in **Oggi** e **Prossimi**, nel loro giorno.
 
 Per nascondere questa vista spegni [[menu:Impostazioni > Con SavOffice > SavSchedules]].
+
+## Da SavClasses
+
+La vista [[icon:graduation-cap|Da SavClasses]] raccoglie quello che ti chiedono le tue classi, in sola lettura:
+
+- **Da consegnare**: i compiti delle classi che frequenti;
+- **Da correggere**: i lavori consegnati nelle classi che insegni.
+
+Premine uno per aprirlo in SavClasses. Le stesse cose compaiono anche in **Oggi** e **Prossimi**, nel loro giorno. Per nasconderle spegni [[menu:Impostazioni > Con SavOffice > SavClasses]].

@@ -31,6 +31,8 @@ Arrivano testo, titoli, elenchi, tabelle, immagini, link, note e impostazioni de
 
 Un file Word o .savdoc tenuto in SavDrive si apre in SavDocuments da SavDrive stesso. Puoi anche salvare in SavDrive il documento aperto: **Salva una copia in SavDrive** nel menu [[more]]. Vedi [Primi passi con SavDrive](help:savdrive/getting-started).
 
+Un file di un altro programma (.docx, .odt…) aperto da SavDrive resta nel suo formato, e le tue modifiche ci tornano dentro. Il formato compare dopo il nome (**.DOCX**): premilo per vedere cosa non tiene, o per **Converti in SavDocuments** ([File di altri formati](help:savdrive/savoffice-files)).
+
 ## Aprire con SavDocuments
 
 Se hai [installato SavDocuments](help:savoffice/install-app), su alcuni sistemi puoi aprire un file .savdoc o .docx direttamente con l’app dai tuoi file.

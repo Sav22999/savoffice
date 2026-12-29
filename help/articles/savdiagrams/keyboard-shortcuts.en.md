@@ -6,7 +6,7 @@ order: 40
 keywords: shortcuts, keys, keyboard, hotkeys, quick commands
 ---
 
-With a diagram open, the list of keys is in [[menu:More > Keyboard shortcuts]], or press [[key:Mod+?]] (also from the account menu, [[shortcuts]]). [[key:Mod+J]] opens the command search, the same in every app: see [Search a command](help:savoffice/command-search).
+With a diagram open, the list of keys is in [[menu:More > Keyboard shortcuts]], or press [[key:Mod+?]] (also from the account menu, [[shortcuts]]). [[key:Mod+J]] opens the command search, the same in every app: see [Search a command](help:savoffice/command-search). On the home [[key:Mod+F]] goes to the search field.
 
 `Mod` is Ctrl on Windows and Linux, ⌘ on the Mac.
 

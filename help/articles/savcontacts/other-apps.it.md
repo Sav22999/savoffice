@@ -16,6 +16,10 @@ La rubrica è una sola per tutto SavOffice: con lo stesso account, le altre app 
 
 ![La scheda di un contatto](img:savcontacts/contact-card "La scheda di un contatto, con Scrivi con SavMail accanto a Email e Chiama")
 
+## SavChats
+
+Scrivi l’**ID SavChats** di una persona nel suo contatto: sulla sua scheda, **Scrivi in SavChats** apre una chat con lei.
+
 ## SavInvites
 
 Sotto il compleanno di un contatto, [[icon:party-popper|Organizza una festa in SavInvites]] apre SavInvites con una festa di compleanno in quel giorno, pronta da completare (vedi [Compleanni](help:savcontacts/birthdays)).

@@ -3,7 +3,7 @@ title: The settings
 summary: The Settings section of the admin portal: the settings every app shares, the maintenance of the site and, app by app, the numbers, the content and the reports to review.
 category: features
 order: 15
-keywords: settings, administration, admin, maintenance, maintenance key, default space, vault, uploads, new accounts, activation, reports, moderation, suspend, savdrive, savphotos, savdocuments, savspreadsheets, savbooks, savpresentations, savschedules, savnewsletters
+keywords: settings, administration, admin, maintenance, maintenance key, default space, vault, uploads, new accounts, activation, reports, moderation, suspend, savdrive, savphotos, savdocuments, savspreadsheets, savbooks, savpresentations, savschedules, savnewsletters, savscores, catalogue, savforms, savcalendar, savtasks
 ---
 
 The **Settings** section of the [admin portal](/admin/settings/) holds everything an administrator changes or reviews in the apps of SavOffice. The apps have no admin area of their own any more: the [[admin]] item of their menu opens their part here.
@@ -53,7 +53,16 @@ The administrators see who owns something and how big it is, never what is insid
 
 Every app also has the **Log**: what the administrators did in that app (looked at, suspended, restored, decided a report…), who and when. It keeps the last 7 days: older lines are deleted by themselves. Blocks and unblocks of accounts go instead to the **History** of [Users](help:admin/users), for 7 days too.
 
-The list has every app of the suite. The ones without an administration of their own (for example SavCalendar, SavNotebooks, SavTasks) only have the **Overview**, with how many accounts used them and how many things they keep, never what: and the **Log**.
+The list has every app of the suite. The ones without an administration of their own (for example SavNotebooks, SavPdfs, SavMail) only have the **Overview**, with how many accounts used them and how many things they keep, never what, and the **Log**.
+
+### The apps where people share
+
+SavCalendar, SavChats, SavClasses, SavDiagrams, SavForms, SavInvites, SavNewsletters, SavScores, SavSplits, SavTasks, SavTrackers and SavWhiteboard have the **Reports** tab too: choose **To decide**, **Decided** or **All**, look at what was reported and press **Decide**.
+
+- **Remove** suspends it: its owner keeps it and reads why, nobody else can open it. In SavChats it stops the account from writing to who reported it.
+- **Dismiss** closes the report and the content stays.
+
+A decided report can be **Restore**d (the suspension goes) or **Reopen**ed.
 
 ### SavDrive
 
@@ -87,6 +96,12 @@ The list has every app of the suite. The ones without an administration of their
 - **Overview**: accounts, schedules, polls, answers, guests and open reports.
 - **Schedules**: search, **Look at it**, **Suspend** or **Restore**.
 - **Reports**: as in SavDrive, choose **To decide**, **Decided** or **All**. [[icon:eye|Look at it]] opens the reported item; **Decide** asks for the decision: **Remove** suspends the schedule and, if you want, blocks the owner in every app; **Dismiss** closes the report and the content stays. A decided report can be **Restore**d (the suspension goes) or **Reopen**ed.
+
+### SavScores
+
+- **Overview**: the numbers of the scores and of the Catalogue.
+- **Catalogue**: the published scores, with search and filter (**All**, **Reported**, **Suspended**). **Look at it** opens one; **Suspend**, with a note for its owner, takes it out of the Catalogue; **Restore** puts it back. **The SavScores library** publishes or updates the scores in the public domain written out for the Catalogue.
+- **Reports**: as in the other apps where people share.
 
 ### SavNewsletters
 

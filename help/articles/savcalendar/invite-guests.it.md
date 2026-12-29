@@ -33,6 +33,8 @@ risposta in seguito dallo stesso link e aggiungere l’evento al loro calendario
 - Ricevi un’email per ogni risposta.
 - Apri l’evento per vederle: *4 invitati · 2 sì, 1 forse, 1 in attesa*, poi ogni persona con **Sì**, **Forse**, **No**
   o **In attesa**, e la sua nota.
+- **Scrivi agli invitati con SavMail** apre un nuovo messaggio a tutti loro, tranne chi ha detto no, con il titolo
+  dell’evento come oggetto.
 
 ## Modifiche e annullamenti
 

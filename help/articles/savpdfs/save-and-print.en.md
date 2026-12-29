@@ -3,7 +3,7 @@ title: Save, download and print
 summary: Saving in SavDrive, downloading the PDF or a .savpdf, sharing it, printing it and seeing its properties.
 category: files
 order: 10
-keywords: save, download, print, share, savpdf, properties, savdrive
+keywords: save, download, print, share, savpdf, properties, savdrive, savchats, conflict, changed meanwhile
 ---
 
 ## Saving in SavDrive
@@ -16,6 +16,10 @@ A PDF opened from the device goes into the folder **SavPdfs** of SavDrive and st
 - **Only on this device** or **Guest: not saved**: without an account.
 
 If in [[menu:Settings > Your PDFs]] you turned off **Save in SavDrive on their own**, use [[more]] → **Save a copy in SavDrive** (or **Save in SavDrive**).
+
+Next to the name, **.PDF** reminds you that the file is a PDF: press it to see what it does not keep. The bookmarks and the page you were at stay in your account; a .savpdf holds them too.
+
+If somebody else saved the same file while you were changing it, **This file changed meanwhile** lets you choose: **Keep both**, **Replace with mine** or **Discard mine** ([SavDrive files in the apps](help:savoffice/savdrive-files)).
 
 ## Download
 
@@ -30,6 +34,8 @@ With a form there is also **Download with the fields flattened** (see [Fill in a
 ## Share
 
 [[more]] → [[share-link]] opens the sharing of the device (email, messages, other apps) with the PDF. If the browser cannot share files, the PDF is downloaded. To share the file with other people of SavOffice use SavDrive (see [Sharing](help:savoffice/share-basics)).
+
+[[more]] → **Send in SavChats** opens SavChats with the PDF as it is now: there you choose the chat.
 
 ## Print
 

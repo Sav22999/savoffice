@@ -42,6 +42,20 @@ modulo: anche le risposte che invii lì contano, quindi eliminale dopo se erano 
 
 Nella stessa finestra, **Persone che lavorano sul modulo** è un’altra cosa dal link per rispondere: scrivi l’indirizzo
 email e scegli **Scrittura** (cambia domande e impostazioni e gestisce le risposte), **Commento** (guarda il modulo e le
-risposte e lascia [commenti](help:savforms/comments)) o **Sola lettura** (guarda soltanto). Gli stessi permessi valgono
-per il link per i collaboratori e per i link usa e getta. Per le basi della condivisione in SavOffice vedi
-[Condividere in SavOffice](help:savoffice/share-basics).
+risposte e lascia [commenti](help:savforms/comments)) o **Sola lettura** (guarda soltanto). Trovano il modulo nella
+loro home, in **Condivisi con me**. Puoi dare l’accesso con un inizio e una fine, o far scrivere qualcuno solo fino a un
+certo momento.
+
+Ci sono altri due modi per entrare, con gli stessi permessi; tutti e due aprono l’editor, quindi non sono il link per
+rispondere:
+
+- **Link per i collaboratori**: scegli **Chiunque abbia questo link** e cosa può fare chi lo apre con il suo account.
+  **Nuovo link** ne crea un altro: quello vecchio smette di funzionare.
+- **Link usa e getta**: ognuno vale una volta sola, per la prima persona che lo apre con un account. Scrivi **Per chi
+  (facoltativo)**, scegli quanto **Dura** (1 ora, 1 giorno, 7 giorni o 30 giorni) e premi [[create]].
+
+Quando più persone hanno il modulo aperto, i loro volti compaiono in alto e il loro nome è sulla domanda su cui si
+trovano. Le modifiche di ciascuno arrivano agli altri in pochi secondi e si uniscono domanda per domanda, così nessuno
+perde ciò che ha scritto un altro.
+
+Per le basi della condivisione in SavOffice vedi [Condividere in SavOffice](help:savoffice/share-basics).

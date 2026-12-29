@@ -36,6 +36,17 @@ Every move shows *Moved*. A click without dragging just opens the event.
 > On a phone or a tablet dragging with a finger scrolls the calendar. Open the event and press [[edit]] to change its
 > times, or use **Move to the next day** from the long-press menu.
 
+## When somebody else changes it too
+
+In a calendar with other people, an opened event says who touched it last: **Last changed by …**.
+
+If somebody else changed the event while you were changing it, the window **Changed meanwhile** shows their version:
+
+- **Keep theirs** drops your change;
+- **Apply mine anyway** puts yours over theirs. If you were deleting the event, the button is **Delete anyway**.
+
+In the editor nothing is saved until you decide: press **Save** again to put your changes over theirs, or **Cancel**.
+
 ## Duplicate it
 
 Open the event and press [[duplicate]] (or right click, then [[duplicate]]): the editor opens with the same title, times

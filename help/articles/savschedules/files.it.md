@@ -22,7 +22,7 @@ keywords: file, savsch, csv, excel, foglio di calcolo, ics, calendario, google c
 
 ![Il menu della pagina delle risposte](img:savschedules/answers-more-menu "Il menu ⋮ della pagina delle risposte: CSV, .ics, .savsch e Stampa")
 
-Ogni riga è una persona: **Nome**, **Email**, **Nota**, **Risposta del** (quando ha risposto) e una colonna per ogni data o orario. In un sondaggio le celle dicono **Sì** o **Se serve**; in una prenotazione c’è una **X** dove la persona ha prenotato; in un’assegnazione c’è anche la colonna **Slot assegnato**. Il file si apre in SavSpreadsheets, Excel, LibreOffice o Google Fogli, con le lettere accentate al loro posto.
+Ogni riga è una persona: **Nome**, **Email**, **Nota**, **Risposta del** (quando ha risposto) e una colonna per ogni data o orario. In un sondaggio le celle dicono **Sì** o **Se serve**; in una prenotazione c’è una **X** dove la persona ha prenotato; in un’assegnazione c’è anche la colonna **Slot assegnato**. Il file si apre in SavSpreadsheets, Excel, LibreOffice o Google Fogli, con le lettere accentate al loro posto. Dopo il download un messaggio propone **Apri in SavSpreadsheets**.
 
 ## Gli eventi per il calendario (.ics)
 
@@ -33,6 +33,10 @@ Menu [[more]] › [[icon:download|Scarica per il calendario (.ics)]]. Il file co
 - in un’assegnazione confermata, un evento per ogni slot assegnato, con il nome della persona.
 
 Ogni evento ha il titolo, la descrizione, il luogo e il link della pianificazione. Aprilo con il tuo calendario (SavCalendar, Google Calendar, Outlook, Apple Calendario).
+
+## Tenere una pianificazione in SavDrive
+
+[[more]] nell’editor › **Salva una copia in SavDrive** mette la pianificazione in SavDrive come .savsch. Da lì in poi le sue modifiche tornano da sole in quel file ([I file di SavDrive nelle app](help:savoffice/savdrive-files)).
 
 ## Aprire un file .savsch
 

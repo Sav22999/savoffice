@@ -56,6 +56,9 @@ Quello che le altre app di SavOffice mettono nel tuo calendario, in sola lettura
 - **SavTasks**: le attività con una scadenza; **Anche le attività fatte** le lascia nel calendario, segnate come fatte.
 - **SavForms**: il momento in cui i tuoi moduli smettono di accettare risposte.
 - **SavContacts**: i compleanni dei contatti, con gli anni che compiono.
+- **SavInvites**: gli eventi a cui inviti e quelli a cui hai detto che ci sarai.
+- **SavClasses**: quando scadono i compiti delle tue classi.
+- **SavTrackers**: gli elementi dei tuoi tracker nella loro data (quando hai un tracker con delle date).
 
 Vedi [Cosa mettono le altre app nel tuo calendario](help:savcalendar/from-savoffice).
 

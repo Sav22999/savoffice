@@ -31,6 +31,8 @@ Text, headings, lists, tables, pictures, links, footnotes and page settings come
 
 A Word or .savdoc file kept in SavDrive opens in SavDocuments from SavDrive itself. You can also save the open document into SavDrive: **Save a copy in SavDrive** in the [[more]] menu. See [Get started with SavDrive](help:savdrive/getting-started).
 
+A file of another program (.docx, .odt…) opened from SavDrive stays in its own format, and your changes go back into it. The format shows after the name (**.DOCX**): press it to see what it does not keep, or for **Convert to SavDocuments** ([Files of other formats](help:savdrive/savoffice-files)).
+
 ## Open with SavDocuments
 
 If you [installed SavDocuments](help:savoffice/install-app), on some systems you can open a .savdoc or .docx file directly with it from your files.

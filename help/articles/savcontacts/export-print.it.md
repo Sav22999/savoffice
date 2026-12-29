@@ -32,6 +32,8 @@ Trovi [[export]] anche nel clic destro su un gruppo del menu laterale e in [[men
 
 I gruppi viaggiano come categorie dei contatti (le etichette, in Google). I campi che SavContacts tiene senza mostrarli vengono riscritti nei file vCard e .savcon; nei CSV ci sono solo i campi principali.
 
+Dopo un CSV un messaggio propone **Apri in SavSpreadsheets**.
+
 > [!tip]
 > Per una copia di sicurezza di tutto quello che SavContacts conserva c’è anche **Scarica i miei dati**: vedi [Le impostazioni di SavContacts](help:savcontacts/settings).
 

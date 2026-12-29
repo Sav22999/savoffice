@@ -47,7 +47,7 @@ In the lists the task shows how many subtasks are done, for example `1/3`.
 ## Further down
 
 - **Time tracked**: the timer and the time recorded on this task ([Track your time](help:savtasks/time-tracking)).
-- **With SavOffice**: [[icon:calendar-plus|Add to SavCalendar]] and [[icon:vote|Find a date with others]] ([SavCalendar and SavSchedules](help:savtasks/calendar-and-schedules)).
+- **With SavOffice**: [[icon:calendar-plus|Add to SavCalendar]] and [[icon:vote|Find a date with others]] ([SavCalendar, SavSchedules and SavClasses](help:savtasks/calendar-and-schedules)).
 - When it was created and changed.
 
 ## Duplicate and move to the trash

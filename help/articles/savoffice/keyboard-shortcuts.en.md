@@ -30,6 +30,6 @@ Open the menu of your picture and choose [[shortcuts]], or press [[key:Mod+?]].
 ![An app’s shortcuts](img:savoffice/shortcuts "The Keyboard shortcuts window of an app")
 
 > [!note]
-> A letter alone is never a SavOffice shortcut: it would fire while you type. Shortcuts with letters always use [[key:Mod]], or [[key:Alt]] and [[key:Shift]] together.
+> Shortcuts with letters nearly always use [[key:Mod]], or [[key:Alt]] and [[key:Shift]] together, so that they never fire while you type. A few apps also have letters alone, which do nothing while you write in a field: the notes in [SavScores](help:savscores/keyboard-shortcuts), the player of [SavPodcasts](help:savpodcasts/keyboard-shortcuts), `E` in [SavTrackers](help:savtrackers/keyboard-shortcuts), `F` in [SavPdfs](help:savpdfs/keyboard-shortcuts).
 
 In Safari on the Mac you need no setting for [[key:Tab]] to reach the buttons too: the apps do it themselves.

@@ -15,6 +15,8 @@ Un file di presentazione diventa una nuova presentazione di SavPresentations, ch
 - Da SavDrive: apri un file .savpre o .pptx del tuo drive con SavPresentations.
 - Con l’[app installata](help:savoffice/install-app) sul computer, un doppio clic su un file .savpre o .pptx lo apre qui.
 
+Un file di un altro programma (.pptx, .odp…) aperto da SavDrive resta nel suo formato, e le tue modifiche ci tornano dentro. Il formato compare dopo il nome (**.PPTX**): premilo per vedere cosa non tiene, o per **Converti in SavPresentations** ([File di altri formati](help:savdrive/savoffice-files)).
+
 Mentre legge il file vedi **Apro …**. Poi si apre l’editor sulla nuova presentazione, nella cartella che avevi aperto.
 
 ![La home](shot:savpresentations/t2.jpg "Apri un file è sopra l’elenco delle presentazioni")

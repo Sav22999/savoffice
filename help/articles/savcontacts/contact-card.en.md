@@ -23,8 +23,9 @@ With [[key:Up]] and [[key:Down]] you move to the previous or next contact withou
 
 ## The buttons to write and call
 
-Under the name you find, when the contact has an email or a phone:
+Under the name you find, when the contact has an email, a phone or a SavChats ID:
 
+- **Write in SavChats**: opens a chat with the person in SavChats.
 - [[email]]: opens the mail program of the device with the address already written.
 - [[icon:square-pen|Write with SavMail]]: opens a new message in SavMail.
 - [[icon:phone|Call]]: calls the number (the mobile, if there is one). On a computer it opens the app that handles calls, if you have one.

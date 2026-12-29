@@ -10,7 +10,7 @@ Le viste raccolgono le attività di tutte le tue liste secondo un criterio: la s
 
 ## Oggi
 
-[[icon:sun|Oggi]] mostra le attività da fare in **In ritardo** e in **Oggi**, le **Abitudini di oggi** da spuntare (vedi [Le abitudini](help:savtasks/habits)) e quello che arriva da SavSchedules per oggi.
+[[icon:sun|Oggi]] mostra le attività da fare in **In ritardo** e in **Oggi**, le **Abitudini di oggi** da spuntare (vedi [Le abitudini](help:savtasks/habits)) e quello che arriva da SavSchedules e da SavClasses per oggi.
 
 - Accanto a **In ritardo**, **Sposta a oggi** dà la scadenza di oggi a tutte quelle in ritardo.
 - Un’attività scritta nel riquadro in alto di questa vista riceve la scadenza di oggi, se non ne scrivi un’altra.
@@ -37,9 +37,10 @@ Quando non c’è niente compare **Tutto fatto per oggi**.
 
 [[icon:circle-check|Fatte]] mostra quello che hai spuntato, raggruppato per giorno, per gli ultimi 60 giorni. Premi il cerchio di un’attività per rimetterla tra quelle da fare.
 
-## Da SavSchedules e Tempo
+## Da SavSchedules, Da SavClasses e Tempo
 
-- [[icon:vote|Da SavSchedules]]: i sondaggi che aspettano la tua decisione e i posti che hai prenotato in SavSchedules. Vedi [SavCalendar e SavSchedules](help:savtasks/calendar-and-schedules).
+- [[icon:vote|Da SavSchedules]]: i sondaggi che aspettano la tua decisione e i posti che hai prenotato in SavSchedules. Vedi [SavCalendar, SavSchedules e SavClasses](help:savtasks/calendar-and-schedules).
+- [[icon:graduation-cap|Da SavClasses]]: i compiti da consegnare e i lavori da correggere nelle classi che insegni. Vedi [SavCalendar, SavSchedules e SavClasses](help:savtasks/calendar-and-schedules).
 - [[icon:timer|Tempo]]: il tempo tracciato, con i resoconti. Vedi [Resoconti del tempo e tariffe](help:savtasks/time-reports).
 
 ## Cestino

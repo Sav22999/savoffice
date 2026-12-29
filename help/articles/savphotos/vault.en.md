@@ -22,7 +22,7 @@ If you do not have a Vault yet, open [[icon:lock|Vault]] and press **Create the 
 
 To close it press [[lock]] (**Lock**). Without **Remember for 30 minutes in every app** the Vault locks when you leave the Vault section; it also locks by itself after a while unused (**The Vault locked itself**).
 
-To open it without typing the PIN, with your fingerprint, your face or a passkey, press [[settings]] in the Vault section and choose **Fingerprint, face and passkeys** ([how it works](help:savdrive/vault)). The PIN always works too.
+To open it without typing the PIN, with your fingerprint, your face or a passkey, press [[settings]] in the Vault section and choose **Fingerprint, face and passkeys** ([how it works](help:savdrive/vault)). In SavOffice for Mac it is **Open with Touch ID**. The PIN always works too.
 
 With [[icon:settings|PIN and recovery password]], at the top, you change the PIN or make a new recovery password: they hold for the Vault in every app.
 

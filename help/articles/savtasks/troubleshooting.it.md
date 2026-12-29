@@ -49,7 +49,7 @@ Vedi [Scadenze, orari e promemoria](help:savtasks/due-dates-reminders).
 - **La lista è archiviata**: le sue attività escono dalle viste. La trovi in **Archiviate** nel menu laterale
   ([Organizzare le liste](help:savtasks/manage-lists)).
 - **In SavCalendar** le attività con una scadenza compaiono da sole, se sono accese nelle impostazioni di SavCalendar
-  ([SavCalendar e SavSchedules](help:savtasks/calendar-and-schedules)).
+  ([SavCalendar, SavSchedules e SavClasses](help:savtasks/calendar-and-schedules)).
 
 ## Ho eliminato qualcosa per sbaglio
 

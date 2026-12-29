@@ -35,4 +35,10 @@ Nella home premi **Apri un link** a sinistra e incolla l’indirizzo del gruppo.
 
 **Questo link non funziona (potrebbe essere stato disattivato o rinnovato).**: chiedi il link nuovo a chi ha creato il gruppo. Chi è entrato con un account invece ritrova il gruppo nella home.
 
+**Questo gruppo è sospeso**: gli amministratori di SavOffice lo hanno sospeso dopo una segnalazione. Le sue persone lo conservano, ma il suo link non si apre per nessun altro.
+
+## Segnalare un gruppo
+
+Se un gruppo che hai aperto da un link viola le regole, premi [[icon:flag|Segnala]] ([Condividere in SavOffice](help:savoffice/share-basics)).
+
 Per uscire da un gruppo vedi [Trovare e organizzare i gruppi](help:savsplits/manage-groups).

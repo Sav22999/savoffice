@@ -43,10 +43,11 @@ See [Due days, times and reminders](help:savtasks/due-dates-reminders).
 ## With SavOffice
 
 - **SavSchedules**: shows the **From SavSchedules** view with the polls to decide and the places booked.
+- **SavClasses**: shows the **From SavClasses** view with the assignments to hand in and the work to correct.
 - **SavCalendar**: **Open SavCalendar** takes you to its settings, where you switch the tasks in the calendar on or off.
 - **Open SavSchedules**.
 
-See [SavCalendar and SavSchedules](help:savtasks/calendar-and-schedules).
+See [SavCalendar, SavSchedules and SavClasses](help:savtasks/calendar-and-schedules).
 
 ## Look
 

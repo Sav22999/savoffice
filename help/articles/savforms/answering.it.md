@@ -44,10 +44,14 @@ Compare **Risposte inviate**, con il messaggio dell’autore. Secondo il modulo,
 | **Non ancora aperto** | Apre più tardi: la data è indicata |
 | **Questo modulo è chiuso** | L’autore lo ha chiuso, o la scadenza è passata |
 | **Questo modulo è completo** | Ha ricevuto tutte le risposte possibili |
+| **Questo modulo è sospeso** | Gli amministratori di SavOffice l’hanno fermato dopo una segnalazione |
 | **Hai già risposto** | Una risposta a persona, già data |
 | **Accedi per rispondere** | Possono rispondere solo le persone con un account |
 
 > [!warning]
 > Non scrivere mai password in un modulo.
+
+Se un modulo chiede password o viola le regole, premi [[icon:flag|Segnala]] in fondo alla pagina
+([Condividere in SavOffice](help:savoffice/share-basics)).
 
 Ogni modulo è fatto con SavForms: i link in fondo portano alla sua informativa sulla privacy e ai termini.

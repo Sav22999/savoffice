@@ -56,3 +56,8 @@ Scrivi un numero in **Risposte al massimo**: dopo queste, il modulo è completo.
 Chi apre il link di un modulo chiuso legge **Questo modulo è chiuso**, **Non ancora aperto** o **Questo modulo è
 completo**, oppure le tue parole scritte in **Quando è chiuso** ([Impostazioni di un modulo](help:savforms/form-settings)).
 Se il modulo mostrava i grafici, **Vedi i risultati** resta lì.
+
+## Modulo sospeso
+
+**Questo modulo è sospeso** nell’editor vuol dire che gli amministratori di SavOffice lo hanno sospeso dopo una
+segnalazione. Lo conservi e leggi il motivo, ma il suo link non si apre per nessun altro e non accetta risposte.

@@ -40,6 +40,18 @@ the answers you send there count too, so delete them afterwards if they were onl
 
 In the same window, **People who work on the form** is apart from the link to answer: type the email address and
 choose **Write** (changes the questions and settings and manages the answers), **Comment** (looks at the form and its
-answers and leaves [comments](help:savforms/comments)) or **Read only** (only looks). The same permissions hold for the
-link for collaborators and for single-use links. For the basics of sharing in SavOffice see
-[Share in SavOffice](help:savoffice/share-basics).
+answers and leaves [comments](help:savforms/comments)) or **Read only** (only looks). They find the form
+in their home, in **Shared with me**. You can give the access on a schedule, or let somebody write only until a time.
+
+There are two more ways in, with the same permissions; both open the editor, so they are not the link to answer:
+
+- **Link for collaborators**: choose **Anyone with this link** and what who opens it, signed in, can do. **New link**
+  makes another one: the old one stops working.
+- **Single-use links**: each one works only once, for the first person who opens it with an account. Write **For whom
+  (optional)**, choose how long it **Lasts** (1 hour, 1 day, 7 days or 30 days) and press [[create]].
+
+When more people have the form open, their faces show at the top and their name is on the question they are on. The
+changes of each one reach the others in a few seconds and are joined question by question, so nobody loses what another
+wrote.
+
+For the basics of sharing in SavOffice see [Sharing in SavOffice](help:savoffice/share-basics).

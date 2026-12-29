@@ -19,6 +19,8 @@ In the group press [[more]] and choose:
 
 ![The menu of a group](img:savsplits/group-menu "The ⋮ menu of a group, with Download (.savspl), Download for spreadsheets (.csv), Save a copy in SavDrive and Print")
 
+After the `.csv` a message offers **Open in SavSpreadsheets**.
+
 The `.savspl` can also be downloaded from the home: [[more]] on the group › **Download (.savspl)**.
 
 The photos of the expenses stay in the group: they are not inside these files.

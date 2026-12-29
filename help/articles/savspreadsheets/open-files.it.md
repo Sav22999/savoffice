@@ -16,6 +16,8 @@ keywords: apri, importa, Excel, xlsx, xls, xlsm, LibreOffice, ods, CSV, TSV, txt
 
 Puoi anche trascinare un file sulla griglia di un foglio di calcolo aperto: diventa un nuovo foglio di calcolo. Un file aperto da SavDrive si apre qui allo stesso modo, e con l’[app installata](help:savoffice/install-app) puoi aprire i fogli di calcolo dai file del dispositivo.
 
+Un file di un altro programma (.xlsx, .ods, .csv…) aperto da SavDrive resta nel suo formato, e le tue modifiche ci tornano dentro. Il formato compare dopo il nome (**.XLSX**): premilo per vedere cosa non tiene, o per **Converti in SavSpreadsheets** ([File di altri formati](help:savdrive/savoffice-files)).
+
 Il file viene letto nel tuo browser; il limite è 60 MB.
 
 ## Aggiungere i fogli di un file a quello aperto

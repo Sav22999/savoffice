@@ -16,6 +16,8 @@ Every group has a ready subscription page and a widget, that is the same page in
 
 If the group has several languages, add `&lang=` and the language code to the link (for example `&lang=en`) to open it in that language.
 
+At the foot of the page (not of the widget) whoever opens it finds **Report this group**, for a group that breaks the rules.
+
 ![The Share window](img:savnewsletters/links-widget "The people of the group, the link of the subscription page and the unsubscription one")
 
 ## Put the widget on your website

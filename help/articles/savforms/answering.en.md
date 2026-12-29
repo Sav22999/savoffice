@@ -44,10 +44,14 @@ The button [[icon:languages]] on top (it reads **Italiano** or **English**) swit
 | **Not open yet** | It opens later: the date is shown |
 | **This form is closed** | The author closed it, or the deadline passed |
 | **This form is full** | It took all the answers it could |
+| **This form is suspended** | The administrators of SavOffice stopped it after a report |
 | **You already answered** | One answer per person, already given |
 | **Sign in to answer** | Only signed-in people can answer |
 
 > [!warning]
 > Never write passwords in a form.
+
+If a form asks for passwords or breaks the rules, press [[icon:flag|Report]] at the foot of the page
+([Sharing in SavOffice](help:savoffice/share-basics)).
 
 Every form is made with SavForms: the links at the bottom lead to its privacy notice and terms.

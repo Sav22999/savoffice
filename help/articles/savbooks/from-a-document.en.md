@@ -28,6 +28,8 @@ You can also do it from SavDocuments: with the document open, [[menu:⋮ > Make 
 3. If the file is an EPUB, choose **Make a book to edit** (with **Read it** it stays as it is: see [Read books and e-books](help:savbooks/read-books)).
 4. You read **Opening the file…**: the new book opens.
 
+A file of another program (.epub, .fb2…) opened from SavDrive stays in its own format, and your changes go back into it. The format shows after the name (**.EPUB**): press it to see what it does not keep, or for **Convert to SavBooks** ([Files of other formats](help:savdrive/savoffice-files)).
+
 A `.savboo` file is already a book and opens as it is. An EPUB or an FB2 also bring the details of the book (author, description, keywords, date…) and the cover, which becomes **Your picture**.
 
 ## What changes on the way

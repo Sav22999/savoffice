@@ -19,6 +19,8 @@ Nel gruppo premi [[more]] e scegli:
 
 ![Il menu di un gruppo](img:savsplits/group-menu "Il menu ⋮ di un gruppo, con Scarica (.savspl), Scarica per fogli di calcolo (.csv), Salva una copia in SavDrive e Stampa")
 
+Dopo il `.csv` un messaggio propone **Apri in SavSpreadsheets**.
+
 Il `.savspl` si scarica anche dalla home: [[more]] sul gruppo › **Scarica (.savspl)**.
 
 Le foto delle spese restano nel gruppo: non sono dentro questi file.

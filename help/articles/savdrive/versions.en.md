@@ -16,6 +16,10 @@ This happens when:
 - an app of SavOffice saves again a file you opened from the drive;
 - a program saves the file through Finder or Explorer (see [SavDrive in Finder, File Explorer and Linux](help:savdrive/webdav)).
 
+If the file was saved by somebody else while you were changing it, the window **This file changed meanwhile** lets you
+choose first: **Keep both**, **Replace with mine** or **Discard mine**
+([SavDrive files in the apps](help:savoffice/savdrive-files)).
+
 ## Seeing the versions
 
 Open the menu [[more]] of the file (or right-click it) and choose [[icon:file-clock|Versions]]. The same item is in the

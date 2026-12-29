@@ -3,7 +3,7 @@ title: Salvare, scaricare e stampare
 summary: Il salvataggio in SavDrive, scaricare il PDF o un .savpdf, condividerlo, stamparlo e vederne le proprietà.
 category: files
 order: 10
-keywords: salvare, scaricare, download, stampare, condividere, savpdf, proprietà, savdrive
+keywords: salvare, scaricare, download, stampare, condividere, savpdf, proprietà, savdrive, savchats, conflitto, cambiato nel frattempo
 ---
 
 ## Il salvataggio in SavDrive
@@ -16,6 +16,10 @@ Un PDF aperto dal dispositivo va nella cartella **SavPdfs** di SavDrive e resta 
 - **Solo su questo dispositivo** o **Ospite: non salvato**: senza account.
 
 Se in [[menu:Impostazioni > I tuoi PDF]] hai spento **Salva in SavDrive da soli**, usa [[more]] → **Salva una copia in SavDrive** (o **Salva in SavDrive**).
+
+Accanto al nome, **.PDF** ricorda che il file è un PDF: premilo per vedere cosa non tiene. I segnalibri e la pagina a cui eri restano nel tuo account; un .savpdf contiene anche quelli.
+
+Se un’altra persona ha salvato lo stesso file mentre lo modificavi, **Il file è cambiato nel frattempo** ti fa scegliere: **Mantieni entrambi**, **Sostituisci con la mia** o **Scarta la mia** ([I file di SavDrive nelle app](help:savoffice/savdrive-files)).
 
 ## Scaricare
 
@@ -30,6 +34,8 @@ Con un modulo c’è anche **Scarica con i campi appiattiti** (vedi [Compilare u
 ## Condividere
 
 [[more]] → [[share-link]] apre la condivisione del dispositivo (email, messaggi, altre app) con il PDF. Se il browser non può condividere file, il PDF viene scaricato. Per condividere il file con altre persone di SavOffice usa SavDrive (vedi [Condividere](help:savoffice/share-basics)).
+
+[[more]] → **Invia in SavChats** apre SavChats con il PDF com’è adesso: lì scegli la chat.
 
 ## Stampare
 

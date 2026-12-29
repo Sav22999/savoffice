@@ -15,6 +15,12 @@ deadline), with its answers when you choose.
   (.savfor) on its card on the home.
 - With the answers: [[icon:download|.savfor]] in the tab [[icon:chart-column|Answers]].
 
+## Keep a form in SavDrive
+
+[[more]] in the editor › **Save a copy in SavDrive** puts the form in SavDrive as a .savfor. From then on its changes go
+back into that file by themselves, and the same file opened again from SavDrive opens the same form
+([SavDrive files in the apps](help:savoffice/savdrive-files)).
+
 ## Open a .savfor file
 
 1. On the home, press [[open-file]] above the list (or [[settings]] → **Your data** → [[open-file]]). You can also drag the file from your device and drop it anywhere on the home.

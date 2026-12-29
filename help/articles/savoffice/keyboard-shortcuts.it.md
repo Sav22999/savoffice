@@ -30,6 +30,6 @@ Apri il menu della tua immagine e scegli [[shortcuts]], oppure premi [[key:Mod+?
 ![Le scorciatoie di un’app](img:savoffice/shortcuts "La finestra Scorciatoie da tastiera di un’app")
 
 > [!note]
-> Una lettera da sola non è mai una scorciatoia di SavOffice: scatterebbe mentre scrivi. Le scorciatoie con le lettere usano sempre [[key:Mod]], oppure [[key:Alt]] e [[key:Shift]] insieme.
+> Le scorciatoie con le lettere usano quasi sempre [[key:Mod]], oppure [[key:Alt]] e [[key:Shift]] insieme, così non scattano mentre scrivi. Poche app hanno anche lettere da sole, che non fanno niente mentre scrivi in un campo: le note in [SavScores](help:savscores/keyboard-shortcuts), il lettore di [SavPodcasts](help:savpodcasts/keyboard-shortcuts), `E` in [SavTrackers](help:savtrackers/keyboard-shortcuts), `F` in [SavPdfs](help:savpdfs/keyboard-shortcuts).
 
 Su Safari per Mac, perché [[key:Tab]] passi anche sui pulsanti non serve nessuna impostazione: le app lo fanno da sole.

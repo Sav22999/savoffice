@@ -1,9 +1,9 @@
 ---
 title: What the other apps put in your calendar
-summary: Polls and slots of SavSchedules, tasks of SavTasks, form deadlines, birthdays and planned newsletters, shown by themselves.
+summary: Polls and slots of SavSchedules, tasks of SavTasks, form deadlines, birthdays, newsletters, invitations, assignments and trackers, shown by themselves.
 category: organise
 order: 20
-keywords: SavSchedules, SavTasks, SavForms, SavContacts, SavNewsletters, polls, slots, bookings, tasks, deadlines, birthdays, newsletters, read-only
+keywords: SavSchedules, SavTasks, SavForms, SavContacts, SavNewsletters, SavInvites, SavClasses, SavTrackers, polls, slots, bookings, tasks, deadlines, birthdays, newsletters, invitations, parties, assignments, trips, read-only
 ---
 
 SavCalendar shares the account with the other apps of SavOffice, so some of their dates show up in your calendar without
@@ -19,6 +19,9 @@ doing anything. They are listed under **From SavOffice** in the side panel.
 | **SavTasks** · *Tasks with a due day* | tasks with a due day, in the colour of their list |
 | **SavForms** · *Deadlines of your forms* | the moment your forms stop taking answers, in the colour of the form |
 | **SavContacts** · *Birthdays of the contacts* | the birthdays of your contacts, every year, with the age they turn |
+| **SavInvites** · *Your invitations, sent and answered* | the events you invite to, and the ones you said you would come to, in the colour of the invitation |
+| **SavClasses** · *Assignments of your classes* | when the assignments of your classes are due, in the colour of the class; ✓ once handed in |
+| **SavTrackers** · *Your trackers: trips, workouts, shows…* | the items of your trackers on their date (a trip over its days), in the colour of the tracker; it shows once you have a tracker with dates |
 
 ## Show or hide them
 
@@ -37,7 +40,10 @@ button to go there:
 - **Open in SavTasks** for a task;
 - **See the answers** for the deadline of a form;
 - **Open in SavContacts** for a birthday;
-- **Open in SavNewsletters** for a newsletter.
+- **Open in SavNewsletters** for a newsletter;
+- **Open the invitation** for an event of SavInvites, and **See the guests** when it is yours;
+- **Open the assignment** for an assignment of a class;
+- **Open in SavTrackers** for an item of a tracker.
 
 ## Tick a task from here
 
@@ -53,3 +59,11 @@ A task of SavTasks can be ticked from the calendar:
 
 You can also go the other way: choose some free times in the calendar and send them as a poll of SavSchedules. See
 [Find a date with a poll](help:savcalendar/find-a-date).
+
+## An invitation from the calendar
+
+- Open an event of yours and press **Make an invitation in SavInvites**: the invitation starts with its title, day, time
+  and place.
+- Open the birthday of a contact and press **Plan a party in SavInvites**.
+
+See [Get started with SavInvites](help:savinvites/getting-started).

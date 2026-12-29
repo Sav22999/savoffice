@@ -15,6 +15,12 @@ scadenza), con le sue risposte quando lo scegli.
   sulla sua scheda nella home.
 - Con le risposte: [[icon:download|.savfor]] nella scheda [[icon:chart-column|Risposte]].
 
+## Tenere un modulo in SavDrive
+
+[[more]] nell’editor › **Salva una copia in SavDrive** mette il modulo in SavDrive come .savfor. Da lì in poi le sue
+modifiche tornano da sole in quel file, e lo stesso file riaperto da SavDrive apre lo stesso modulo
+([I file di SavDrive nelle app](help:savoffice/savdrive-files)).
+
 ## Aprire un file .savfor
 
 1. Nella home, premi [[open-file]] sopra l’elenco (oppure [[settings]] → **I tuoi dati** → [[open-file]]). Puoi anche trascinare il file dal dispositivo e rilasciarlo in qualsiasi punto della home.

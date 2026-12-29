@@ -46,7 +46,7 @@ From then on SavMail stays open on that device.
 
 **Remember for 30 minutes in every app** spares the PIN meanwhile, in SavDrive, SavPhotos and SavAuthenticator too: pressing **Unlock** is enough. **Lock this device** ends it everywhere ([how it works](help:savdrive/vault)).
 
-To open it without typing the PIN, with your fingerprint, your face or a passkey, press **Set up** in [[menu:Settings > Security > Fingerprint, face and passkeys]] ([how it works](help:savdrive/vault)). The PIN always works too.
+To open it without typing the PIN, with your fingerprint, your face or a passkey, press **Set up** in [[menu:Settings > Security > Fingerprint, face and passkeys]] ([how it works](help:savdrive/vault)). In SavOffice for Mac it is **Open with Touch ID**, which asks for the PIN again every 30 days. The PIN always works too.
 
 ## Devices
 

@@ -44,6 +44,8 @@ The answers close and the page of the schedule shows the date to everyone, with 
 
 Changed your mind? Next to the chosen date press [[icon:undo-2|Undo]].
 
+[[icon:party-popper|Make an invitation]], next to the chosen date too, opens SavInvites with an invitation for that date, with the title and the place of the poll.
+
 ## The ⋮ menu
 
 - [[icon:external-link|Open as a guest]] and [[copy-link]];

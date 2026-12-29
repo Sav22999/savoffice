@@ -22,7 +22,7 @@ keywords: files, savsch, csv, excel, spreadsheet, ics, calendar, google calendar
 
 ![The menu of the answers page](img:savschedules/answers-more-menu "The ⋮ menu of the page of the answers: CSV, .ics, .savsch and Print")
 
-Each row is a person: **Name**, **Email**, **Note**, **Answered** (when they answered) and one column for each date or time. In a poll the cells say **Yes** or **If need be**; in a booking there is an **X** where the person booked; in an assignment there is also the **Assigned slot** column. The file opens in SavSpreadsheets, Excel, LibreOffice or Google Sheets, with accented letters in their place.
+Each row is a person: **Name**, **Email**, **Note**, **Answered** (when they answered) and one column for each date or time. In a poll the cells say **Yes** or **If need be**; in a booking there is an **X** where the person booked; in an assignment there is also the **Assigned slot** column. The file opens in SavSpreadsheets, Excel, LibreOffice or Google Sheets, with accented letters in their place. After the download a message offers **Open in SavSpreadsheets**.
 
 ## Events for the calendar (.ics)
 
@@ -33,6 +33,10 @@ Each row is a person: **Name**, **Email**, **Note**, **Answered** (when they ans
 - in a confirmed assignment, one event for each slot given, with the name of the person.
 
 Each event has the title, the description, the place and the link of the schedule. Open it with your calendar (SavCalendar, Google Calendar, Outlook, Apple Calendar).
+
+## Keep a schedule in SavDrive
+
+[[more]] in the editor › **Save a copy in SavDrive** puts the schedule in SavDrive as a .savsch. From then on its changes go back into that file by themselves ([SavDrive files in the apps](help:savoffice/savdrive-files)).
 
 ## Open a .savsch file
 

@@ -48,7 +48,7 @@ See [Due days, times and reminders](help:savtasks/due-dates-reminders).
 - **The list is archived**: its tasks leave the views. You find it under **Archived** in the side menu
   ([Organise your lists](help:savtasks/manage-lists)).
 - **In SavCalendar** tasks with a due day show by themselves, if they are on in the settings of SavCalendar
-  ([SavCalendar and SavSchedules](help:savtasks/calendar-and-schedules)).
+  ([SavCalendar, SavSchedules and SavClasses](help:savtasks/calendar-and-schedules)).
 
 ## I deleted something by mistake
 

@@ -55,3 +55,8 @@ up to 20,000 answers in any case).
 Who opens the link of a closed form reads **This form is closed**, **Not open yet** or **This form is full**, or your
 own words set in **When it is closed** ([Settings of a form](help:savforms/form-settings)). If the form showed its
 charts, **See the results** stays there.
+
+## Suspended form
+
+**This form is suspended** in the editor means that the administrators of SavOffice suspended it after a report. You keep
+it and read why, but its link does not open for anybody else and it takes no answers.

@@ -43,8 +43,13 @@ Ogni contatto può avere tutti i recapiti che servono:
 - **Compleanno**: **Giorno**, **Mese** e **Anno (facoltativo)**. Senza l’anno, SavContacts ricorda il giorno ma non dice quanti anni compie. Vedi [Compleanni](help:savcontacts/birthdays).
 - **Gruppi**: premi i gruppi in cui mettere il contatto (compaiono se ne hai creato almeno uno).
 - **Note**: tutto il resto, fino a 5.000 caratteri.
+- **ID SavChats**: le 8 lettere e cifre che SavChats dà a ogni persona (in SavChats › **Il tuo profilo**). Con questo la scheda ha **Scrivi in SavChats**.
 - **Preferito**: il contatto va in **Preferiti** e ha la stella nell’elenco.
 - **Sono io**: questa è la tua scheda; le altre app di SavOffice sanno che sei tu. Un solo contatto può esserlo.
+
+## Modificato altrove
+
+Se lo stesso contatto è stato cambiato altrove mentre scrivevi (un’altra scheda, un altro dispositivo o un telefono sincronizzato), sopra i pulsanti compare **Modificato altrove** e non viene ancora salvato niente: **Vedi la nuova versione** lascia perdere le tue modifiche, **Tieni le mie modifiche** salva le tue.
 
 ## La foto
 

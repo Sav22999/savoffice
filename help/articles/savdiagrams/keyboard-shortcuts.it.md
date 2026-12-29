@@ -6,7 +6,7 @@ order: 40
 keywords: scorciatoie, tasti, tastiera, shortcut, comandi rapidi
 ---
 
-Con un diagramma aperto, l’elenco dei tasti è in [[menu:Altro > Scorciatoie da tastiera]], oppure premi [[key:Mod+?]] (anche dal menu dell’account, [[shortcuts]]). [[key:Mod+J]] apre la ricerca dei comandi, uguale in tutte le app: vedi [Cercare un comando](help:savoffice/command-search).
+Con un diagramma aperto, l’elenco dei tasti è in [[menu:Altro > Scorciatoie da tastiera]], oppure premi [[key:Mod+?]] (anche dal menu dell’account, [[shortcuts]]). [[key:Mod+J]] apre la ricerca dei comandi, uguale in tutte le app: vedi [Cercare un comando](help:savoffice/command-search). Nella home [[key:Mod+F]] porta al campo di ricerca.
 
 `Mod` è Ctrl su Windows e Linux, ⌘ sul Mac.
 

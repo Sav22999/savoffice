@@ -18,6 +18,8 @@ Ogni newsletter termina con un piè di pagina, nella lingua dell'iscritto, che s
 2. Si apre una pagina con il suo indirizzo e, se vuole, il motivo: **Troppe email**, **I contenuti non mi interessano**, **Non mi sono mai iscritto** o **Altro**, più una nota.
 3. Preme **Disiscriviti**: non riceverà più newsletter dal gruppo. Dalla stessa pagina può **Iscriviti di nuovo**.
 
+In fondo alla pagina, **Segnala queste newsletter come spam o abuso** avvisa gli amministratori di SavOffice di una newsletter che è spam, una truffa o viola le regole.
+
 ## A un clic dall'app di posta
 
 Le newsletter contengono anche le intestazioni che app come Gmail o Mail usano per il loro pulsante di disiscrizione. Premendolo, l'iscritto se ne va subito; nella scheda **Iscritti** il motivo è **Un clic dall'app di posta**.

@@ -44,6 +44,8 @@ Le risposte si chiudono e la pagina della pianificazione mostra la data a tutti,
 
 Hai cambiato idea? Accanto alla data scelta premi [[icon:undo-2|Annulla scelta]].
 
+[[icon:party-popper|Crea un invito]], sempre accanto alla data scelta, apre SavInvites con un invito per quella data, con il titolo e il luogo del sondaggio.
+
 ## Il menu ⋮
 
 - [[icon:external-link|Apri come ospite]] e [[copy-link]];

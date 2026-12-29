@@ -35,4 +35,10 @@ In the home press **Open a link** on the left and paste the address of the group
 
 **This link does not work (it may have been switched off or renewed).**: ask whoever made the group for the new link. People who joined with an account find the group in the home anyway.
 
+**This group is suspended**: the administrators of SavOffice suspended it after a report. Its people keep it, but its link does not open for anybody else.
+
+## Report a group
+
+If a group you opened from a link breaks the rules, press [[icon:flag|Report]] ([Sharing in SavOffice](help:savoffice/share-basics)).
+
 To leave a group see [Find and organise your groups](help:savsplits/manage-groups).

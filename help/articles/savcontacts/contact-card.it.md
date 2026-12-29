@@ -23,8 +23,9 @@ Con [[key:Up]] e [[key:Down]] passi al contatto precedente o successivo senza ch
 
 ## I pulsanti per scrivere e chiamare
 
-Sotto il nome trovi, se il contatto ha un’email o un telefono:
+Sotto il nome trovi, se il contatto ha un’email, un telefono o un ID SavChats:
 
+- **Scrivi in SavChats**: apre una chat con la persona in SavChats.
 - [[email]]: apre il programma di posta del dispositivo con l’indirizzo già scritto.
 - [[icon:square-pen|Scrivi con SavMail]]: apre un nuovo messaggio in SavMail.
 - [[icon:phone|Chiama]]: chiama il numero (il cellulare, se c’è). Sul computer si apre l’app che gestisce le chiamate, se ne hai una.

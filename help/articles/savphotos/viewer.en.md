@@ -38,7 +38,7 @@ Under the photo there is the name, the size of the file and, for videos, the len
 - [[to-trash]]: moves it to the SavDrive trash (see [Delete and recover photos](help:savphotos/trash)).
 - [[more]]: [[icon:user-plus|Add a person]], [[icon:scan-face|Look again for people]], [[icon:album|Add to an album]], [[icon:lock|Move to Vault album…]], [[icon:hard-drive|Show in SavDrive]] and, in an album, [[icon:image|Use as cover]] and [[icon:minus-circle|Remove from the album]].
 
-The [[more]] menu also has [[convert-savconverter]]: the photo or video opens in SavConverter, to become JPG, PNG, PDF, an animated GIF or another format ([SavConverter and the other apps](help:savconverter/other-apps)). It also has [[compress-savcompresser]]: the photo or video opens in SavCompresser, to become lighter at the quality you choose ([SavCompresser and the other apps](help:savcompresser/other-apps)).
+The [[more]] menu also has [[convert-savconverter]]: the photo or video opens in SavConverter, to become JPG, PNG, PDF, an animated GIF or another format ([SavConverter and the other apps](help:savconverter/other-apps)). It also has [[compress-savcompresser]]: the photo or video opens in SavCompresser, to become lighter at the quality you choose ([SavCompresser and the other apps](help:savcompresser/other-apps)). **Send in SavChats** (up to 100 MB) opens SavChats, where you choose the chat.
 
 The **right click** on the photo (on a phone, the long press) offers the same actions, plus [[previous]], [[next]] and [[new-tab]].
 

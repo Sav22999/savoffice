@@ -10,7 +10,7 @@ The views gather the tasks of all your lists by one thing: the due day, the star
 
 ## Today
 
-[[icon:sun|Today]] shows the tasks to do under **Overdue** and **Today**, the **Habits of today** to tick (see [Habits](help:savtasks/habits)) and what comes from SavSchedules for today.
+[[icon:sun|Today]] shows the tasks to do under **Overdue** and **Today**, the **Habits of today** to tick (see [Habits](help:savtasks/habits)) and what comes from SavSchedules and SavClasses for today.
 
 - Next to **Overdue**, **Move to today** gives today as the due day to all the late ones.
 - A task written in the box at the top of this view gets today as its due day, unless you write another one.
@@ -37,9 +37,10 @@ When there is nothing, it says **All clear for today**.
 
 [[icon:circle-check|Done]] shows what you ticked, grouped by day, for the last 60 days. Press the circle of a task to put it back among the ones to do.
 
-## From SavSchedules and Time
+## From SavSchedules, From SavClasses and Time
 
-- [[icon:vote|From SavSchedules]]: the polls waiting for your decision and the places you booked in SavSchedules. See [SavCalendar and SavSchedules](help:savtasks/calendar-and-schedules).
+- [[icon:vote|From SavSchedules]]: the polls waiting for your decision and the places you booked in SavSchedules. See [SavCalendar, SavSchedules and SavClasses](help:savtasks/calendar-and-schedules).
+- [[icon:graduation-cap|From SavClasses]]: the assignments to hand in and the work to correct in the classes you teach. See [SavCalendar, SavSchedules and SavClasses](help:savtasks/calendar-and-schedules).
 - [[icon:timer|Time]]: the time tracked, with the reports. See [Time reports and rates](help:savtasks/time-reports).
 
 ## Trash

@@ -24,6 +24,8 @@ restano):
 - poi una colonna per ogni domanda; una griglia ha una colonna per ogni riga («Domanda [Riga]»); più scelte sono
   separate da `;` o `,`.
 
+Dopo il download un messaggio propone **Apri in SavSpreadsheets**: le risposte si aprono lì come nuovo foglio di calcolo.
+
 > [!note]
 > Una cella che inizia come una formula (`=`, `+`, `-`, `@`) viene scritta come testo, così il foglio di calcolo non
 > la esegue.

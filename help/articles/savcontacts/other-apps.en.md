@@ -16,6 +16,10 @@ There is one address book for the whole of SavOffice: with the same account, the
 
 ![The card of a contact](img:savcontacts/contact-card "The card of a contact, with Write with SavMail next to Email and Call")
 
+## SavChats
+
+Write the **SavChats ID** of a person in their contact: on their card, **Write in SavChats** opens a chat with them.
+
 ## SavInvites
 
 Under a contact’s birthday, [[icon:party-popper|Plan a party in SavInvites]] opens SavInvites with a birthday party on that day, ready to fill in (see [Birthdays](help:savcontacts/birthdays)).

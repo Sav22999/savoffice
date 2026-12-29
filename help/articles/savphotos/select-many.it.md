@@ -32,6 +32,7 @@ Al posto dell’intestazione compare la barra con il numero (*12 scelte*) e i pu
 - [[icon:lock|Sposta in un album del Vault…]]: vedi [Gli album nel Vault](help:savphotos/vault).
 - [[star]] o [[icon:star-off|Togli dai preferiti]]: vedi [I preferiti](help:savphotos/favourites).
 - [[to-trash]] (o [[key:Delete]]): vedi [Eliminare e recuperare le foto](help:savphotos/trash).
+- **Invia in SavChats**, con al massimo 30 foto e video fino a 100 MB ciascuno: si aprono in SavChats, dove scegli la chat.
 
 In certe pagine la barra ha un pulsante in più:
 

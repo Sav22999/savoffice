@@ -32,6 +32,8 @@ You also find [[export]] in the right click on a group in the side menu and in [
 
 Groups travel as the categories of the contacts (labels, in Google). The fields SavContacts keeps without showing them are written back in vCard and .savcon files; CSV files hold only the main fields.
 
+After a CSV a message offers **Open in SavSpreadsheets**.
+
 > [!tip]
 > For a backup of everything SavContacts keeps there is also **Download my data**: see [SavContacts settings](help:savcontacts/settings).
 

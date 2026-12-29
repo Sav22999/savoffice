@@ -1,9 +1,9 @@
 ---
 title: Cosa mettono le altre app nel tuo calendario
-summary: Sondaggi e posti di SavSchedules, attività di SavTasks, scadenze dei moduli, compleanni e newsletter programmate, mostrati da soli.
+summary: Sondaggi e posti di SavSchedules, attività di SavTasks, scadenze dei moduli, compleanni, newsletter, inviti, compiti e tracker, mostrati da soli.
 category: organise
 order: 20
-keywords: SavSchedules, SavTasks, SavForms, SavContacts, SavNewsletters, sondaggi, posti, prenotazioni, attività, scadenze, compleanni, newsletter, sola lettura
+keywords: SavSchedules, SavTasks, SavForms, SavContacts, SavNewsletters, SavInvites, SavClasses, SavTrackers, sondaggi, posti, prenotazioni, attività, scadenze, compleanni, newsletter, inviti, feste, compiti, viaggi, sola lettura
 ---
 
 SavCalendar ha lo stesso account delle altre app di SavOffice, quindi alcune loro date compaiono nel tuo calendario
@@ -19,6 +19,9 @@ senza fare niente. Sono elencate in **Da SavOffice** nel pannello laterale.
 | **SavTasks** · *Attività con scadenza* | le attività con una scadenza, nel colore della loro lista |
 | **SavForms** · *Scadenze dei tuoi moduli* | il momento in cui i tuoi moduli smettono di accettare risposte, nel colore del modulo |
 | **SavContacts** · *Compleanni dei contatti* | i compleanni dei tuoi contatti, ogni anno, con gli anni che compiono |
+| **SavInvites** · *I tuoi inviti, mandati e ricevuti* | gli eventi a cui inviti e quelli a cui hai detto che ci sarai, nel colore dell’invito |
+| **SavClasses** · *Compiti delle tue classi* | quando scadono i compiti delle tue classi, nel colore della classe; ✓ una volta consegnati |
+| **SavTrackers** · *I tuoi tracker: viaggi, allenamenti, spettacoli…* | gli elementi dei tuoi tracker nella loro data (un viaggio su tutti i suoi giorni), nel colore del tracker; compare quando hai un tracker con delle date |
 
 ## Mostrarli o nasconderli
 
@@ -37,7 +40,10 @@ pulsante per andarci:
 - **Apri in SavTasks** per un’attività;
 - **Vedi le risposte** per la scadenza di un modulo;
 - **Apri in SavContacts** per un compleanno;
-- **Apri in SavNewsletters** per una newsletter.
+- **Apri in SavNewsletters** per una newsletter;
+- **Apri l’invito** per un evento di SavInvites, e **Vedi gli ospiti** quando è tuo;
+- **Apri il compito** per un compito di una classe;
+- **Apri in SavTrackers** per un elemento di un tracker.
 
 ## Spuntare un’attività da qui
 
@@ -54,3 +60,11 @@ fatte** è acceso).
 
 Puoi anche fare il contrario: scegli alcuni orari liberi nel calendario e mandali come sondaggio di SavSchedules. Vedi
 [Trovare una data con un sondaggio](help:savcalendar/find-a-date).
+
+## Un invito dal calendario
+
+- Apri un tuo evento e premi **Crea un invito in SavInvites**: l’invito parte con il suo titolo, il giorno, l’ora e il
+  luogo.
+- Apri il compleanno di un contatto e premi **Organizza una festa in SavInvites**.
+
+Vedi [Iniziare con SavInvites](help:savinvites/getting-started).

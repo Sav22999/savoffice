@@ -33,6 +33,8 @@ their answer later from the same link, and add the event to their own calendar (
 - You get an email for every answer.
 - Open the event to see them: *4 guests · 2 yes, 1 maybe, 1 waiting*, then each person with **Yes**, **Maybe**, **No**
   or **No answer yet**, and their note.
+- **Write to the guests with SavMail** opens a new message to all of them, except who said no, with the title of the
+  event as the subject.
 
 ## Changes and cancellations
 

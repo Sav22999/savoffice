@@ -47,7 +47,7 @@ Nelle liste l’attività mostra quante sottoattività sono fatte, per esempio `
 ## Più in basso
 
 - **Tempo tracciato**: il timer e il tempo registrato su questa attività ([Tracciare il tempo](help:savtasks/time-tracking)).
-- **Con SavOffice**: [[icon:calendar-plus|Aggiungi a SavCalendar]] e [[icon:vote|Trova una data con altri]] ([SavCalendar e SavSchedules](help:savtasks/calendar-and-schedules)).
+- **Con SavOffice**: [[icon:calendar-plus|Aggiungi a SavCalendar]] e [[icon:vote|Trova una data con altri]] ([SavCalendar, SavSchedules e SavClasses](help:savtasks/calendar-and-schedules)).
 - Quando è stata creata e modificata.
 
 ## Duplicare e spostare nel cestino

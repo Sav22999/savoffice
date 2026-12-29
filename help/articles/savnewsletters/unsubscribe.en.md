@@ -18,6 +18,8 @@ Every newsletter ends with a footer, in the subscriber's language, that explains
 2. A page opens with their address and, if they like, the reason: **Too many emails**, **The content is not relevant to me**, **I never subscribed** or **Other**, plus a note.
 3. They press **Unsubscribe**: they will not receive any more newsletters from the group. From the same page they can **Subscribe again**.
 
+At the foot of the page, **Report these newsletters as spam or abuse** tells the administrators of SavOffice about a newsletter that is spam, a scam or breaks the rules.
+
 ## One click from the mail app
 
 Newsletters also carry the headers that apps such as Gmail or Mail use for their own unsubscribe button. Pressing it, the subscriber leaves at once; in the **Subscribers** tab the reason is **One click from the mail app**.

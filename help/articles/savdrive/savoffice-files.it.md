@@ -1,9 +1,9 @@
 ---
 title: Creare e aprire file di SavOffice
-summary: Crea nel drive un nuovo documento, foglio di calcolo, presentazione, libro, lavagna, quaderno o diagramma, aprilo nella sua app e risalvalo.
+summary: Crea nel drive un nuovo documento, foglio di calcolo, presentazione, libro, lavagna, quaderno, diagramma o spartito, aprilo nella sua app e risalvalo.
 category: create
 order: 30
-keywords: savdoc, savspr, savpre, savboo, savwhi, savnot, savdia, xlsx, ods, csv, docx, odt, pptx, ppt, odp, epub, documento, foglio di calcolo, presentazione, Word, Excel, PowerPoint, PDF, SavPdfs, apri nell’app, salva nel drive
+keywords: savdoc, savspr, savpre, savboo, savwhi, savnot, savdia, savsco, xlsx, ods, csv, docx, odt, pptx, ppt, odp, epub, documento, foglio di calcolo, presentazione, Word, Excel, PowerPoint, PDF, SavPdfs, apri nell’app, salva nel drive
 ---
 
 SavDrive crea i file delle altre app di SavOffice e li apre lì, in una nuova scheda: il drive resta dov’è.
@@ -17,6 +17,7 @@ SavDrive crea i file delle altre app di SavOffice e li apre lì, in una nuova sc
 | Lavagna | .savwhi | SavWhiteboard |
 | Quaderno | .savnot | SavNotebooks |
 | Diagramma | .savdia | SavDiagrams |
+| Spartito | .savsco | SavScores |
 
 ## Crearne uno
 
@@ -37,7 +38,11 @@ Anche un PDF si apre nell’anteprima; [[icon:external-link|Visualizza o modific
 
 ## Risalvarlo nel drive
 
-In SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavWhiteboard e SavNotebooks, un pulsante a forma di nuvola accanto alla griglia delle app salva il documento aperto in SavDrive: sopra il file da cui è stato aperto (stesso nome, cartella, stella e link), oppure come nuovo file in Il mio drive. La ricerca dei comandi ([[key:Mod+J]]) lo offre come **Salva in SavDrive**.
+Un documento aperto da SavDrive torna da solo nel suo file (stesso nome, cartella, stella e link). Nel suo editor un pulsante a forma di nuvola accanto alla griglia delle app lo dice, e premuto salva subito; la ricerca delle azioni ([[key:Mod+J]]) lo ha come **Salva in SavDrive**.
+
+Qualsiasi altro documento ha **Salva una copia in SavDrive** nel menu [[more]] dell’editor e nella ricerca delle azioni: diventa un nuovo file in Il mio drive, e da lì in poi si salva lì. Funziona in SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavWhiteboard, SavNotebooks, SavDiagrams, SavScores, SavForms, SavSchedules e SavSplits.
+
+Se un’altra persona ha salvato lo stesso file nel frattempo, scegli tu cosa tenere: vedi [I file di SavDrive nelle app](help:savoffice/savdrive-files).
 
 ## File di altri formati: Excel, Word, PowerPoint…
 
@@ -60,7 +65,7 @@ Anche i file di altri programmi si aprono nell’app di SavOffice che li legge: 
 - **Accanto al nome del file c’è il formato** (per esempio **.XLSX**): ricorda che non stai modificando un file di SavOffice ma uno di quel formato. Toccalo per vedere cosa quel formato non conserva: in un .xlsx, per esempio, grafici e immagini di SavSpreadsheets. Prima di usare una di quelle funzioni l’app te lo chiede: puoi annullare, usarla comunque (resta nell’app ma non arriva nel file) o convertire il documento.
 - **Converti in …** crea nella stessa cartella un file dell’app (per esempio **Budget.savspr**) con tutte le sue funzioni: da quel momento il documento si salva lì, e il file originale resta com’è.
 - **Calendari e liste.** Un .ics diventa un calendario di SavCalendar, un .md o un .txt una lista di SavTasks (per questi due **Apri in SavTasks** c’è solo nel menu [[more]]: un file di testo non è per forza una lista). Le modifiche tornano nel file: in SavCalendar poco dopo ogni modifica, in SavTasks mentre la lista è aperta. Nel pannello dell’evento o del compito un avviso dice cosa il file non conserva: in un .ics i colori e gli invitati, in un .md o .txt le note, la priorità e i promemoria. Un .ics aggiunto a un calendario che esisteva già viene solo importato, e il file resta com’è.
-- **Un file con parti che l’app non legge** (per esempio un .xlsx con grafici, tabelle pivot o macro, un .pptx con tabelle o animazioni, un .ppt con grafici, animazioni o transizioni, un .doc di Word 97–2003, di cui non si legge la formattazione, un .ics con promemoria o invitati, un .drawio con più pagine, immagini o tabelle) non viene sovrascritto, perché le perderebbe. Il pulsante del formato lo dice e propone **Converti in …** oppure **Salva comunque**.
+- **Un file con parti che l’app non legge** (per esempio un .xlsx con grafici, tabelle pivot o macro, un .pptx con tabelle o animazioni, un .ppt con grafici, animazioni o transizioni, un .doc di Word 97–2003, di cui non si legge la formattazione, un .ics con promemoria o invitati, un .drawio con più pagine, immagini o tabelle) non viene sovrascritto, perché le perderebbe. Il pulsante del formato lo dice e propone **Converti in …** oppure **Salva comunque in .…**.
 
 ## Ciò che conservano le app: la sezione App di SavOffice
 

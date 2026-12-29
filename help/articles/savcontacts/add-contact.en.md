@@ -43,8 +43,13 @@ Each contact can have as many details as needed:
 - **Birthday**: **Day**, **Month** and **Year (optional)**. Without the year, SavContacts remembers the day but does not say how old they turn. See [Birthdays](help:savcontacts/birthdays).
 - **Groups**: press the groups to put the contact in (they appear once you have made at least one).
 - **Notes**: everything else, up to 5,000 characters.
+- **SavChats ID**: the 8 letters and digits SavChats gives each person (in SavChats › **Your profile**). With it the card has **Write in SavChats**.
 - **Favourite**: the contact goes in **Favourites** and has the star in the list.
 - **This is me**: this is your own card; the other SavOffice apps know it is you. Only one contact can be.
+
+## Changed elsewhere
+
+If the same contact was changed somewhere else while you were writing (another tab, another device or a phone that syncs), **Changed elsewhere** shows above the buttons and nothing is saved yet: **See the new version** drops your changes, **Keep my changes** saves yours.
 
 ## The photo
 

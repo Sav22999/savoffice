@@ -45,6 +45,6 @@ A sinistra, **Saldi** mostra quanto ognuno deve ricevere (in verde) o dare (in r
 ## Avanti
 
 - [Le parti dello schermo](help:savsplits/interface-tour)
-- [Condividere un gruppo con un link](help:savsplits/share-link)
+- [Condividere un gruppo](help:savsplits/share-link)
 - [Le mie spese](help:savsplits/my-spending)
 - [Cos’è SavOffice](help:savoffice/what-is-savoffice)

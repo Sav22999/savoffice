@@ -3,7 +3,7 @@ title: Condividere in SavOffice
 summary: Le idee comuni a tutte le app: condividere con le persone per email, i livelli di accesso, i link per chi non ha un account e Condivisi con me.
 category: share
 order: 10
-keywords: condividi, condivisione, persone, link, permessi, accesso, collaborare, invita, condivisi con me
+keywords: condividi, condivisione, persone, link, permessi, accesso, collaborare, invita, condivisi con me, segnala, abuso, sospeso, anteprima, social
 ---
 
 Quasi tutte le app di SavOffice si condividono allo stesso modo. Ogni app ha poi i suoi dettagli: i livelli possibili, i link, gli avvisi.
@@ -22,7 +22,7 @@ Il livello si cambia o si toglie nella stessa finestra. Solo il proprietario ges
 
 ## L’email e l’accesso programmato
 
-Sotto l’email e il livello ci sono due caselle, uguali in tutte le app che condividono con le persone (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavDrive, SavCalendar, SavWhiteboard):
+Sotto l’email e il livello ci sono due caselle, uguali in tutte le app che condividono con le persone (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavNotebooks, SavWhiteboard, SavDiagrams, SavScores, SavDrive, SavCalendar, SavForms, SavTasks…):
 
 - **Invia un’email alla persona**: lasciala scelta per avvisarla, toglila per condividere in silenzio.
 - **Programma l’accesso**: compaiono **Dal** e **Fino al**, ognuno con un giorno e un’ora a scaglioni di mezz’ora. Lascia vuoto **Dal** (*Subito*) per dare l’accesso ora, vuoto **Fino al** (*Senza fine*) perché non scada.
@@ -35,9 +35,21 @@ Sotto il nome di ogni persona, **Accesso senza scadenza**, **Accesso fino al…*
 
 Molte app hanno anche un link che chiunque può aprire senza account: [[copy-link]] e lo mandi come vuoi. Spegnendo il link, smette di funzionare subito. Per sondaggi e moduli il link è il modo normale di raccogliere risposte: chi risponde non deve registrarsi.
 
+Nelle chat e nei social un link che chiunque può aprire mostra un’immagine sua, con il titolo e l’inizio di quello che apre. Un link solo per le persone aggiunte mostra l’immagine dell’app, senza nemmeno il nome del documento.
+
 ## Quello che è condiviso con te
 
 Lo trovi nella sezione **Condivisi con me** dell’app (fissala nel menu se non la vedi: [Le sezioni della home](help:savoffice/home-sections)). Puoi fare quello che il tuo livello permette.
+
+## Segnalare qualcosa che viola le regole
+
+Quello che ha condiviso qualcun altro, nel suo menu [[more]] o nella pagina del suo link, ha [[icon:flag|Segnala]]:
+
+1. In **Cosa c’è che non va** scegli il motivo.
+2. Aggiungi i **Dettagli (facoltativo)** e, senza account, **La tua email (facoltativo)**.
+3. Spunta **Segnalo in buona fede.** e premi **Invia segnalazione**.
+
+Una persona guarda ogni segnalazione. Se il contenuto viola le regole viene sospeso: nessun altro può più aprirlo, e il proprietario lo ritrova ancora, con il motivo.
 
 ## Nelle app
 

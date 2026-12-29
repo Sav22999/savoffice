@@ -56,6 +56,9 @@ What the other apps of SavOffice put in your calendar, read-only. Switch each on
 - **SavTasks**: the tasks with a due day; **Done tasks too** keeps ticked tasks in the calendar, crossed out.
 - **SavForms**: the moment your forms stop taking answers.
 - **SavContacts**: the birthdays of your contacts, with the age they turn.
+- **SavInvites**: the events you invite to, and the ones you said you would come to.
+- **SavClasses**: when the assignments of your classes are due.
+- **SavTrackers**: the items of your trackers on their date (once you have a tracker with dates).
 
 See [What the other apps put in your calendar](help:savcalendar/from-savoffice).
 

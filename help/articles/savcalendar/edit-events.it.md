@@ -36,6 +36,20 @@ Ogni spostamento mostra *Spostato*. Un clic senza trascinare apre semplicemente 
 > Sul telefono o sul tablet trascinare con il dito fa scorrere il calendario. Apri l’evento e premi [[edit]] per
 > cambiarne gli orari, oppure usa **Sposta al giorno dopo** dal menu della pressione prolungata.
 
+## Quando lo cambia anche un’altra persona
+
+In un calendario con altre persone, un evento aperto dice chi l’ha toccato per ultimo: **Modificato l’ultima volta da …**.
+
+Se un’altra persona ha cambiato l’evento mentre lo cambiavi tu, la finestra **Modificato nel frattempo** mostra la sua
+versione:
+
+- **Tieni la sua versione** lascia perdere la tua modifica;
+- **Applica comunque la mia** mette la tua al posto della sua. Se stavi eliminando l’evento, il pulsante è **Elimina
+  comunque**.
+
+Nell’editor non viene salvato niente finché non decidi: premi di nuovo **Salva** per mettere le tue modifiche sopra le
+sue, oppure **Annulla**.
+
 ## Farne una copia
 
 Apri l’evento e premi [[duplicate]] (oppure clic destro, poi [[duplicate]]): l’editor si apre con lo stesso titolo, gli

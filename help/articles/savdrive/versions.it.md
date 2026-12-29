@@ -16,6 +16,10 @@ Succede quando:
 - un’app di SavOffice salva di nuovo un file che hai aperto dal drive;
 - un programma salva il file attraverso il Finder o Esplora file (vedi [SavDrive nel Finder, in Esplora file e su Linux](help:savdrive/webdav)).
 
+Se un’altra persona ha salvato il file mentre lo modificavi, la finestra **Il file è cambiato nel frattempo** ti fa
+scegliere prima: **Mantieni entrambi**, **Sostituisci con la mia** o **Scarta la mia**
+([I file di SavDrive nelle app](help:savoffice/savdrive-files)).
+
 ## Vedere le versioni
 
 Apri il menu [[more]] del file (o fai clic destro) e scegli [[icon:file-clock|Versioni]]. La stessa voce c’è nel menu

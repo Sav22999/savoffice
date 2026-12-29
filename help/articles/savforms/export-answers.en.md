@@ -24,6 +24,8 @@ kept):
 - then a column per question; a grid has one column per row ("Question [Row]"); several choices are separated by
   `;` or `,`.
 
+After the download a message offers **Open in SavSpreadsheets**: the answers open there as a new spreadsheet.
+
 > [!note]
 > A cell that starts like a formula (`=`, `+`, `-`, `@`) is written as text, so the spreadsheet does not run it.
 

@@ -11,7 +11,7 @@ keywords: esportare, importare, scaricare, file, savtas, csv, markdown, txt, che
 1. Apri la lista e premi [[more]] in alto a destra.
 2. In **File** scegli:
    - **Scarica (.savtas)**: la lista intera (nome, colore, icona, tipo, colonne, ogni attività con sottoattività, etichette, scadenza, ripetizione, promemoria, anche quelle fatte e i giorni delle abitudini). È il formato di SavTasks: riaprendolo ritrovi la lista com’era.
-   - **Scarica per fogli di calcolo (.csv)**: una riga per attività (titolo, note, inizio, scadenza, ora, priorità, stella, etichette, sottoattività, ripetizione, colonna, completata, lista), da aprire in SavSpreadsheets o in un altro foglio di calcolo.
+   - **Scarica per fogli di calcolo (.csv)**: una riga per attività (titolo, note, inizio, scadenza, ora, priorità, stella, etichette, sottoattività, ripetizione, colonna, completata, lista), da aprire in SavSpreadsheets o in un altro foglio di calcolo. Dopo il download un messaggio propone **Apri in SavSpreadsheets**.
    - **Scarica come checklist (.md)**: un elenco Markdown con `- [ ]` e `- [x]`; nelle bacheche, una sezione per colonna.
 
 ![Il menu File di una lista](img:savtasks/list-menu "Il menu ⋮ di una lista, con la sezione File")

@@ -16,6 +16,8 @@ keywords: open, import, Excel, xlsx, xls, xlsm, LibreOffice, ods, CSV, TSV, txt,
 
 You can also drag a file onto the grid of an open spreadsheet: it becomes a new spreadsheet. A file opened from SavDrive opens here the same way, and with the [installed app](help:savoffice/install-app) you can open spreadsheets from the files of the device.
 
+A file of another program (.xlsx, .ods, .csv…) opened from SavDrive stays in its own format, and your changes go back into it. The format shows after the name (**.XLSX**): press it to see what it does not keep, or for **Convert to SavSpreadsheets** ([Files of other formats](help:savdrive/savoffice-files)).
+
 The file is read in your browser; the limit is 60 MB.
 
 ## Add the sheets of a file to the one open

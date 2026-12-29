@@ -3,7 +3,7 @@ title: Le impostazioni
 summary: La sezione Impostazioni dell’amministrazione: le impostazioni condivise da tutte le app, la manutenzione del sito e, app per app, numeri, contenuti e segnalazioni da controllare.
 category: features
 order: 15
-keywords: impostazioni, amministrazione, admin, manutenzione, chiave della manutenzione, spazio predefinito, vault, caricamenti, nuovi account, attivazione, segnalazioni, moderazione, sospendere, savdrive, savphotos, savdocuments, savspreadsheets, savbooks, savpresentations, savschedules, savnewsletters
+keywords: impostazioni, amministrazione, admin, manutenzione, chiave della manutenzione, spazio predefinito, vault, caricamenti, nuovi account, attivazione, segnalazioni, moderazione, sospendere, savdrive, savphotos, savdocuments, savspreadsheets, savbooks, savpresentations, savschedules, savnewsletters, savscores, catalogo, savforms, savcalendar, savtasks
 ---
 
 La sezione **Impostazioni** dell’[amministrazione](/admin/settings/) raccoglie tutto quello che un amministratore cambia o controlla nelle app di SavOffice. Le app non hanno più un’area di amministrazione propria: la voce [[admin]] del loro menu apre direttamente la loro parte qui.
@@ -53,7 +53,16 @@ Gli amministratori vedono di chi è un contenuto e quanto è grande, mai cosa co
 
 Ogni app ha anche il **Registro**: cosa hanno fatto gli amministratori in quell’app (guardato, sospeso, riattivato, deciso una segnalazione…), chi e quando. Tiene gli ultimi 7 giorni: le righe più vecchie si cancellano da sole. Blocchi e sblocchi degli account finiscono invece nella **Cronologia** di [Utenti](help:admin/users), anche loro per 7 giorni.
 
-Nell’elenco ci sono tutte le app della suite. Quelle senza un’amministrazione propria (per esempio SavCalendar, SavNotebooks, SavTasks) hanno solo la **Panoramica**, con quanti account le hanno usate e quante cose contengono, mai cosa: e il **Registro**.
+Nell’elenco ci sono tutte le app della suite. Quelle senza un’amministrazione propria (per esempio SavNotebooks, SavPdfs, SavMail) hanno solo la **Panoramica**, con quanti account le hanno usate e quante cose contengono, mai cosa, e il **Registro**.
+
+### Le app in cui si condivide
+
+SavCalendar, SavChats, SavClasses, SavDiagrams, SavForms, SavInvites, SavNewsletters, SavScores, SavSplits, SavTasks, SavTrackers e SavWhiteboard hanno anche la scheda **Segnalazioni**: scegli **Da decidere**, **Decise** o **Tutte**, guarda cosa è stato segnalato e premi **Decidi**.
+
+- **Rimuovi** lo sospende: il proprietario lo conserva e legge il motivo, nessun altro può aprirlo. In SavChats impedisce all’account di scrivere a chi l’ha segnalato.
+- **Archivia** chiude la segnalazione e il contenuto resta.
+
+Una segnalazione decisa si può **Riattiva**re (toglie la sospensione) o **Riapri**re.
 
 ### SavDrive
 
@@ -87,6 +96,12 @@ Nell’elenco ci sono tutte le app della suite. Quelle senza un’amministrazion
 - **Panoramica**: account, pianificazioni, sondaggi, risposte, ospiti e segnalazioni aperte.
 - **Pianificazioni**: cerca, **Guarda**, **Sospendi** o **Riattiva**.
 - **Segnalazioni**: come in SavDrive, scegli **Da decidere**, **Decise** o **Tutte**. [[icon:eye|Guarda]] apre il contenuto segnalato; **Decidi** chiede la decisione: **Rimuovi** sospende la pianificazione e, se vuoi, blocca il proprietario in tutte le app; **Archivia** chiude la segnalazione e il contenuto resta. Una segnalazione decisa si può **Riattiva**re (toglie la sospensione) o **Riapri**re.
+
+### SavScores
+
+- **Panoramica**: i numeri degli spartiti e del Catalogo.
+- **Catalogo**: gli spartiti pubblicati, con ricerca e filtro (**Tutti**, **Segnalati**, **Sospesi**). **Guarda** ne apre uno; **Sospendi**, con una nota per il proprietario, lo toglie dal Catalogo; **Riattiva** lo rimette. **La biblioteca di SavScores** pubblica o aggiorna gli spartiti di pubblico dominio trascritti per il Catalogo.
+- **Segnalazioni**: come nelle altre app in cui si condivide.
 
 ### SavNewsletters
 

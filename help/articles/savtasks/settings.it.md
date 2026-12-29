@@ -43,10 +43,11 @@ Vedi [Scadenze, orari e promemoria](help:savtasks/due-dates-reminders).
 ## Con SavOffice
 
 - **SavSchedules**: mostra la vista **Da SavSchedules** con i sondaggi da decidere e i posti prenotati.
+- **SavClasses**: mostra la vista **Da SavClasses** con i compiti da consegnare e i lavori da correggere.
 - **SavCalendar**: **Apri SavCalendar** porta alle sue impostazioni, dove accendi o spegni le attività nel calendario.
 - **Apri SavSchedules**.
 
-Vedi [SavCalendar e SavSchedules](help:savtasks/calendar-and-schedules).
+Vedi [SavCalendar, SavSchedules e SavClasses](help:savtasks/calendar-and-schedules).
 
 ## Aspetto
 

@@ -45,6 +45,6 @@ On the left, **Balances** shows how much each person gets back (in green) or owe
 ## Next
 
 - [The parts of the screen](help:savsplits/interface-tour)
-- [Share a group with a link](help:savsplits/share-link)
+- [Share a group](help:savsplits/share-link)
 - [My spending](help:savsplits/my-spending)
 - [What is SavOffice](help:savoffice/what-is-savoffice)

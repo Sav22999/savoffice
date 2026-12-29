@@ -50,6 +50,8 @@ with*) and SavCalendar offers to import it. The same happens with a calendar fil
 
 Calendars shared with you and subscriptions have **Download a copy** in the same menu.
 
+After the **.csv**, a message offers **Open in SavSpreadsheets**: the file opens there as a new spreadsheet.
+
 ## All your data
 
 [[menu:Settings > Your data > Download my data]] gives you one file with all your calendars and events. Polls and slots

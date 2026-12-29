@@ -1,12 +1,12 @@
 ---
-title: SavCalendar and SavSchedules
-summary: Tasks with a due day in the calendar, a task that becomes an event or a poll to find a date, and what SavSchedules asks of you.
+title: SavCalendar, SavSchedules and SavClasses
+summary: Tasks with a due day in the calendar, a task that becomes an event or a poll to find a date, and what SavSchedules and SavClasses ask of you.
 category: features
 order: 80
-keywords: calendar, SavCalendar, SavSchedules, event, poll, date, booking, Doodle
+keywords: calendar, SavCalendar, SavSchedules, event, poll, date, booking, Doodle, SavClasses, assignments, homework, school
 ---
 
-SavTasks, SavCalendar and SavSchedules share the same account, so they work together.
+SavTasks, SavCalendar, SavSchedules and SavClasses share the same account, so they work together.
 
 ## Tasks in the calendar
 
@@ -54,3 +54,12 @@ The [[icon:vote|From SavSchedules]] view gathers what SavSchedules asks of you, 
 Press one to open it in SavSchedules, where it is changed. The same things show in **Today** and **Upcoming** too, on their day.
 
 To hide this view switch off [[menu:Settings > With SavOffice > SavSchedules]].
+
+## From SavClasses
+
+The [[icon:graduation-cap|From SavClasses]] view gathers what your classes ask of you, read-only:
+
+- **To hand in**: the assignments of the classes you attend;
+- **To correct**: the work handed in in the classes you teach.
+
+Press one to open it in SavClasses. The same things show in **Today** and **Upcoming** too, on their day. To hide them switch off [[menu:Settings > With SavOffice > SavClasses]].

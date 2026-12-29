@@ -32,6 +32,7 @@ The header gives way to the bar with the count (*12 chosen*) and the buttons:
 - [[icon:lock|Move to Vault album…]]: see [Vault albums](help:savphotos/vault).
 - [[star]] or [[icon:star-off|Remove from favourites]]: see [Favourites](help:savphotos/favourites).
 - [[to-trash]] (or [[key:Delete]]): see [Delete and recover photos](help:savphotos/trash).
+- **Send in SavChats**, with up to 30 photos and videos of up to 100 MB each: they open in SavChats, where you choose the chat.
 
 On some pages the bar has one more button:
 

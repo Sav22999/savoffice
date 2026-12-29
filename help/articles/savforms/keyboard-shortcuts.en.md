@@ -14,6 +14,7 @@ Press [[key:Mod+?]] on any page of SavForms, or choose [[shortcuts]] in the menu
 |---|---|
 | [[key:Enter]] | A new option below, while writing an option |
 | [[key:Backspace]] | In an empty option: remove it |
+| [[key:Mod+S]] | [[save]] at once (the form also saves by itself) |
 | [[key:Mod+?]] | [[shortcuts]] |
 | [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | [[commands]]: the tabs, the buttons of the bar, the templates, the sections of the home |

@@ -49,6 +49,8 @@ SavCalendar ti propone di importarlo. Lo stesso succede con un file di calendari
 
 I calendari condivisi con te e le iscrizioni hanno **Scarica una copia** nello stesso menu.
 
+Dopo il **.csv**, un messaggio propone **Apri in SavSpreadsheets**: il file si apre lì come nuovo foglio di calcolo.
+
 ## Tutti i tuoi dati
 
 [[menu:Impostazioni > I tuoi dati > Scarica i miei dati]] ti dà un file con tutti i tuoi calendari ed eventi. Sondaggi e

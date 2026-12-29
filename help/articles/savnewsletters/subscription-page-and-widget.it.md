@@ -16,6 +16,8 @@ Ogni gruppo ha una pagina di iscrizione pronta e un widget, cioè la stessa pagi
 
 Se il gruppo ha più lingue, aggiungi al link `&lang=` e il codice della lingua (per esempio `&lang=en`) per aprirla in quella lingua.
 
+In fondo alla pagina (non al widget) chi la apre trova **Segnala questo gruppo**, per un gruppo che viola le regole.
+
 ![La finestra Condividi](img:savnewsletters/links-widget "Le persone del gruppo, il link della pagina di iscrizione e quello di disiscrizione")
 
 ## Mettere il widget sul tuo sito

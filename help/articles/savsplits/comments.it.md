@@ -27,7 +27,7 @@ Premi [[icon:message-square|Commenti]] nella barra del gruppo: il pannello si ap
 
 ## Chi può commentare
 
-- Chi può aggiungere spese commenta, con il nome della sua persona del gruppo: chi ha creato il gruppo, le persone con **Scrittura** e chi apre il link che permette di scrivere ([Condividere un gruppo con un link](help:savsplits/share-link)).
+- Chi può aggiungere spese commenta, con il nome della sua persona del gruppo: chi ha creato il gruppo, le persone con **Scrittura** e chi apre il link che permette di scrivere ([Condividere un gruppo](help:savsplits/share-link)).
 - Chi apre il link senza account prima dice chi è con **Chi sei?** ([Aprire un gruppo condiviso](help:savsplits/open-shared-group)). Le persone che hanno un account commentano accedendo con il loro account.
 - Chi ha **Sola lettura** legge i commenti ma non li scrive.
 

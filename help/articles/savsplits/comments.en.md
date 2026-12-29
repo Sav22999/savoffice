@@ -27,7 +27,7 @@ Press [[icon:message-square|Comments]] in the bar of the group: the panel opens 
 
 ## Who can comment
 
-- Whoever can add expenses comments, with the name of their person of the group: who made the group, the people with **Write** and whoever opens a link that allows writing ([Share a group with a link](help:savsplits/share-link)).
+- Whoever can add expenses comments, with the name of their person of the group: who made the group, the people with **Write** and whoever opens a link that allows writing ([Share a group](help:savsplits/share-link)).
 - Whoever opens the link without an account first says who they are with **Who are you?** ([Open a shared group](help:savsplits/open-shared-group)). People who have an account comment by signing in with it.
 - With **Read only** the comments can be read, not written.
 

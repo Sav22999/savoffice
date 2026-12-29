@@ -11,7 +11,7 @@ keywords: export, import, download, file, savtas, csv, markdown, txt, checklist,
 1. Open the list and press [[more]] at the top right.
 2. Under **Files** choose:
    - **Download (.savtas)**: the whole list (name, colour, icon, type, columns, every task with its subtasks, labels, due day, repetition, reminder, the done ones too and the days of the habits). It is the format of SavTasks: opening it again gives you the list as it was.
-   - **Download for spreadsheets (.csv)**: one row per task (title, notes, start, due date, time, priority, starred, labels, checklist, repeat, column, completed, list), to open in SavSpreadsheets or another spreadsheet.
+   - **Download for spreadsheets (.csv)**: one row per task (title, notes, start, due date, time, priority, starred, labels, checklist, repeat, column, completed, list), to open in SavSpreadsheets or another spreadsheet. After the download a message offers **Open in SavSpreadsheets**.
    - **Download as a checklist (.md)**: a Markdown list with `- [ ]` and `- [x]`; for boards, one section per column.
 
 ![The Files menu of a list](img:savtasks/list-menu "The ⋮ menu of a list, with the Files section")
