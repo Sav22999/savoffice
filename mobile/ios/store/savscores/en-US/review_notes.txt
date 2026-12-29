@@ -1,0 +1,25 @@
+1. PURPOSE
+SavScores is a music notation editor. It is for students, teachers, choirs and amateur or professional musicians who need to write, hear, print and share sheet music. It is one of the apps of SavOffice, published on its own for people who want only this one.
+
+2. HOW TO TRY IT
+On the first page press "Sign in", then "Continue with SavAccount", and use the email and password given above (no code is needed; the first time you are asked to accept the terms).
+a. Without an account: open the app and press "Browse the Catalogue" to look at a score, play it and open it in the editor.
+b. With the demo account: press New (or a template), choose a duration, tap the staff to add notes, press Play to hear them.
+c. The menu exports to PDF, MusicXML, MIDI and PNG, and prints. "Share" gives a link or invites a person by email.
+d. User content: only scores that a person decides to publish appear in the Catalogue. On the page of a score or of a collection the flag icon reports it and the icon next to it blocks the author; the author disappears from the Catalogue at once. Blocked authors: Settings > Scores. Reports are read by the administrators, who suspend what breaks the rules.
+Deleting the account: Settings > Your data > Delete the account.
+
+3. NATIVE PARTS
+A Home Screen widget with the recent scores, opening MusicXML files from other apps, printing, sharing and saving with the system tools.
+
+4. OUTSIDE SERVICES
+Accounts and data are on our own server (hosting by Aruba S.p.A., European Union). Sign-in is by email and password or with SavAccount, our own account service. The Catalogue also lists public-domain (CC0) scores of the OpenScore project, read from GitHub when a person opens one. An optional search of pictures or videos works only if a person enters their own key of Brave Search or YouTube. No advertising, analytics or tracking service.
+
+5. REGIONS
+The app is the same everywhere, in English and Italian.
+
+6. REGULATED SECTORS AND THIRD-PARTY MATERIAL
+The app is not in a regulated sector. The scores that we publish in the Catalogue are works in the public domain. People can publish only their own works or works in the public domain, and release them under CC0.
+
+7. PURCHASES
+There is nothing to buy, in the app or outside it: no subscriptions, no paid content, no ads.

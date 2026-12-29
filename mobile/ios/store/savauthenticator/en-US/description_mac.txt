@@ -1,0 +1,18 @@
+The two-step verification codes of your sites and services, encrypted and with you on every device.
+
+• Encrypted on your device with the key of your Vault: the server cannot read a code, a name or a key
+• Opens with a PIN or Touch ID, and locks itself
+• Add a code from a picture of its QR code, a PDF or by typing its key
+• Brings in the codes of the other authenticator apps, without duplicates
+• One touch copies the code; in the last seconds the next one is already there
+• Favourites, search, order as you like, and a trash
+• TOTP and HOTP codes of 6, 7 or 8 digits
+• Works without a connection
+• A backup file encrypted with a password of your own
+• A widget that opens your codes and never shows them
+• For iPhone, iPad and Mac, in light and dark
+
+If you already have the SavOffice app you do not need SavAuthenticator too: it is already in there, with all the other apps of the suite. SavAuthenticator is for those who want only this one.
+
+It uses a SavOffice account, the same in every app. Open source, no ads, no trackers.
+Developed by Saverio Morelli.

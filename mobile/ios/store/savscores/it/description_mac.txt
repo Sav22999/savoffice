@@ -1,0 +1,17 @@
+Notazione musicale per pianoforte, voce, coro, quartetto d’archi, banda o orchestra: scrivi uno spartito, ascoltalo, stampalo e condividilo.
+
+• Note, pause, chiavi, tonalità e metri, ritornelli e finali, dinamiche e articolazioni
+• Senti quello che scrivi: lo spartito suona con lo strumento di ogni parte, i ritornelli e il metronomo
+• Il testo sotto la melodia, sillaba per sillaba, e le sigle degli accordi sopra
+• I nomi delle note in italiano, inglese, tedesco, francese o spagnolo
+• Apre e salva MusicXML; salva PDF, MIDI e PNG; stampa
+• Il Catalogo: spartiti di pubblico dominio da cercare, ascoltare e copiare, anche senza account. Puoi pubblicare i tuoi, segnalare uno spartito e bloccare un autore
+• Modelli per pianoforte, coro, quartetto e altro
+• Funziona senza connessione con quello che hai aperto
+• Un widget con gli spartiti a cui stai lavorando
+• Per iPhone, iPad e Mac, chiara e scura
+
+Se hai già l’app SavOffice non ti serve anche SavScores: è già lì dentro, con tutte le altre app della suite. SavScores è per chi vuole solo questa.
+
+Usa un account SavOffice, lo stesso in tutte le app. Open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

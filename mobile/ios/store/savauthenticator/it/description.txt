@@ -1,0 +1,18 @@
+I codici di verifica in due passi dei tuoi siti e servizi, cifrati e con te su ogni dispositivo.
+
+• Cifrati sul tuo dispositivo con la chiave del tuo Vault: il server non può leggere un codice, un nome o una chiave
+• Si apre con un PIN, con Face ID o Touch ID, e si blocca da sola
+• Aggiungi un codice da un QR, da un’immagine, da un PDF o scrivendo la chiave
+• Importa i codici delle altre app di verifica, senza doppioni
+• Un tocco copia il codice; negli ultimi secondi c’è già il prossimo
+• Preferiti, ricerca, ordine come vuoi e un cestino
+• Codici TOTP e HOTP di 6, 7 o 8 cifre
+• Funziona senza connessione
+• Un file di backup cifrato con una tua password
+• Un widget che apre i tuoi codici e non li mostra mai
+• Per iPhone, iPad e Mac, chiara e scura
+
+Se hai già l’app SavOffice non ti serve anche SavAuthenticator: è già lì dentro, con tutte le altre app della suite. SavAuthenticator è per chi vuole solo questa.
+
+Usa un account SavOffice, lo stesso in tutte le app. Open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

@@ -1,0 +1,15 @@
+Un solo posto per documenti, foto e cartelle, da raggiungere da ogni dispositivo.
+
+• Carica file e cartelle intere e guardali senza scaricarli: immagini, video, audio, PDF, testi, archivi e i documenti di SavOffice
+• Condividi un file o una cartella con altre persone o con un link, con scadenza e password se vuoi
+• Il Vault: file e nomi cifrati sul tuo dispositivo. Si apre con un PIN o con Touch ID, e il server non può leggerlo
+• File temporanei: un link che scade da solo
+• Colori per le cartelle, preferiti, file recenti, ricerca e un cestino per tornare indietro
+• Le versioni precedenti dei file
+• Widget con gli ultimi file o con i preferiti
+• Per iPhone, iPad e Mac, chiara e scura
+
+Se hai già l’app SavOffice non ti serve anche SavDrive: è già lì dentro, con tutte le altre app della suite. SavDrive è per chi vuole solo questa.
+
+Usa un account SavOffice, lo stesso in tutte le app. Open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

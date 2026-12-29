@@ -1,0 +1,1 @@
+gallery,pictures,video,backup,album,memories,map,people,camera roll,cloud,share

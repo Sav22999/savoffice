@@ -18,4 +18,6 @@ Notch (`assets/fonts`). Chrome: `/Applications/Google Chrome.app`, or the path i
 ## App Store (SavOffice for iPhone, iPad and Mac)
 
 `node tools/store/apple.mjs <raw dir>` draws `apple.html` (a Mac window, a tablet, a phone, with a title in the colours of each
-app) into `mobile/ios/store/en-US/images/`; the raw screens it needs and their sizes are at the top of the script.
+app) into `mobile/ios/store/en-US/images/`; the raw screens it needs and their sizes are at the top of the script. With the slug of an
+app that has one of its own (`node tools/store/apple.mjs <raw dir> savscores`) it draws the ones of that app into
+`mobile/ios/store/<app>/en-US/images/`. The texts are next to them (`en-US`, `it`), with the notes for the review.

@@ -1,0 +1,26 @@
+1. PURPOSE
+SavPhotos is an online gallery for a person's own photos and videos. It is for people who want them in order by day, on every device, and want to share an album. It is one of the apps of SavOffice, published on its own for people who want only this one.
+
+2. HOW TO TRY IT
+On the first page press "Sign in", then "Continue with SavAccount", and use the email and password given above (no code is needed; the first time you are asked to accept the terms).
+a. Sign in with the demo account. Press Upload and choose some photos: they appear under the day they were taken.
+b. Select photos to make an album; "Share" in the album gives a link.
+c. Places and Memories fill by themselves from the dates and positions of the photos.
+d. User content: photos are private. An album shared with a link can be reported by whoever opens it, and the administrators can suspend it.
+Face data: faces are found on the device with an open model (face-api, MIT licence) included in the app's pages; photos are not sent to any other service. For each face our server keeps its position, a small picture, the name the person gives, and 128 numbers, used only to group the photos of the same person inside the same account. They are never shared, compared with other accounts or used for anything else. They stay until the person deletes the photo or the account, or turns the function off (Settings > Photos > Face recognition), which deletes them at once. This is explained in the privacy policy.
+Deleting the account: Settings > Your data > Delete the account.
+
+3. NATIVE PARTS
+A Home Screen widget with the memories, Face ID or Touch ID for the Vault, the photo picker and the camera of the system, printing, sharing and saving.
+
+4. OUTSIDE SERVICES
+Accounts and data are on our own server (hosting by Aruba S.p.A., European Union). Sign-in is by email and password or with SavAccount, our own account service. None is needed for the main functions. Maps are drawn with our own data; OpenStreetMap is asked only if a person turns on the more detailed maps. An optional search of pictures or videos works only if a person enters their own key of Brave Search or YouTube. No advertising, analytics or tracking service.
+
+5. REGIONS
+The app is the same everywhere, in English and Italian.
+
+6. REGULATED SECTORS AND THIRD-PARTY MATERIAL
+The app is not in a regulated sector. The app shows only the photos of the person and the albums shared with them.
+
+7. PURCHASES
+There is nothing to buy, in the app or outside it: no subscriptions, no paid content, no ads.

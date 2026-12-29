@@ -1,0 +1,15 @@
+One place for documents, photos and folders, to reach from every device.
+
+• Upload files and whole folders, and look at them without downloading: pictures, videos, audio, PDF, text, archives and the documents of SavOffice
+• Share a file or a folder with people or with a link, with an expiry date and a password if you like
+• The Vault: files and names encrypted on your device. It opens with a PIN or Touch ID, and the server cannot read it
+• Temporary files: a link that expires by itself
+• Colours for the folders, favourites, recent files, search and a trash to go back
+• Earlier versions of your files
+• Widgets with your last files or your favourites
+• For iPhone, iPad and Mac, in light and dark
+
+If you already have the SavOffice app you do not need SavDrive too: it is already in there, with all the other apps of the suite. SavDrive is for those who want only this one.
+
+It uses a SavOffice account, the same in every app. Open source, no ads, no trackers.
+Developed by Saverio Morelli.

@@ -1,0 +1,1 @@
+leggere,rss,feed,notizie,segnalibri,atom,opml,evidenzia,note,offline,lettore,blog

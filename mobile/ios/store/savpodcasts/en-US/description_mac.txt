@@ -1,0 +1,18 @@
+A podcast player that reads the public feeds of the shows, with the same list on every device.
+
+• Search in open catalogues, or add a podcast with the address of its feed
+• The new episodes together, and a queue in your order
+• Where you stopped follows you on every device
+• Speed, skips back and forward, and a timer
+• Goes on in the background, with the controls of macOS
+• Favourites and history
+• Subscriptions in OPML, to bring in and take out
+• A widget with the episode you left halfway, your queue and the new ones
+• For iPhone, iPad and Mac, in light and dark
+
+Listening to an episode needs a connection.
+
+If you already have the SavOffice app you do not need SavPodcasts too: it is already in there, with all the other apps of the suite. SavPodcasts is for those who want only this one.
+
+It uses a SavOffice account, the same in every app. Open source, no ads, no trackers.
+Developed by Saverio Morelli.

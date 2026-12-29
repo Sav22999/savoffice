@@ -1,0 +1,25 @@
+1. PURPOSE
+SavReads is a read-later list and a feed reader. It is for people who find articles during the day and want to read them later, without distractions. It is one of the apps of SavOffice, published on its own for people who want only this one.
+
+2. HOW TO TRY IT
+On the first page press "Sign in", then "Continue with SavAccount", and use the email and password given above (no code is needed; the first time you are asked to accept the terms).
+a. Sign in with the demo account. Press New > Save an article and paste the address of any public article: it is saved and opens on a clean page.
+b. In the article, select some text to highlight it and add a note; the text button changes font, size and background.
+c. New > Add a feed: give the address of a site or of its RSS feed; its new articles appear in the list.
+d. User content: everything is private to the account. The app has no public area.
+Deleting the account: Settings > Your data > Delete the account.
+
+3. NATIVE PARTS
+A widget for the Home Screen and the Lock Screen with the articles to read, and sharing with the system tools.
+
+4. OUTSIDE SERVICES
+Accounts and data are on our own server (hosting by Aruba S.p.A., European Union). Sign-in is by email and password or with SavAccount, our own account service. The pages and feeds that a person adds are read from their own public address. No news service is built in. An optional search of pictures or videos works only if a person enters their own key of Brave Search or YouTube. No advertising, analytics or tracking service.
+
+5. REGIONS
+The app is the same everywhere, in English and Italian.
+
+6. REGULATED SECTORS AND THIRD-PARTY MATERIAL
+The app is not in a regulated sector. The app has no content of its own: it shows a person the public pages and feeds they choose, with the name of the site and a link to the original.
+
+7. PURCHASES
+There is nothing to buy, in the app or outside it: no subscriptions, no paid content, no ads.

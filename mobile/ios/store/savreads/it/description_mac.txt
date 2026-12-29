@@ -1,0 +1,16 @@
+Salva gli articoli che trovi, leggili su una pagina pulita e segui i siti che ti piacciono.
+
+• Salva un articolo dal suo indirizzo e leggilo senza distrazioni
+• La tua pagina: carattere, dimensione, interlinea, larghezza e sfondo chiaro, seppia o scuro
+• Evidenziazioni a colori, con note
+• Feed RSS, Atom e JSON in cartelle, con OPML per importarli ed esportarli
+• Etichette, preferiti, archivio e ricerca nel testo
+• Il punto in cui ti sei fermato ti segue su ogni dispositivo
+• Funziona senza connessione con quello che hai aperto
+• Un widget con gli articoli ancora da leggere
+• Per iPhone, iPad e Mac, chiara e scura
+
+Se hai già l’app SavOffice non ti serve anche SavReads: è già lì dentro, con tutte le altre app della suite. SavReads è per chi vuole solo questa.
+
+Usa un account SavOffice, lo stesso in tutte le app. Open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

@@ -1,0 +1,17 @@
+Music notation for piano, voice, choir, string quartet, band or orchestra: write a score, hear it, print it and share it.
+
+• Notes, rests, clefs, keys and time signatures, repeats and endings, dynamics and articulations
+• You hear what you write: the score plays with the instrument of each part, repeats and metronome
+• Lyrics under the melody, syllable by syllable, and chord symbols above it
+• Names of the notes in English, Italian, German, French or Spanish
+• Opens and saves MusicXML; saves PDF, MIDI and PNG; prints
+• The Catalogue: public-domain scores to search, play and copy, also without an account. You can publish yours, report a score and block an author
+• Templates for piano, choir, quartet and more
+• Works without a connection with what you have opened
+• A widget with the scores you are working on
+• For iPhone, iPad and Mac, in light and dark
+
+If you already have the SavOffice app you do not need SavScores too: it is already in there, with all the other apps of the suite. SavScores is for those who want only this one.
+
+It uses a SavOffice account, the same in every app. Open source, no ads, no trackers.
+Developed by Saverio Morelli.

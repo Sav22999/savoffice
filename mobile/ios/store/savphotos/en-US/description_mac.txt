@@ -1,0 +1,16 @@
+Your photos and videos in a gallery sorted by the day they were taken, on every device.
+
+• Upload from your device: what is already there is skipped, and the date is kept
+• Albums, to share with a link
+• A full-screen viewer, favourites, search and duplicates to merge
+• People: faces are found on your device, and you can turn it off
+• Places on a map drawn without outside services
+• Memories: this day in the past years, trips and people
+• Vault albums, encrypted on the device and opened with a PIN or Touch ID
+• A widget with your memories
+• For iPhone, iPad and Mac, in light and dark
+
+If you already have the SavOffice app you do not need SavPhotos too: it is already in there, with all the other apps of the suite. SavPhotos is for those who want only this one.
+
+It uses a SavOffice account, the same in every app. Open source, no ads, no trackers.
+Developed by Saverio Morelli.

@@ -1,0 +1,16 @@
+Le tue foto e i tuoi video in una galleria ordinata per il giorno in cui li hai scattati, su ogni dispositivo.
+
+• Carica dal tuo dispositivo: quello che c’è già viene saltato e la data resta
+• Album, da condividere con un link
+• Visualizzatore a schermo intero, preferiti, ricerca e doppioni da unire
+• Persone: i volti si trovano sul tuo dispositivo e puoi spegnere la funzione
+• I luoghi su una mappa disegnata senza servizi esterni
+• Ricordi: questo giorno negli anni passati, viaggi e persone
+• Album del Vault, cifrati sul dispositivo e aperti con un PIN, con Face ID o Touch ID
+• Un widget con i tuoi ricordi
+• Per iPhone, iPad e Mac, chiara e scura
+
+Se hai già l’app SavOffice non ti serve anche SavPhotos: è già lì dentro, con tutte le altre app della suite. SavPhotos è per chi vuole solo questa.
+
+Usa un account SavOffice, lo stesso in tutte le app. Open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

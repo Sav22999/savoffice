@@ -1,0 +1,25 @@
+1. PURPOSE
+SavPodcasts is a podcast player. It is for people who listen to podcasts on more than one device and want their subscriptions, queue and position to follow them. It is one of the apps of SavOffice, published on its own for people who want only this one.
+
+2. HOW TO TRY IT
+On the first page press "Sign in", then "Continue with SavAccount", and use the email and password given above (no code is needed; the first time you are asked to accept the terms).
+a. Sign in with the demo account. Press "Add a podcast", look for any podcast by name and follow it.
+b. Open an episode and press Play: the player has speed, skips, a timer and the queue. The sound goes on in the background.
+c. An address of any public podcast feed can be added too, and an OPML file imported.
+d. User content: subscriptions are private to the account. The app has no public area.
+Deleting the account: Settings > Your data > Delete the account.
+
+3. NATIVE PARTS
+A widget with the next episodes, playing in the background with the controls of the system, opening OPML files.
+
+4. OUTSIDE SERVICES
+Accounts and data are on our own server (hosting by Aruba S.p.A., European Union). Sign-in is by email and password or with SavAccount, our own account service. Search asks two open podcast catalogues, fyyd.de and Podcast Index, through our server. Episodes play from the address that the publisher gives in the public feed. An optional search of pictures or videos works only if a person enters their own key of Brave Search or YouTube. No advertising, analytics or tracking service.
+
+5. REGIONS
+The app is the same everywhere, in English and Italian.
+
+6. REGULATED SECTORS AND THIRD-PARTY MATERIAL
+The app is not in a regulated sector. The app does not host, copy or change any episode: each one plays from its publisher's own server, with its title and author, as in any podcast player that reads public RSS feeds.
+
+7. PURCHASES
+There is nothing to buy, in the app or outside it: no subscriptions, no paid content, no ads.
