@@ -1,5 +1,5 @@
 /** Home: the papers to start a new notebook, the notebooks of the account as covers on a shelf (grid or list, search, sort), the starred ones, the notebooks with a tag and the trash. */
-import { btn, colorRow, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, tile, toast } from './ui.js';
+import { btn, colorRow, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, autofocus, mobile, primary, put, ask, tile, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, guestId, guests } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -65,7 +65,7 @@ const pickSavnot = () => { const f = h('input', { type: 'file', accept: '.savnot
 export function newNotebook(paperPick) {
   const p = prefs(), s = defaultSettings({ ...(p.nb || {}), paper: paperPick || p.nb?.paper });
   s.cover = COVERS[Math.floor(Math.random() * COVERS.length)];
-  const name = h('sav-input', { label: t('title_l'), placeholder: t('untitled'), maxlength: 160, autofocus: true });
+  const name = h('sav-input', { label: t('title_l'), placeholder: t('untitled'), maxlength: 160, autofocus });
   const { group: covers, row: coverRow } = colorRow(COVERS, s.cover, t('cover'));
   const size = h('sav-select', { 'sheet-on-mobile': true, label: t('page_size'), value: s.size, size: 'sm' }, Object.keys(SIZES).map((k) => h('option', { value: k }, t('size_' + k))));
   const orient = h('sav-radio-group', { appearance: 'buttons', size: 'sm', value: s.orient, label: t('orient') }, h('sav-radio', { value: 'p' }, t('portrait')), h('sav-radio', { value: 'l' }, t('landscape')));

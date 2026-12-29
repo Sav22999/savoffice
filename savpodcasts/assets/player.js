@@ -19,9 +19,12 @@
 import { btn, drop, h, iconBtn, put, soItems, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, EPS, api, keep } from './store.js';
+import { cover } from './eps.js';
 import { PLAYER, prefs, setPrefs } from './account.js';
 
 const NOW_KEY = 'savpodcasts-now';
+/** The installed app: on phones and upright tablets the player is one row over the bar of the places, and a whole screen when it is opened (app.css .dk-bar, .plsheet). */
+const APP = document.documentElement.dataset.installed;
 const SKIP = 10; // the step of the 10-second buttons of sav-audio, also for headphones and keys
 /** The speeds of sav-audio (its speed button goes through them). */
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -250,7 +253,7 @@ function keys(e) {
 // ------------------------------------------------------------------ the dock and the big player
 
 /** The controls of sav-audio in the dock, and in the big player (with mute and volume too). */
-const DOCK_CONTROLS = 'play skip seek time speed', SHEET_CONTROLS = 'play skip seek time speed mute volume';
+const DOCK_CONTROLS = 'play skip seek time speed', SHEET_CONTROLS = APP ? 'play skip seek time speed' : 'play skip seek time speed mute volume'; // a phone has its own buttons for the volume
 
 function build() {
   if (dock) return;
@@ -295,10 +298,18 @@ function build() {
   const miniPlay = h('sav-button.dk-mplay', { variant: 'primary', appearance: 'solid', size: 'sm', square: true, icon: 'play', label: t('play'), onclick: () => toggle() });
   dock.append(h('div.dk-mini', h('button.dk-mcv', { type: 'button', title: t('show_player'), 'aria-label': t('show_player'), onclick: () => setMini(false) }, miniCv, h('span.dk-mring')), miniPlay,
     iconBtn('chevron-up', t('show_player'), () => setMini(false), { place: 'top', class: 'dk-mshow' })));
+  if (APP) {
+    const cv = h('span.dk-bcv'), ttl = h('b'), pod = h('small');
+    const bPlay = h('sav-button', { variant: 'neutral', appearance: 'ghost', square: true, icon: 'play', label: t('play'), onclick: () => toggle() });
+    const bNext = h('sav-button', { variant: 'neutral', appearance: 'ghost', square: true, icon: 'skip-forward', label: t('next_ep'), onclick: () => next() });
+    dock.append(h('div.dk-bar', h('button.dk-bopen', { type: 'button', 'aria-label': t('open_player'), onclick: () => openSheet() }, cv, h('span', ttl, pod)), bPlay, bNext));
+    dock._bar = { cv, ttl, pod, play: bPlay, next: bNext };
+    window.addEventListener('pod-queue', paintMini);
+  }
   dock._slot = slot;
   dock._mini = { cv: miniCv, play: miniPlay };
   addEventListener('pod-player', paintMini);
-  audio.addEventListener('timeupdate', () => { if (dock.classList.contains('mini')) dock.style.setProperty('--done', (audio.duration ? Math.min(100, (audio.currentTime / audio.duration) * 100) : 0) + '%'); });
+  audio.addEventListener('timeupdate', () => { if (APP || dock.classList.contains('mini')) dock.style.setProperty('--done', (audio.duration ? Math.min(100, (audio.currentTime / audio.duration) * 100) : 0) + '%'); });
   setMini(localStorage.getItem('savpodcasts-mini') === '1', true);
   dock.soMenu = playerMenu(false);
 }
@@ -355,12 +366,20 @@ function paintMini() {
   m.play.icon = on ? 'pause' : 'play';
   m.play.label = t(on ? 'pause' : 'play');
   m.play.title = `${t(on ? 'pause' : 'play')} – ${cur.title}`;
+  const b = dock._bar;
+  if (!b) return;
+  if (b.of !== cur.id) { b.of = cur.id; put(b.cv, cover(cur.thumb, cur.podcast?.title || cur.title, 'sm')); }
+  b.ttl.textContent = cur.title;
+  b.pod.textContent = cur.podcast?.title || '';
+  b.play.icon = on ? 'pause' : 'play';
+  b.play.label = t(on ? 'pause' : 'play');
+  b.next.hidden = !S.queue.length;
 }
 
 function openSheet() {
   if (!cur) return;
   if (!sheet) {
-    const img = h('img.pl-cover', { alt: '' });
+    const img = h('div.pl-cover');
     const ttl = h('a.pl-title'), pod = h('a.pl-pod');
     const slot = h('div.pl-slot');
     const sleep = h('sav-button', { appearance: 'outline', variant: 'neutral', size: 'sm', icon: 'timer' }, t('sleep'));
@@ -388,7 +407,7 @@ function openSheet() {
 function paintSheet() {
   const p = sheetParts;
   if (!p || !cur) return;
-  if (cur.image) { p.img.src = cur.image; p.img.hidden = false; } else p.img.hidden = true;
+  if (p.of !== cur.id) { p.of = cur.id; put(p.img, cover(cur.image, cur.podcast?.title || cur.title, 'lg')); }
   p.ttl.textContent = cur.title;
   p.ttl.href = '#/e/' + cur.id;
   p.pod.textContent = cur.podcast?.title || '';

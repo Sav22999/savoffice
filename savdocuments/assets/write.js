@@ -1,5 +1,5 @@
 /** The writing screen. */
-import { ask, btn, colorPop, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, errText, face, fail, h, icon, iconBtn, INKS, item, K, keepCaret, menuAt, mobile, num, PASTEL, primary, put, select, tile, toast, toggle } from './ui.js';
+import { ask, btn, colorPop, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, errText, face, fail, h, icon, iconBtn, INKS, installed, item, K, keepCaret, layer, menuAt, mobile, num, PASTEL, phone, primary, put, select, tile, toast, toggle, toList } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, keep, local, localStore, offline, remoteStore, shrink } from './store.js';
 import { Editor } from './editor.js';
@@ -83,7 +83,7 @@ export async function openWriter(root, pid, opt = {}) {
   const downB = iconBtn('download', t('download'), () => downloadDialog(), { size: 'md' });
   const menuB = drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => moreItems(), { placement: 'bottom-end', label: data.doc.title });
   // the pieces of the bars that each person may show or not, and in what order (⋮ → Customise the bars, kept with the account)
-  const homeA = h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', { 'data-so-name': '' }, title, status), accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savdocuments' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' })); // on the right, always: ⋮, the apps of SavOffice, the account
+  const homeA = installed ? iconBtn('arrow-left', t('back'), () => toList(), { size: 'md', class: 'mback' }) : h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', { 'data-so-name': '' }, title, status), accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savdocuments' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' })); // on the right, always: ⋮, the apps of SavOffice, the account
   const T2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, download: mobile() || lim.noDownload ? null : downB }; // ⌘ is the one of SavOffice after ⋮ (savoffice-apps), as in every app of the suite: it opens this editor's palette
   const top = h('header.etop');
   const note = editable ? null : h('sav-alert.robar', { variant: data.doc.review ? 'warning' : 'neutral', noicon: true }, data.doc.review ? t('a_review_bar') : data.doc.role === 'commenter' ? t('can_comment') : t('read_only'));
@@ -91,7 +91,7 @@ export async function openWriter(root, pid, opt = {}) {
   const spellB = btn('', { size: 'sm', appearance: 'ghost', icon: 'spell-check', onclick: () => (W.spell?.list.length ? W.spell.next() : window.SavOffice.spell.settings()) });
   const paintSpell = (n) => { put(spellB, String(n)); spellB.title = t(n ? 'spell_next' : 'spell_none'); spellB.setAttribute('aria-label', n + ' · ' + spellB.title); spellB.hidden = !n; };
   paintSpell(0);
-  const SB = { side: iconBtn('panel-left', t('outline'), () => toggleLeft(), { place: 'top' }), pages: pageB, words: wordB, ovr: editable ? ovrB : null, spell: editable && window.SavOffice?.spell ? spellB : null, focus: editable ? iconBtn('maximize', t('focus'), () => focusMode(), { place: 'top' }) : null, fit: iconBtn('fullscreen', t('fit'), () => setZoom('fit'), { place: 'top' }), zoom: zoomEl };
+  const SB = { side: iconBtn('panel-left', t('outline'), () => toggleLeft(), { place: 'top' }), pages: pageB, words: wordB, ovr: editable && !installed ? ovrB : null, spell: editable && window.SavOffice?.spell ? spellB : null, focus: editable ? iconBtn('maximize', t('focus'), () => focusMode(), { place: 'top' }) : null, fit: iconBtn('fullscreen', t('fit'), () => setZoom('fit'), { place: 'top' }), zoom: zoomEl };
   const bottom = h('div.ebottom');
   /** A bar as each person chose it (⋮ → Customise the bars, kept with the account): its list, in order, with '|' a separator,
    *  '_' a fixed space and '~' an adaptive one (SavOffice.bars); what it has at first when nothing was chosen. */
@@ -207,7 +207,9 @@ export async function openWriter(root, pid, opt = {}) {
     rulers?.draw();
   }
   desk.addEventListener('scroll', () => { pageText(); floatBars(); rulers?.draw(); }, { passive: true });
-  function focusMode() { const on = frame.classList.toggle('focusing'); ed.ed.classList.toggle('focus', on); if (on) toast(t('focus_esc'), 'neutral', { duration: 1800 }); }
+  let focusDone = null;
+  const unfocusB = matchMedia('(pointer: coarse)').matches ? iconBtn('minimize', t('focus_out'), () => focusMode(), { size: 'md', appearance: 'soft', class: 'unfocus', place: 'left' }) : null; // no Esc without a keyboard
+  function focusMode() { const on = frame.classList.toggle('focusing'); ed.ed.classList.toggle('focus', on); if (unfocusB) frame.append(unfocusB); else if (on) toast(t('focus_esc'), 'neutral', { duration: 1800 }); focusDone?.(); focusDone = on ? layer(() => focusMode()) : null; }
 
   // rulers and margins
   let rulers = null;
@@ -451,7 +453,8 @@ export async function openWriter(root, pid, opt = {}) {
   const FMT_ITEMS = () => [['type', 'pilcrow', t('styles')], ['font', 'type', t('font')], ['size', 'a-large-small', t('size')], ['bold', 'bold', t('bold')], ['italic', 'italic', t('italic')], ['underline', 'underline', t('underline')], ['strike', 'strikethrough', t('strike'), { more: true }],
     ['color', 'baseline', t('color')], ['mark', 'highlighter', t('highlight')], ['link', 'link', t('link')], ['more', 'type', t('more_format')], ['ul', 'list', t('s_ul')], ['ol', 'list-ordered', t('s_ol')], ['check', 'list-checks', t('s_check'), { more: true }],
     ['align', 'text-align-start', t('align')], ['lh', 'between-horizontal-start', t('line_height'), { more: true }], ['outdent', 'indent-decrease', t('outdent'), { more: true }], ['indent', 'indent-increase', t('indent'), { more: true }], ['paint', 'paint-roller', t('painter'), { more: true }], ['clear', 'remove-formatting', t('clear'), { more: true }]].filter(([k]) => B[k]);
-  const FMT_DEF = ['type', 'font', 'size', '|', 'bold', 'italic', 'underline', 'strike', 'color', 'mark', 'link', 'more', '|', 'ul', 'ol', 'check', '|', 'align', 'lh', 'outdent', 'indent', '|', 'paint', 'clear'];
+  const FMT_DEF = phone() ? ['type', 'bold', 'italic', 'underline', 'color', 'mark', '|', 'ul', 'ol', 'check', '|', 'align', 'outdent', 'indent', '|', 'link', 'more', 'strike', 'clear', 'paint', '|', 'font', 'size', 'lh'] : ['type', 'font', 'size', '|', 'bold', 'italic', 'underline', 'strike', 'color', 'mark', 'link', 'more', '|', 'ul', 'ol', 'check', '|', 'align', 'lh', 'outdent', 'indent', '|', 'paint', 'clear'];
+  /* a phone shows seven or eight buttons before one has to scroll: first the ones used at every line */
   function layoutFmt() { put(fmt, barList('tools', FMT_DEF, FMT_ITEMS()).map((k) => barEl(k, B))); }
   function buildToolbars() {
     if (!editable) return;
@@ -538,7 +541,12 @@ export async function openWriter(root, pid, opt = {}) {
   };
   addEventListener('keydown', globalKeys);
   ownShortcuts(shortcuts); // the menu of the account and ? show the keys of the editor
-  desk.addEventListener('mouseup', () => { if (!W.clip || !desk.classList.contains('painting')) return; const r = ed.range(); if (!r || r.collapsed) return; const x = W.clip; W.clip = null; B.paint.on(false); desk.classList.remove('painting'); ed.pasteFormat(x); });
+  const paint = () => { if (!W.clip || !desk.classList.contains('painting')) return; const r = ed.range(); if (!r || r.collapsed) return; const x = W.clip; W.clip = null; B.paint.on(false); desk.classList.remove('painting'); ed.pasteFormat(x); };
+  desk.addEventListener('mouseup', paint);
+  // with a finger: when the handles of the selection have been still for a moment
+  let paintT = 0;
+  const painting = () => { clearTimeout(paintT); if (W.clip && desk.classList.contains('painting') && matchMedia('(pointer: coarse)').matches) paintT = setTimeout(paint, 900); };
+  document.addEventListener('selectionchange', painting);
   /**
    * Paste from a menu, with or without the format: the clipboard is read with the permission of the browser (it may ask);
    * where it cannot be read the keys still paste, and the message says which.
@@ -559,6 +567,8 @@ export async function openWriter(root, pid, opt = {}) {
     const lt = e.target.closest('table[data-ss]'), cell = lt ? null : e.target.closest('td,th'), fig = e.target.closest('figure'), mark = lt ? '' : document.getSelection().toString();
     if (!cell && !fig && !mark && !lt && !e.target.closest('hr,.toc,.pb,.vfill')) return; // the menu of the browser has the spelling
     if (mark && !cell && !fig && e.shiftKey) return;
+    // held with a finger (Android sends this event for it): the words are chosen, and stretched, with the handles of the system
+    if (e.pointerType === 'touch' && !fig && !lt && !e.target.closest('hr,.toc,.pb')) return;
     e.preventDefault();
     const v = e.target.closest('figure,hr,.toc,.pb,.vfill,table[data-ss]');
     if (v) ed.select(v);
@@ -662,7 +672,7 @@ export async function openWriter(root, pid, opt = {}) {
     const show = r && !r.collapsed && !st.sel && bubble.childElementCount && prefs().bubble !== false && !(touch && editable) && !ed.ed.querySelector('.csel') && r.toString().trim() && !document.querySelector('sav-dialog[open],sav-popover[open]');
     bubble.hidden = !show;
     if (show) over(bubble, r.getBoundingClientRect());
-    const target = st.sel || (st.cell && st.cell.isConnected ? st.cell.closest('table') : null), on = editable && objbar.childElementCount && target?.isConnected && (bubble.hidden || !!st.sel) && W.tab !== 'format';
+    const target = st.sel || (st.cell && st.cell.isConnected ? st.cell.closest('table') : null), on = editable && objbar.childElementCount && target?.isConnected && (bubble.hidden || !!st.sel) && (mobile() ? !W.tab : W.tab !== 'format');
     objbar.hidden = !on;
     if (on) over(objbar, target.getBoundingClientRect(), true);
   }
@@ -691,7 +701,8 @@ export async function openWriter(root, pid, opt = {}) {
   // ------------------------------------------------------------------ outline
 
   let leftOn = !mobile() && prefs().outline !== false && innerWidth > 1150;
-  function toggleLeft() { leftOn = !leftOn; frame.classList.toggle('left-open', leftOn); if (!mobile()) setPrefs({ outline: leftOn }).catch(() => {}); drawLeft(); setTimeout(() => (W.fit ? setZoom('fit', true) : ed.later()), 60); }
+  let leftDone = null, panelDone = null; // over the page on phones and tablets: the back of the system closes them
+  function toggleLeft() { leftOn = !leftOn; leftDone?.(); leftDone = leftOn && mobile() ? layer(() => toggleLeft()) : null; frame.classList.toggle('left-open', leftOn); if (!mobile()) setPrefs({ outline: leftOn }).catch(() => {}); drawLeft(); setTimeout(() => (W.fit ? setZoom('fit', true) : ed.later()), 60); }
   function drawLeft() {
     frame.classList.toggle('left-open', leftOn);
     SB.side?.on?.(leftOn); // lit while the panel is open, as in the other apps
@@ -716,6 +727,7 @@ export async function openWriter(root, pid, opt = {}) {
   function setTab(name, force) {
     flushSettings();
     W.tab = W.tab === name && !force ? '' : name;
+    panelDone?.(); panelDone = W.tab && mobile() ? layer(() => setTab(W.tab)) : null;
     frame.classList.toggle('has-panel', !!W.tab);
     if (W.tab !== 'find') clearFind();
     drawRail();
@@ -974,7 +986,16 @@ export async function openWriter(root, pid, opt = {}) {
     return [...(mobile() && !S.user ? [['log-in', t('sign_in'), () => { location.hash = '#/signin'; }], '-'] : []),
       // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead); phones: undo and redo too (the title bar has no room for them)
       ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
-      ...(mobile() && editable ? [['undo-2', t('undo'), () => ed.undo()], ['redo-2', t('redo'), () => ed.undo(true)], '-'] : []), ['replace', t('find'), () => setTab('find', true), { kbd: 'Mod+F' }], editable && window.SavOffice?.spell ? ['spell-check', window.SavOffice.spell.label(), () => window.SavOffice.spell.settings()] : null, editable && !isLocal ? ['history', t('history'), () => setTab('history', true)] : null, ['volume-2', speaking() ? t('stop_reading') : t('read_aloud'), () => speak()], editable ? ['maximize', t('focus'), () => focusMode()] : null, ['tally-5', t('counts'), () => countsDialog()], '-', ...dlItems(), !isLocal && S.user && !data.doc.review && !lim.noCopy ? ['book-open', t('to_book'), () => toBook()] : null, lim.noDownload ? null : ['printer', t('print'), () => printDoc(), { kbd: 'Mod+P' }], ['file-up', t('open_'), () => importFile()], !isLocal && S.user && !data.doc.review && !lim.noCopy ? ['copy-plus', t('duplicate'), () => duplicate()] : null, owner && !isLocal ? ['layout-template', t('as_template'), async () => { await setPrefs({ templates: [...new Set([...(prefs().templates || []), pid])].slice(-30) }); toast(t('as_template_done'), 'success'); }] : null, !isLocal ? ['link', t('copy_link'), () => copyText(location.href)] : null, '-', !mobile() && window.SavOffice?.bars ? ['settings-2', window.SavOffice.bars.menuLabel(), () => toolsDialog()] : null, !mobile() && editable && window.SavOffice?.bars?.modeItem ? ((m) => [m.icon, m.label, m.run])(window.SavOffice.bars.modeItem()) : null, ['keyboard', t('shortcuts'), () => shortcuts()], !isLocal && !owner && !data.doc.review ? ['flag', t('report'), () => reportDialog(pid)] : null, owner && !isLocal && !data.doc.deleted ? '-' : null, owner && !isLocal && !data.doc.deleted ? ['trash', t('to_trash'), async () => { await W.sync?.flush(); await api('doc.trash', { doc: pid }); toast(t('moved_trash')); location.hash = '#/'; }, { danger: true }] : null];
+      // the words chosen with a finger: what the menu over the text has for the mouse (on touch screens that one is the system's)
+      ...(() => {
+        const kept = matchMedia('(pointer: coarse)').matches && editable && String(getSelection()).trim() ? ed.range()?.cloneRange() : null;
+        if (!kept || kept.collapsed) return [];
+        // the sheet of the menu may take the selection away
+        const again = () => { const s = getSelection(); s.removeAllRanges(); s.addRange(kept); };
+        const l = [W.canComment ? ['message-square-text', t('c_add'), () => { again(); startComment(); }] : null].filter(Boolean);
+        return l.length ? [...l, '-'] : [];
+      })(),
+      ...(mobile() && !installed && editable ? [['undo-2', t('undo'), () => ed.undo()], ['redo-2', t('redo'), () => ed.undo(true)], '-'] : []), ['replace', t('find'), () => setTab('find', true), { kbd: 'Mod+F' }], editable && window.SavOffice?.spell ? ['spell-check', window.SavOffice.spell.label(), () => window.SavOffice.spell.settings()] : null, editable && !isLocal ? ['history', t('history'), () => setTab('history', true)] : null, ['volume-2', speaking() ? t('stop_reading') : t('read_aloud'), () => speak()], editable ? ['maximize', t('focus'), () => focusMode()] : null, ['tally-5', t('counts'), () => countsDialog()], '-', ...dlItems(), !isLocal && S.user && !data.doc.review && !lim.noCopy ? ['book-open', t('to_book'), () => toBook()] : null, lim.noDownload ? null : ['printer', t('print'), () => printDoc(), { kbd: 'Mod+P' }], ['file-up', t('open_'), () => importFile()], !isLocal && S.user && !data.doc.review && !lim.noCopy ? ['copy-plus', t('duplicate'), () => duplicate()] : null, owner && !isLocal ? ['layout-template', t('as_template'), async () => { await setPrefs({ templates: [...new Set([...(prefs().templates || []), pid])].slice(-30) }); toast(t('as_template_done'), 'success'); }] : null, !isLocal ? ['link', t('copy_link'), () => copyText(location.href)] : null, '-', !mobile() && window.SavOffice?.bars ? ['settings-2', window.SavOffice.bars.menuLabel(), () => toolsDialog()] : null, !mobile() && editable && window.SavOffice?.bars?.modeItem ? ((m) => [m.icon, m.label, m.run])(window.SavOffice.bars.modeItem()) : null, phone() ? null : ['keyboard', t('shortcuts'), () => shortcuts()], !isLocal && !owner && !data.doc.review ? ['flag', t('report'), () => reportDialog(pid)] : null, owner && !isLocal && !data.doc.deleted ? '-' : null, owner && !isLocal && !data.doc.deleted ? ['trash', t('to_trash'), async () => { await W.sync?.flush(); await api('doc.trash', { doc: pid }); toast(t('moved_trash')); location.hash = '#/'; }, { danger: true }] : null];
   }
 
   // command palette
@@ -1056,8 +1077,10 @@ export async function openWriter(root, pid, opt = {}) {
     window.speechSynthesis?.cancel();
     clearTimeout(W.outT);
     removeEventListener('keydown', globalKeys);
+    document.removeEventListener('selectionchange', painting);
     ownShortcuts(null);
     removeEventListener('beforeunload', unload);
+    for (const done of [focusDone, leftDone, panelDone]) done?.();
     for (const k of ['sd-find', 'sd-find-now', 'sd-comment', 'sd-note']) CSS.highlights?.delete(k);
   };
   { const cm = isLocal ? null : cmLink(pid); if (cm !== null) openCm(cm); }

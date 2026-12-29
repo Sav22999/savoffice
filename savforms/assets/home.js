@@ -3,7 +3,7 @@
  * takes answers, the deadline), with a search and a few filters. As the homes of the other apps of SavOffice. The forms
  * other people share with the account are there too (whose they are, what one may do), and in «Shared with me».
  */
-import { ask, btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, iconBtn, item, mobile, primary, put, tile, toast } from './ui.js';
+import { ask, btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, iconBtn, installed, item, mobile, primary, put, tile, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, drop, formLink, keep } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -116,7 +116,7 @@ export function formMenu(f, after = () => {}) {
 export function newForm() {
   const list = models();
   let pick = list[0][0];
-  const name = h('sav-input', { label: t('form_name'), placeholder: t('untitled'), maxlength: 160, autofocus: true });
+  const name = h('sav-input', { label: t('form_name'), placeholder: t('untitled'), maxlength: 160, autofocus: !installed() }); // installed: the keyboard would cover the models
   const cards = {};
   const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick));
   const grid = h('div.mpick', list.map(([k, ic, color]) => (cards[k] = tile(t('m_' + k), () => { pick = k; mark(); }, { class: 'qt mtile', style: `--c:${color}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('m_' + k)), h('small.muted', t('m_' + k + '_t')))))));

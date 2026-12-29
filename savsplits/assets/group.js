@@ -31,6 +31,10 @@ const TABS = [['expenses', 'receipt'], ['stats', 'pie-chart'], ['people', 'users
 const LP = shareLevels(VIEWER_EDITOR), LL = shareLevels(VIEW_EDIT);
 const GROUP_ICONS = ['user', 'wallet', 'plane', 'house', 'heart', 'party-popper', 'users', 'building', 'utensils', 'car', 'tent', 'gift', 'shopping-cart', 'graduation-cap', 'dumbbell', 'music', 'briefcase', 'coffee', 'globe', 'star'];
 let sc = null; // the screen open now
+/** Installed on a phone or a tablet the group has one bar (back, its name, its buttons); up to 900px each tab is a screen of its own. */
+const APP = !!document.documentElement.dataset.installed;
+const narrow = matchMedia('(max-width: 900px)');
+const phone = () => APP && narrow.matches;
 
 const G = () => S.G;
 const cur = () => S.G.group.currency;
@@ -39,7 +43,7 @@ const base = () => (S.G.src.code ? '#/j/' + S.G.src.code : '#/g/' + S.G.group.id
 export const linkUrl = (code) => location.origin + location.pathname.replace(/[^/]*$/, '') + '#/j/' + code;
 const isGuest = () => !S.user || !S.user.verified;
 const personal = () => S.G?.group.kind === 'personal';
-const tabsOf = () => (personal() ? TABS.filter(([k]) => k !== 'people') : TABS);
+const tabsOf = () => (personal() ? TABS.filter(([k]) => k !== 'people') : phone() ? [TABS[0], ['balances', 'scale'], ...TABS.slice(1)] : TABS);
 
 export async function groupScreen(root, where, tab) {
   // stale: the changes made offline went out (store.js): read again as the server has it, not as replayed here
@@ -90,7 +94,8 @@ export async function groupScreen(root, where, tab) {
   addEventListener('keydown', onKey);
   addEventListener('savsplits-budget', onBudget);
   document.addEventListener('visibilitychange', onVis);
-  return () => { stop(); cmPanel?.hide?.(); removeEventListener('keydown', onKey); removeEventListener('savsplits-budget', onBudget); document.removeEventListener('visibilitychange', onVis); };
+  if (APP) narrow.addEventListener('change', redraw); // the tablet turned
+  return () => { narrow.removeEventListener('change', redraw); stop(); cmPanel?.hide?.(); removeEventListener('keydown', onKey); removeEventListener('savsplits-budget', onBudget); document.removeEventListener('visibilitychange', onVis); };
 }
 
 // ------------------------------------------------------------------ comments (comments.js)
@@ -247,8 +252,9 @@ async function refresh(force) {
 }
 export const redraw = () => { if (sc?.el?.isConnected) draw(sc.el.parentNode); };
 function setTab(k) {
-  if (k === 'balances') { document.querySelector('.bcard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (k === 'balances' && !phone()) { document.querySelector('.bcard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   history.replaceState(null, '', base() + '/' + k); sc.tab = k; redraw();
+  if (phone()) scrollTo(0, 0);
 }
 const openExpense = (e, preset) => import('./expense.js').then((m) => m.expenseDialog(e, preset)).catch(fail);
 
@@ -259,15 +265,17 @@ const openExpense = (e, preset) => import('./expense.js').then((m) => m.expenseD
  * four numbers, then the balances and who pays whom on the side and the expenses (with charts, people, history) beside.
  */
 function draw(root) {
-  const d = G(), g = d.group, me = meId();
-  const top = h('header.htop', brand(S.user ? '#/' : '#/welcome'), h('div.spacer'),
+  const d = G(), g = d.group, me = meId(), slim = phone();
+  if (!tabsOf().some(([k]) => k === sc.tab)) sc.tab = 'expenses';
+  const top = APP ? null : h('header.htop', brand(S.user ? '#/' : '#/welcome'), h('div.spacer'),
     isGuest() ? [langButton(), appsButton(), btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => { sessionStorage.setItem('savsplits-next', location.hash); go('#/signin'); } })] : userMenu());
   const people = d.members.filter((m) => m.active);
-  const head = h('div.rhead', h('span.spacer'), h('span.here', { role: 'group' }),
-    iconBtn('refresh-cw', t('refresh'), () => refresh(true)), canWrite() && d.via === 'account' ? btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => settingsDialog() }) : null,
+  const head = h(APP ? 'header.htop.rhead.gtop' : 'div.rhead', APP ? [h('a.eback', { href: S.user ? '#/' : '#/welcome', 'aria-label': t('my_groups') }, icon('arrow-left')), h('h1.gname', g.name)] : null, h('span.spacer'), h('span.here', { role: 'group' }),
+    APP && isGuest() ? btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => { sessionStorage.setItem('savsplits-next', location.hash); go('#/signin'); } }) : null,
+    slim ? null : iconBtn('refresh-cw', t('refresh'), () => refresh(true)), canWrite() && d.via === 'account' && !slim ? btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => settingsDialog() }) : null,
     sc.cm ? h('sav-tooltip', { content: t('comments'), placement: 'bottom', delay: 350 }, h('sav-button.cmbtn', { icon: S.cmCount ? 'message-square-text' : 'message-square', size: 'sm', appearance: 'outline', variant: 'neutral', label: t('comments'), onclick: () => commentsPanel() }, h('span.lbl', t('comments')), h('span.cmc', { hidden: !S.cmCount || null }, S.cmCount ? String(S.cmCount) : ''))) : null,
-    personal() ? null : btn(shareLabel(sharedWith()), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog() }), canWrite() ? primary(t('add_expense'), { icon: 'plus', size: 'sm', class: 'addb', onclick: () => openExpense() }) : null, groupMenu());
-  const title = h('div.rtitle', h('span.rk', icon(groupIcon(g)), t('k_' + g.kind)), h('h1', g.name), h('p.muted', [people.map((m) => m.name).join(', '), t('updated_w', { w: when(g.updated) })].filter(Boolean).join(' · ')), g.notes ? h('p.gnotes', g.notes) : null);
+    personal() ? null : btn(shareLabel(sharedWith()), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog() }), canWrite() ? primary(t('add_expense'), { icon: 'plus', size: 'sm', class: 'addb', onclick: () => openExpense() }) : null, groupMenu(), APP && !slim && !isGuest() ? userMenu() : null);
+  const title = h('div.rtitle', h('span.rk', icon(groupIcon(g)), t('k_' + g.kind)), APP ? null : h('h1', g.name), h('p.muted', [people.map((m) => m.name).join(', '), t('updated_w', { w: when(g.updated) })].filter(Boolean).join(' · ')), g.notes ? h('p.gnotes', g.notes) : null);
   // the four numbers as sav-stat, as the results of SavForms and the work of SavClasses; what you get back or owe keeps its green or red
   const st = (label, value, ic, cls) => h('sav-stat', { label, value, icon: ic, class: cls || null });
   const ex = d.expenses.filter((e) => e.kind === 'expense'), mine = me ? +d.balance[me] || 0 : null;
@@ -281,11 +289,13 @@ function draw(root) {
   const fab = canWrite() ? h('sav-button.so-fab', { variant: 'primary', appearance: 'solid', icon: 'plus', label: t('add_expense'), size: 'lg', onclick: () => openExpense() }) : null;
   // phones and tablets: the tabs of the group in the bar at the bottom of SavOffice (the row of tabs is left out)
   const bnav = window.SavOffice?.bottomNav?.({ label: g.name, current: sc.tab, items: tabsOf().map(([k, ic]) => ({ value: k, icon: ic, label: t('tab_' + k), run: () => setTab(k) })) });
+  const k = sc.tab;
   const el = h('div.home.resp', { style: `--c:${g.color}` }, top,
-    h('main.rmain', head, title, susBanner(), offlineClash(), banner(me), stats, personal() ? h('div.rbody.solo', h('sav-card.tcard', tabs)) : h('div.rbody', h('div.rside', balancesCard(), settleCard()), h('sav-card.tcard', tabs))), credit(), fab, bnav);
+    APP ? head : null, slim ? h('main.rmain.slim', { 'data-tab': k }, k === 'expenses' ? [title, susBanner(), offlineClash(), banner(me)] : null, k === 'expenses' || k === 'stats' ? stats : null, k === 'balances' ? [balancesCard(), settleCard()] : h('div.rbody.solo', h('sav-card.tcard', tabs)))
+      : h('main.rmain', APP ? null : head, title, susBanner(), offlineClash(), banner(me), stats, personal() ? h('div.rbody.solo', h('sav-card.tcard', tabs)) : h('div.rbody', h('div.rside', balancesCard(), settleCard()), h('sav-card.tcard', tabs))), slim ? null : credit(), fab, bnav);
   put(root, el);
   sc.el = el;
-  fillTab(tabs);
+  if (k !== 'balances') fillTab(tabs);
   drawHere();
   markCm();
   document.title = g.name + ' – SavSplits';
@@ -646,8 +656,10 @@ function actText(x) {
 function groupMenu() {
   const d = G();
   const account = d.via === 'account';
-  return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', size: 'sm', square: true }), () => [
-    // «Edit» (the settings of the group) and «Share» are buttons of the bar: not here again
+  const edit = canWrite() && account;
+  return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: APP ? 'ghost' : 'outline', variant: 'neutral', size: 'sm', square: true }), () => [
+    // «Edit» (the settings of the group) and «Share» are buttons of the bar: not here again, but on an installed phone
+    phone() && edit ? ['pencil', t('edit'), () => settingsDialog()] : null, phone() ? ['refresh-cw', t('refresh'), () => refresh(true)] : null, phone() ? '-' : null,
     d.me && canWrite() && account ? ['file-up', t('import_bank'), () => importBank()] : null,
     d.me && canWrite() && account ? '-' : null,
     ['download', t('save_savspl'), () => import('./files.js').then((m) => m.saveSavspl(G()))],

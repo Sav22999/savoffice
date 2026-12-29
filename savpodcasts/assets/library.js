@@ -2,7 +2,7 @@
  * Library: the podcasts followed (covers, with how many new episodes), what is half listened, the starred episodes and
  * the history. Also OPML, the file every podcast app reads and writes: in (import) and out (export).
  */
-import { btn, dropBtn, empty, fail, h, put, select, toast } from './ui.js';
+import { btn, dropBtn, empty, fail, h, put, select, toast, goesOn } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, keep } from './store.js';
 import { commands, followedCommands, go, prefs, setPrefs } from './account.js';
@@ -79,6 +79,7 @@ export function libraryScreen(root, tab = 'podcasts') {
       const fill = () => {
         put(list, eps.map((e) => epRow(e, { podcast: true })));
         put(more, r.more ? btn(t('load_more'), { block: true, class: 'more', onclick: async () => { r = await api('pod.library', undefined, { tab: k, offset: eps.length }); eps = eps.concat(keep(r.episodes)); fill(); } }) : null);
+        goesOn(more);
       };
       fill();
       const none = { progress: ['circle-play', t('none_progress'), ''], starred: ['star', t('none_starred'), t('none_starred_t')], history: ['history', t('none_history'), ''] }[k];

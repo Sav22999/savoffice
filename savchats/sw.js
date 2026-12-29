@@ -7,8 +7,8 @@
  *   pages, scripts and styles: network first, the kept copy when offline · icons: kept copy first
  */
 importScripts('../assets/savoffice/offline-sw.js?v=2');
-const CACHE = 'savchats-28';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/decode.js', '../assets/savoffice/report.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
+const CACHE = 'savchats-29';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/decode.js', '../assets/savoffice/report.js', '../identity/identity.css?v=5', '../identity/identity.js?v=6',
   '../savdrive/assets/vaultcore.js', '../savdrive/assets/vaultui.js', '../savdrive/assets/vaultkeys.js', '../savauthenticator/vendor/jsQR.js', '../savauthenticator/vendor/qrcode.js',
   ...['account.js', 'app.css', 'app.js', 'backup.js', 'cards.js', 'changelog.js', 'chats.js', 'contacts.js', 'crypto.js', 'data.js', 'files.js', 'format.js', 'i18n.js', 'icons.js', 'links.js', 'options.js', 'polls.js', 'location.js', 'shell.js', 'store.js', 'suite.js', 'sync.js', 'ui.js', 'vault.js', 'version.js', 'reports.js', 'invites.js'].map((f) => 'assets/' + f)];
 

@@ -76,7 +76,7 @@ export function addDialog(l, ctx, o = {}) {
     ctx.redraw();
     toast(t(kind === 'habits' ? 'habit_added' : 'added_to', { l: l.name }), 'success');
   };
-  const d = dialog({ title: t('add_' + kind + '_t'), width: '34rem', cls: 'adddlg', body: h('div.form', h('p.muted.small.addin', icon(l.icon || 'list-checks'), ' ', l.name), fields),
+  const d = dialog({ title: t('add_' + kind + '_t'), width: '34rem', cls: 'adddlg', guard: true, body: h('div.form', h('p.muted.small.addin', icon(l.icon || 'list-checks'), ' ', l.name), fields),
     actions: [{ label: t('cancel') }, { label: t('add_' + kind + '_b'), icon: 'plus', primary: true, run }] });
   requestAnimationFrame(() => title.focus());
   return d;

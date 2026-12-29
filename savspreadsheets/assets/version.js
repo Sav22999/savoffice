@@ -1,7 +1,16 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.3';
+export const VERSION = '1.4.4';
 
 export const CHANGES = [
+  {
+    v: '1.4.4', date: '2026-12-29', items: [
+      ['In the app for phones and tablets the arrow at the top left goes back to the list of the spreadsheets, and the back of the device closes first what is open over the sheet: a panel, a list, a window', 'Nell’app per telefoni e tablet la freccia in alto a sinistra torna all’elenco dei fogli di calcolo, e l’indietro del dispositivo chiude prima ciò che è aperto sopra il foglio: un pannello, un elenco, una finestra'],
+      ['With a finger the chosen cells have two round handles at the corners: drag them to choose more cells. A second tap on a cell writes in it, with the keyboard already open', 'Con il dito le celle scelte hanno due maniglie tonde agli angoli: trascinale per sceglierne altre. Un secondo tocco su una cella ci scrive dentro, con la tastiera già aperta'],
+      ['In the app for phones the tools used most come first in the bar, and a phone held on its side shows more rows', 'Nell’app per telefoni gli strumenti più usati vengono per primi nella barra, e il telefono girato di lato mostra più righe'],
+      ['While you write in a cell with a colour of its own, the text keeps its colour too: white on dark green stays readable', 'Mentre scrivi in una cella con un colore suo, anche il testo tiene il suo colore: il bianco su verde scuro resta leggibile'],
+      ['On tablets the star of the favourites is always visible on the cards: before, it appeared only under a mouse', 'Sui tablet la stella dei preferiti si vede sempre sulle schede: prima compariva solo sotto un mouse'],
+    ],
+  },
   {
     v: '1.4.3', date: '2026-12-29', items: [
       ['In the search of actions there are also what you can do with the cells (fill, today and now, insert, move, hide, sizes, freeze) and with the sheet', 'Nella ricerca delle azioni ci sono anche ciò che si può fare con le celle (riempi, oggi e adesso, inserisci, sposta, nascondi, dimensioni, blocca) e con il foglio'],

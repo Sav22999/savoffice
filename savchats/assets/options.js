@@ -231,6 +231,6 @@ export async function settingsScreen(root, want = '') {
   tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', '#/settings/' + e.detail.name));
 
   put(root, h('div.home.setp', h('header.htop', brand(), h('div.spacer'), userMenu()),
-    h('main.smain', h('div.shd', h('h1', t('settings'))) /* back to the chats: the logo, or the bar at the bottom on phones */, h('p.muted', t('settings_t')), tabs), credit(), bottomBar('settings')));
+    h('main.smain', h('div.shd', h('h1', t('settings'))) /* back to the chats: the logo, or the bar at the bottom on phones */, h('p.muted', t('settings_t')), tabs), credit(), document.documentElement.dataset.installed ? null : bottomBar('settings')));
   document.title = t('settings') + ' – SavChats';
 }

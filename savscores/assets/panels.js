@@ -4,7 +4,7 @@
  * title and credits) and the sound; each panel applies a change as soon as it is made. And the windows: transposing,
  * a time signature or a tempo of one's own.
  */
-import { K, btn, dialog, field, h, icon, num, put, select, toast } from './ui.js';
+import { K, btn, dialog, field, h, icon, iconBtn, installed, num, put, select, toast } from './ui.js';
 import { t } from './i18n.js';
 import { musicSvg, keySvg } from './musicons.js';
 import { CLEFS, DURS, DYNS, FAMILIES, INSTRUMENT, INSTRUMENTS, KEY_NAMES, NOTE_LANGS, clone, emptyMeasure, keyName, makePart, midiOf, nameOf, spell, uid, drumAt, fixAll } from './model.js';
@@ -92,7 +92,9 @@ export function buildProps(ed) {
           btn('', { icon: 'x', size: 'sm', appearance: 'ghost', title: t('remove'), onclick: () => ed.mapNotes((q, ev) => (ev.n.indexOf(q) === i ? null : q), false) }));
         return row;
       })));
-      out.push(h('p.muted.small', t('props_pitch')));
+      // without a keyboard the arrows are buttons
+      const step = (how, label) => h('span.pstep', h('span.small', label), [true, false].map((up) => iconBtn(up ? 'arrow-up' : 'arrow-down', label + ' ' + t(up ? 'up' : 'down'), () => ed.transposeSel(how, up))));
+      out.push(installed ? h('div.prow.psteps', step('semi', t('semitone')), step('oct', t('octave'))) : h('p.muted.small', t('props_pitch')));
     }
     // words on the note
     const verses = Math.min(6, (e.lyr?.length || 0) + 1);

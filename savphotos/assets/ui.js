@@ -1,8 +1,11 @@
 /** Helpers of the interface (the same of SavDrive). Every control is a SavComponent; what is composed here is made of them. */
-import { has, t } from './i18n.js';
+import { getLang, has, t } from './i18n.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet (assets/savoffice/boot.js); inApp: with the one-column layout of phones and small tablets;
+ *  touch: a finger has no files to drag and nothing to hover. */
+export const installed = !!document.documentElement.dataset.installed, inApp = () => installed && mobile(), touch = installed || matchMedia('(hover: none) and (pointer: coarse)').matches;
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 
 /** h('div.row', {onclick}, children…) */
@@ -26,7 +29,7 @@ export const put = (box, ...kids) => { box.replaceChildren(...kids.flat(5).filte
 export const icon = (name, attrs = {}) => h('sav-icon', { name, ...attrs });
 
 export const errText = (e) => { const k = 'err_' + (e?.code || e?.message || ''); return has(k) ? t(k) : t('err_server'); };
-export const toast = (msg, variant = 'primary', opt = {}) => window.Sav?.toast(msg, { variant, placement: mobile() ? 'top-center' : 'bottom-start', duration: 4000, ...opt });
+export const toast = (msg, variant = 'primary', opt = {}) => window.Sav?.toast(msg, { variant, placement: 'bottom-start', duration: 4000, ...opt });
 export const fail = (e) => { if (e?.silent) return; toast(errText(e), 'danger'); if (!has('err_' + (e?.code || e?.message))) console.error(e); };
 
 /** btn('label', {icon, variant, onclick…}): while an async onclick runs the button is busy. */
@@ -48,12 +51,14 @@ export function iconBtn(name, label, onclick, o = {}) {
 }
 export const item = (value, ic, label, o = {}) => h('sav-menu-item', { value, variant: o.danger ? 'danger' : null, disabled: o.disabled, type: o.check !== undefined ? 'checkbox' : null, checked: !!o.check }, ic ? icon(ic, { slot: 'prefix' }) : null, label, o.kbd ? h('kbd', { slot: 'suffix' }, K(o.kbd)) : null);
 
+/** The items of a menu. On a phone it is a sheet with its title: a first line that says the same is left out. */
+const menuList = (items, label) => { const list = items.filter(Boolean); return list[0]?.head && list[0].head === label && matchMedia('(max-width: 640px)').matches ? list.slice(1) : list; };
 /** A menu of a button. items: [icon, label, run, {danger, check, disabled}] | '-' | {head} | falsy; or a function asked every time it opens. */
 export function drop(trigger, items, o = {}) {
   trigger.slot = 'trigger';
   const d = h('sav-dropdown', { placement: o.placement || 'bottom-start', label: o.label || trigger.getAttribute('label') || trigger.textContent, 'sheet-on-mobile': o.sheet !== false }, trigger);
   let list = [];
-  const build = () => { for (const x of [...d.children]) if (x !== trigger) x.remove(); list = (typeof items === 'function' ? items() : items).filter(Boolean); list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3]))); };
+  const build = () => { for (const x of [...d.children]) if (x !== trigger) x.remove(); list = menuList(typeof items === 'function' ? items() : items, d.getAttribute('label')); list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3]))); };
   if (typeof items === 'function') { for (const ev of ['pointerdown', 'keydown']) trigger.addEventListener(ev, () => { if (!d.open) build(); }, true); } else build();
   d.addEventListener('sav-select', (e) => { e.stopPropagation(); const i = list[+e.detail.value]; if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
   return d;
@@ -62,7 +67,7 @@ export const dropBtn = (ic, label, items, o = {}) => drop(h('sav-button', { icon
 /** A menu at a point (right click, long press). */
 export function menuAt(x, y, items, o = {}) {
   document.querySelector('.ctxm')?.remove();
-  const list = items.filter(Boolean);
+  const list = menuList(items, o.label);
   const d = h('sav-dropdown.ctxm', { placement: 'bottom-start', style: `left:${x}px;top:${y}px`, label: o.label, 'sheet-on-mobile': true }, h('span', { slot: 'trigger' }));
   list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3])));
   d.addEventListener('sav-select', (e) => { const i = list[+e.detail.value]; if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
@@ -107,7 +112,60 @@ export function dialog({ title, body, actions = [], width = '30rem', onclose, cl
   return d;
 }
 export const confirm = (title, text, label, danger = true) => new Promise((res) => { let yes = false; dialog({ title, width: '27rem', body: h('p', text), actions: [{ label: t('cancel') }, { label, danger, primary: !danger, run: () => { yes = true; } }], onclose: () => res(yes) }); });
-export const ask = (title, label, value = '', okLabel = t('save')) => new Promise((res) => { let out = null; const i = h('sav-input', { label, value, maxlength: 120, autofocus: true }); dialog({ title, width: '26rem', body: i, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = i.value.trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }); });
+/** What is chosen: ×, how many, what can be done with it. Installed (app.css) the first two take the bar at the top of the
+ *  screen and the actions a bar at the bottom, under the thumb. */
+export const selBar = (clear, count, right, acts) => h('div.selbar', iconBtn('x', t('clear_sel'), clear), h('b', count), h('span.grow'), right, h('div.selacts', acts));
+/**
+ * Choosing files, installed on a phone or a tablet: a finger held on one chooses it, as in the apps for files and photos (its
+ * menu is the ⋮), «Select» starts with nothing chosen yet, and going back leaves it. While it lasts the page says .choosing
+ * (app.css: the bar at the top, the actions at the bottom, the circles).
+ */
+export function chooser(sel, redraw) {
+  let started = false, finger = false, held = false, step = null;
+  const c = {
+    get on() { return started || sel.size > 0; },
+    start() { started = true; redraw(); },
+    clear() { started = false; sel.clear(); redraw(); },
+    down(e) { finger = e.pointerType !== 'mouse'; held = false; },
+    /** The menu asked on an item: true when it was a finger, and the item is chosen instead. */
+    hold(id) {
+      if (!installed || !finger) return false;
+      if (held) return true; // Android says it twice
+      if (sel.has(id)) return false;
+      held = true; sel.add(id); navigator.vibrate?.(12); redraw();
+      return true;
+    },
+    /** The tap at the end of a long press is not a tap. */
+    ended() { const was = held; held = false; return was; },
+    mark(page) {
+      if (sel.size) started = false;
+      page.classList.toggle('choosing', c.on);
+      if (c.on) step ||= window.savBack?.open?.(() => { step = null; c.clear(); }) || null; else if (step) { const done = step; step = null; done(); }
+    },
+  };
+  return c;
+}
+/** The way back inside an app, which has no button of a browser: the previous page when it is the one above, otherwise that one. */
+const at = () => (location.hash.length > 2 ? location.hash : '#/'), trail = [at()];
+let returned = false;
+addEventListener('hashchange', () => { // each page of the history remembers its place in it, so going back is told from opening the same page again
+  const step = history.state?.step ?? trail.length;
+  returned = step < trail.length - 1;
+  trail.length = Math.min(step, trail.length); trail.push(at());
+  if (history.state?.step === undefined) history.replaceState({ ...history.state, step }, '');
+});
+export const goBack = (href) => { if (trail.length > 1 && trail.at(-2) === href) history.back(); else location.hash = href; };
+/** A page is found again where it was left when one comes back to it; opened anew, it starts at its top. */
+const lefts = new Map();
+export const scrolls = { leave: (page) => lefts.set(page, scrollY), enter: (page) => scrollTo(0, (returned && lefts.get(page)) || 0) };
+export const backBtn = (href) => iconBtn('arrow-left', t('back'), () => goBack(href), { class: 'backb' });
+/** The title of a page inside another, on a phone: the way back and the name, instead of a path. */
+export const inner = (href, name) => h('div.crumbwrap.inner', backBtn(href), h('h1', name));
+/** The menu ⋮ of a head. */
+export const moreBtn = (items, label = t('more')) => dropBtn('ellipsis-vertical', label, items, { caret: false, placement: 'bottom-end' });
+/** A name that is there already is chosen whole when its window opens: what is typed takes its place, instead of going after it. */
+export const whole = (i) => { i.addEventListener('focusin', () => requestAnimationFrame(() => i.select?.()), { once: true }); return i; };
+export const ask = (title, label, value = '', okLabel = t('save')) => new Promise((res) => { let out = null; const i = whole(h('sav-input', { label, value, maxlength: 120, autofocus: true, enterkeyhint: 'done' })); dialog({ title, width: '26rem', body: i, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = i.value.trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }); });
 
 export const hue = (n) => [...(n || '')].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 360, 7);
 export const face = (name, hh, size = 32) => h('sav-avatar', { label: name, title: name, style: `--size:${size}px;--sav-avatar-size:${size}px;background:hsl(${hh ?? hue(name)} 48% 38%);color:#fff;border-radius:50%` });
@@ -120,7 +178,7 @@ export function bytes(n) {
   const u = ['B', 'KB', 'MB', 'GB', 'TB'];
   let i = 0;
   while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
-  return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i];
+  return (i ? Number(n.toFixed(n < 10 ? 1 : 0)).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { useGrouping: false }) : n) + ' ' + u[i];
 }
 /** 1:05, 12:00, 1:02:03 */
 export function clock(s) {

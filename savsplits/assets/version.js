@@ -1,7 +1,14 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.6';
+export const VERSION = '1.6.7';
 
 export const CHANGES = [
+  {
+    v: '1.6.7', date: '2026-12-29', items: [
+      ['In the installed app a group has one bar with a back arrow, its name, the comments and the sharing; on a phone the balances have a tab of their own', 'Nell’app installata un gruppo ha una sola barra con la freccia per tornare indietro, il nome, i commenti e la condivisione; sul telefono i saldi hanno una scheda tutta loro'],
+      ['In the app installed on a phone the ways to split an expense say the name of the chosen one, and the templates of a new group are small tiles', 'Nell’app installata sul telefono i modi di dividere una spesa dicono il nome di quello scelto, e i modelli di un nuovo gruppo sono riquadri piccoli'],
+      ['In the app installed on a phone or a tablet there are no more words and commands made for a browser', 'Nell’app installata su telefono o tablet non ci sono più parole e comandi pensati per il browser'],
+    ],
+  },
   {
     v: '1.6.6', date: '2026-12-29', items: [
       ['In the search of actions there are also the search of the expenses', 'Nella ricerca delle azioni ci sono anche la ricerca delle spese'],

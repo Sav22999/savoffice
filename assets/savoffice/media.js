@@ -32,6 +32,7 @@
 const IT = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
 const T = {
   title: ['Insert media', 'Inserisci media'], acct: ['What you keep in SavOffice is here with an account', 'Quello che tieni in SavOffice è qui con un account'], acct_t: ['As a guest you insert pictures and videos from this device.', 'Come ospite inserisci immagini e video da questo dispositivo.'], acct_btn: ['Why an account', 'Perché un account'], image: ['Picture', 'Immagine'], video: ['Video', 'Video'], device: ['From this device', 'Da questo dispositivo'],
+  tap_i: ['Tap to choose the pictures', 'Tocca per scegliere le immagini'], tap_v: ['Tap to choose a video', 'Tocca per scegliere un video'], // installed on a phone or a tablet
   drop_i: ['Drop pictures here, or press to choose them', 'Trascina qui le immagini, o premi per sceglierle'], drop_v: ['Drop a video here, or press to choose it', 'Trascina qui un video, o premi per sceglierlo'],
   off: ['This does not answer now: try again in a moment.', 'Ora non risponde: riprova tra poco.'], wrong: ['It did not work: try again.', 'Non ha funzionato: riprova.'],
   no_video: ['Videos cannot be put here: choose a picture.', 'Qui non si possono mettere video: scegli un’immagine.'],
@@ -246,7 +247,7 @@ export function mediaDialog(o = {}) {
   /** «Picture» / «Video»: where files are dropped, then what the app has of its own for that kind. */
   const own = (kind) => {
     const k = kinds[kind];
-    const drop = el('sav-dropzone', { label: tx(kind === 'video' ? 'drop_v' : 'drop_i'), accept: kind + '/*', multiple: (kind === 'image' && o.multiple) || null, help: k.help || null });
+    const drop = el('sav-dropzone', { label: tx((document.documentElement.dataset.installed ? 'tap_' : 'drop_') + (kind === 'video' ? 'v' : 'i')), accept: kind + '/*', multiple: (kind === 'image' && o.multiple) || null, help: k.help || null });
     drop.addEventListener('change', (e) => { const list = [...(e.detail?.files || drop.files || [])]; drop.clear?.(); give(list, { from: 'device' }); });
     const host = el('div', {});
     const fill = (more = [], line = null) => {

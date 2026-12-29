@@ -6,12 +6,13 @@
  * (Stream, Classwork, People, Grades) with a panel that opens next to it (Invite). On phones and tablets the rail goes to
  * the bottom and the panels open over the page, as in the editors.
  */
-import { h, icon, iconBtn, mobile, put } from './ui.js';
+import { backCloses, h, icon, iconBtn, mobile, put } from './ui.js';
 import { moment, t } from './i18n.js';
 import { S } from './store.js';
 import { go, userMenu } from './account.js';
 import { kindIcon } from './shell.js';
 
+const APP = !!document.documentElement.dataset.installed; // installed on a phone or a tablet: an arrow back in the place of the logo
 const LEFT_KEY = 'savclasses-outline';
 const leftPref = () => { try { const v = localStorage.getItem(LEFT_KEY); return v === null ? true : v === '1'; } catch { return true; } };
 
@@ -22,6 +23,7 @@ const leftPref = () => { try { const v = localStorage.getItem(LEFT_KEY); return 
  *   actions  what goes in the bar on the right, before the account
  *   panels   { name: [label, icon, () => content] }: panels opened next to the rail (by the bar, not by the rail)
  *   onView   (k) => …: a section chosen in the rail (by default its address)
+ *   up       in the installed app the bar goes back one step: where to (the classes, by default)
  *   spaced   the actions bring their own adaptive space (a bar customised with SavOffice.bars)
  * Returns { center, openPanel(name), closePanel(), frame, top }.
  */
@@ -36,7 +38,8 @@ export function space(root, r, o = {}) {
   // the only switch of the panel, next to the name as in SavNotes; lit while the panel is open, as in the other apps
   const leftBtn = iconBtn('panel-left', t('outline_cls'), () => toggleLeft());
   const top = h('header.etop', { style: `--c:${c.color}` },
-    h('a.ehome', { href: '#/', title: t('nav_classes') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: 'SavClasses' })),
+    APP ? h('a.ehome.eback', { href: o.up || '#/', 'aria-label': t('back') }, icon('arrow-left'))
+      : h('a.ehome', { href: '#/', title: t('nav_classes') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: 'SavClasses' })),
     h('div.etitle', h('b.ctitle', h('span.cdot', { style: `--c:${c.color}` }), h('span.cname', c.name)),
       h('small.muted.csub2', [sub, c.archived ? t('archived') : ''].filter(Boolean).join(' · ') || t(teacher ? 'you_teach' : 'enrolled_in'))),
     leftBtn, o.spaced ? null : h('span.spacer'), o.actions || null, userMenu());
@@ -95,6 +98,7 @@ export function space(root, r, o = {}) {
   const scrim = h('div.lscrim', { onclick: () => toggleLeft(false) });
   const frame = h('div.space', top, h('div.emain', left, scrim, h('section.ecenter', h('div.desk', center)), side, rail));
   S.panel = null;
+  backCloses(frame, 'has-panel', closePanel); backCloses(frame, 'left-open', () => toggleLeft(false));
   drawLeft();
   toggleLeft(leftOn, false); // the choice is kept only when the person makes it
   put(root, frame);

@@ -1,7 +1,14 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.3';
+export const VERSION = '1.4.4';
 
 export const CHANGES = [
+  {
+    v: '1.4.4', date: '2026-12-29', items: [
+      ['In the installed app, on a phone: newsletters, subscribers, templates and settings of a group are in the bar at the bottom, and every page has its back arrow', 'Nell’app installata, sul telefono: newsletter, iscritti, modelli e impostazioni di un gruppo sono nella barra in basso, e ogni pagina ha la freccia per tornare indietro'],
+      ['In the installed app the back of the phone goes from a panel of the editor to the page first', 'Nell’app installata il tasto indietro del telefono passa prima da un pannello dell’editor alla pagina'],
+      ['Subscribers, on a phone: a list on two lines instead of a table to scroll sideways', 'Iscritti, sul telefono: un elenco su due righe al posto di una tabella da scorrere di lato'],
+    ],
+  },
   {
     v: '1.4.3', date: '2026-12-29', items: [
       ['The search of actions (⌘J or Ctrl+J) has every block, the format of the text, the settings of the group and the newsletters by subject', 'La ricerca delle azioni (⌘J o Ctrl+J) ha tutti i blocchi, il formato del testo, le impostazioni del gruppo e le newsletter per oggetto'],

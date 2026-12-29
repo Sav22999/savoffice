@@ -3,7 +3,7 @@
  * dialogs, dates in a group's timezone.
  */
 
-import {getLang, t} from './i18n.js?v=25';
+import {getLang, t} from './i18n.js?v=26';
 
 export const S = {config: {}, user: null, csrf: '', prefs: {}};
 
@@ -225,6 +225,20 @@ export function btn(label, o = {}) {
 }
 
 export const primary = (label, o = {}) => btn(label, {variant: 'primary', appearance: 'solid', ...o});
+
+/** Installed on a phone or a tablet (../../assets/savoffice/boot.js). */
+export const installed = () => !!document.documentElement.dataset.installed;
+
+/** A panel over the page of a phone: the back of the phone closes it first (installed; boot.js). Say it each time it opens or closes. */
+export function backCloses(close) {
+    let off = null;
+    const drop = () => { removeEventListener('hashchange', drop); const f = off; off = null; f?.(); };
+    return (open) => {
+        if (!open) return drop();
+        if (off || !(off = window.savBack?.open(() => { off = null; drop(); close(); }) || null)) return undefined;
+        return addEventListener('hashchange', drop); // the page was left with the panel open
+    };
+}
 
 /** Only an icon: its name is the label for screen readers and the tooltip. extra: '.class' and/or '.danger-ico'. */
 export function iconBtn(name, title, onclick, extra = '') {

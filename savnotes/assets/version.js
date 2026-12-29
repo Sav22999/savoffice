@@ -1,7 +1,16 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.7.2';
+export const VERSION = '1.7.3';
 
 export const CHANGES = [
+  {
+    v: '1.7.3', date: '2026-12-29', items: [
+      ['In the app for phones and tablets the arrow at the top left goes back to the list of the notebooks, and the back of the device closes first what is open over the sheet: a panel, a list, a window', 'Nell’app per telefoni e tablet la freccia in alto a sinistra torna all’elenco dei quaderni, e l’indietro del dispositivo chiude prima ciò che è aperto sopra il foglio: un pannello, un elenco, una finestra'],
+      ['In the app for phones a notebook opens on the sheet, with the whole width for it, and the comments are in «More»', 'Nell’app per telefoni un quaderno si apre sul foglio, con tutta la larghezza per lui, e i commenti sono in «Altro»'],
+      ['On a phone «Paper» in the menu «More» opened nothing: now it opens the choice of the paper', 'Sul telefono «Carta» nel menu «Altro» non apriva nulla: ora apre la scelta della carta'],
+      ['In the Android app two fingers enlarge the sheet also over the typed text and in the notebooks you can only read', 'Nell’app Android due dita ingrandiscono il foglio anche sopra il testo battuto e nei quaderni che puoi solo leggere'],
+      ['On tablets the star of the favourites is always visible on the cards: before, it appeared only under a mouse', 'Sui tablet la stella dei preferiti si vede sempre sulle schede: prima compariva solo sotto un mouse'],
+    ],
+  },
   {
     v: '1.7.2', date: '2026-12-29', items: [
       ['In the search of actions there are also what is selected, the sheets, each shape, the two erasers, writing by hand or typing', 'Nella ricerca delle azioni ci sono anche ciò che è selezionato, i fogli, ogni forma, le due gomme, scrivere a mano o con la tastiera'],

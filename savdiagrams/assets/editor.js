@@ -17,7 +17,7 @@
  * Comments (comments.js, as in SavPresentations): threads on a shape or a connector (its id) or on the whole diagram, in a
  * panel on the right; a small mark beside each item with open comments, over the canvas (never in what is downloaded).
  */
-import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, menuAt, mobile, put, toast } from './ui.js';
+import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, menuAt, mobile, put, toast, installed } from './ui.js';
 import { both, getLang, t } from './i18n.js';
 import { S, api, guests, isGuest } from './store.js';
 import { commands, go, prefs, ownShortcuts, setPrefs, userMenu } from './account.js';
@@ -187,9 +187,12 @@ export async function editorScreen(root, id, opt = {}) {
     }
   }
   /** The panel of the comments: open (on what is selected) or closed. */
+  let cmStep = null; // open: the back of the phone closes the panel first
   function toggleComments(v = !cmOpenP) {
     if (!cm) return;
     cmOpenP = v;
+    cmStep?.();
+    cmStep = v ? window.savBack?.open(() => toggleComments(false)) : null;
     wrap.classList.toggle('cmopen', v);
     cmB?.on?.(v);
     if (!v) return;
@@ -1394,6 +1397,7 @@ export async function editorScreen(root, id, opt = {}) {
   const exp = async (name) => { finishEdit(); const f = await import('./files.js'); if (!items.size && name !== 'saveSavdia') return toast(t('export_empty'), 'neutral'); try { await f[name](whole()); if (guest && name === 'saveSavdia' && !busy()) guestDirty = false; /* a guest kept it as a file */ } catch (e) { fail(e); } };
   const dlList = [['download', t('save_savdia'), () => exp('saveSavdia')], '-', ['image', t('save_png'), () => exp('savePng')], ['file-image', t('save_svg'), () => exp('saveSvg')], ['file-text', t('save_pdf'), () => exp('savePdf')]];
   const downloadB = drop(h('sav-button', { icon: 'download', label: t('download_as'), title: t('download_as'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), dlList, { placement: 'bottom-end', label: t('download_as') });
+  downloadB.classList.add('dlb');
   const layoutList = [['network', t('layout_down'), () => autoLayout('down')], ['git-fork', t('layout_right'), () => autoLayout('right')], ['brain', t('layout_both'), () => autoLayout('both')]];
   const layoutB = drop(h('sav-button', { icon: 'network', label: t('layout'), title: t('layout'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), layoutList, { placement: 'bottom-end', label: t('layout') });
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
@@ -1404,20 +1408,22 @@ export async function editorScreen(root, id, opt = {}) {
   const trashDiagram = async () => { await flush(); await api('dg.trash', { ids: [D.id] }); const c = S.diagrams?.find((x) => x.id === D.id); if (c) c.trashed = new Date().toISOString(); toast(t('trashed'), 'neutral'); go('#/'); };
   // as in SavDocuments and SavPresentations: the copy in SavDrive first; Download, Duplicate, Copy the link; the bars and the
   // keys; Move to the trash last
+  const phone = () => matchMedia('(max-width: 640px)').matches;
   const moreList = () => [
     // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
-    shareB ? ['user-plus', t('share'), () => openShare()] : null,
-    cm ? ['message-square', t('comments'), () => toggleComments()] : null,
-    mobile() && !ro ? ['palette', t('diagram_look'), () => lookB.button.click()] : null,
-    mobile() && !ro ? ['network', t('layout'), () => layoutB.querySelector('sav-button')?.click()] : null,
+    // (in the bar already: not twice; on phones the comments leave the bar while there are none)
+    shareB && !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('share') ? ['user-plus', t('share'), () => openShare()] : null,
+    cm && ((installed && phone()) || !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('comments')) ? ['message-square', t('comments'), () => toggleComments()] : null,
+    phone() && !ro ? ['palette', t('diagram_look'), () => lookB.button.click()] : null,
+    phone() && !ro ? ['network', t('layout'), () => layoutB.querySelector('sav-button')?.click()] : null,
     ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A' }],
     ro ? null : ['clipboard-paste', t('paste'), () => pasteFromMenu(...toWorld(size().l + size().w / 2, size().t + size().h / 2)), { kbd: 'Mod+V' }],
     ro ? null : ['whiteboard', t('from_board'), async () => { const { pickBoard } = await import('./home.js'); const d = await pickBoard(); if (d) pasteItems(d.items); }], // (a guest: the window that says an account is needed)
     ro ? null : ['file-up', t('insert_file'), () => insertFile()],
-    '-', ['map', t(showMap ? 'hide_map' : 'show_map'), () => toggleMap()], ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
+    '-', phone() ? null : ['map', t(showMap ? 'hide_map' : 'show_map'), () => toggleMap()], ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen && !installed ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
     '-', ['download', t('download'), () => downloadMenu()], guest || !S.user || D.review ? null : ['copy-plus', t('duplicate'), () => duplicateDiagram()], guest || D.review ? null : ['link', t('copy_link'), () => copyText(location.origin + location.pathname + '?d=' + D.id, t('link_copied'))],
-    '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
+    '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, installed && phone() ? null : ['keyboard', t('shortcuts'), () => shortcuts()],
     ...(guest || D.review ? [] : own ? ['-', ['trash', t('to_trash'), () => trashDiagram(), { danger: true }]] : ['-', ['flag', t('report'), () => reportIt()]]),
   ];
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
@@ -1576,7 +1582,8 @@ export async function editorScreen(root, id, opt = {}) {
   requestAnimationFrame(() => {
     const s = size();
     if (saved) { V = { x: saved.x + s.w / 2, y: saved.y + s.h / 2, z: saved.z }; applyView(); }
-    else fit(undefined, false);
+    // no place kept, or one with nothing of the diagram in it on this screen (kept on a larger one, or far away): all of it
+    if (!saved || (items.size && !all().some((i) => { const b = bounds(i, get); return b && overlaps(b, { x: (20 - V.x) / V.z, y: (70 - V.y) / V.z, w: (s.w - 40) / V.z, h: (s.h - 190) / V.z }); }))) fit(undefined, false);
     viewDirty = false; clearTimeout(viewTimer);
     // a diagram made from a template, a file or a sketch has no small picture yet for the home: it gets one now
     if (!guest && !ro && !D.thumb && items.size) { thumbDirty = true; viewDirty = true; }

@@ -15,7 +15,7 @@
  * the task they have open); what they change arrives by itself and the screen is drawn again (never while typing or
  * dragging: just after).
  */
-import { btn, confirm, dialog, drop, dropBtn, empty, errText, face, fail, h, icon, iconBtn, mobile, put, segmented, toast, K } from './ui.js';
+import { btn, confirm, dialog, drop, dropBtn, empty, errText, face, fail, h, icon, iconBtn, inApp, mobile, put, segmented, toast, K } from './ui.js';
 import { getLang, has, t, when } from './i18n.js';
 import { S, api, canWrite, forMe, fromTrash, inbox, isOwn, keep, listById, loadAll, personName, pick, taskById, toTrash } from './store.js';
 import { peopleOn, seeing, syncSoon } from './together.js';
@@ -75,7 +75,7 @@ function viewData(view, arg) {
     for (const x of later) { const g = x.due <= horizon ? x.due : 'later'; if (!m.has(g)) m.set(g, []); m.get(g).push(x); }
     const groups = [...m.entries()].map(([g, list]) => [g === 'later' ? t('later') : relDay(g, t, tz()) + (daysBetween(k, g) > 1 && daysBetween(k, g) < 7 ? ' · ' + dayLabel(g, { day: 'numeric', month: 'short' }) : ''), list, g === 'later' ? 'later' : 'day', g]);
     // a day without tasks still shows, for the next 7 days: something can be dropped there
-    for (let i = 1; i <= 7; i++) { const d = addDays(k, i); if (!m.has(d)) groups.push([relDay(d, t, tz()) + (i > 1 ? ' · ' + dayLabel(d, { day: 'numeric', month: 'short' }) : ''), [], 'day', d]); }
+    for (let i = 1; i <= 7; i++) { const d = addDays(k, i); if (!m.has(d)) groups.push([relDay(d, t, tz()) + (i > 1 && i < 7 ? ' · ' + dayLabel(d, { day: 'numeric', month: 'short' }) : ''), [], 'day', d]); }
     groups.sort((a, b) => String(a[3] || 'z').localeCompare(String(b[3] || 'z')));
     return { title: t('v_upcoming'), icon: 'calendar-days', color: '#1f56d1', groups, sch: [...S.schedules, ...(S.classes || [])].filter((i) => schDay(i) && schDay(i) > k), count: later.length };
   }
@@ -159,14 +159,16 @@ function build(root) {
   const main = h('main.tmain');
   const q = h('sav-input', { type: 'search', placeholder: t('search_tasks'), 'aria-label': t('search'), clearable: true, pill: true, size: 'sm' }, icon('search', { slot: 'prefix' }));
   q.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && q.value.trim()) go('#/search/' + encodeURIComponent(q.value.trim())); if (e.key === 'Escape') q.blur(); });
-  const drawer = h('sav-drawer.tdrawer', { label: t('lists'), placement: 'start' });
-  const menuBtn = iconBtn('menu', t('lists'), () => { put(drawer, sidebar(sc)); drawer.show(); }, { class: 'only-mobile' });
+  // installed on a phone it is a sheet from the bottom, opened from the bar there
+  const drawer = inApp() && matchMedia('(max-width: 640px)').matches ? h('sav-dialog.tdrawer', { label: t('lists'), 'sheet-on-mobile': true }) : h('sav-drawer.tdrawer', { label: t('lists'), placement: 'start' });
+  const openLists = () => { put(drawer, sidebar(sc)); drawer.show(); };
+  const menuBtn = iconBtn('menu', t('lists'), openLists, { class: 'only-mobile' });
   const nav = h('sav-bottom-nav.tbottom', { label: t('views') });
   const el = h('div.tapp', h('header.ttop', menuBtn, brand(), h('div.spacer'), timerBar(() => sc.draw()), h('div.tsearch', q), userMenu()), h('div.tbody', side, h('div.twrap', main)), nav, drawer);
   put(root, el);
 
   const sc = {
-    el, view: 'today', arg: '', drawer, q,
+    el, view: 'today', arg: '', drawer, openLists, q,
     ctx: null,
     draw() {
       put(side, sidebar(sc));
@@ -243,16 +245,18 @@ function sidebar(sc) {
   const add = drop(h('sav-button', { icon: 'plus', label: t('new_list'), appearance: 'ghost', size: 'sm', square: true }), [
     ['list-plus', t('new_list_dots'), () => { close(); newDialog(sc.ctx, { kind: 'list' }); }],
     '-', ['file-up', t('open_file'), () => { close(); import('./files.js').then((m) => m.openFileDialog()); }]], { placement: 'bottom-end', label: t('new_list') });
+  // installed: the views are in the bar at the bottom, + floats above it, the other apps are in the bar on top
+  const app = inApp();
   return h('div.side',
-    h('div.sbtns', btn(t('new_l'), { icon: 'plus', variant: 'primary', appearance: 'solid', size: 'lg', class: 'newbtn', onclick: () => { close(); newTaskDialog(sc); } })),
-    pinned.map(viewRow),
-    other.length ? Object.assign(h('sav-details.sarch.smore', { summary: HOME.text('more'), appearance: 'plain', open: other.some((d) => cur(d.id)) || null }, h('div.stack0', other.map(viewRow))), { soHome: { app: 'savtasks', defs, id: null } }) : null,
+    app ? null : h('div.sbtns', btn(t('new_l'), { icon: 'plus', variant: 'primary', appearance: 'solid', size: 'lg', class: 'newbtn', onclick: () => { close(); newTaskDialog(sc); } })),
+    app ? null : pinned.map(viewRow),
+    other.length && !app ? Object.assign(h('sav-details.sarch.smore', { summary: HOME.text('more'), appearance: 'plain', open: other.some((d) => cur(d.id)) || null }, h('div.stack0', other.map(viewRow))), { soHome: { app: 'savtasks', defs, id: null } }) : null,
     h('div.shead', h('span', t('my_lists')), add),
     lists.length ? sortable : h('p.muted.small.snone', t('no_lists')),
     others.length ? [h('div.shead', h('span', t('shared_with_me'))), h('div.stack0', others.map((l) => withMenu(lrow(l), l)))] : null,
     archived.length ? h('sav-details.sarch', { summary: t('archived_n', { n: archived.length }), appearance: 'plain' }, h('div.stack0', archived.map((l) => withMenu(lrow(l), l)))) : null,
     tagCloud(sc),
-    h('div.sfoot', h('a.oapp', { href: S.calendarUrl }, h('img', { src: '../savcalendar/icons/favicon.svg', alt: '', width: 20, height: 20 }), 'SavCalendar'), h('a.oapp', { href: S.schedulesUrl }, h('img', { src: '../savschedules/icons/favicon.svg', alt: '', width: 20, height: 20 }), 'SavSchedules')));
+    app ? null : h('div.sfoot', h('a.oapp', { href: S.calendarUrl }, h('img', { src: '../savcalendar/icons/favicon.svg', alt: '', width: 20, height: 20 }), 'SavCalendar'), h('a.oapp', { href: S.schedulesUrl }, h('img', { src: '../savschedules/icons/favicon.svg', alt: '', width: 20, height: 20 }), 'SavSchedules')));
 }
 function tagCloud(sc) {
   const m = new Map();
@@ -270,16 +274,18 @@ function drawNav(nav, sc) {
   const b = HOME ? HOME.bar('savtasks', defs) : { defs, max: 5 };
   const bar = b.defs.slice(0, Math.min(3, b.max - 1)), rest = b.defs.slice(bar.length);
   const inBar = bar.some((d) => d.id === sc.view);
-  const it = (v, ic, label, badge) => h('sav-bottom-nav-item', { icon: ic, label, href: v ? '#/' + v : null, value: v || 'more', current: (v ? sc.view === v : !inBar) || null, badge: badge || null });
-  put(nav, ...bar.map((d) => it(d.id, d.icon, d.id === 'inbox' ? t('inbox') : d.label, d.id === 'today' ? late : 0)), it('', 'so-ellipsis', t('more')));
+  const app = inApp(), inLists = app && ['l', 'tag'].includes(sc.view);
+  const it = (v, ic, label, badge) => h('sav-bottom-nav-item', { icon: ic, label, href: v ? '#/' + v : null, value: v || 'more', current: (v ? sc.view === v : !inBar && !inLists) || null, badge: badge || null });
+  put(nav, ...bar.map((d) => it(d.id, d.icon, d.id === 'inbox' ? t('inbox') : d.label, d.id === 'today' ? late : 0)), app ? h('sav-bottom-nav-item', { icon: 'list-checks', label: t('lists'), value: 'lists', current: inLists || null }) : null, it('', 'so-ellipsis', t('more')));
   nav.onclick = (e) => {
     const i = e.target.closest('sav-bottom-nav-item');
     if (!i || i.getAttribute('href')) return;
-    const lists = S.lists.filter((l) => !l.inbox && !l.archived), on = (v, a = '') => sc.view === v && (!a || sc.arg === a);
+    if (i.getAttribute('value') === 'lists') { sc.openLists(); requestAnimationFrame(() => drawNav(nav, sc)); return; } // not a view: the one shown stays marked
+    const lists = app ? [] : S.lists.filter((l) => !l.inbox && !l.archived), on = (v, a = '') => sc.view === v && (!a || sc.arg === a);
     const open = () => window.SavOffice?.actionSheet?.({ title: t('more'), items: [
       ...rest.map((d) => [d.icon, d.label, () => go('#/' + d.id), { current: on(d.id) }]),
       rest.length && lists.length ? '-' : null, ...lists.map((l) => [l.icon || 'list', l.name, () => go('#/l/' + l.id), { current: on('l', l.id) }]),
-      '-', ['list-plus', t('new_list_dots'), () => newDialog(sc.ctx, { kind: 'list' })]] });
+      ...(app ? [] : ['-', ['list-plus', t('new_list_dots'), () => newDialog(sc.ctx, { kind: 'list' })]])] });
     open();
   };
 }

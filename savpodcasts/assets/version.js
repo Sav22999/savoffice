@@ -1,7 +1,15 @@
 /** The version of SavPodcasts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.29';
+export const VERSION = '1.1.30';
 
 export const CHANGES = [
+  {
+    v: '1.1.30', date: '2026-12-29', items: [
+      ['In the app installed on a phone the player is a small bar above the one at the bottom: a tap opens it on the whole screen', 'Nell’app installata sul telefono il lettore è una piccola barra sopra quella in basso: un tocco lo apre a tutto schermo'],
+      ['In the installed app podcasts and episodes have a back arrow, and their title stays at the top while you scroll', 'Nell’app installata podcast ed episodi hanno la freccia per tornare indietro, e il titolo resta in alto mentre scorri'],
+      ['In the installed app the lists of the episodes go on by themselves while you scroll', 'Nell’app installata gli elenchi degli episodi continuano da soli mentre scorri'],
+      ['The player shows the first letter of a podcast without a cover', 'Il lettore mostra l’iniziale di un podcast senza copertina'],
+    ],
+  },
   {
     v: '1.1.29', date: '2026-12-29', items: [
       ['The search of actions (⌘J or Ctrl+J) drives the player from any page: speed, sleep timer, mute and queue; and it finds your podcasts by name', 'La ricerca delle azioni (⌘J o Ctrl+J) comanda il lettore da ogni pagina: velocità, timer, muto e coda; e trova i tuoi podcast per nome'],

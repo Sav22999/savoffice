@@ -92,6 +92,12 @@ const CSS = `
   .so-ed-inks { order: 3; flex-basis: 100%; justify-content: space-between; }
   .so-ed-end { margin-left: auto; }
 }
+/* a phone on its side: the picture and, beside it, what changes it */
+@media (max-height: 500px) and (min-width: 601px) {
+  sav-dialog.so-ed::part(body) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+  .so-ed-stage { grid-row: 1 / -1; position: sticky; top: 0; min-height: 0; height: calc(100dvh - 12rem); } .so-ed-canvas, .so-ed-video { max-height: calc(100dvh - 13.6rem); }
+  .so-ed-tabs { margin-top: 0; flex-wrap: nowrap; } .so-ed-tabs sav-button:not([data-on]) .so-ed-lbl { display: none; }
+}
 `;
 
 let made = false;

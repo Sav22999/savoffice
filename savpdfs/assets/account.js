@@ -1,5 +1,5 @@
 /** Accounts (the same of SavSchedules, SavCalendar, SavDrive, SavReads and the other apps of SavOffice: one account, one session for all): preferences, signing in, the first page. */
-import { btn, confirm, dialog, drop, errText, fail, h, icon, primary, put, segmented, select, toast, toggle, face, empty, K } from './ui.js';
+import { btn, confirm, dialog, drop, errText, fail, h, icon, phone, primary, put, segmented, select, toast, toggle, face, empty, K } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { heroDeck } from './hero.js';
@@ -53,7 +53,7 @@ export function userMenu() {
   // the picture of SavAccount, once it has really loaded (a service disconnected there keeps the initials)
   if (u.picture) { const im = new Image(); im.onload = () => av.setAttribute('image', u.picture); im.src = u.picture; }
   av.setAttribute('button', '');
-  return h('div.umenu', appsButton(), drop(av, [{ head: u.email }, ['settings', t('settings'), () => go('#/settings')], ['keyboard', t('shortcuts'), () => showShortcuts()], '-', ['log-out', t('sign_out'), signOut]], { placement: 'bottom-end', label: u.name }));
+  return h('div.umenu', appsButton(), drop(av, [{ head: u.email }, ['settings', t('settings'), () => go('#/settings')], phone() ? null : ['keyboard', t('shortcuts'), () => showShortcuts()], '-', ['log-out', t('sign_out'), signOut]], { placement: 'bottom-end', label: u.name }));
 }
 /** The keys of the app, as in SavContacts: in the menu of the account and with ⌘? / Ctrl+?. */
 export const showShortcuts = () => shortcutsDialog();
@@ -136,7 +136,7 @@ function authCard(mode) {
   return box;
 }
 function forgot() {
-  const email = h('sav-input', { label: t('email'), type: 'email', autofocus: true });
+  const email = h('sav-input', { label: t('email'), type: 'email', autofocus: !document.documentElement.dataset.installed });
   dialog({ title: t('forgot'), body: h('div.form', h('p.muted', t('forgot_text')), email), actions: [{ label: t('cancel') }, { label: t('send_link'), primary: true, run: async () => { await api('auth.forgot', { email: email.value, lang: getLang() }); toast(t('link_sent'), 'success'); } }] });
 }
 

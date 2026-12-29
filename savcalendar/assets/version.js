@@ -1,7 +1,16 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.8.6';
+export const VERSION = '1.8.7';
 
 export const CHANGES = [
+  {
+    v: '1.8.7', date: '2026-12-29', items: [
+      ['In the installed app, on a phone: the calendars are in the bar at the bottom, the grid goes from edge to edge, the texts are bigger, and a finger moves to the next day, week or month', 'Nell’app installata, sul telefono: i calendari sono nella barra in basso, la griglia arriva ai bordi, i testi sono più grandi e con un dito passi al giorno, alla settimana o al mese dopo'],
+      ['In the installed app a tap on a day of the month opens that day', 'Nell’app installata un tocco su un giorno del mese apre quel giorno'],
+      ['Find a date: the days and times you chose stay when you move to another week or another view', 'Trova una data: i giorni e gli orari scelti restano quando passi a un’altra settimana o a un’altra vista'],
+      ['Closing an event you are writing by mistake asks first, so what you wrote is not lost', 'Se chiudi per sbaglio un evento che stai scrivendo l’app te lo chiede prima, così non perdi quello che hai scritto'],
+      ['The hours stay where you left them when you change day or week, and on a touch screen scrolling from an event no longer opens it', 'Le ore restano dove le avevi lasciate quando cambi giorno o settimana, e sugli schermi touch scorrere partendo da un evento non lo apre più'],
+    ],
+  },
   {
     v: '1.8.6', date: '2026-12-29', items: [
       ['The search of actions (⌘J or Ctrl+J) finds each section of the settings, also by the names of what is in it, and opens also while you write in a field; the actions of a menu carry the name of what they act on', 'La ricerca delle azioni (⌘J o Ctrl+J) trova ogni sezione delle impostazioni, anche dai nomi di ciò che contiene, e si apre anche mentre scrivi in un campo; le azioni di un menu portano il nome di ciò su cui agiscono'],

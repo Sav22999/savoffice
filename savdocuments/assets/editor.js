@@ -80,7 +80,7 @@ export class Editor {
                 document.execCommand('defaultParagraphSeparator', false, 'p');
             } catch { /* old browsers */
             }
-        }
+        } else ed.setAttribute('data-select', ''); // who only reads can copy the words, in the installed app too
         this.mo = new MutationObserver((rs) => this.note(rs));
         this.listen();
         this.ro = new ResizeObserver(() => this.later());

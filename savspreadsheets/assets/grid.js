@@ -26,6 +26,8 @@ const without = (list, x) => list.flatMap((g) => {
     : [{ ...g, r2: r1 - 1 }, { ...g, r1: r2 + 1 }, { r1, r2, c1: g.c1, c2: c1 - 1 }, { r1, r2, c1: c2 + 1, c2: g.c2 }];
   return left.filter((q) => q.r1 <= q.r2 && q.c1 <= q.c2);
 });
+/** The finger is the main way to point here (phones, tablets). */
+const COARSE = matchMedia('(pointer: coarse)');
 
 export class Grid {
   /**
@@ -215,7 +217,12 @@ export class Grid {
       if (many) box(last, 'rgb');
       if (this.o.editable && !this.editing) {
         const g = many ? last : ag;
-        if (g.r2 >= r1 && g.r2 <= r2 && g.c2 >= c1 && g.c2 <= c2 && g.r2 <= this.nr && g.c2 <= this.nc) out.push(`<div class="fh" style="left:${this.x(g.c2 + 1) - x0 - 4}px;top:${this.y(g.r2 + 1) - y0 - 4}px"></div>`);
+        if (g.r2 >= r1 && g.r2 <= r2 && g.c2 >= c1 && g.c2 <= c2 && g.r2 <= this.nr && g.c2 <= this.nc) out.push(`<div class="fh" style="left:${(COARSE.matches ? (this.x(g.c1) + this.x(g.c2 + 1)) / 2 : this.x(g.c2 + 1)) - x0 - 4}px;top:${this.y(g.r2 + 1) - y0 - 4}px"></div>`);
+      }
+      // a finger moves the sheet: the two handles at the corners choose more cells
+      if (COARSE.matches && !this.editing) {
+        const g = many ? last : ag;
+        if (g.r2 <= this.nr && g.c2 <= this.nc) for (const [cls, r, c, x, y] of [['a', g.r1, g.c1, this.x(g.c1), this.y(g.r1)], ['b', g.r2, g.c2, this.x(g.c2 + 1), this.y(g.r2 + 1)]]) if (r >= r1 && r <= r2 && c >= c1 && c <= c2) out.push(`<div class="sh ${cls}" style="left:${x - x0}px;top:${y - y0}px"></div>`);
       }
       if (this.fillTo) box(this.fillTo, 'fl');
       p.children[2].innerHTML = out.join('');
@@ -257,7 +264,16 @@ export class Grid {
       const hid = e.target.closest('.hid');
       if (hid) { this.o.on.unhide?.(hid.dataset.c ? 'c' : 'r', +(hid.dataset.c || hid.dataset.r)); e.preventDefault(); return; }
       const touch = e.pointerType !== 'mouse';
-      if (touch && !e.target.classList.contains('fh')) { this.touchStart = { x: e.clientX, y: e.clientY, h, t: Date.now() }; return; }
+      const corner = e.target.closest('.sh');
+      if (corner) {
+        e.preventDefault();
+        const g = this.sel.ranges.at(-1), b = corner.classList.contains('b'), at = corner.getBoundingClientRect();
+        // the finger is beside the corner: it counts as if it were just inside the cell
+        drag = { kind: 'sel', anchor: b ? { r: g.r1, c: g.c1 } : { r: g.r2, c: g.c2 }, base: this.sel.ranges.slice(0, -1), was: { r: this.sel.r, c: this.sel.c }, dx: e.clientX - at.x - at.width / 2 + (b ? 3 : -3), dy: e.clientY - at.y - at.height / 2 + (b ? 3 : -3) };
+        w.setPointerCapture(e.pointerId);
+        return;
+      }
+      if (touch && !e.target.classList.contains('fh')) { this.twice = null; this.touchStart = { x: e.clientX, y: e.clientY, h, t: Date.now() }; return; }
       e.preventDefault();
       (this.o.focus || (() => w.focus({ preventScroll: true })))();
       const ed = this.o.editable ? edge(h, e) : null;
@@ -299,7 +315,7 @@ export class Grid {
           const again = this.sel.r === h.r && this.sel.c === h.c && this.sel.ranges.length === 1 && !h.head && Date.now() - (this.lastTap || 0) < 1200;
           this.lastTap = Date.now();
           if (this.o.on.pick?.(h, e)) return;
-          if (again) this.o.on.dblclick(h.r, h.c); else this.select({ ranges: [this.grow(g)], r: h.head === 'col' ? 1 : h.r, c: h.head === 'row' ? 1 : h.c }, 'click');
+          if (again) this.twice = h; else this.select({ ranges: [this.grow(g)], r: h.head === 'col' ? 1 : h.r, c: h.head === 'row' ? 1 : h.c }, 'click');
         }
         return;
       }
@@ -313,6 +329,8 @@ export class Grid {
     };
     w.addEventListener('pointerup', up);
     w.addEventListener('pointercancel', (e) => { this.touchStart = null; up(e); });
+    // the second tap on a cell writes in it: at the click, the last event of a tap. Before it the press on the sheet took the focus back, and the keyboard with it
+    w.addEventListener('click', () => { const h = this.twice; this.twice = null; if (h) this.o.on.dblclick(h.r, h.c); });
     w.addEventListener('dblclick', (e) => {
       const h = this.hit(e.clientX, e.clientY), ed = this.o.editable ? edge(h, e) : null;
       if (ed) { this.o.on.autofit?.(ed.axis, this.headSel(ed.axis, ed.i)); return; }
@@ -347,7 +365,7 @@ export class Grid {
       this.o.on.resizing?.(d.axis, d.list, d.size);
       return;
     }
-    const h = this.hit(e.clientX, e.clientY);
+    const h = this.hit(e.clientX - (d.dx || 0), e.clientY - (d.dy || 0));
     const r = Math.max(1, h.r || 1), c = Math.max(1, h.c || 1);
     if (d.kind === 'pick') { this.o.on.pickMove?.(d.h, { ...h, r, c }); return; }
     if (d.kind === 'fill') {

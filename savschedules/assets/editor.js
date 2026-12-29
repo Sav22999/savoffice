@@ -3,7 +3,7 @@
  * drag draws a longer one; the month adds whole days. On the side: the list of what was added, the details, the rules.
  * Changes are saved by themselves (a new schedule is created at its first change).
  */
-import { ask, btn, colorPop, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, mobile, put, select, segmented, toast, toggle } from './ui.js';
+import { ask, backCloses, btn, colorPop, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, installed, mobile, put, select, segmented, toast, toggle } from './ui.js';
 import { t, tn } from './i18n.js';
 import { S, api } from './store.js';
 import { commands, go, prefs, userMenu } from './account.js';
@@ -120,7 +120,7 @@ export async function editor(root, pid, start) {
       const l = moreItems(), d = s.id ? window.SavOffice?.driveItem?.(mobile()) : null, at = l.findIndex((x) => Array.isArray(x) && x[1] === t('download_savsch')) + 1;
       return d && at ? [...l.slice(0, at), ['cloud-upload', d.label, d.run], ...l.slice(at)] : l;
     }, { placement: 'bottom-end' });
-    put(top, h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
+    put(top, h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, installed() ? icon('arrow-left') : h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
       h('div.etitle', title, status), h('sav-badge.kchip', { appearance: 'soft', variant: 'neutral', pill: true }, icon(KINDS[s.kind].icon), ' ', t('k_' + s.kind)), h('span.spacer'),
       preview, answers, shareB, mobile() ? null : downB, menuB, userMenu());
   }
@@ -209,7 +209,7 @@ export async function editor(root, pid, start) {
       const k = addDays(startK, i), inMonth = keyParts(k)[1] === m;
       const c = h('button.mday' + (inMonth ? '' : '.out') + (k === today ? '.today' : '') + (whole.has(k) ? '.on' : ''), { type: 'button', 'aria-pressed': String(whole.has(k)), 'aria-label': longDay(k),
         onclick: () => { if (slots) { anchor = k; view = 'week'; drawCal(); return; } const o = s.options.find((x) => x.day === k); if (o) removeOption(o); else addOption({ day: k }); } },
-      h('b', String(keyParts(k)[2])), whole.has(k) ? icon('check') : null, counts.get(k) ? h('small.mcount', t('times_n', { n: counts.get(k) })) : null);
+      h('b', String(keyParts(k)[2])), whole.has(k) ? icon('check') : null, counts.get(k) ? h('small.mcount', counts.get(k) === 1 ? t('times_1') : t('times_n', { n: counts.get(k) })) : null);
       return c;
     });
     put(cal, h('div.month', h('div.mnames', names), h('div.mgrid', cells)));
@@ -298,8 +298,10 @@ export async function editor(root, pid, start) {
     put(rail, TABS.map(([k, ic, label]) => h('sav-bottom-nav-item', { label: label(), icon: ic, value: k, badge: k === 'list' && s.options.length ? s.options.length : null, current: tab === k }))); }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(e.detail.value); });
   function setTab(name) { tab = tab === name ? '' : name; drawSide(); }
+  const panelBack = backCloses(() => { tab = ''; drawSide(); });
   function drawSide() {
     frame.classList.toggle('has-panel', !!tab);
+    panelBack(!!tab && mobile());
     drawRail();
     if (!tab) return put(panel);
     const row = TABS.find((x) => x[0] === tab);

@@ -11,7 +11,7 @@
  * The newsletter editor is assets/editor.js; texts are in assets/i18n.js.
  */
 
-import {getLang, setLang, t, UI_LANGS} from './i18n.js?v=25';
+import {getLang, setLang, t, UI_LANGS} from './i18n.js?v=26';
 import {
     alert,
     api,
@@ -32,6 +32,7 @@ import {
     icon,
     iconBtn,
     input,
+    installed,
     LANG_NAMES,
     modal,
     partsIn,
@@ -45,12 +46,12 @@ import {
     select,
     textarea,
     toast
-} from './ui.js?v=25';
-import {editorView, slotDialog} from './editor.js?v=25';
-import {registerIcons} from './icons.js?v=25';
-import {heroDeck} from './hero.js?v=25';
-import {openSavnew, pickSavnew, saveSavnew} from './files.js?v=25';
-import {CHANGES, VERSION} from './version.js?v=25';
+} from './ui.js?v=26';
+import {editorView, slotDialog} from './editor.js?v=26';
+import {registerIcons} from './icons.js?v=26';
+import {heroDeck} from './hero.js?v=26';
+import {openSavnew, pickSavnew, saveSavnew} from './files.js?v=26';
+import {CHANGES, VERSION} from './version.js?v=26';
 import {skeleton} from '../../assets/savoffice/skeleton.js';
 
 const app = document.getElementById('app');
@@ -224,7 +225,7 @@ function userMenu() {
     if (u.picture) { const im = new Image(); im.onload = () => av.setAttribute('image', u.picture); im.src = u.picture; }
     const items = [
         ['user', t('account'), () => go('#/account')],
-        ['keyboard', t('shortcuts'), () => shortcutsDialog()],
+        document.documentElement.dataset.installed ? null : ['keyboard', t('shortcuts'), () => shortcutsDialog()],
         u.master ? ['shield', t('master'), () => go('#/master')] : null,
         '-',
         ['log-out', t('logout'), logout],
@@ -275,7 +276,7 @@ function changelogPage() {
     const it = getLang() === 'it';
     const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), {day: 'numeric', month: 'long', year: 'numeric'});
     const body = h('div.chlog',
-        h('div.shd', h('h1', t('changelog'))),
+        h('div.shd', installed() ? iconBtn('back', t('back'), () => (history.length > 1 ? history.back() : go('#/')), '.iback') : null, h('h1', t('changelog'))),
         h('p.muted', t('changelog_t', {v: VERSION})),
         h('div.vlist', CHANGES.map((c) => h('section.vcard',
             h('div.vhead', h('sav-badge', {variant: c.v === VERSION ? 'primary' : 'neutral', appearance: 'soft', pill: true}, 'v' + c.v), c.v === VERSION ? h('small.vnow', t('current_v')) : null, h('span.grow'), h('time', {datetime: c.date}, day(c.date))),
@@ -341,6 +342,7 @@ function drawSide(nav, side) {
         item('account', icon('user', {slot: 'prefix'}), t('account')),
         S.user.master ? item('master', icon('shield', {slot: 'prefix'}), t('master')) : null);
     menu.addEventListener('sav-select', (ev) => go(hashOf(ev.detail.value)));
+    nav.dataset.cur = cur;
     put(nav, side.action || primary(t('new_group'), {icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: createGroup}), menu);
 }
 
@@ -749,8 +751,11 @@ async function loadGroup(id) {
  * at the bottom and the button to add floating above it.
  */
 function detailFrame(content, o = {}) {
-    const el = h('div.home.resp', {style: o.color ? '--c:' + o.color : null}, h('header.htop', brand(), h('div.spacer'), officeApps(), userMenu()),
-        h('main.rmain', content), credit(), o.fab || null, o.bnav || null);
+    // installed: one bar, with the way back and what can be done here
+    const el = h('div.home.resp', {style: o.color ? '--c:' + o.color : null, 'data-tab': o.tab || null}, installed()
+        ? h('header.htop.rtop', iconBtn('back', t('back'), () => go(o.up || '#/'), '.iback'), h('div.spacer'), o.acts || null)
+        : h('header.htop', brand(), h('div.spacer'), officeApps(), userMenu()),
+        h('main.rmain', !installed() && o.acts ? h('div.rhead', h('span.spacer'), o.acts) : null, content), credit(), o.fab || null, o.bnav || null);
     put(app, el);
     window.scrollTo(0, 0);
     return el;
@@ -834,7 +839,7 @@ async function groupPage(id, tab) {
         tab = tab === 'share' ? 'settings' : 'newsletters';
         history.replaceState(null, '', '#/g/' + id + '/' + tab);
     }
-    if (!gsc || gsc.g.id !== id || !document.body.contains(gsc.el)) detailFrame(loading('rows'));
+    if (!gsc || gsc.g.id !== id || !document.body.contains(gsc.el)) detailFrame(loading('rows'), {tab});
     let g, list;
     try {
         [g, list] = await Promise.all([loadGroup(id), api('nl.list', null, 'group=' + id).then((r) => r.newsletters)]);
@@ -847,12 +852,12 @@ async function groupPage(id, tab) {
     gsc = {g, tab, list, tabs, el: null};
     const writer = atLeast(g.role, 'moderator') && g.status === 'active';
     const admin = atLeast(g.role, 'admin');
-    const head = h('div.rhead', h('span.spacer'),
+    const acts = [
         iconBtn('refresh-cw', t('refresh'), () => groupPage(g.id, gsc.tab)),
         admin && g.status === 'active' ? btn(t('edit'), {icon: 'pencil', size: 'sm', onclick: () => editDialog(g)}) : null,
         btn(t('share'), {icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog(g)}),
         writer ? primary(t('new_newsletter'), {icon: 'plus', size: 'sm', class: 'addb', onclick: () => newNewsletter(g)}) : null,
-        groupMenu(g));
+        groupMenu(g)];
     const c = g.subscribers;
     const by = (st) => list.filter((n) => n.status === st).length;
     const title = h('div.rtitle', h('span.rk', icon('users'), t('role_' + g.role)), h('h1', g.name),
@@ -865,13 +870,13 @@ async function groupPage(id, tab) {
         if (ev.target !== bar || !ev.detail || ev.detail.name === gsc.tab) return;
         setTab(ev.detail.name);
     });
-    const fab = writer ? h('sav-button.so-fab', {variant: 'primary', appearance: 'solid', icon: 'plus', label: t('new_newsletter'), size: 'lg', onclick: () => newNewsletter(g)}) : null;
+    const fab = writer ? h('sav-button.so-fab', {variant: 'primary', appearance: 'solid', icon: 'plus', label: t('new_newsletter'), size: 'lg', onclick: () => (gsc.tab === 'templates' && gsc.newTemplate ? gsc.newTemplate() : newNewsletter(g))}) : null;
     const bnav = window.SavOffice?.bottomNav?.({label: g.name, current: tab, items: tabs.map(([k, ic]) => ({value: k, icon: ico(ic), label: t('tab_' + k), run: () => setTab(k)}))});
-    gsc.el = detailFrame([head, title,
+    gsc.el = detailFrame([title,
         g.status === 'disabled' ? alert(t('group_disabled_long'), 'danger', {icon: 'ban'}) : null,
         !g.sendingReady && g.status === 'active' ? alert(admin
             ? h('span', t('setup_sending_long'), ' ', h('a', {href: '#/g/' + g.id + '/settings', onclick: (ev) => { ev.preventDefault(); setTab('settings'); }}, t('open_settings'))) : t('sending_not_ready'), 'warning', {icon: 'mail'}) : null,
-        stats, h('sav-card.tabcard', bar)], {color: g.page.accent || null, fab, bnav});
+        stats, h('sav-card.tabcard', bar)], {color: g.page.accent || null, fab, bnav, acts, tab});
     gsc.bar = bar;
     commands([g.name, [writer ? ['plus', t('new_newsletter'), () => newNewsletter(g), 'Alt+Shift+N'] : null, ...tabs.map(([k, ic], i) => [ic, t('tab_' + k), () => setTab(k), String(i + 1)]),
         ['user-plus', t('share'), () => shareDialog(g)], admin && g.status === 'active' ? ['pencil', t('edit'), () => editDialog(g)] : null,
@@ -894,6 +899,7 @@ async function groupPage(id, tab) {
 function setTab(k) {
     if (!gsc || !gsc.tabs.some(([x]) => x === k)) return;
     gsc.tab = k;
+    if (gsc.el) gsc.el.dataset.tab = k;
     history.replaceState(null, '', '#/g/' + gsc.g.id + '/' + k);
     if (gsc.bar && gsc.bar.active !== k) gsc.bar.setAttribute('active', k);
     const nav = gsc.el && gsc.el.querySelector('sav-bottom-nav');
@@ -1055,7 +1061,7 @@ async function newNewsletter(g) {
     const favs = r.favorites || [];
     let chosen = r.own.length ? String(r.own[0].id) : (favs[0] || 'b:blank');
     const lang = g.langs.length > 1 ? select([['', t('all_langs')], ...g.langs.map((l) => [l, LANG_NAMES[l] || l])], '') : null;
-    const subject = input({maxlength: 200, placeholder: t('subject_ph'), autofocus: true});
+    const subject = input({maxlength: 200, placeholder: t('subject_ph'), autofocus: !installed()});
     const box = h('div.tpl-picker');
     const pick = (id) => {
         chosen = id;
@@ -1192,7 +1198,7 @@ async function newsletterPage(gid, nid) {
                 h('dl.facts', facts.map(([k, v]) => [h('dt', k), h('dd', v)])),
                 ['sending', 'sent'].includes(n.status) && n.total ? h('sav-progress-bar', {value: Math.round(100 * (n.sent + n.failed) / n.total), label: t('delivered')}) : null,
                 h('div.stack', buttons))),
-    ], {color: g.page.accent || null});
+    ], {color: g.page.accent || null, up: '#/g/' + g.id});
     commands([g.name, [['back', g.name, '#/g/' + g.id]]]); // (the buttons on the side are found by themselves)
 }
 
@@ -1252,7 +1258,7 @@ async function tabSubscribers(g, body) {
                 h('tbody', r.subscribers.map((s) => Object.assign(h('tr',
                     h('td', h('strong', s.email), s.reason && s.status === 'unsubscribed' ? h('div.muted.small', t('reason') + ': ' + reasonText(s.reason)) : null),
                     h('td', LANG_NAMES[s.lang] || s.lang, s.browserLang && s.browserLang !== s.lang ? h('div.muted.small', t('browser_lang') + ': ' + s.browserLang) : null),
-                    h('td', s.browser || '—'), h('td', t('src_' + s.source)),
+                    h('td' + (s.browser ? '' : '.none'), s.browser || '—'), h('td', t('src_' + s.source)),
                     h('td', fmtDate(s.confirmedAt || s.createdAt, g.timezone, false)),
                     h('td', badge(t('st_sub_' + s.status), SUB_VARIANT[s.status]), s.unsubscribedAt ? h('div.muted.small', fmtDate(s.unsubscribedAt, g.timezone, false)) : null),
                     admin ? h('td.num', iconBtn('trash-2', t('erase'), () => erase(s), '.danger-ico')) : null),
@@ -1390,7 +1396,7 @@ async function tabTemplates(g, body) {
         let chosen = r.builtin[0].id;
         const all = [...r.builtin.map((b) => ({id: b.id, name: b.name, desc: b.description, doc: b.doc})),
             ...r.own.map((o) => ({id: String(o.id), name: o.name, desc: o.author ? t('by', {name: o.author}) : '', doc: o.doc}))];
-        const name = input({maxlength: 80, placeholder: t('template_name'), autofocus: true});
+        const name = input({maxlength: 80, placeholder: t('template_name'), autofocus: !installed()});
         const grid = tplChoice(all, chosen, t('start_from'), (id) => {
             chosen = id;
         });

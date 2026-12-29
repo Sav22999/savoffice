@@ -126,7 +126,7 @@ function authCard(mode) {
   return box;
 }
 function forgot() {
-  const email = h('sav-input', { label: t('email'), type: 'email', autofocus: true });
+  const email = h('sav-input', { label: t('email'), type: 'email', autofocus: !document.documentElement.dataset.installed });
   dialog({ title: t('forgot'), body: h('div.form', h('p.muted', t('forgot_text')), email), actions: [{ label: t('cancel') }, { label: t('send_link'), primary: true, run: async () => { await api('auth.forgot', { email: email.value, lang: getLang() }); toast(t('link_sent'), 'success'); } }] });
 }
 

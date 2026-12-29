@@ -1,7 +1,16 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.31';
+export const VERSION = '1.3.32';
 
 export const CHANGES = [
+  {
+    v: '1.3.32', date: '2026-12-29', items: [
+      ['In the installed app the list uses the whole screen and its title stays in sight; the card of a contact has the picture in the middle and big buttons to call and to write an email', 'Nell’app installata l’elenco usa tutto lo schermo e il titolo resta in vista; la scheda di un contatto ha la foto al centro e pulsanti grandi per chiamare e per scrivere un’email'],
+      ['Hold a finger on a contact to find «Select»', 'Tieni premuto un contatto per trovare «Seleziona»'],
+      ['On a tablet a tap on the picture of a contact opens it, as on the rest of the row', 'Sul tablet un tocco sulla foto di un contatto lo apre, come sul resto della riga'],
+      ['Closing a contact you are writing by mistake asks first, so what you wrote is not lost', 'Se chiudi per sbaglio un contatto che stai scrivendo l’app te lo chiede prima, così non perdi quello che hai scritto'],
+      ['The colour chosen for a group is shown again on its button', 'Il colore scelto per un gruppo si vede di nuovo sul suo pulsante'],
+    ],
+  },
   {
     v: '1.3.31', date: '2026-12-29', items: [
       ['The keys typed in the search of actions no longer act on what is selected in the page behind', 'I tasti premuti nella ricerca delle azioni non agiscono più su ciò che è selezionato nella pagina dietro'],

@@ -75,6 +75,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .cinfo { display: flex; align-items: center; gap: .4rem; padding: .7rem .4rem .7rem .9rem; } .cinfo > div:first-child { flex: 1; min-width: 0; display: grid; }
 .cinfo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .cinfo small { color: var(--sav-color-text-muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .starb { opacity: 0; transition: opacity .15s; } .card:hover .starb, .card:focus-within .starb, .starb.on, .starb:focus-within { opacity: 1; } .starb.on { --sav-tint: 80%; }
+@media (hover: none) { .starb { opacity: 1; } } /* a finger does not stop over a card: on a tablet the star was there but not seen */
 .home > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(.8rem, 2vw, 1.6rem); }
 /* sharing, as in SavPresentations */
 .share { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; } .share section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; } .share h3 { font-size: .95rem; }
@@ -173,14 +174,14 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .nform { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; gap: 1.4rem; align-items: start; }
 .npreview { position: sticky; top: 0; padding-right: 7px; } .npreview .cover { max-height: none; }
 .newnb .sws::part(base) { flex-wrap: wrap; } /* every cover colour in view, the chosen one too */
-@media (max-width: 640px) { .newnb .grid2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .newnb .grid2, .form .grid2 { grid-template-columns: minmax(0, 1fr); } }
 .ppick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } .ppick .tname { padding: .3rem .5rem .4rem; font-size: .76rem; white-space: normal; } /* whole names, on two lines when narrow */
 @media (max-width: 640px) { .nform { grid-template-columns: minmax(0, 1fr); } .npreview { display: none; } .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem 1rem; } }
 .hside sav-menu-item[aria-current] { font-weight: 600; color: var(--sav-color-primary); }
 
 /* ------------------------------------------------------------------ an open notebook */
 body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; inset: 0; }
-.nb { position: fixed; inset: 0; overflow: hidden; background: var(--desk); --pad: max(.6rem, env(safe-area-inset-left)); --top: calc(max(.6rem, env(safe-area-inset-top)) + 3.3rem); --sidew: 10.5rem; }
+.nb { position: fixed; inset: 0; overflow: hidden; overflow: clip; /* a hidden panel beside the sheets must not be scrolled to */ background: var(--desk); --pad: max(.6rem, env(safe-area-inset-left)); --top: calc(max(.6rem, env(safe-area-inset-top)) + 3.3rem); --sidew: 10.5rem; }
 .scroller { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; padding-top: var(--top); scroll-padding-top: var(--top); transition: padding-left .2s; }
 .nb.sideopen .scroller { padding-left: calc(var(--sidew) + 1rem); }
 .col { display: flex; flex-direction: column; align-items: center; gap: var(--gap); min-width: max-content; padding: 1rem 1.2rem 9rem; }
@@ -268,7 +269,7 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
 .fsel { width: 9.5rem; } .fssel { width: 5rem; }
 .zoom { right: max(.6rem, env(safe-area-inset-right)); bottom: max(.8rem, env(safe-area-inset-bottom)); padding: .25rem; }
 .zoom .zl { min-width: 3.6rem; font-variant-numeric: tabular-nums; }
-.look { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .look sav-range { width: 100%; } .look .prow { justify-content: space-between; } .look .flabel { margin: .2rem 0 -.2rem; }
+sav-popover > .look { max-height: calc(100dvh - 9rem); overflow-y: auto; } .look { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .look sav-range { width: 100%; } .look .prow { justify-content: space-between; } .look .flabel { margin: .2rem 0 -.2rem; }
 .kbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.4rem; } .kbs .muted { grid-column: 1 / -1; margin-top: .6rem; }
 .kb { display: flex; justify-content: space-between; gap: .6rem; padding: .25rem 0; border-bottom: 1px solid var(--sav-color-border); font-size: .9rem; } .kb kbd { font-size: .8rem; }
 /* the bottom: how to write, then the tools of the ink or the bar of the text */
@@ -361,3 +362,23 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
 .cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }
 .nb.cmopen .zoom { right: calc(min(21rem, calc(100vw - 1.2rem)) + 1.1rem); transition: right .2s; } @media (max-width: 760px) { .nb.cmopen .zoom { display: none; } }
 @media (min-width: 761px) { .nb.cmopen .dock { left: calc(50% - 11rem); max-width: calc(100vw - 24rem); } .nb.sideopen.cmopen .dock { left: calc(50% + var(--sidew) / 2 - 10.7rem); max-width: calc(100vw - var(--sidew) - 25rem); } }
+
+/* ------------------------------------------------------------------ installed on a phone or a tablet (../../assets/savoffice/boot.js) */
+html[data-installed] .nb { bottom: auto; height: var(--so-h, 100dvh); } /* what the keyboard leaves */
+html[data-installed] .wtop .mback { display: block; } html[data-installed] .wbrand { display: none; }
+html[data-installed] .nb { --sidew: 12.5rem; } html[data-installed] .form .grid2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); } /* the buttons are larger there */
+html[data-installed] .cpanel { bottom: max(.8rem, env(safe-area-inset-bottom)); }
+@media (max-width: 760px) { html[data-installed] .nb.cmopen .dock { display: none; } html[data-installed] .cpanel { left: max(.6rem, env(safe-area-inset-left)); width: auto; } } /* the comments take the whole screen of a phone */
+html[data-installed] body:has(.nb:not(.ro):not(.cmopen) > .dock) sav-toast-stack[placement^="bottom"] { bottom: calc(7.6rem + env(safe-area-inset-bottom)); } /* the messages above the tools */
+html[data-installed][data-keyboard] .nb .dock { bottom: .4rem; } html[data-installed][data-keyboard] .nb .zoom { display: none; }
+@media (max-width: 640px) {
+  html[data-installed] .wtop :is(.wstatus:not([data-k="error"], [data-k="offline"], [data-k="guest"]), sav-tooltip:has(> sav-button[icon^="message-square"])) { display: none; }
+  html[data-installed] :is(.grid, .shelf) .starb:not(.on) { display: none; } /* two cards side by side: the name comes first, the star is in the menu too */
+}
+/* a phone on its side: one line for the tools, the rest is for the sheet */
+@media (max-height: 500px) and (min-width: 560px) {
+  html[data-installed] .nb { --top: calc(max(.3rem, env(safe-area-inset-top)) + 3rem); }
+  html[data-installed] .wtop { top: max(.3rem, env(safe-area-inset-top)); padding-block: .1rem; }
+  html[data-installed] .dock { bottom: max(.3rem, calc(env(safe-area-inset-bottom) / 2)); gap: .25rem; } html[data-installed] .side { bottom: .4rem; max-height: none; }
+  html[data-installed][data-keyboard] .nb :is(.wtop, .dock) { display: none; } html[data-installed][data-keyboard] .nb { --top: .3rem; }
+}

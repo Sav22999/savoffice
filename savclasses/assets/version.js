@@ -1,7 +1,14 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.7';
+export const VERSION = '1.1.8';
 
 export const CHANGES = [
+  {
+    v: '1.1.8', date: '2026-12-29', items: [
+      ['On a phone the list of the classes no longer goes out of the screen: the + button and the bar at the bottom are whole', 'Sul telefono l’elenco delle classi non esce più dallo schermo: il pulsante + e la barra in basso sono interi'],
+      ['In the installed app a class has a back arrow, «Join a class» is in the menu of the + button and the templates are small tiles', 'Nell’app installata una classe ha la freccia per tornare indietro, «Entra in una classe» è nel menu del pulsante + e i modelli sono riquadri piccoli'],
+      ['In the installed app «back» closes the open panel before leaving the class', 'Nell’app installata «indietro» chiude il pannello aperto prima di uscire dalla classe'],
+    ],
+  },
   {
     v: '1.1.7', date: '2026-12-29', items: [
       ['The search of actions (⌘J or Ctrl+J) finds each section of the settings, also by the names of what is in it, and opens also while you write in a field; the actions of a menu carry the name of what they act on', 'La ricerca delle azioni (⌘J o Ctrl+J) trova ogni sezione delle impostazioni, anche dai nomi di ciò che contiene, e si apre anche mentre scrivi in un campo; le azioni di un menu portano il nome di ciò su cui agiscono'],

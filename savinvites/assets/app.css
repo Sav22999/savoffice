@@ -346,7 +346,7 @@ body.inviting { background: var(--sav-color-bg); }
 .gtool { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; } .gtool > sav-input { flex: 1 1 12rem; min-width: 0; } .gtool > .gfilter { flex: 0 1 13rem; min-width: 9rem; }
 .glist { list-style: none; margin: 0; padding: 0; display: grid; }
 .glist > li { display: flex; align-items: flex-start; gap: .6rem; padding: .8rem 0; border-top: 1px solid var(--sav-color-border); } .glist > li:first-child { border-top: 0; }
-.gmain { flex: 1; min-width: 0; display: grid; gap: .3rem; } .gname { display: flex; align-items: center; gap: .4rem; } .gplus { font-size: .78rem; font-weight: 700; color: var(--sav-color-primary); }
+.gmain { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; } .gmeta small { min-width: 0; overflow-wrap: anywhere; } .gname { display: flex; align-items: center; gap: .4rem; } .gplus { font-size: .78rem; font-weight: 700; color: var(--sav-color-primary); }
 .gmeta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .gans { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .15rem .7rem; margin: .1rem 0 0; font-size: .88rem; } .gans dt { color: var(--sav-color-text-muted); } .gans dd { margin: 0; overflow-wrap: anywhere; }
 .gbring { color: var(--sav-color-text-muted); } .gnote { margin: .2rem 0 0; padding: .1rem 0 .1rem .7rem; border-left: 3px solid var(--sav-color-border); color: var(--sav-color-text-muted); font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -446,3 +446,24 @@ body.inviting { background: var(--sav-color-bg); }
   .cm-open .cpanel { width: auto; align-self: end; height: min(78%, 40rem); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .22); }
 }
 @media print { .cpanel, .cmk, .cmcount { display: none !important; } }
+
+/* installed on a phone or a tablet (../../assets/savoffice/boot.js): an arrow to go back in the editor and on the invitation, whose bar
+   stays; what belongs to a site (who made it, privacy, terms) is not under the invitation: it is in the account and in the settings */
+html[data-installed] .ehome { place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; color: var(--sav-color-text); font-size: 1.15rem; } html[data-installed] .ehome:active { background: var(--sav-color-surface-2); }
+html[data-installed] .itop { position: sticky; top: 0; z-index: 20; max-width: none; padding-block: max(.5rem, env(safe-area-inset-top)) .5rem; background: color-mix(in oklab, var(--sav-color-bg) 82%, transparent); backdrop-filter: blur(10px); }
+html[data-installed] .iback { margin-left: -.4rem; } html[data-installed] .ibrand { pointer-events: none; }
+html[data-installed] .ifoot { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); } html[data-installed] .ifoot > :is(a, span:not(.muted)) { display: none; }
+@media (max-width: 900px) {
+  .etop .epub sav-button::part(label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .epub sav-button::part(base) { width: 2.4rem; padding: 0; justify-content: center; } /* the icon alone: the title keeps its room */
+}
+@media (max-width: 640px) {
+  .ichoice { grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); gap: .5rem; } /* the three answers side by side */
+  .gstats { grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: .5rem; } .gstats sav-stat { --sav-stat-size: 1.3rem; } .gstats sav-stat::part(base) { padding: .7rem .75rem; } .gstats sav-stat::part(icon) { display: none; }
+}
+/* a phone held sideways is short: the panels at the side, as on a tablet, and the whole height to the invitation */
+@media (max-width: 900px) and (max-height: 500px) {
+  html[data-installed] .emain { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); }
+  html[data-installed] .rail { grid-row: 1; grid-column: 2; width: 74px; border-top: 0; border-left: 1px solid var(--sav-color-border); padding: 0; } html[data-installed] .rail::part(base) { flex-direction: column; padding: .2rem .1rem; } html[data-installed] .rail sav-bottom-nav-item { flex: none; }
+  html[data-installed] .has-panel .epanel { align-self: stretch; justify-self: end; width: min(340px, 100%); height: auto; border-left: 1px solid var(--sav-color-border); border-radius: 0; box-shadow: -8px 0 30px rgb(0 0 0 / .18); }
+}
+html[data-installed] :is(.tear b, .idate small) { font-size: .7rem; }

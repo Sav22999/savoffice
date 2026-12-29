@@ -9,8 +9,8 @@
  * The files opened from the device (installed app, manifest.webmanifest file_handlers) are a navigation like any other.
  */
 importScripts('../assets/savoffice/offline-sw.js?v=2');
-const CACHE = 'savconverter-33';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/slots.js', '../assets/savoffice/eta.js', '../assets/savoffice/downloads.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
+const CACHE = 'savconverter-34';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/slots.js', '../assets/savoffice/eta.js', '../assets/savoffice/downloads.js', '../identity/identity.css?v=5', '../identity/identity.js?v=6',
   'render/doc.html', 'render/doc.js', 'render/slides.html', 'render/slides.js',
   'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js', 'vendor/ffmpeg/ffmpeg-core.js',
   'vendor/tesseract/tesseract.esm.min.js', 'vendor/tesseract/worker.min.js',

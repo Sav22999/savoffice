@@ -1,6 +1,6 @@
 /** Home: the templates to start a new diagram, the diagrams of the account (grid or list, search, sort), the starred ones, the ones other
  *  people share with this account (Shared with me) and the trash. */
-import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, tile, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, tile, toast, touch, inApp } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, guestId, guests } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -109,7 +109,7 @@ export async function convertBoard(bid) {
 /** New: a name and a template, then Create. As in SavDocuments and SavPresentations; it is also "All templates". */
 export function newDiagram(start) {
   let pick = start || TEMPLATES[0][0];
-  const name = h('sav-input', { label: t('title_l'), placeholder: t('untitled'), maxlength: 160, autofocus: true });
+  const name = h('sav-input', { label: t('title_l'), placeholder: t('untitled'), maxlength: 160, autofocus: !touch, enterkeyhint: 'go' });
   const cards = {};
   const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick));
   const grid = h('div.ppick', TEMPLATES.map(([k]) => (cards[k] = tile(t('t_' + k), () => { pick = k; mark(); }, { class: 'tpl' }, preview(k), h('span.tname', t('t_' + k))))));
@@ -137,7 +137,7 @@ export function bottomNav(current) {
   const b = HOME ? HOME.bar('savdiagrams', defs) : { defs, max: 5 };
   const nav = window.SavOffice.bottomNav({ label: t('my_diagrams'), current, max: b.max,
     items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.short || d.label, href: '#/' + d.v })),
-    more: [['settings', t('settings'), () => go('#/settings')]] });
+    more: HOME ? [] : [['settings', t('settings'), () => go('#/settings')]] }); // SavOffice.home adds them by itself
   nav.classList.add('hbottom'); // app.css: on phones and tablets it takes the place of the side menu
   const again = (e) => {
     if (e.detail?.app !== 'savdiagrams') return;
@@ -265,7 +265,7 @@ export function homeScreen(root, view = '') {
   const menuItems = () => (HOME ? HOME.menu('savdiagrams', defs, make, place) : defs.map(make));
   const menu = h('sav-menu', { label: t('my_diagrams'), selectable: true }, menuItems());
   menu.addEventListener('sav-select', (e) => { const d = defs.find((x) => x.id === e.detail.value); if (d) go('#/' + d.v); });
-  const nav = h('nav.hside', { 'aria-label': t('my_diagrams') }, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newDiagram() }), menu);
+  const nav = h('nav.hside', { 'aria-label': t('my_diagrams') }, trash && inApp() ? null : primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newDiagram() }), menu);
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
     h('div.hbody', nav, h('main.hmain', list)), credit(), bottomNav(place)));
   document.title = (trash ? t('trash') + ' – ' : tpls ? t('nav_templates') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : shared ? t('shared') + ' – ' : '') + 'SavDiagrams';

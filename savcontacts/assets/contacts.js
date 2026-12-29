@@ -88,7 +88,7 @@ function build(root, view, key) {
   const panes = h('div.cpanes.single', clist);
   const main = h('main.hmain', panes);
   // phones: the bar at the bottom (as SavTasks); its last place, "More", opens the groups and the other places in an action sheet
-  const bottom = h('sav-bottom-nav.cbottom', { label: t('all_contacts'), fixed: true });
+  const bottom = h('sav-bottom-nav.cbottom.so-bnav', { label: t('all_contacts'), fixed: true });
   const page = h('div.home.cont', h('header.htop', brand(), search, h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), bottom);
   put(root, page);
   // the pinned places in the bar (three at most, as before: "More" is always there, with the groups), the others under "More"
@@ -128,9 +128,12 @@ function build(root, view, key) {
   const filtered = () => (q ? base().filter((c) => q.split(/\s+/).every((w) => haystack(c).includes(w))) : base());
 
   // ---------------------------------------------------------------- the list
+  let selBack = null;
   function drawHead() {
     const n = sel.size;
     head.classList.toggle('sel', n > 0);
+    // installed: the back of the phone ends the choice first
+    if (n && !selBack) selBack = window.savBack?.open(() => { selBack = null; sel.clear(); drawList(); }); else if (!n && selBack) { const b = selBack; selBack = null; b(); }
     panes.classList.toggle('selecting', n > 0);
     if (n) {
       const inTrash = view.kind === 'trash';
@@ -241,7 +244,7 @@ function build(root, view, key) {
       const items = view.kind === 'trash'
         ? [['rotate-ccw', t('restore'), () => run(restore(ids))], ['trash-2', t('delete_forever'), () => run(purge(ids)), { danger: true }]]
         : [one ? ['folder-open', t('open'), () => go(hashOf(view, c.id))] : { head: t('n_selected', { n: ids.length }) }, one ? ['app-window', t('new_tab'), () => window.open(location.pathname + hashOf(view, c.id), '_blank', 'noopener')] : null,
-          one ? ['pencil', t('edit'), () => run(edit(c))] : null,
+          one ? ['pencil', t('edit'), () => run(edit(c))] : null, one ? ['square-check', t('select'), () => { sel.add(c.id); drawList(); }] : null,
           one && c.emails[0]?.value ? ['mail', t('write_email'), () => { location.href = 'mailto:' + c.emails[0].value; }] : null, one && c.phones[0]?.value ? ['phone', t('call'), () => { location.href = 'tel:' + c.phones[0].value.replace(/\s+/g, ''); }] : null,
           one ? [c.me ? 'x' : 'circle-user', t(c.me ? 'not_me' : 'this_is_me'), () => run(setMe(c, !c.me))] : null, '-',
           ...starItems(ids), ...groupItems(ids), '-',

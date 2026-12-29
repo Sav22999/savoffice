@@ -1,7 +1,16 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.5.2';
+export const VERSION = '1.5.3';
 
 export const CHANGES = [
+  {
+    v: '1.5.3', date: '2026-12-29', items: [
+      ['In the app for phones and tablets the arrow at the top left goes back to the list of the presentations, and the back of the device closes first what is open over the slide: a panel, a list, a window', 'Nell’app per telefoni e tablet la freccia in alto a sinistra torna all’elenco delle presentazioni, e l’indietro del dispositivo chiude prima ciò che è aperto sopra la slide: un pannello, un elenco, una finestra'],
+      ['With two fingers the slide is enlarged around them and goes back whole when you make it small; enlarged, one finger moves it. Two fingers no longer move or choose an element by mistake', 'Con due dita la slide si ingrandisce intorno a loro e torna intera quando la rimpicciolisci; ingrandita, un dito la sposta. Due dita non spostano e non scelgono più un elemento per sbaglio'],
+      ['In the app for phones an element put in the slide closes its panel, and on a phone held on its side the slides are in a column beside the page', 'Nell’app per telefoni un elemento messo nella slide chiude il suo pannello, e con il telefono girato di lato le slide stanno in una colonna accanto alla pagina'],
+      ['While presenting, a finger that rests on the screen no longer goes to the slide before', 'Mentre presenti, un dito fermo sullo schermo non fa più tornare alla slide precedente'],
+      ['In the app for phones «From a text» is in the window of the + button', 'Nell’app per telefoni «Da un testo» è nella finestra del pulsante +'],
+    ],
+  },
   {
     v: '1.5.2', date: '2026-12-29', items: [
       ['In the search of actions there are also what you can do with what is selected (cut, copy, group, order, align, space) and with the slide (move, undo, redo, select all)', 'Nella ricerca delle azioni ci sono anche ciò che si può fare con quello che è selezionato (taglia, copia, raggruppa, ordina, allinea, distribuisci) e con la slide (sposta, annulla, ripeti, seleziona tutto)'],

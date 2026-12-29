@@ -44,7 +44,7 @@ export function userMenu() {
   // the picture of SavAccount, once it has really loaded (a service disconnected there keeps the initials)
   if (u.picture) { const im = new Image(); im.onload = () => av.setAttribute('image', u.picture); im.src = u.picture; }
   av.setAttribute('button', '');
-  return h('div.umenu', appsButton(), drop(av, [{ head: u.email }, ['layout-grid', t('my_trackers'), () => go('#/')], ['settings', t('settings'), () => go('#/settings')], ['keyboard', t('shortcuts'), () => shortcutsDialog()], '-', ['log-out', t('sign_out'), signOut]], { placement: 'bottom-end', label: u.name }));
+  return h('div.umenu', appsButton(), drop(av, [{ head: u.email }, ['layout-grid', t('my_trackers'), () => go('#/')], ['settings', t('settings'), () => go('#/settings')], document.documentElement.dataset.installed ? null : ['keyboard', t('shortcuts'), () => shortcutsDialog()], '-', ['log-out', t('sign_out'), signOut]], { placement: 'bottom-end', label: u.name }));
 }
 /** The keys of the app. */
 export function shortcutsDialog() {
@@ -124,7 +124,7 @@ function authCard(mode) {
   return box;
 }
 function forgot() {
-  const email = h('sav-input', { label: t('email'), type: 'email', autofocus: true });
+  const email = h('sav-input', { label: t('email'), type: 'email', autofocus: !document.documentElement.dataset.installed });
   dialog({ title: t('forgot'), body: h('div.form', h('p.muted', t('forgot_text')), email), actions: [{ label: t('cancel') }, { label: t('send_link'), primary: true, run: async () => { await api('auth.forgot', { email: email.value, lang: getLang() }); toast(t('link_sent'), 'success'); } }] });
 }
 

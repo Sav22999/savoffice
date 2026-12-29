@@ -218,7 +218,7 @@ export async function editor(x, seed) {
       return undefined;
     } }],
   });
-  setTimeout(() => (x ? issuer : seed ? account : issuer).focus?.(), 150);
+  if (!x || !document.documentElement.dataset.installed) setTimeout(() => (x ? issuer : seed ? account : issuer).focus?.(), 150);
 }
 
 // ------------------------------------------------------------------ from another app
@@ -282,7 +282,7 @@ export async function importDialog() {
   const text = h('sav-textarea', { label: t('imp_paste'), rows: 3, placeholder: 'otpauth://totp/…', spellcheck: 'false' });
   let d;
   const take = (files) => { if (!files?.length) return; d.hide(); setTimeout(() => fromFiles([...files]).catch(fail), 200); };
-  zone.addEventListener('change', (e) => { const f = [...(e.detail?.files || zone.files || [])]; zone.clear?.(); take(f); });
+  zone.addEventListener('change', (e) => { const f = [...(e.detail?.files || zone.files || [])]; zone.formResetCallback?.(); take(f); });
   const onPaste = (e) => { const files = [...(e.clipboardData?.files || [])].filter((f) => /^image\//.test(f.type)); if (files.length) { e.preventDefault(); take(files); } };
   addEventListener('paste', onPaste);
   const apps = h('ul.impapps', [['Google Authenticator', 'imp_ga'], ['Aegis', 'imp_aegis'], ['2FAS', 'imp_2fas'], ['Bitwarden', 'imp_bw'], ['Step Two · PDF', 'imp_pdf'], ['andOTP · Ente · Proton · ' + t('imp_others'), 'imp_other']].map(([n, k]) => h('li', h('b', n), ' ', h('span.muted', t(k)))));

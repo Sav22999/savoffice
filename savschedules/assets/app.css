@@ -368,3 +368,32 @@ header.phead { display: flex; align-items: center; gap: .5rem; width: 100%; max-
     .sav-theme-dark :is(.ckind, .pchip sav-icon) { color: oklch(from var(--c) max(l, 0.72) c h); }
     @media (prefers-color-scheme: dark) { .sav-theme-auto :is(.ckind, .pchip sav-icon) { color: oklch(from var(--c) max(l, 0.72) c h); } }
 }
+
+/* installed on a phone or a tablet (../../assets/savoffice/boot.js): an arrow to go back in the editor, the answers and the page of
+   who answers, whose bar stays; the small words of the calendar as large as an app writes them */
+html[data-installed] .ehome { place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; color: var(--sav-color-text); font-size: 1.15rem; } html[data-installed] .ehome:active { background: var(--sav-color-surface-2); }
+html[data-installed] .iback { margin-left: -.4rem; } html[data-installed] .phead .brand { pointer-events: none; }
+html[data-installed] header.phead { position: sticky; top: 0; z-index: 20; max-width: none; padding-block: max(.5rem, env(safe-area-inset-top)) .5rem; background: color-mix(in oklab, var(--sav-color-bg) 88%, transparent); backdrop-filter: blur(10px); }
+html[data-installed] .htop.rtop { gap: .4rem; padding-block: max(.5rem, env(safe-area-inset-top)) .5rem; } html[data-installed] .rtop > .spacer { display: block; }
+html[data-installed] :is(.gut, .gut small, .wk-hours span) { font-size: .7rem; }
+@media (max-width: 640px) {
+  html[data-installed] .etop .umenu { display: none; } /* the title keeps its room, as in SavForms: the account is in the home */
+  .stats sav-stat::part(icon) { display: none; } /* the numbers lower: the answers are in the first screen */
+}
+html[data-installed] :is(.resp, .pub) > .credit { display: none; } /* who made it, privacy and terms are in the account and in the settings */ html[data-installed] :is(.rmain, .pmain) { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+html[data-installed] .rmain { padding-top: .9rem; }
+@media (min-width: 761px) and (max-width: 900px) { .stats { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); } } /* four in a row, not three and one */
+@media (max-width: 640px) { /* the series next to the month: one row less above the calendar */
+  html[data-installed] .ctools > .spacer { display: none; } html[data-installed] .clabel { order: -2; flex: 1 1 45%; } html[data-installed] .ctools > sav-button:last-child { order: -1; } html[data-installed] .ctools > .lenwrap { margin-left: auto; } html[data-installed] .hint { order: 1; flex: 1 0 100%; }
+  html[data-installed] .month { grid-template-rows: auto auto; align-content: start; } html[data-installed] .mgrid { grid-auto-rows: minmax(3rem, 1fr); }
+}
+/* a phone held sideways is short: the panels at the side, as on a tablet, and the whole height to the calendar */
+@media (max-width: 900px) and (max-height: 500px) {
+  html[data-installed] .ebody { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); }
+  html[data-installed] .rail { grid-row: 1; grid-column: 2; width: 74px; border-top: 0; border-left: 1px solid var(--sav-color-border); padding: 0; } html[data-installed] .rail::part(base) { flex-direction: column; padding: .2rem .1rem; } html[data-installed] .rail sav-bottom-nav-item { flex: none; }
+  html[data-installed] .has-panel .epanel { align-self: stretch; justify-self: end; width: min(340px, 100%); height: auto; border-left: 1px solid var(--sav-color-border); border-radius: 0; box-shadow: -8px 0 30px rgb(0 0 0 / .18); }
+  html[data-installed] .emain { padding: .35rem .5rem; gap: .35rem; } html[data-installed] .ctools { flex-wrap: nowrap; } html[data-installed] .hint { display: none; } html[data-installed] .clabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } html[data-installed] .ctools > :not(.clabel) { flex: none; } html[data-installed] .lensel { width: 6rem; }
+  html[data-installed] .ctools > sav-button:last-child::part(label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html[data-installed] .wk-day { display: flex; justify-content: center; align-items: center; gap: .3rem; padding: .1rem 0; } html[data-installed] .wk-allc { min-height: 1.6rem; }
+}
+html[data-installed] :is(.tear b, .gut, .wk-hours span) { font-size: .7rem; }

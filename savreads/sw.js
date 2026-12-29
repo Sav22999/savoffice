@@ -7,9 +7,9 @@
  * The share menu of the phone opens ./?share… (manifest.webmanifest, share_target): a navigation like any other.
  */
 importScripts('../assets/savoffice/offline-sw.js?v=2');
-const CACHE = 'savreads-53';
+const CACHE = 'savreads-54';
 const ART = 'savreads-img';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/keepver.js', '../assets/savoffice/stuck.js', '../assets/savoffice/upask.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/keepver.js', '../assets/savoffice/stuck.js', '../assets/savoffice/upask.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../identity/identity.css?v=5', '../identity/identity.js?v=6',
   ...['account.js', 'actions.js', 'app.css', 'app.js', 'changelog.js', 'feeds.js', 'files.js', 'hero.js', 'i18n.js', 'icons.js', 'list.js', 'office.js', 'offline.js', 'options.js', 'reader.js', 'shell.js', 'store.js', 'ui.js', 'version.js'].map((f) => 'assets/' + f)];
 
 self.addEventListener('install', (e) => e.waitUntil(self.SavOfficeData.fill(CACHE, SHELL).then(() => self.skipWaiting())));

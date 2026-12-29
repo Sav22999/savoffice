@@ -1,6 +1,14 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.8';
+export const VERSION = '1.4.9';
 export const CHANGES = [
+  {
+    v: '1.4.9', date: '2026-12-29', items: [
+      ['In the installed app a photo fills the screen: move a finger to the side for the next one, with what you can do in one row under it', 'Nell’app installata una foto riempie lo schermo: scorri di lato per la successiva, con ciò che puoi fare in una riga sotto'],
+      ['In the installed app, on phones and tablets: hold a finger on a photo to choose it, then tap the others; how many are chosen is at the top and what you can do with them is at the bottom, under the thumb', 'Nell’app installata, su telefoni e tablet: tieni il dito su una foto per selezionarla, poi tocca le altre; in alto c’è quante sono e in basso, sotto il pollice, che cosa puoi farne'],
+      ['In the installed app albums, people and the other sections have their title with the way back, and going back finds the photos where you left them', 'Nell’app installata album, persone e le altre sezioni hanno il titolo con la freccia per tornare indietro, e tornando ritrovi le foto dove le avevi lasciate'],
+      ['A second double tap on a photo brings it back to its size', 'Un secondo doppio tocco su una foto la riporta alla sua dimensione'],
+    ],
+  },
   {
     v: '1.4.8', date: '2026-12-29', items: [
       ['Settings › Your data: «Delete the account», as in the other apps of SavOffice.', 'Impostazioni › I tuoi dati: «Elimina l’account», come nelle altre app di SavOffice.'],

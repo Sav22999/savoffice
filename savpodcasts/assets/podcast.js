@@ -2,7 +2,7 @@
  * A podcast: its cover and details, Follow, its own settings (speed, skips), its episodes (search, newest or oldest first,
  * only those not played; 100 at a time). Opening a podcast followed marks its episodes as seen (no longer "new").
  */
-import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, primary, put, select, soItems, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, primary, put, select, soItems, toast, goesOn } from './ui.js';
 import { catName, getLang, t } from './i18n.js';
 import { S, api, keep, pod } from './store.js';
 import { commands, prefs } from './account.js';
@@ -69,6 +69,7 @@ export async function podcastScreen(root, id) {
     put(list, eps.length ? eps.map((e) => epRow(e, { podcast: false, summary: true })) : empty('podcast', t('no_eps'), ''));
     count.textContent = total === 1 ? t('episodes_1') : t('episodes_n', { n: total.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) });
     put(moreBox, eps.length < total ? btn(t('load_more'), { block: true, class: 'more', onclick: async () => { const x = await ask({ offset: eps.length, sort, only, q, quick: 1 }); eps = eps.concat(keep(x.episodes)); total = x.total; fill(); } }) : null);
+    goesOn(moreBox);
   };
   const reload = async () => { const x = await ask({ sort, only, q, quick: 1 }); eps = keep(x.episodes); total = x.total; fill(); };
 

@@ -4,7 +4,7 @@
  * and the form that connects a mailbox (also from the settings). Passwords go to the server once, to sign in and to be
  * locked in the vault; the app never keeps them.
  */
-import { btn, colorDots, confirm, dialog, errText, h, icon, primary, put, select, tile, toast } from './ui.js';
+import { btn, colorDots, confirm, dialog, errText, h, icon, installed, primary, put, select, tile, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, takeState } from './store.js';
 import { go, prefs, signOut } from './account.js';
@@ -207,6 +207,7 @@ export function addAccountDialog(after) {
  * No address yet. First the Vault of SavOffice, without which no address is kept: made right here when the account has none,
  * otherwise opened with its PIN (drivevault.js). Then the form of the first address.
  */
+let begun = false; // the welcome of the installed app, seen once
 export function emptyScreen(root) {
   const card = h('sav-card.vcard2');
   const draw = () => {
@@ -215,10 +216,13 @@ export function emptyScreen(root) {
     put(card, h('div.stack', h('h2.fh', t('dv_first')), h('p.muted.small', t('dv_first_t')), slot));
     import('./drivevault.js').then((d) => d.vaultStep(slot, { label: t('dv_connect'), text: (n) => t('dv_first_pin', { n }), done: draw })).catch((e) => put(slot, h('sav-alert', { variant: 'danger' }, errText(e))));
   };
-  shell(root, { current: 'addresses', content: h('div.welcome',
+  // installed: the welcome is a screen of its own, the Vault and the address come after its button
+  const start = installed() && !begun ? primary(t('setup_go'), { size: 'lg', block: true, class: 'vstart', onclick: () => { begun = true; box.classList.remove('first'); scrollTo(0, 0); } }) : null;
+  const box = h('div.welcome' + (start ? '.first' : ''),
     h('div.vintro', h('span.kicker', icon('lock'), ' ', t('setup_kicker')), h('h1', t('setup_title')), h('p.muted', t('setup_text')),
-      h('ul.vpoints', [['inbox', 'pt_all'], ['lock', 'pt_lock'], ['image-off', 'pt_track'], ['smartphone', 'pt_device']].map(([ic, k]) => h('li', icon(ic), h('div', h('b', t(k)), h('span.muted', t(k + '_t'))))))),
-    card) });
+      h('ul.vpoints', [['inbox', 'pt_all'], ['lock', 'pt_lock'], ['image-off', 'pt_track'], ['smartphone', 'pt_device']].map(([ic, k]) => h('li', icon(ic), h('div', h('b', t(k)), h('span.muted', t(k + '_t')))))), start),
+    card);
+  shell(root, { current: 'addresses', content: box });
   draw();
   document.title = t('setup_title') + ' – SavMail';
 }

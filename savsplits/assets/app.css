@@ -360,3 +360,25 @@ sav-stat.pos::part(value) { color: var(--pos); } sav-stat.neg::part(value) { col
 .cmts .cmh { display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; } .cmts .cmh b { font-size: .88rem; } .cmts .cmh small, .cmts .cmn { color: var(--sav-color-text-muted); font-size: .76rem; }
 .cmts .cm p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
 .cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }
+@media (hover: none) { .starb { opacity: 1; } } /* no pointer to show it */
+
+/* ------------------------------------------------------------------ installed on a phone or a tablet */
+/* a group has one bar: back, its name, its buttons (group.js) */
+:root[data-installed] .gtop { flex-wrap: nowrap; gap: .3rem; padding-block: .45rem; padding-top: max(.45rem, env(safe-area-inset-top)); }
+:root[data-installed] .gtop > .spacer { display: block; flex: 1; } .gname { min-width: 0; font-size: 1.1rem; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eback { display: grid; flex: none; width: 2.5rem; height: 2.5rem; margin-inline-start: -.4rem; place-items: center; border-radius: 50%; color: inherit; font-size: 1.3rem; } .eback:active { background: var(--sav-color-surface-2); }
+.rmain.slim { gap: .8rem; padding-top: .6rem; } .slim .rtitle p { margin: 0; } .slim .tabbody { min-height: 0; } .slim .tcard { --sav-card-padding: .2rem .9rem .9rem; }
+@media (max-width: 900px) {
+  :root[data-installed] .hside .sidelink { display: none; }
+  :root[data-installed] .gtop sav-button::part(label) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } :root[data-installed] .gtop .addb { display: none; }
+  :root[data-installed] .gtop > :is(sav-button, sav-tooltip, sav-dropdown):not(.addb) sav-button::part(base), :root[data-installed] .gtop > sav-button::part(base) { padding-inline: .7rem; border-color: transparent; }
+}
+/* the templates of a new group: small tiles, three in a row, so the rest of the window is in sight too */
+@media (max-width: 640px) {
+  :root[data-installed] .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } :root[data-installed] .pret small { display: none; }
+  :root[data-installed] .pret::part(body) { flex-direction: column; gap: .3rem; padding: .6rem .3rem; text-align: center; } :root[data-installed] .pret strong { font-size: .78rem; line-height: 1.2; }
+}
+/* the cards are narrow: the star is in their menu, and shows once it is on */
+@media (max-width: 640px) { :root[data-installed] .card .starb:not(.on) { display: none; } :root[data-installed] .ekind { display: block; } :root[data-installed] .ekind .lbl, :root[data-installed] .emode sav-radio[checked] .lbl { display: inline; } }
+.slim[data-tab="expenses"] .stats sav-stat:nth-child(n + 3) { display: none; } /* the two that count: all of them are over the charts */
+.slim .tabbody { padding-top: 0; }

@@ -69,9 +69,10 @@ export function settingsScreen(root, want = '') {
     const link = new URL('./?save=', location.href).href;
     let deferred = window.__savreadsInstall;
     const inst = small(t('install'), { icon: 'smartphone', hidden: !deferred || null, onclick: async () => { deferred = window.__savreadsInstall; if (!deferred) return; deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') toast(t('installed_ok'), 'success'); } });
+    const app = document.documentElement.dataset.installed; // no bookmarks bar there, and it is installed already
     return section(t('g_saving'), t('g_saving_t'),
-      row(t('bookmarklet'), t('bookmarklet_t'), h('div.prow.wrap', bm, small(t('bookmarklet_copy'), { icon: 'copy', onclick: () => copyText(bookmarklet()) }))),
-      row(t('share_target'), t('share_target_t'), inst),
+      app ? null : row(t('bookmarklet'), t('bookmarklet_t'), h('div.prow.wrap', bm, small(t('bookmarklet_copy'), { icon: 'copy', onclick: () => copyText(bookmarklet()) }))),
+      app ? null : row(t('share_target'), t('share_target_t'), inst),
       row(t('by_link'), t('by_link_t'), h('code.ocode', link + 'https://…')));
   };
 

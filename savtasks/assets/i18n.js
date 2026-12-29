@@ -38,6 +38,7 @@ const T = {
   err_too_many_comments: ['Too many comments here.', 'Troppi commenti qui.'],
   // general
   due_today_l: ['Due today', 'Scade oggi'], due_tomorrow_l: ['Due tomorrow', 'Scade domani'], due_week_l: ['Due in a week', 'Scade tra una settimana'],
+  leave_q: ['Close without saving?', 'Chiudere senza salvare?'], leave_t: ['What you wrote here will be lost.', 'Quello che hai scritto qui andrà perso.'], leave_go: ['Close', 'Chiudi'],
   cancel: ['Cancel', 'Annulla'], close: ['Close', 'Chiudi'], save: ['Save', 'Salva'], delete: ['Delete', 'Elimina'], create: ['Create', 'Crea'], add: ['Add', 'Aggiungi'], done: ['Done', 'Fatto'],
   copy: ['Copy', 'Copia'], copied: ['Copied', 'Copiato'], more: ['More', 'Altro'], retry: ['Try again', 'Riprova'], remove: ['Remove', 'Rimuovi'], name: ['Name', 'Nome'], search: ['Search', 'Cerca'],
   open: ['Open', 'Apri'], edit: ['Edit', 'Modifica'], home: ['Home', 'Home'], undo: ['Undo', 'Annulla'], rename: ['Rename', 'Rinomina'], duplicate: ['Duplicate', 'Duplica'], deleted: ['Deleted', 'Eliminata'],
@@ -283,6 +284,17 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   err_too_many_schedules: ['You reached the limit of schedules in SavSchedules.', 'Hai raggiunto il limite di pianificazioni in SavSchedules.'], err_too_many_options: ['400 dates at most.', 'Al massimo 400 date.'],
   err_file_big: ['The file is too big (over 6 MB).', 'Il file è troppo grande (oltre 6 MB).'], err_file_invalid: ['The file is not a .savtas list or a list of text.', 'Il file non è una lista .savtas o un elenco di testo.'],
 };
+
+/** Installed on a phone or a tablet what adds is the + that floats: these take the place of the texts above. */
+if (document.documentElement.dataset.installed) {
+  Object.assign(T, {
+    empty_today_t: ['Nothing due today or late. Enjoy it, or plan something with +.', 'Niente in scadenza oggi o in ritardo. Goditela, o pianifica qualcosa con +.'],
+    h_empty_t2: ['Add one with +: every day, the weekdays or the days you choose.', 'Aggiungine una con +: ogni giorno, i giorni feriali o quelli che scegli.'],
+    sch_note: ['These come from SavSchedules and are changed there: tap one to open it.', 'Questi arrivano da SavSchedules e si cambiano lì: toccane uno per aprirlo.'], cls_note: ['These come from SavClasses and are done there: tap one to open it.', 'Questi arrivano da SavClasses e si fanno lì: toccane uno per aprirlo.'],
+    empty_list_t2: ['Add the first one with +.', 'Aggiungi la prima con +.'],
+    g_empty_t: ['Add one with +: with a start and a due day it becomes a bar, with a due day only a milestone.', 'Aggiungine una con +: con inizio e scadenza diventa una barra, con la sola scadenza una tappa.'],
+  });
+}
 
 let lang = (() => { try { return localStorage.getItem('savtasks-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;

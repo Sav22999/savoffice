@@ -29,14 +29,14 @@ share_head('savpresentations', ['d' => ''], static function (string $n, string $
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
-    <link rel="stylesheet" href="../identity/identity.css?v=4">
+    <link rel="stylesheet" href="../identity/identity.css?v=5">
     <link rel="stylesheet" href="<?= $v('../assets/brand/credit.css') ?>">
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
     <script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
     <script src="<?= $v('../assets/sav/sav.js') ?>" defer></script>
     <script src="<?= $v('../assets/savoffice/savoffice.js') ?>" defer></script>
     <script src="<?= $v('assets/icons.js') ?>" defer></script>
-    <script src="../identity/identity.js?v=5" defer></script>
+    <script src="../identity/identity.js?v=6" defer></script>
     <?php foreach (['core', 'i18n', 'themes', 'render', 'shapes', 'richtext'] as $m): ?>
         <link rel="modulepreload" href="assets/<?= $m ?>.js">
     <?php endforeach; ?>

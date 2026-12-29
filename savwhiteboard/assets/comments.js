@@ -63,7 +63,7 @@ export function comments(o) {
     return h('div.cm', face(c.name, c.hue, 26), h('div.cmb',
       h('div.cmh', h('b', c.name), h('small', when(c.at) + (c.edited ? ' · ' + t('cm_edited') : ''))),
       h('p', ...linkify(c.body)),
-      links.length ? h('div.cma', links.map(([l, fn]) => h('sav-button', { appearance: 'link', size: 'sm', onclick: (e) => { e.stopPropagation(); fn(); } }, l))) : null));
+      links.length ? h('div.cma', links.map(([l, fn]) => h('sav-button', { appearance: document.documentElement.dataset.installed ? 'ghost' : 'link', size: 'sm', onclick: (e) => { e.stopPropagation(); fn(); } }, l))) : null));
   };
   const about = (c) => {
     const l = o.label(c.a);
@@ -106,7 +106,8 @@ export function comments(o) {
     el, load, draw, here: o.here,
     stamp: () => stamp,
     /** The panel on a part: its threads, and a new comment goes there. */
-    open(a) { filter = a ? 'here' : 'all'; if (onlyDone(a || undefined)) showDone = true; onHere = true; draw(); queueMicrotask(() => text.focus?.()); },
+    // installed, the whole list opens to be read: the keyboard would cover it
+    open(a) { filter = a ? 'here' : 'all'; if (onlyDone(a || undefined)) showDone = true; onHere = true; draw(); if (a || !document.documentElement.dataset.installed) queueMicrotask(() => text.focus?.()); },
     count: (a) => list.filter((c) => !c.parent && !c.resolved && (a === undefined || c.a === a)).length,
   };
 }

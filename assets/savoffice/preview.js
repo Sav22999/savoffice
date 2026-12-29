@@ -671,6 +671,16 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     const d = dialog({ title: files[i].name, width: '72rem', cls: 'pv', body: [h('div.pvwrap',
       many ? iconBtn('chevron-left', t('previous'), () => nav(-1), { class: 'pvnav l' }) : null, stage,
       many ? iconBtn('chevron-right', t('next'), () => nav(1), { class: 'pvnav r' }) : null), bar], onclose: () => { turn++; free(); onclose?.(); } });
+    // a finger goes to the file before or after (installed there are no arrows): not on what scrolls or has its own gestures
+    let from = null;
+    stage.addEventListener('touchstart', (e) => { from = many && document.documentElement.dataset.installed && e.touches.length === 1 && !e.target.closest?.('video, audio, sav-video, sav-audio, iframe, .pvtext, .pvsheets, .arc-t, .oview') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+    stage.addEventListener('touchmove', (e) => { if (e.touches.length > 1) from = null; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      if (!from) return;
+      const x = e.changedTouches[0].clientX - from[0], y = e.changedTouches[0].clientY - from[1];
+      from = null;
+      if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) nav(x < 0 ? 1 : -1);
+    }, { passive: true });
     d.addEventListener('keydown', (e) => {
       if (/^(video|audio|sav-video|sav-audio|input|sav-input)$/.test(e.composedPath()[0]?.localName || '') || e.defaultPrevented) return; // the arrows of a player are its own
       if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1);

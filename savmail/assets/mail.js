@@ -376,13 +376,17 @@ function setFilter(v) {
   reload();
 }
 
+let selBack = null;
 function markSel() {
   els.list.querySelectorAll('.mrow').forEach((r) => { const on = M.sel.has(r.dataset.k); r.classList.toggle('sel', on); r.setAttribute('aria-selected', String(on)); const c = r.querySelector('.rsel'); if (c && c.checked !== on) c.checked = on; });
   els.bulk.hidden = !M.sel.size;
+  // installed: the back of the phone ends the choice first
+  if (M.sel.size && !selBack) selBack = window.savBack?.open(() => { selBack = null; M.sel.clear(); drawList(); }); else if (!M.sel.size && selBack) { const b = selBack; selBack = null; b(); }
   els.selall.checked = M.sel.size > 0 && M.sel.size === M.rows.length;
   els.selall.indeterminate = M.sel.size > 0 && M.sel.size < M.rows.length;
   els.root.classList.toggle('selecting', M.sel.size > 0);
-  if (els.selc) els.selc.textContent = M.sel.size ? t('n_selected', { n: M.sel.size }) : '';
+  // in a narrow list (phones, tablets) only the number: the words went under the buttons
+  if (els.selc) { els.selc.textContent = M.sel.size ? (els.listPane.clientWidth < 460 ? String(M.sel.size) : t('n_selected', { n: M.sel.size })) : ''; els.selc.setAttribute('aria-label', M.sel.size ? t('n_selected', { n: M.sel.size }) : ''); }
 }
 
 function drawList() {
@@ -552,7 +556,7 @@ function frameDoc(m) {
   const csp = `default-src 'none'; img-src data: ${m.imagesShown ? 'https: http:' : ''}; style-src 'unsafe-inline'; font-src data:`;
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><base target="_blank">
 <style>html{color-scheme:light}body{margin:0;padding:18px 20px;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;color:#1d1b16;background:#fff;overflow-wrap:anywhere}
-img{max-width:100%;height:auto}table{max-width:100%}pre{white-space:pre-wrap}blockquote{margin:.6em 0 .6em .3em;padding-left:.9em;border-left:3px solid #e2d9c3;color:#5c5546}
+img{max-width:100%;height:auto}table{max-width:100%}td,th{overflow-wrap:break-word}td a,th a{overflow-wrap:anywhere}pre{white-space:pre-wrap}blockquote{margin:.6em 0 .6em .3em;padding-left:.9em;border-left:3px solid #e2d9c3;color:#5c5546}
 a{color:#7a5600}.plain{white-space:pre-wrap;font:inherit}.plain .q{color:#7a7262}</style><style>${m.css || ''}</style></head><body>${m.html || ''}</body></html>`;
 }
 

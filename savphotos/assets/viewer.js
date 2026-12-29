@@ -3,7 +3,7 @@
  * photos: keys (← → Esc, I for the details, F for favourite), swipes on phones, double click or double tap, Ctrl + wheel
  * or two fingers to zoom, and the details (date taken, camera, place, albums, the folder in SavDrive). Back closes it.
  */
-import { bytes, btn, clock, confirm, dialog, drop, empty, fail, h, icon, iconBtn, put, toast } from './ui.js';
+import { bytes, btn, clock, confirm, dialog, drop, empty, fail, h, icon, iconBtn, installed, put, toast } from './ui.js';
 import { prefs } from './account.js';
 import { getLang, t } from './i18n.js';
 import { API, api, driveUrl, fileUrl, openTab, previewUrl, pubFileUrl, sendThumb, thumbFor, thumbUrl } from './store.js';
@@ -149,7 +149,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
       i < items.length - 1 || more ? ['chevron-right', t('next'), () => step(1)] : null,
       '-',
       // in SavPhotos, a new tab of it with this photo in the viewer; in an album shared by a link, the file itself
-      ['app-window', t(x.video ? 'open_video_tab' : 'open_photo_tab'), () => (pub ? window.open(full(x), '_blank', 'noopener') : openTab(x.id))],
+      installed ? null : ['app-window', t(x.video ? 'open_video_tab' : 'open_photo_tab'), () => (pub ? window.open(full(x), '_blank', 'noopener') : openTab(x.id))],
       !pub ? ['hard-drive', t('show_in_drive'), async () => { const it = await api('photos.item', undefined, { id: x.id }); location.href = driveUrl(it.item.folder ? '#/f/' + it.item.folder : '#/'); }] : null,
       !pub ? ['file-clock', t('versions'), () => versions(x)] : null, // what it was before each edit or replacement
       // into another format (JPG, PNG, PDF, a GIF from a video…): SavConverter, in a new tab, reads it from SavDrive
@@ -372,6 +372,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
     try { localStorage.setItem('savphotos-info', infoOn ? '1' : '0'); } catch { /* private mode */ }
     drawBar(items[i]);
     if (infoOn) drawInfo(items[i]); else put(info);
+    if (infoOn && installed) requestAnimationFrame(() => info.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); // under the photo, which fills the screen
   }
   async function drawInfo(x) {
     // the shape of the details while they are on their way
@@ -448,8 +449,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
     const dx = e.clientX - start.x, dy = e.clientY - start.y, quick = Date.now() - start.t < 250;
     frame.style.transform = '';
     const s = start; start = null;
-    if (zoom > 1) return;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) return step(dx < 0 ? 1 : -1);
+    if (zoom === 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) return step(dx < 0 ? 1 : -1);
     if (quick && Math.abs(dx) < 8 && Math.abs(dy) < 8) {
       const now = Date.now();
       if (now - lastTap < 320 && media?.localName === 'img') { if (zoom > 1) resetZoom(); else zoomAt(2.5, s.x, s.y); lastTap = 0; } else lastTap = now;

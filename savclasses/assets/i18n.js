@@ -320,6 +320,7 @@ const T = {
   your_data_t: ['Download or delete what SavClasses keeps about you.', 'Scarica o elimina ciò che SavClasses conserva di te.'],
   delete_classes_warn: ['The classes you own go to their other teachers; one with no other teacher is deleted, also for its students. Your files stay in your SavDrive until you delete it.', 'Le classi di cui sei proprietario passano agli altri insegnanti; una senza altri insegnanti viene eliminata, anche per i suoi studenti. I tuoi file restano nel tuo SavDrive finché non lo elimini.'],
   not_ready: ['Not ready yet', 'Non ancora pronto'],
+  back: ['Back', 'Indietro'], // the arrow of the bar of a class, in the installed app
   // the menu of a class card, and the search of actions (⌘J)
   open: ['Open', 'Apri'], copy_tlink: ['Copy the invite link for teachers', 'Copia il link d’invito per gli insegnanti'],
   // errors
@@ -452,6 +453,13 @@ const T = {
   rsn_abuse: ['abusive, hateful or violent', 'offensivo, d’odio o violento'], rsn_copyright: ['copyright', 'diritto d’autore'], rsn_privacy: ['someone’s private data', 'dati personali di qualcuno'],
   rsn_malware: ['malware', 'malware'], rsn_csam: ['material that exploits minors', 'materiale che sfrutta minori'], rsn_other: ['something else', 'altro'],
 };
+
+/** Installed on a phone or a tablet there is no browser and no mouse: these take the place of the texts above. */
+if (document.documentElement.dataset.installed) {
+  Object.assign(T, {
+    open_tab: ['Open outside the app', 'Apri fuori dall’app'],
+  });
+}
 let lang = (() => { try { return localStorage.getItem('savclasses-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
 /** The locale of dates, times and numbers: British English, as the rest of the suite. */

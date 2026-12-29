@@ -4,6 +4,9 @@ import { svg } from './icons.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet (assets/savoffice/boot.js); inApp: with the one-column layout of phones and small tablets;
+ *  touch: a finger has no files to drag and nothing to hover. */
+export const installed = !!document.documentElement.dataset.installed, inApp = () => installed && mobile(), touch = installed || matchMedia('(hover: none) and (pointer: coarse)').matches;
 /** Ctrl or Cmd, as people read it. */
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 
@@ -65,17 +68,19 @@ export const item = (value, ic, label, o = {}) => h('sav-menu-item', { value, va
 
 /** items: [icon, label, run, {kbd, danger, check, disabled, style}] | '-' | {head} | Node | falsy */
 function fillMenu(d, items) {
-  const list = items.filter(Boolean);
+  const list = menuList(items, o.label);
   list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3])));
   d.addEventListener('sav-select', (e) => { const i = list[+e.detail.value]; if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
   return d;
 }
+/** The items of a menu. On a phone it is a sheet with its title: a first line that says the same is left out. */
+const menuList = (items, label) => { const list = items.filter(Boolean); return list[0]?.head && list[0].head === label && matchMedia('(max-width: 640px)').matches ? list.slice(1) : list; };
 /** A menu of a button. items may be a function, asked again every time it opens. */
 export function drop(trigger, items, o = {}) {
   trigger.slot = 'trigger';
   const d = h('sav-dropdown', { placement: o.placement || 'bottom-start', label: o.label || trigger.getAttribute('label') || trigger.textContent, 'sheet-on-mobile': o.sheet !== false }, trigger);
   let list = [];
-  const build = () => { for (const x of [...d.children]) if (x !== trigger) x.remove(); list = (typeof items === 'function' ? items() : items).filter(Boolean); list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3]))); };
+  const build = () => { for (const x of [...d.children]) if (x !== trigger) x.remove(); list = menuList(typeof items === 'function' ? items() : items, d.getAttribute('label')); list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3]))); };
   if (typeof items === 'function') { for (const ev of ['pointerdown', 'keydown']) trigger.addEventListener(ev, () => { if (!d.open) build(); }, true); } else build();
   d.addEventListener('sav-select', (e) => { e.stopPropagation(); const i = list[+e.detail.value]; if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
   return d;
@@ -179,8 +184,57 @@ export function dialog({ title, body, actions = [], width = '30rem', onclose, cl
   customElements.whenDefined('sav-dialog').then(() => d.show());
   return d;
 }
+/** What is chosen: ×, how many, what can be done with it. Installed (app.css) the first two take the bar at the top of the
+ *  screen and the actions a bar at the bottom, under the thumb. */
+export const selBar = (clear, count, right, acts) => h('div.selbar', iconBtn('x', t('clear_sel'), clear), h('b', count), h('span.grow'), right, h('div.selacts', acts));
+/**
+ * Choosing files, installed on a phone or a tablet: a finger held on one chooses it, as in the apps for files and photos (its
+ * menu is the ⋮), «Select» starts with nothing chosen yet, and going back leaves it. While it lasts the page says .choosing
+ * (app.css: the bar at the top, the actions at the bottom, the circles).
+ */
+export function chooser(sel, redraw) {
+  let started = false, finger = false, held = false, step = null;
+  const c = {
+    get on() { return started || sel.size > 0; },
+    start() { started = true; redraw(); },
+    clear() { started = false; sel.clear(); redraw(); },
+    down(e) { finger = e.pointerType !== 'mouse'; held = false; },
+    /** The menu asked on an item: true when it was a finger, and the item is chosen instead. */
+    hold(id) {
+      if (!installed || !finger) return false;
+      if (held) return true; // Android says it twice
+      if (sel.has(id)) return false;
+      held = true; sel.add(id); navigator.vibrate?.(12); redraw();
+      return true;
+    },
+    /** The tap at the end of a long press is not a tap. */
+    ended() { const was = held; held = false; return was; },
+    mark(page) {
+      if (sel.size) started = false;
+      page.classList.toggle('choosing', c.on);
+      if (c.on) step ||= window.savBack?.open?.(() => { step = null; c.clear(); }) || null; else if (step) { const done = step; step = null; done(); }
+    },
+  };
+  return c;
+}
+/** The way back inside an app, which has no button of a browser: the previous page when it is the one above, otherwise that one. */
+const at = () => (location.hash.length > 2 ? location.hash : '#/'), trail = [at()];
+let returned = false;
+addEventListener('hashchange', () => { // each page of the history remembers its place in it, so going back is told from opening the same page again
+  const step = history.state?.step ?? trail.length;
+  returned = step < trail.length - 1;
+  trail.length = Math.min(step, trail.length); trail.push(at());
+  if (history.state?.step === undefined) history.replaceState({ ...history.state, step }, '');
+});
+export const goBack = (href) => { if (trail.length > 1 && trail.at(-2) === href) history.back(); else location.hash = href; };
+/** A page is found again where it was left when one comes back to it; opened anew, it starts at its top. */
+const lefts = new Map();
+export const scrolls = { leave: (page) => lefts.set(page, scrollY), enter: (page) => scrollTo(0, (returned && lefts.get(page)) || 0) };
+export const backBtn = (href) => iconBtn('arrow-left', t('back'), () => goBack(href), { class: 'backb' });
 export const confirm = (title, text, label, danger = true) => new Promise((res) => { let yes = false; dialog({ title, width: '27rem', body: h('p', text), actions: [{ label: t('cancel') }, { label, danger, primary: !danger, run: () => { yes = true; } }], onclose: () => res(yes) }); });
-export const ask = (title, label, value = '', okLabel = t('save')) => new Promise((res) => { let out = null; const i = h('sav-input', { label, value, maxlength: 160, autofocus: true }); dialog({ title, width: '26rem', body: i, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = i.value.trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }); });
+/** A name that is there already is chosen whole when its window opens: what is typed takes its place, instead of going after it. */
+export const whole = (i) => { i.addEventListener('focusin', () => requestAnimationFrame(() => i.select?.()), { once: true }); return i; };
+export const ask = (title, label, value = '', okLabel = t('save')) => new Promise((res) => { let out = null; const i = whole(h('sav-input', { label, value, maxlength: 160, autofocus: true, enterkeyhint: 'done' })); dialog({ title, width: '26rem', body: i, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = i.value.trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }); });
 
 /** Splits a file name into what comes before its extension and the extension (no dot): «report.final.pdf» → ['report.final', 'pdf'],
  *  «backup.tar.gz» → ['backup', 'tar.gz']; no extension for «.env», «README» or a tail that is not one (spaces, too long). */
@@ -193,7 +247,7 @@ export function splitExt(name) {
 export const renameDialog = (title, value, { file = true, okLabel = t('save'), max = 160, clean = (v) => v } = {}) => new Promise((res) => {
   let out = null;
   const [base, ext] = file ? splitExt(value) : [value, ''];
-  const name = h('sav-input.rn-name', { label: t('name'), value: base, maxlength: max, autofocus: true });
+  const name = whole(h('sav-input.rn-name', { label: t('name'), value: base, maxlength: max, autofocus: true, enterkeyhint: 'done' }));
   if (!file) { dialog({ title, width: '26rem', body: name, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = clean(name.value.trim()); if (!v) return false; out = v; } }], onclose: () => res(out) }); return; }
   const ex = h('sav-input.rn-ext', { label: t('extension'), value: ext, maxlength: 20, spellcheck: false, autocapitalize: 'off', autocomplete: 'off' }, h('span.rn-dot', { slot: 'prefix' }, '.'));
   const warn = h('sav-alert.rn-warn', { variant: 'warning', hidden: true });

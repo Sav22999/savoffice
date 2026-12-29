@@ -197,7 +197,7 @@ const T = {
   sort_title: ["By title", "Per titolo"],
   sort_opened: ["Last opened", "Ultima apertura"],
   nav_templates: ["Templates", "Modelli"],
-  templates_t: ["Press one to start a new score from it: you choose the key, the time and the tempo.", "Premine uno per iniziare un nuovo spartito da lì: scegli tonalità, tempo e velocità."],
+  templates_t: ["Press one to start a new score from it: you choose the key, the time and the tempo.", "Toccane uno per iniziare un nuovo spartito da lì: scegli tonalità, tempo e velocità."],
   back_home: ["All scores", "Tutti gli spartiti"],
   saved: ["Saved", "Salvato"],
   saving: ["Saving…", "Salvataggio…"],
@@ -504,6 +504,7 @@ const T = {
   rest_1: ["Whole rest", "Pausa di semibreve"], rest_2: ["Half rest", "Pausa di minima"], rest_4: ["Quarter rest", "Pausa di semiminima"], rest_8: ["Eighth rest", "Pausa di croma"], rest_16: ["16th rest", "Pausa di semicroma"], rest_32: ["32nd rest", "Pausa di biscroma"], rest_64: ["64th rest", "Pausa di semibiscroma"],
   chord_notes: ["Chord", "Accordo"],
   hidden_rest: ["Hidden rest", "Pausa nascosta"],
+  semitone: ["Semitone", "Semitono"], octave: ["Octave", "Ottava"],
   props_pitch: ["Arrows ↑ ↓ change the pitch; Ctrl+↑ ↓ the octave.", "Le frecce ↑ ↓ cambiano l’altezza; Ctrl+↑ ↓ l’ottava."],
   verse: ["Verse", "Strofa"],
   lyric_ph: ["Syllable", "Sillaba"],
@@ -720,7 +721,7 @@ const T = {
   sh_suspended: ["The administrators of SavOffice suspended this link after a report: it does not open for anybody else.", "Gli amministratori di SavOffice hanno sospeso questo link dopo una segnalazione: non si apre per nessun altro."],
   sh_manage: ["Sharing", "Condivisione"],
   sh_is_on: ["Shared with a link", "Condiviso con un link"],
-  sh_section: ["Shared", "Condivisi"],
+  sh_section: ["Shared by link", "Condivisi con un link"],
   sh_empty: ["No score shared with a link", "Nessuno spartito condiviso con un link"],
   sh_empty_t: ["Choose Share in the menu of a score, then «Anyone with the link»: it shows here.", "Scegli Condividi nel menu di uno spartito, poi «Chiunque abbia il link»: compare qui."],
   shared_by: ["Shared by {x}", "Condiviso da {x}"],
@@ -846,6 +847,16 @@ const T = {
   err_col_full: ["This collection is full (300 scores).", "Questa raccolta è piena (300 spartiti)."],
   err_not_saved: ["The score could not be saved: try again.", "Non è stato possibile salvare lo spartito: riprova."],
 };
+// installed on a phone or a tablet: a finger, no mouse and no keys
+if (document.documentElement.dataset.installed) Object.assign(T, {
+  empty_starred_t: ["Choose «Add to favourites» in the menu of a score to find it here.", "Scegli «Aggiungi ai preferiti» nel menu di uno spartito per ritrovarlo qui."],
+  play_pick_c: ["Tap a note or a measure of the score first.", "Tocca prima una nota o una battuta dello spartito."],
+  play_tap: ["Tap a note to play from there (twice: at once).", "Tocca una nota per riprodurre da lì (due volte: subito)."],
+  st_rest: ["Note input, rests: {d}, voice {v} (a tap writes a rest)", "Inserimento note, pause: {d}, voce {v} (un tocco scrive una pausa)"],
+  rest_click: ["Tap the staff where the rest goes. Back to notes: tap Rest again.", "Tocca il pentagramma dove va la pausa. Per tornare alle note tocca di nuovo Pausa."],
+  st_hint: ["To write notes turn on Note input or tap a measure twice; one tap selects.", "Per scrivere le note attiva Inserimento note o tocca due volte una battuta; un tocco seleziona."],
+  input_how_t: ["Note input: on, a tap writes notes; off, it selects them", "Inserimento note: attivo, un tocco scrive le note; spento, le seleziona"],
+});
 
 // ?lang=it or ?lang=en in the address first (the pages of the Catalogue in each language, for search engines: hreflang)
 const asked = new URLSearchParams(location.search).get('lang');

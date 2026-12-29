@@ -10,7 +10,7 @@
  * Above the list: one level for all of them (with what it means), where the results go (download, SavDrive, both) and
  * «Compress». The compressions run in runner.js and go on while the person moves around the app.
  */
-import { btn, dialog, drop, empty, h, icon, iconBtn, primary, put, toast, errText, mobile } from './ui.js';
+import { btn, dialog, drop, empty, h, icon, iconBtn, inApp, primary, put, toast, touch, errText, mobile } from './ui.js';
 import { t, has } from './i18n.js';
 import { S, api, bytes, took } from './store.js';
 import { commands, prefs, setPrefs } from './account.js';
@@ -18,7 +18,7 @@ import { jobRow } from './history.js';
 import { TOOLS, toolsRow, useTool } from './tools.js';
 import { frame, head } from './shell.js';
 import { FORMATS, LEVELS, labelOf, outOf, tagOf } from './formats.js';
-import { changed, enqueue, pickDevice, pickDrive } from './files.js';
+import { changed, enqueue, pickDevice, pickDrive, pickFolder } from './files.js';
 import { busy, keep, start, stop } from './runner.js';
 
 const KIND_ICON = { pdf: 'file-type', image: 'image', video: 'film', audio: 'audio-lines', document: 'file-text' };
@@ -45,8 +45,8 @@ export async function compressScreen(root) {
   const tools = toolsRow();
 
   // ---------------------------------------------------------------- empty: the latest compressions, where files come from
-  const zone = h('sav-dropzone.czone', { multiple: true, label: t('drop_label'), help: t('drop_help') });
-  zone.addEventListener('change', (e) => { const f = [...(e.detail?.files || zone.files || [])]; zone.clear?.(); enqueue(f); });
+  const zone = h('sav-dropzone.czone', { multiple: true, label: t(touch ? 'drop_tap' : 'drop_label'), help: t('drop_help') });
+  zone.addEventListener('change', (e) => { const f = [...(e.detail?.files || zone.files || [])]; zone.formResetCallback?.(); enqueue(f); });
   // the four levels, explained once
   const levels = h('div.levels', LEVELS.map((l, i) => h('div.lvl', { 'data-level': l }, h('span.lbar', Array.from({ length: 4 }, (_, k) => h('i', { class: k < 4 - i ? 'on' : '' }))), h('div', h('b', t('lv_' + l)), h('small.muted', t('lv_' + l + '_t'))))));
   const engineNote = h('sav-alert.enote', { variant: 'neutral', appearance: 'soft' }, h('sav-icon', { name: 'cpu', slot: 'icon' }), t('engine_note'));
@@ -64,7 +64,9 @@ export async function compressScreen(root) {
       put(recent, h('div.rhead', h('h2.hsub', t('recent')), btn(t('all_recent'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', href: '#/recent' })), h('div.hlist', list.map((j) => jobRow(j, null, { day: true }))));
     } catch { recent.hidden = true; }
   };
-  const emptyBox = h('div.cempty', recent, h('h2.hsub', t('open_files')), zone, levels, engineNote, h('p.muted.small.privacy', icon('shield'), ' ', t('privacy_note')));
+  // installed on a phone: the other two ways in are under it, and the button + waits for the first file
+  const ways = inApp() && S.user ? h('div.cways', btn('SavDrive', { icon: 'hard-drive', onclick: () => pickDrive() }), btn(t('a_folder'), { icon: 'folder-up', onclick: () => pickFolder() })) : null;
+  const emptyBox = h('div.cempty', recent, h('h2.hsub', t('open_files')), zone, ways, levels, engineNote, h('p.muted.small.privacy', icon('shield'), ' ', t('privacy_note')));
 
   // ---------------------------------------------------------------- the list
   // a guest only downloads (the attribute too: the group reads it again when it enters the page)
@@ -98,7 +100,7 @@ export async function compressScreen(root) {
   // «Open a file» at the top right, as in SavDocuments and SavPdfs (SavDrive and a folder are in «New» and in ⌘J)
   const openBtn = btn(h('span.lbl', t('open_file')), { icon: 'file-up', size: 'sm', appearance: 'outline', variant: 'neutral', label: t('open_file'), onclick: () => pickDevice() });
   const listBox = h('div.cfull', bar, totals, list);
-  put(main, head(t('nav_compress'), clearBtn, openBtn), tools, emptyBox, listBox);
+  put(main, head(t('nav_compress'), clearBtn, inApp() ? null : openBtn), tools, emptyBox, listBox);
 
   const compressAll = () => {
     const todo = S.queue.filter((j) => ['ready', 'error', 'cancelled'].includes(j.state));
@@ -190,6 +192,7 @@ export async function compressScreen(root) {
     if (!main.isConnected) return off();
     const q = (S.homeQ || '').trim().toLowerCase(), shown = S.queue.filter((j) => !q || j.name.toLowerCase().includes(q));
     emptyBox.hidden = !!S.queue.length;
+    root.firstElementChild.classList.toggle('nofiles', !S.queue.length); // app.css: installed on a phone the tools leave the place to the list
     listBox.hidden = !S.queue.length;
     clearBtn.hidden = !S.queue.some((j) => j.state !== 'running' && j.state !== 'waiting');
     if (!S.queue.length) drawRecent();

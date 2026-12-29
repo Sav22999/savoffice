@@ -17,7 +17,7 @@ const openBackup = () => import('./backup.js').then((m) => m.restoreDialog());
 export function newTrackerDialog(pre = '') {
   pre = pre || prefs().tpl || 'trips';
   let pick = TEMPLATES[pre] ? pre : 'trips';
-  const name = h('sav-input', { label: t('tracker_name'), maxlength: 120, autofocus: true });
+  const name = h('sav-input', { label: t('tracker_name'), maxlength: 120, autofocus: !document.documentElement.dataset.installed });
   name.addEventListener('keydown', (e) => e.stopPropagation());
   const cards = {};
   const mark = () => { Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick)); name.placeholder = pick === 'blank' ? t('tracker_name_ph') : tplName(pick); };

@@ -111,7 +111,8 @@ export function comments(o) {
     el, load, draw, here: o.here,
     stamp: () => stamp,
     /** The panel on a part: its threads, and a new comment goes there. */
-    open(a) { filter = a ? 'here' : 'all'; if (onlyDone(a || undefined)) showDone = true; onHere = true; draw(); queueMicrotask(() => text.focus?.()); },
+    // installed, the whole list opens to be read: the keyboard would cover it
+    open(a) { filter = a ? 'here' : 'all'; if (onlyDone(a || undefined)) showDone = true; onHere = true; draw(); if (a || !document.documentElement.dataset.installed) queueMicrotask(() => text.focus?.()); },
     count: (a) => list.filter((c) => !c.parent && !c.resolved && (a === undefined || c.a === a)).length,
   };
 }

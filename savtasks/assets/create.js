@@ -203,7 +203,7 @@ export function newDialog(ctx, init = {}) {
 
   // from "Add" in a list (init.only): only the task, in that list — no choice of what to make
   let d = null;
-  d = dialog({ title: t('new_l'), width: init.only ? '40rem' : '52rem', cls: 'newdlg', body: h('div.form', init.only ? null : [h('span.flabel', t('what_new')), kinds], form), actions: [{ label: t('cancel') }, { label: t(init.only ? 'add' : 'create'), icon: 'plus', primary: true, run: create }] });
+  d = dialog({ title: t('new_l'), width: init.only ? '40rem' : '52rem', cls: 'newdlg', guard: true, body: h('div.form', init.only ? null : [h('span.flabel', t('what_new')), kinds], form), actions: [{ label: t('cancel') }, { label: t(init.only ? 'add' : 'create'), icon: 'plus', primary: true, run: create }] });
   paint();
   return d;
 }

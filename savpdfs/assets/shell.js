@@ -4,7 +4,7 @@
  * middle and the footer. On phones and tablets the places are in the bar at the bottom (SavOffice.bottomNav) and the side
  * becomes a row with "New". The viewer has no frame, so no bar: the pages have the room.
  */
-import { h, icon, item, put } from './ui.js';
+import { h, icon, installed, item, put } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S } from './store.js';
 import { appsButton, brand, credit, go, langButton, userMenu } from './account.js';
@@ -34,7 +34,7 @@ function searchBox() {
 export function newMenu() {
   const trig = h('sav-button', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', block: true, slot: 'trigger', class: 'newb' }, t('new'));
   const d = h('sav-dropdown.newd', { placement: 'bottom-start', 'sheet-on-mobile': true, label: t('new') }, trig,
-    item('device', 'file-up', t('open_device')), item('folder', 'folder-up', t('open_folder')), item('drive', 'hard-drive', t('open_drive')), h('sav-divider'),
+    item('device', 'file-up', t('open_device')), /^(ios|android)$/.test(installed) ? null : item('folder', 'folder-up', t('open_folder')) /* the pickers of a phone give files, not folders */, item('drive', 'hard-drive', t('open_drive')), h('sav-divider'),
     item('blank', 'file-plus', t('new_blank')), item('images', 'images', t('new_images')));
   d.addEventListener('sav-select', (e) => { const v = String(e.detail.value); setTimeout(() => { const r = v === 'device' ? openDevice() : v === 'folder' ? openFolder() : v === 'drive' ? openDrive() : v === 'blank' ? newBlank() : fromImages(); r?.catch?.(() => {}); }, 20); });
   return d;

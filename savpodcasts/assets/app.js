@@ -86,6 +86,7 @@ async function boot() {
 
 async function route() {
   const [, a = '', b = ''] = location.hash.split('/'), n = ++turn;
+  S.turns = turn;
   leave?.();
   leave = null;
   commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own

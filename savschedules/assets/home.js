@@ -1,5 +1,5 @@
 /** Home: own schedules, the ones answered with this account, ready-made starts, trash. As in SavDocuments and SavPresentations. */
-import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, item, primary, put, tile, toast, ask } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, installed, item, primary, put, tile, toast, ask } from './ui.js';
 import { t, when, getLang } from './i18n.js';
 import { S, api } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -31,7 +31,7 @@ export function pickFile() {
 export function newDialog(start = 'poll') {
   let chosen = start;
   const kindOf = (k) => (PRESETS[k] ? PRESETS[k].kind : k);
-  const name = h('sav-input', { label: t('sch_name'), placeholder: t('untitled_' + kindOf(chosen)), maxlength: 160, autofocus: true });
+  const name = h('sav-input', { label: t('sch_name'), placeholder: t('untitled_' + kindOf(chosen)), maxlength: 160, autofocus: !installed() }); // installed: the keyboard would cover the kinds
   const cards = {};
   const mark = () => { Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === chosen)); name.placeholder = PRESETS[chosen] ? t('p_' + chosen) : t('untitled_' + chosen); };
   const pick = (k) => () => { chosen = k; mark(); };

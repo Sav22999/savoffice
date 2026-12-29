@@ -1,7 +1,16 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.16.0';
+export const VERSION = '1.16.1';
 
 export const CHANGES = [
+  {
+    v: '1.16.1', date: '2026-12-29', items: [
+      ['On a touch screen, scrolling the score with a finger no longer writes or selects notes', 'Su uno schermo a tocco, scorrere lo spartito con il dito non scrive e non seleziona più note'],
+      ['In the installed app a score opens as wide as the screen and two fingers enlarge it, without changing the size it has on your computer', 'Nell’app installata uno spartito si apre largo quanto lo schermo e due dita lo ingrandiscono, senza cambiare la dimensione che ha sul computer'],
+      ['In the installed app Format has buttons to move a note by a semitone or an octave, and with the phone on its side the score has more room', 'Nell’app installata Formato ha i pulsanti per spostare una nota di un semitono o di un’ottava, e con il telefono in orizzontale lo spartito ha più spazio'],
+      ['On phones and tablets the panels of the editor are as wide as the screen; in the panel Format the name of a note is always read in full', 'Su telefoni e tablet i pannelli dell’editor sono larghi quanto lo schermo; nel pannello Formato il nome di una nota si legge sempre per intero'],
+      ['In the installed app the Catalogue is shorter to scroll, and on the page of a score the music comes before its details', 'Nell’app installata il Catalogo è più corto da scorrere, e nella pagina di uno spartito la musica viene prima dei dettagli'],
+    ],
+  },
   {
     v: '1.16.0', date: '2026-12-29', items: [
       ['Catalogue: «Block the author» on the page of a score or of a collection: you no longer see what they publish. The list is in Settings › Scores.', 'Catalogo: «Blocca l’autore» nella pagina di uno spartito o di una raccolta: non vedi più ciò che pubblica. L’elenco è in Impostazioni › Spartiti.'],

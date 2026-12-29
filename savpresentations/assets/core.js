@@ -10,6 +10,12 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const isApp = /SavPresentationsApp\/Android/.test(navigator.userAgent);
 export const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet (../../assets/savoffice/boot.js): 'ios', 'android', 'pwa', or '' in a browser. */
+export const installed = document.documentElement.dataset.installed || '';
+/** Installed, on the narrow screen of a phone. */
+export const phone = () => !!installed && matchMedia('(max-width: 640px)').matches;
+/** Something of ours is open over the screen: the back of the system closes it first (savBack in boot.js). Gives what to call when it closes by itself. */
+export const layer = (close) => window.savBack?.open(close) || (() => {});
 
 /** h('div.a#b', {onclick, attr…}, ...children). Text is always text, never HTML. */
 export function h(tag, attrs, ...kids) {
@@ -376,7 +382,15 @@ export const appCommands = () => ({label: 'SavPresentations', items: state.user 
     ...(window.SavOffice?.settingsPages?.(SETTINGS, t) || []).map(([icon, label, to, , description]) => ({icon, label, description, run: () => go('./' + to)})),
     state.user.master ? {icon: 'shield', label: t('admin'), run: () => go('?p=admin')} : null, {icon: 'sparkles', label: t('changelog'), run: () => go('?p=changelog')}].filter(Boolean) : []});
 
+let from = null;
+/** Back to the list: to the step it was opened from, when that is where it was, so that the back of the system does not return here. */
+export const toList = () => {
+    if (from !== null && !/[?&](d|l|g|signin)=|p=(admin|changelog)|#\/settings/.test(from)) return history.back();
+    history.replaceState(null, '', './');
+    dispatchEvent(new PopStateEvent('popstate'));
+};
 export const go = (path) => {
+    from = location.search + location.hash;
     history.pushState(null, '', path);
     dispatchEvent(new PopStateEvent('popstate'));
 };

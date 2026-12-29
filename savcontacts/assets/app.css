@@ -194,7 +194,7 @@ sav-avatar.cav { flex: none; color: #fff; }
 .edrow { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto; gap: .4rem; align-items: end; }
 .edaddr { display: grid; gap: .4rem; padding: .7rem; border: 1px solid var(--sav-color-border); border-radius: 12px; }
 .edhead { display: flex; justify-content: space-between; align-items: center; gap: .4rem; } .edhead sav-select { width: 10rem; }
-.edbday { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 6.5rem; gap: .4rem; }
+.edbday { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 6.5rem; gap: .4rem; align-items: end; }
 .edgroups { display: flex; flex-wrap: wrap; gap: .35rem; }
 .edmore { justify-self: start; }
 .impres { display: grid; gap: .3rem; }
@@ -246,7 +246,6 @@ sav-avatar.cav { flex: none; color: #fff; }
 .cbottom { display: none; }
 @media (max-width: 900px) {
   .cbottom { display: block; }
-  .home.cont { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); } /* the height of the bar, so the footer stays above it */
   .hside > sav-menu.dnav { display: none; }
  
 }
@@ -287,3 +286,40 @@ sav-avatar.cav { flex: none; color: #fff; }
 .fptile:hover, .fptile:focus-visible { outline-color: var(--sav-color-primary); transform: scale(1.04); }
 .fpgrid.busy .fptile:not(.on) { opacity: .4; pointer-events: none; }
 .fptile.on { outline-color: var(--sav-color-primary); }
+/* the button of a colour shows the colour (as in SavTasks) */
+.cbtn { --c: transparent; } .cbtn::part(base) { background: var(--c); min-width: 2.4rem; }
+/* touch screens: the box to choose a contact shows only while choosing. It was there unseen, and took the tap on the picture */
+@media (hover: none) {
+  .cpick .csel { display: none; } .selecting .cpick .csel { display: grid; }
+  .cpanes:not(.selecting) .crow:hover .cpick sav-avatar { opacity: 1; }
+}
+/* installed: the list is the whole screen, its title stays under the search */
+@media (max-width: 900px) {
+  html[data-installed] .home.cont { background: var(--sav-color-surface); --ctop: calc(3.6rem + max(0px, env(safe-area-inset-top) - .35rem)); }
+  html[data-installed] .home.cont .htop { box-sizing: border-box; height: var(--ctop); padding-block: env(safe-area-inset-top) 0; background: var(--sav-color-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html[data-installed] .cont .hbody { padding: 0; gap: 0; display: block; } html[data-installed] .cont .hside { padding: 0; margin: 0 !important; }
+  html[data-installed] .cpanes.single .clist { border: 0; border-radius: 0; min-height: 0; }
+  html[data-installed] .cont .dhead, html[data-installed] .cont .dhead.sel { position: sticky; top: var(--ctop); z-index: 5; box-sizing: border-box; height: 3.7rem; min-height: 0; padding-block: .3rem; border-radius: 0; }
+  html[data-installed] .cont .dhead:not(.sel) { background: var(--sav-color-surface); } html[data-installed] .cont .dhead h1 { font-size: 1.25rem; line-height: 1.2; } html[data-installed] .cont .dhead.sel { gap: .1rem; } html[data-installed] .cont .dhead.sel h1 { font-size: 1rem; } html[data-installed] .cont .hmain { margin: 0; }
+  html[data-installed] .cont .letter { top: calc(var(--ctop) + 3.7rem); }
+  html[data-installed] .cont .cpanes { min-height: 0; } html[data-installed] .cont .crow { min-height: 3.5rem; box-sizing: border-box; scroll-margin: 8rem 0 6rem; }
+  /* the birthdays coming have their own place in the bar, with the number: here only the ones of today */
+  html[data-installed] .bdnote:not(.bdtoday) { display: none; }
+  html[data-installed] .cfield { min-height: 3rem; box-sizing: border-box; } html[data-installed] .cmeta { border: 0; padding-top: 0; }
+}
+@media (max-width: 900px) { html[data-installed] .home:has(.cpanes.selecting) .hside .newb { display: none !important; } } /* choosing: the button + covered the last rows */
+/* tablets held sideways: the title of the list and its letters stay under the search */
+@media (min-width: 901px) {
+  html[data-installed] .cpanes.single .dhead { position: sticky; top: 4.2rem; z-index: 5; border-radius: 15px 15px 0 0; } html[data-installed] .cpanes.single .dhead:not(.sel) { background: var(--sav-color-surface); }
+  html[data-installed] .cpanes.single .letter { top: 7.6rem; } html[data-installed] .cpanes.single .clist { min-height: calc(100dvh - 5.4rem); }
+}
+/* installed on a phone: the card and the editor of a contact as in the address book of a phone */
+@media (max-width: 640px) {
+  html[data-installed] .cside:has(.cdays) .starb:not(.on) { display: none; }
+  html[data-installed] .cdlg .chero { flex-direction: column; gap: .6rem; text-align: center; } html[data-installed] .cdlg .chero > div { justify-items: center; min-width: 0; flex: none; } html[data-installed] .cdlg .cchips { justify-content: center; }
+  html[data-installed] .cact { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  html[data-installed] .cact sav-button::part(base) { flex-direction: column; justify-content: center; gap: .3rem; min-width: 0; width: 100%; height: 100%; min-height: 3.9rem; padding: .5rem .3rem; white-space: normal; text-align: center; line-height: 1.15; font-size: .8rem; border: 0; background: color-mix(in oklab, var(--sav-color-primary) 10%, var(--sav-color-surface)); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint), var(--sav-color-text)); }
+  html[data-installed] .cact sav-button { display: block; height: 100%; }
+  html[data-installed] .edtop { flex-direction: column; align-items: center; } html[data-installed] .edname { width: 100%; }
+}
+@media (max-width: 900px) and (max-height: 500px) { html[data-installed] .home.cont { --ctop: 3.2rem; } html[data-installed] .cont .dhead, html[data-installed] .cont .dhead.sel { height: 2.9rem; padding-block: .1rem; } html[data-installed] .cont .letter { top: calc(var(--ctop) + 2.9rem); } }

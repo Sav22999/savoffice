@@ -1,7 +1,15 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.33';
+export const VERSION = '1.1.34';
 
 export const CHANGES = [
+  {
+    v: '1.1.34', date: '2026-12-29', items: [
+      ['Going back from an article no longer changes the point you had reached', 'Tornare indietro da un articolo non cambia più il punto a cui eri arrivato'],
+      ['In the installed app the lists go on by themselves while you scroll, and an article has a back arrow', 'Nell’app installata gli elenchi continuano da soli mentre scorri, e un articolo ha la freccia per tornare indietro'],
+      ['On a phone the articles without a picture use the whole width', 'Sul telefono gli articoli senza immagine usano tutta la larghezza'],
+      ['In the installed app «back» ends the selection of the articles before leaving the list', 'Nell’app installata «indietro» chiude la selezione degli articoli prima di uscire dall’elenco'],
+    ],
+  },
   {
     v: '1.1.33', date: '2026-12-29', items: [
       ['The search of actions (⌘J or Ctrl+J) highlights, adds a note and changes the text and the page; it finds your tags, feeds and folders by name', 'La ricerca delle azioni (⌘J o Ctrl+J) evidenzia, aggiunge una nota e cambia il testo e la pagina; trova per nome i tuoi tag, i feed e le cartelle'],

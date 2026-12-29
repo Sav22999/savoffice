@@ -1,5 +1,5 @@
 /** Pictures and videos: upload (with their source), own library, search of free portals, videos by address. */
-import { state, api, get, h, icon, btn, iconBtn, tile, oops, ok, errText, dialog, uploadPicture, uploadVideo, MAX_PICTURE, MAX_VIDEO, pickFile, confirmBox, fmtBytes } from './core.js';
+import { state, api, get, h, icon, installed, btn, iconBtn, tile, oops, ok, errText, dialog, uploadPicture, uploadVideo, MAX_PICTURE, MAX_VIDEO, pickFile, confirmBox, fmtBytes } from './core.js';
 import { t } from './i18n.js';
 import { mediaUrl } from './render.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
@@ -32,7 +32,7 @@ export function searchPanel(kind, onpick) {
   let chosen = all;
   try { const v = JSON.parse(localStorage.getItem(storeKey(kind)) || 'null'); if (Array.isArray(v) && v.some((x) => all.includes(x))) chosen = v.filter((x) => all.includes(x)); } catch { /* the usual ones */ }
   let page = {}, run = 0, last = '';
-  const q = h('sav-input', { type: 'search', placeholder: t(kind === 'video' ? 'search_videos' : 'search_images'), clearable: true, enterkeyhint: 'search', autofocus: true }, icon('search', { slot: 'prefix' }));
+  const q = h('sav-input', { type: 'search', placeholder: t(kind === 'video' ? 'search_videos' : 'search_images'), clearable: true, enterkeyhint: 'search', autofocus: !installed }, icon('search', { slot: 'prefix' }));
   const free = h('sav-switch', { checked: true, size: 'sm', onchange: () => start() }, t('only_free'));
   const src = h('sav-chip-group', { multiple: true, required: true, label: t('source_site'), onchange: (e) => { const v = e.detail?.value ?? src.value; chosen = Array.isArray(v) ? v : String(v).split(',').filter(Boolean); localStorage.setItem(storeKey(kind), JSON.stringify(chosen)); start(); } }, ...all.map((s) => h('sav-chip', { value: s, size: 'sm', selected: chosen.includes(s) }, t('src_' + s))));
   // the source can be written on the slide; what asks for it has it written anyway

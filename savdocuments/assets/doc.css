@@ -689,12 +689,12 @@
     font-style: normal;
 }
 
-.doc.focus > * {
+.doc.focus:has(> .cur) > * {
     opacity: .28;
     transition: opacity .2s;
 }
 
-.doc.focus > .cur {
+.doc.focus:has(> .cur) > .cur {
     opacity: 1;
 }
 

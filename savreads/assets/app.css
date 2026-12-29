@@ -228,7 +228,7 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
   .side-more { display: none; }
   /* the places are all in the bar at the bottom (the others under "More", an action sheet): the row keeps only "New" */
   .hside { flex-wrap: nowrap; } .hside > sav-menu { display: none; }
-  .rbottom { display: block; } .home { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
+  .rbottom { display: block; }
   body:has(.rbottom) sav-toast-stack[placement="bottom-start"] { inset: auto auto calc(5.4rem + env(safe-area-inset-bottom)) .75rem; } /* the messages above the bar */
   .fchoose { display: block; }
   .ar-act > * { opacity: 1; }
@@ -236,6 +236,7 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
 @media (max-width: 640px) {
   .arow, .irow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main img" "foot act"; column-gap: .8rem; padding: .9rem .1rem; }
   .irow { grid-template-areas: "main img" "main act"; }
+  .arow:not(:has(.ar-img)) { grid-template-areas: "main main" "foot act"; } /* without a picture the words take the whole row */
   .ar-img { width: 5.2rem; } .irow .ar-img { width: 4.8rem; }
   .ar-act { justify-content: flex-end; align-items: center; } .ar-title { font-size: 1rem; } .ar-ex { -webkit-line-clamp: 2; font-size: .85rem; }
   .selecting .arow { padding-left: 2rem; }
@@ -247,3 +248,9 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
 @media (prefers-reduced-motion: reduce) { .rprog i, .arow, .irow, .hlc { transition: none; } .rtext mark.hl.flash { animation: none; } }
 /* a separator or a fixed space chosen in the bar of the reader (⋮ → Customise the bars) */
 .rtop > .rsep { width: 1px; align-self: stretch; margin: .4rem .2rem; background: var(--sav-color-border); flex: none; } .rtop > i.bgap { width: .8rem; flex: none; }
+
+/* ------------------------------------------------------------------ installed on a phone or a tablet */
+/* an arrow back in the place of the logo, and the last lines of an article over the line of the phone */
+:root[data-installed] .rtop .rbrand { display: none; } :root[data-installed] .rtop .mback { display: inline-flex; }
+@media (max-width: 640px) { :root[data-installed] .rtop .umenu { display: none; } } /* the account is in the bar of the home */
+:root[data-installed] .rmain { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }

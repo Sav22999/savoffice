@@ -3,7 +3,7 @@
  * date. A sheet of slots: day by day, who took which place, what is still free. An assignment: the recommended way of
  * giving each person a slot, the other solutions, the confirmation (assign-view.js). All can be downloaded and printed.
  */
-import { btn, confirm, copyText, dialog, drop, empty, face, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
+import { backBtn, btn, confirm, copyText, dialog, drop, empty, face, fail, h, icon, iconBtn, installed, primary, put, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api } from './store.js';
 import { brand, credit, go, userMenu } from './account.js';
@@ -124,8 +124,10 @@ export async function results(root, pid) {
     av = assign() && s.responses.length && s.options.length ? assignView(s, { tz: tz(), onSaved: (x) => { s = x; draw(); } }) : null;
     // the bar of the group of SavSplits: Share soft and ⋮ outline, neutral; the one solid button is the page's own action
     // (Choose the best date, Confirm the assignment)
-    put(page, h('header.htop', brand(), h('div.spacer'), userMenu()),
-      h('main.rmain', h('div.rhead', h('span.spacer'), iconBtn('refresh-cw', t('refresh'), reload), btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => go('#/e/' + s.id) }), btn(t('share'), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog(s) }), more),
+    const acts = [iconBtn('refresh-cw', t('refresh'), reload), btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => go('#/e/' + s.id) }), btn(t('share'), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog(s) }), more];
+    // installed: one bar, with the way back and what can be done here
+    put(page, (installed() ? h('header.htop.rtop', backBtn(), h('div.spacer'), acts) : h('header.htop', brand(), h('div.spacer'), userMenu())),
+      h('main.rmain', installed() ? null : h('div.rhead', h('span.spacer'), acts),
         h('div.rtitle', h('span.rk', icon(KINDS[s.kind].icon), t('k_' + s.kind)), h('h1', s.title), h('p.muted', [s.place, s.settings.deadline ? t('answers_until', { d: new Date(s.settings.deadline).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : '', t('updated_w', { w: when(s.updated) })].filter(Boolean).join(' · '))),
         s.status === 'suspended' ? h('sav-alert', { variant: 'danger' }, t('sch_suspended_t')) : null,
         stats(), h('div.rbody' + (slots() ? '.slots' : assign() ? '.assign' : ''), slots() ? [slotsView(), s.responses.length ? null : h('sav-card.tablec', empty('inbox', t('no_answers'), t('no_answers_t'), primary(t('share'), { icon: 'user-plus', onclick: () => shareDialog(s) })))] : assign() ? [av ? av.panel : null, s.options.length ? tableView() : h('sav-card', empty('calendar-x', t('no_slots'), t('no_slots_t'), primary(t('edit'), { href: '#/e/' + s.id })))] : pollView())),

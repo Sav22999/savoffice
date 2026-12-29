@@ -872,6 +872,7 @@ laser_on|Laser on|Laser attivo
 pen_on|Pen on|Penna attiva
 black_on|Black screen|Schermo nero
 turn_off_key|press {k} to turn it off|premi {k} per disattivarlo
+turn_off_tap|tap here to turn it off|tocca qui per disattivarlo
 pen_clear|Clear the drawings|Cancella i disegni
 pen_color|Colour of the pen|Colore della penna
 pause|Pause|Pausa
@@ -1017,6 +1018,26 @@ const D = {};
 for (const l of RAW.trim().split('\n')) {
     const [k, en, it] = l.split('|');
     D[k] = {en, it};
+}
+// installed on a phone or a tablet one taps: the same words without the mouse and the keys
+if (document.documentElement.dataset.installed) {
+  Object.assign(D, {
+    appears: {en: 'Entrance (at a tap)', it: 'Entrata (a un tocco)'},
+    drag_insert: {en: 'Tap an element to put it on the slide.', it: 'Tocca un elemento per metterlo sulla slide.'},
+    from_computer: {en: 'From this device', it: 'Da questo dispositivo'},
+    tap_insert: {en: 'Tap an element to put it on the slide.', it: 'Tocca un elemento per metterlo sulla slide.'},
+    local_media_t: {en: 'This presentation lives only on this device: pictures and videos come from here.', it: 'Questa presentazione vive solo su questo dispositivo: immagini e video arrivano da qui.'},
+    drop_pictures: {en: 'Tap to choose the pictures', it: 'Tocca per scegliere le immagini'},
+    drop_videos: {en: 'Tap to choose the videos', it: 'Tocca per scegliere i video'},
+    drop_media: {en: 'Tap to choose pictures and videos', it: 'Tocca per scegliere immagini e video'},
+    empty_folder_t: {en: 'Create a presentation here, or move one from its menu.', it: 'Crea qui una presentazione, o spostane una dal suo menu.'},
+    link_slide_t: {en: 'In the show, a tap goes to this slide.', it: 'Durante la presentazione, un tocco porta a questa slide.'},
+    paste_keys: {en: 'The app cannot read the clipboard from here: hold your finger where you write and choose Paste.', it: 'L’app non può leggere gli appunti da qui: tieni premuto dove scrivi e scegli Incolla.'}
+
+  });
+  // what stays in «this browser» stays, for who has the app, on this device
+  const DEVICE = [[/\bin this browser/g, 'on this device'], [/\bIn this browser/g, 'On this device'], [/\b(this|your) browser/g, '$1 device'], [/\bThis browser/g, 'This device'], [/\bin questo browser/g, 'su questo dispositivo'], [/\bIn questo browser/g, 'Su questo dispositivo'], [/\b(questo|tuo) browser/g, '$1 dispositivo'], [/\bQuesto browser/g, 'Questo dispositivo']];
+  for (const [k, v] of Object.entries(D)) if (Array.isArray(v)) D[k] = v.map((s) => (typeof s === 'string' && s.includes('browser') ? DEVICE.reduce((x, [a, b]) => x.replace(a, b), s) : s));
 }
 let cur = 'en';
 export const lang = () => cur;

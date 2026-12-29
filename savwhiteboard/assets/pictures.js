@@ -3,7 +3,7 @@
  * (through the server), the pictures of the account, and sending one from the device (15 MB at most, shrunk here first
  * when it is big, re-encoded by the server). A picture is {id, src: "m:<id>", w, h, name, credit}.
  */
-import { btn, dialog, empty, errText, fail, h, icon, iconBtn, tile, confirm } from './ui.js';
+import { btn, dialog, empty, errText, fail, h, icon, iconBtn, tile, confirm, touch } from './ui.js';
 import { t } from './i18n.js';
 import { S, api } from './store.js';
 import { mediaUrl } from './model.js';
@@ -76,7 +76,7 @@ export function searchPanel(onpick) {
   let chosen = all;
   try { const v = JSON.parse(localStorage.getItem(storeKey) || 'null'); if (Array.isArray(v) && v.some((x) => all.includes(x))) chosen = v.filter((x) => all.includes(x)); } catch { /* the usual ones */ }
   let page = {}, run = 0, last = '';
-  const q = h('sav-input', { type: 'search', placeholder: t('search_images'), clearable: true, enterkeyhint: 'search', autofocus: true }, icon('search', { slot: 'prefix' }));
+  const q = h('sav-input', { type: 'search', placeholder: t('search_images'), clearable: true, enterkeyhint: 'search', autofocus: touch ? null : true }, icon('search', { slot: 'prefix' }));
   const free = h('sav-switch', { checked: true, size: 'sm', onchange: () => start() }, t('only_free'));
   const src = h('sav-chip-group', { multiple: true, required: true, label: t('source_site'), onchange: (e) => { const v = e.detail?.value ?? src.value; chosen = Array.isArray(v) ? v : String(v).split(',').filter(Boolean); try { localStorage.setItem(storeKey, JSON.stringify(chosen)); } catch { /* private mode */ } start(); } }, ...all.map((s) => h('sav-chip', { value: s, size: 'sm', selected: chosen.includes(s) }, t('src_' + s))));
   // the source can be written on the board; pictures that ask for it always have it
@@ -141,11 +141,12 @@ export function libraryPanel(onpick, bare = false) { // bare: without its own ar
     } catch (e) { wait.remove(); fail(e); }
   };
   draw();
-  const dz = h('sav-dropzone', { accept: 'image/*', multiple: true, 'max-size': MAX_PICTURE, label: t('drop_pictures'), help: t('max_picture') });
+  const dz = h('sav-dropzone', { accept: 'image/*', multiple: true, 'max-size': MAX_PICTURE, label: t(touch ? 'tap_pictures' : 'drop_pictures'), help: t('max_picture') });
   dz.addEventListener('change', async (e) => {
     const files = [...(e.detail?.files || dz.files || [])];
     let lastPic = null;
     for (const f of files) { try { lastPic = await uploadPicture(f); } catch (x) { fail(x); } }
+    dz.formResetCallback?.(); // or the next choice would send these again
     if (files.length === 1 && lastPic) onpick(lastPic); else draw();
   });
   return h('div.mpanel', bare ? null : dz, info, grid);

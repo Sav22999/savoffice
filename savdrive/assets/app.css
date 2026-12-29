@@ -455,3 +455,37 @@ sav-dialog[no-close]::part(close-button) { display: none; }
 
 /* the ⋮ menu and the right-click menu of a file (a video has about 17 entries) are as tall as the window allows, not 36rem with a scroll inside it */
 sav-dropdown, sav-context-menu { --max-height: 60rem; }
+
+html[data-installed] .tic em { font-size: .69rem; }
+/* installed on a phone or a tablet (html[data-installed]): the drive looks and works as the apps for files */
+/* choosing: the circles are there only while something is being chosen (a finger held on it, or «Select») */
+html[data-installed] .drive:not(.choosing) :is(.dcard .pick, .drow > :first-child, .lhead > :first-child) { display: none; }
+html[data-installed] .drive:not(.choosing) :is(.lhead, .drow) { grid-template-columns: minmax(0, 1fr) 9.5rem 6.5rem 5.2rem; }
+html[data-installed] .drive.choosing :is(.drow .ract, .dcard .dinfo > :is(sav-dropdown, .starb)) { visibility: hidden; }
+html[data-installed] .drive .starb:not(.on) { display: none; } /* the star is in the menu: here it marks */
+.selacts { display: contents; } .crumbwrap.inner { display: flex; flex-wrap: nowrap; align-items: center; gap: .15rem; } .crumbwrap.inner h1 { flex: 0 1 auto; } .crumbwrap.inner > :first-child:not(h1) { flex: none; margin-inline-start: -.5rem; }
+html[data-installed] .dhead { top: 4.1rem; }
+@media (max-width: 900px) {
+  html[data-installed] .drive:not(.choosing) :is(.lhead, .drow) { grid-template-columns: minmax(0, 1fr) 2.75rem; }
+  html[data-installed] .lhead { display: none; }
+  html[data-installed] .drow { min-height: 3.75rem; } html[data-installed] .rname b { font-size: .95rem; } html[data-installed] .rname small { font-size: .8rem; }
+  html[data-installed] .rname .fic { width: 2.4rem; height: 2.4rem; font-size: 1.25rem; } html[data-installed] .rname .tic { width: 2.4rem; font-size: 1.5rem; } html[data-installed] .rname .tic.app img { width: 32px; height: 32px; }
+  /* the head stays under the bar of the search; its buttons on one row */
+  html[data-installed] .dhead { top: calc(4rem + env(safe-area-inset-top)); flex-wrap: nowrap; gap: .1rem; margin-bottom: .4rem; }
+  html[data-installed] .dhead > .grow { min-width: 0; } html[data-installed] .dhead > :not(h1, .crumbwrap, .grow) { flex: none; } html[data-installed] .crumbwrap { flex: 0 1 auto; }
+  /* the space used: in Settings and in the menu of the account; here only when it is about to end */
+  html[data-installed] .hside .quota:not(:has(.qwarn)) { display: none; } html[data-installed] .hside .quota { flex-basis: 100%; }
+  html[data-installed] .hside .newb[disabled], html[data-installed] .home.choosing .hside .newb { display: none; }
+  /* what is chosen: the count in the bar at the top, the actions in one at the bottom, where the places are */
+  html[data-installed] .choosing .dmain { padding-top: 3.1rem; }
+  html[data-installed] .choosing .dhead { position: fixed; inset: 0 0 auto; z-index: 32; margin: 0; padding: max(.4rem, env(safe-area-inset-top)) max(.6rem, env(safe-area-inset-right)) .4rem max(.6rem, env(safe-area-inset-left)); min-height: 4rem; background: var(--sav-color-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--sav-color-border); }
+  html[data-installed] .choosing .selbar { padding: 0; background: none; } html[data-installed] .choosing .selbar b { font-size: 1.1rem; margin-inline-start: .3rem; }
+  html[data-installed] .selacts { display: flex; justify-content: space-around; align-items: center; position: fixed; inset: auto 0 0; z-index: 32; box-sizing: border-box; min-height: calc(3.6rem + env(safe-area-inset-bottom)); padding: .4rem max(.6rem, env(safe-area-inset-right)) calc(.4rem + env(safe-area-inset-bottom)) max(.6rem, env(safe-area-inset-left)); background: var(--sav-color-surface); border-top: 1px solid var(--sav-color-border); }
+  html[data-installed] .selacts:empty, html[data-installed] .choosing > .so-bnav { display: none; }
+  html[data-installed] .selacts sav-button { --sav-control-sm: 2.75rem; } html[data-installed] .selacts sav-button[square]::part(base) { font-size: 1.15rem; } html[data-installed] .dhead sav-button[square]::part(base) { font-size: 1rem; }
+}
+@media (max-width: 640px) {
+  /* two lines for the names on the cards */
+  html[data-installed] .dinfo { align-items: flex-start; gap: .1rem; padding: .55rem .1rem .6rem .7rem; } html[data-installed] .dname b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; line-height: 1.25; font-size: .88rem; }
+  html[data-installed] .dinfo > :is(sav-dropdown, .starb) { margin-top: -.3rem; }
+}

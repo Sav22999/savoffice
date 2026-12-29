@@ -3,6 +3,7 @@ const T = {
   plan_party: ['Plan a party in SavInvites', 'Organizza una festa in SavInvites'], party_for: ['{n}’s party', 'Festa di {n}'],
   // general
   write_email: ['Write an email', 'Scrivi un’email'],
+  leave_q: ['Close without saving?', 'Chiudere senza salvare?'], leave_t: ['What you wrote here will be lost.', 'Quello che hai scritto qui andrà perso.'], leave_go: ['Close', 'Chiudi'],
   cancel: ['Cancel', 'Annulla'], close: ['Close', 'Chiudi'], save: ['Save', 'Salva'], delete: ['Delete', 'Elimina'], create: ['Create', 'Crea'], add: ['Add', 'Aggiungi'], ok: ['OK', 'OK'],
   copy: ['Copy', 'Copia'], copied: ['Copied', 'Copiato'], more: ['More', 'Altro'], retry: ['Try again', 'Riprova'], remove: ['Remove', 'Rimuovi'], name: ['Name', 'Nome'], search: ['Search', 'Cerca'],
   open: ['Open', 'Apri'], edit: ['Edit', 'Modifica'], home: ['Home', 'Home'], undo: ['Undo', 'Annulla'], change: ['Change', 'Cambia'], all: ['All', 'Tutti'], none: ['None', 'Nessuno'],

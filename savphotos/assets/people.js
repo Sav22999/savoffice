@@ -3,7 +3,7 @@
  * contact of SavContacts each person is (chosen among the contacts, or made there when a new name is written), two people
  * that are the same one, a person hidden. The photos of one person are the library (#/person/<id>).
  */
-import { btn, confirm, dialog, dropBtn, empty, errText, h, icon, iconBtn, put, select, toast } from './ui.js';
+import { btn, chooser, confirm, dialog, dropBtn, empty, errText, h, icon, iconBtn, inApp, installed, put, selBar, select, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { api, faceUrl } from './store.js';
 import { commands, frame, go, prefs } from './account.js';
@@ -566,7 +566,7 @@ export async function peoplePage(root) {
   frame(root, 'people', main, { cls: 'photos' });
   document.title = t('people') + ' – SavPhotos';
   // many people chosen (the circle of a card, Ctrl/⌘ or Shift, the rectangle of the mouse): merged into one, hidden or shown
-  const sel = new Set();
+  const sel = new Set(), choose = chooser(sel, () => sync());
   let cards = new Map(), order = [], anchor = -1;
   const selectAll = () => { order.forEach((p) => sel.add(p.id)); sync(); };
   commands([t('people'), [['refresh-cw', t('look_again'), () => kickFaces(true)], ['square-check', t('select_all'), selectAll]]]);
@@ -590,20 +590,21 @@ export async function peoplePage(root) {
   /** the header: the title and its buttons, or what is chosen and what can be done with it */
   function drawHead() {
     const hidden = data.people.filter((p) => p.hidden).length;
-    if (sel.size) {
+    choose.mark(root.firstElementChild);
+    if (choose.on) {
       const list = chosen(), allHidden = list.every((p) => p.hidden);
-      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); sync(); }), h('b', t(sel.size === 1 ? 'n_people_chosen_1' : 'n_people_chosen', { n: sel.size })), h('span.grow'),
+      put(head, selBar(() => choose.clear(), t(sel.size === 1 ? 'n_people_chosen_1' : 'n_people_chosen', { n: sel.size }), inApp() && sel.size < order.length ? iconBtn('square-check', t('select_all'), selectAll) : null, !sel.size ? null : [
         list.length > 1 ? btn(h('span.lbl', t('merge')), { icon: 'merge', label: t('merge_people_btn'), size: 'sm', variant: 'primary', appearance: 'solid', onclick: () => mergeMany(list) }) : null,
         // their names taken away (the people and their faces stay, without a name), with Undo
         list.some((p) => p.name) ? btn(h('span.lbl', t(list.length === 1 ? 'unname' : 'unname_many')), { icon: 'tag-x', label: t(list.length === 1 ? 'unname' : 'unname_many'), size: 'sm', appearance: 'ghost', onclick: () => unnameMany(list.filter((p) => p.name), () => { sel.clear(); load(); }) }) : null,
         btn(h('span.lbl', t(allHidden ? 'show_person' : 'hide_person')), { icon: allHidden ? 'eye' : 'eye-off', label: t(allHidden ? 'show_person' : 'hide_person'), size: 'sm', appearance: 'ghost', onclick: () => hideMany(list, !allHidden) }),
         // everything else that can be done with them (with one: the whole menu of that person)
-        dropBtn('ellipsis-vertical', t('more'), () => chosenMenu().filter((x) => !x?.head), { caret: false, placement: 'bottom-end' })));
+        dropBtn('ellipsis-vertical', t('more'), () => chosenMenu().filter((x) => !x?.head), { caret: false, placement: 'bottom-end' })]));
       return;
     }
     put(head, h('h1', t('people')), data.people.length ? h('small.dcount', t('n_people', { n: data.people.filter((p) => showHidden || !p.hidden).length })) : null, h('span.grow'),
       hidden ? btn(h('span.lbl', t(showHidden ? 'hide_hidden' : 'show_hidden', { n: hidden })), { size: 'sm', appearance: 'ghost', icon: showHidden ? 'eye-off' : 'eye', label: t(showHidden ? 'hide_hidden' : 'show_hidden', { n: hidden }), onclick: () => { showHidden = !showHidden; draw(); } }) : null,
-      iconBtn('settings', t('settings'), () => go('#/settings/photos')));
+      inApp() && order.length ? iconBtn('square-check', t('select'), () => choose.start()) : null, iconBtn('settings', t('settings'), () => go('#/settings/photos')));
   }
   /** what can be done with the people chosen: the bar of the header, and the right click */
   const chosenMenu = () => {
@@ -701,9 +702,9 @@ export async function peoplePage(root) {
       const i = order.indexOf(p);
       const c = h('a.pcard' + (p.hidden ? '.phidden' : ''), { href: '#/person/' + p.id, draggable: 'false',
         onclick: (e) => {
-          if (band.swallow) { band.swallow = false; e.preventDefault(); return; }
+          if (choose.ended() || band.swallow) { band.swallow = false; e.preventDefault(); return; }
           // choosing: with Ctrl/⌘ or Shift, or while someone is already chosen (as in Albums and in SavDrive)
-          if (!(e.metaKey || e.ctrlKey || e.shiftKey || sel.size)) return;
+          if (!(e.metaKey || e.ctrlKey || e.shiftKey || choose.on)) return;
           e.preventDefault();
           if (e.shiftKey && anchor >= 0) { const [x, z] = anchor < i ? [anchor, i] : [i, anchor]; for (let k = x; k <= z; k++) sel.add(order[k].id); } else if (sel.has(p.id)) sel.delete(p.id); else sel.add(p.id);
           anchor = i;
@@ -712,9 +713,9 @@ export async function peoplePage(root) {
       // the circle, outside the link (pressing it never opens the person)
       const pick = h('sav-checkbox.pick', { 'aria-label': t('select_item', { name: whoName(p) }) });
       pick.addEventListener('change', () => { if (pick.checked) sel.add(p.id); else sel.delete(p.id); anchor = i; sync(); });
-      const w = h('div.pwrap', { 'data-id': p.id }, pick, c);
+      const w = h('div.pwrap', { 'data-id': p.id, onpointerdown: (e) => choose.down(e), oncontextmenu: (e) => { if (choose.hold(p.id)) { e.preventDefault(); e.stopPropagation(); } } }, pick, c);
       // the right click: on one of many chosen, what can be done with all of them; otherwise the menu of this person
-      w.soMenu = () => (sel.has(p.id) && sel.size > 1 ? chosenMenu() : [['folder-open', t('open_place'), () => go('#/person/' + p.id)], ['app-window', t('new_tab'), () => window.open(c.href, '_blank', 'noopener')], '-', ...personMenu(p, () => load())]);
+      w.soMenu = () => (sel.has(p.id) && sel.size > 1 ? chosenMenu() : [['folder-open', t('open_place'), () => go('#/person/' + p.id)], installed ? null : ['app-window', t('new_tab'), () => window.open(c.href, '_blank', 'noopener')], '-', ...personMenu(p, () => load())]);
       cards.set(p.id, w);
       return w;
     };

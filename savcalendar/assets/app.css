@@ -348,7 +348,7 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 .acc { display: inline-flex; gap: .6rem; align-items: start; } .acc b, .acc small { display: block; font-weight: 600; } .acc small { color: var(--sav-color-text-muted); font-weight: 400; }
 .person.dead { opacity: .55; } .lic { font-size: 1.2rem; color: var(--sav-color-primary); }
 .chere { display: inline-flex; flex: none; margin-right: .2rem; } .chere sav-avatar + sav-avatar { margin-left: -6px; box-shadow: 0 0 0 2px var(--sav-color-surface); }
-.lkpage { min-height: 100vh; display: flex; flex-direction: column; } .lkmain { width: min(46rem, 100%); margin: 0 auto; padding: 1rem 1rem 3rem; box-sizing: border-box; display: grid; gap: 1rem; flex: 1; align-content: start; }
+.lkpage { min-height: 100vh; display: flex; flex-direction: column; } .lkmain { width: min(46rem, 100%); margin: 0 auto; padding: 1rem 1rem 3rem; box-sizing: border-box; display: grid; gap: 1rem; flex: 1; align-content: start; } .lkpage > .credit { padding-inline: clamp(1rem, 4vw, 3rem); }
 .lkhead { display: flex; gap: .9rem; align-items: start; } .lkhead h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; letter-spacing: -.02em; } .lkhead p { margin: .4rem 0 0; } .lkhead .cdot.big { margin-top: .5rem; }
 .lkacts { flex-wrap: wrap; } .lknav { display: flex; align-items: center; gap: .3rem; } .lkmonth { margin: 0 .4rem; font-size: 1.15rem; min-width: 10rem; text-align: center; }
 .lklist { display: grid; gap: .9rem; } .lkday h3 { margin: 0 0 .3rem; font-size: .9rem; color: var(--sav-color-text-muted); font-weight: 600; } .lkday.today h3 { color: var(--sav-color-primary); }
@@ -374,3 +374,54 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 
 /* the button for a new event floats on phones and tablets: there the big one is only in the drawer (its look: assets/savoffice/savoffice.js) */
 @media (max-width: 900px) { .capp > .so-fab { display: block; } }
+
+/* installed on a phone or a tablet (../assets/savoffice/boot.js): the calendar goes from side to side of the screen, a finger moves it
+   sideways to the days before and after, and what is read or pressed is as large as an app makes it */
+.in-next { animation: in-next .2s ease-out; } .in-prev { animation: in-prev .2s ease-out; }
+@keyframes in-next { from { transform: translateX(35%); opacity: .2; } } @keyframes in-prev { from { transform: translateX(-35%); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .in-next, .in-prev { animation: none; } }
+.cmain { touch-action: pan-y; }
+html[data-installed] .dlist { gap: .4rem; } html[data-installed] .dlist .chip { min-height: 2.6rem; font-size: .9rem; padding-inline: .6rem; border-radius: 9px; }
+html[data-installed] :is(.gut, .gut small, .tv-hours span, .tv-day small, .blk small) { font-size: .7rem; }
+html[data-installed] .eline a { text-decoration: none; font-weight: 600; } html[data-installed] .tv-all .gut { position: relative; } html[data-installed] .tv-tog::after { content: ""; position: absolute; inset: 0; } /* the whole corner opens the row */
+html[data-installed] .srow { min-height: 3rem; } html[data-installed] .crow { min-height: 2.75rem; } html[data-installed] .cname small, html[data-installed] .mini-g small { font-size: .72rem; }
+@media (max-width: 900px) {
+  html[data-installed] .ctop { flex-wrap: wrap; column-gap: .35rem; row-gap: .1rem; padding-bottom: .15rem; } html[data-installed] .ctop > .spacer { display: block; } html[data-installed] .ctop .brand span { display: inline; }
+  html[data-installed] .ctitle { flex: 1; font-size: 1.3rem; margin-left: .1rem; } html[data-installed] .cnav { min-height: 2.75rem; }
+  html[data-installed] .cwrap { padding: 0; } html[data-installed] .cmain { border-width: 1px 0 0; border-radius: 0; }
+  html[data-installed] .tv-hours span { right: .3rem; }
+  html[data-installed] .strip .tv-day { border-left-color: transparent; } html[data-installed] .strip .tv-day.today:not(.on) b { background: none; color: var(--sav-color-primary); } html[data-installed] .strip .tv-day.on b { background: var(--sav-color-primary); color: var(--sav-color-on-primary); }
+  html[data-installed] .blk { font-size: .78rem; }  html[data-installed] .chip { font-size: .76rem; }
+  html[data-installed] .tv-bars { grid-template-rows: repeat(var(--rows, 1), 1.7rem); } html[data-installed] .tv-body::after { content: ""; position: absolute; top: calc(24 * var(--hh)); width: 1px; height: var(--room, 5rem); } /* room under 23:00 for the button + */
+  html[data-installed] .agenda { padding-bottom: 6rem; } html[data-installed] .arow { min-height: 2.9rem; } html[data-installed] .ahead { min-height: 2.5rem; }
+  html[data-installed] .mgrid { grid-template-rows: repeat(var(--weeks, 6), minmax(0, 1fr)); } html[data-installed] .mlist .chip { padding-block: .12rem; } html[data-installed] .mlist .chip .lk { display: none; } html[data-installed] .mmore { font-size: .7rem; }
+}
+@media (max-width: 560px) {
+  html[data-installed] :is(.tv-head, .tv-body) { grid-template-columns: 2.9rem repeat(var(--n), minmax(0, 1fr)); } html[data-installed] .tv-all { grid-template-columns: 2.9rem minmax(0, 1fr); } html[data-installed] .tv-body { background-position: 2.9rem 0; }
+  html[data-installed] .now { left: calc(2.9rem + (100% - 2.9rem) / var(--n) * var(--i)); width: calc((100% - 2.9rem) / var(--n)); }
+  html[data-installed] .chip { font-size: .72rem; } html[data-installed] .tv-bars .chip { font-size: .75rem; } html[data-installed] .mnum { width: 1.6rem; height: 1.6rem; font-size: .8rem; }
+  /* a week on a phone: narrow columns, where a name on several lines says more than its first three letters */
+  html[data-installed] .tv-body:not([style*="--n:1;"]) .blk { font-size: .7rem; line-height: 1.15; padding: .1rem .1rem 0 .2rem; border-left-width: 3px; border-radius: 5px; } html[data-installed] .tv-body:not([style*="--n:1;"]) .blk b { white-space: normal; overflow-wrap: anywhere; } html[data-installed] .tv-body:not([style*="--n:1;"]) .blk small { display: none; }
+  html[data-installed] .mlist .chip { font-size: .7rem; padding-inline: .2rem; gap: .15rem; border-radius: 4px; } html[data-installed] .mlist .chip span { text-overflow: clip; } html[data-installed] .mlist .chip .dot { width: .35rem; height: .8rem; border-radius: 2px; }
+}
+@media (max-width: 640px) { /* the sheet of the calendars: + is already on the screen */
+  html[data-installed] .cdrawer .newbtn { display: none; } html[data-installed] .cdrawer .crow > sav-dropdown { opacity: 1; }
+}
+@media (min-width: 901px) { /* a tablet on its side: the name of the period before the name of the app, and nothing under the line of the system */
+  html[data-installed] .cwrap { padding-bottom: max(.8rem, env(safe-area-inset-bottom)); } html[data-installed] .cside { padding-bottom: calc(1.2rem + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 901px) and (max-width: 1300px) { html[data-installed] .ctop .brand span { display: none; } html[data-installed] .ctop { gap: .4rem; } }
+@media (max-height: 480px) { /* a phone on its side: one row for the bar */
+  html[data-installed] .mgrid { grid-template-rows: none; grid-auto-rows: 4.6rem; overflow-y: auto; padding-bottom: 5rem; }
+  html[data-installed] .ctop { flex-wrap: nowrap; } html[data-installed] .ctop .chead { order: 0; flex: 1; } html[data-installed] .ctop > .spacer { display: none; } html[data-installed] .ctop .brand span { display: none; } html[data-installed] .tv-head .tv-day { display: flex; justify-content: center; align-items: center; gap: .4rem; padding: 0; }
+}
+/* choosing dates: the tray takes the place of the +, and the last hours can still scroll above it */
+html[data-installed] .tv.picking { --room: 10rem; }
+@media (max-width: 640px) { html[data-installed] .month.picking { padding-bottom: 7rem; } }
+html[data-installed]:has(.tray:not([hidden])) :is(.so-fab, .newbtn) { display: none !important; }
+@media (max-width: 640px) {
+  .tray { bottom: .6rem; width: calc(100% - 1.2rem); } .tray-in { padding: .7rem; } .tray-in > .spacer { display: none; } .tray-t { flex: 1 1 calc(100% - 9.5rem); } .tray-in > sav-button:nth-last-child(-n+2) { flex: 1 1 40%; }
+  .tray-in > sav-button:nth-last-child(-n+2)::part(base) { width: 100%; }
+}
+/* the page of a link */
+html[data-installed] .lkpage { min-height: 100%; } html[data-installed] .lkpage > .credit { display: none; } html[data-installed] .lkpage > .ltop { position: sticky; top: 0; z-index: 5; padding-block: max(.4rem, env(safe-area-inset-top)) .4rem; padding-inline: .6rem; background: var(--sav-color-bg); }

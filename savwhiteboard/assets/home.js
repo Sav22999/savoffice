@@ -1,5 +1,5 @@
 /** Home: the papers to start a new board, the boards of the account (grid or list, search, sort), the starred ones (its own and shared with it) and the trash. */
-import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, tile, toast } from './ui.js';
+import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, tile, toast, touch, inApp } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, guestBoard } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -46,7 +46,7 @@ export function guestStart() {
 /** New: a name and a paper, then Create. As in SavDocuments and SavPresentations; it is also "All templates". */
 export function newBoard(start) {
   let pick = start || TEMPLATES[0][0];
-  const name = h('sav-input', { label: t('title_l'), placeholder: t('untitled'), maxlength: 160, autofocus: true });
+  const name = h('sav-input', { label: t('title_l'), placeholder: t('untitled'), maxlength: 160, autofocus: !touch, enterkeyhint: 'go' });
   const cards = {};
   const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick));
   const grid = h('div.ppick', TEMPLATES.map(([k, , st]) => (cards[k] = tile(t('t_' + k), () => { pick = k; mark(); }, { class: 'tpl' }, paper(st, isDark(st.bg) ? '.dk' : ''), h('span.tname', t('t_' + k))))));
@@ -188,11 +188,11 @@ export function homeScreen(root, view = '') {
   const menuItems = () => (HOME ? HOME.menu('savwhiteboard', defs, make, place) : defs.map(make));
   const menu = h('sav-menu', { label: t('my_boards'), selectable: true }, menuItems());
   menu.addEventListener('sav-select', (e) => { const d = defs.find((x) => x.id === e.detail.value); if (d) go('#/' + d.v); });
-  const nav = h('nav.hside', { 'aria-label': t('my_boards') }, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newBoard() }), menu);
+  const nav = h('nav.hside', { 'aria-label': t('my_boards') }, trash && inApp() ? null : primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newBoard() }), menu);
   // phones and tablets: the pinned sections in the bar at the bottom of SavOffice, the others under "More" (the menu on the side is left out)
   const bottom = () => {
     const b = HOME ? HOME.bar('savwhiteboard', defs) : { defs, max: 5 };
-    return window.SavOffice?.bottomNav?.({ label: t('my_boards'), current: place, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: '#/' + d.v })) }) || null;
+    return window.SavOffice?.bottomNav?.({ label: t('my_boards'), current: place, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.short || d.label, href: '#/' + d.v })) }) || null;
   };
   let bnav = bottom();
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),

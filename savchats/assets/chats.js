@@ -8,7 +8,7 @@
  * closed (as the outline), the messages in the middle, the panels on the right chosen on the rail (Info, Members, Photos and
  * files, Search, Look). On phones one thing at a time: the list, the chat, a panel.
  */
-import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, sharedLongPress, toast, face, hue, copyText } from './ui.js';
+import { backCloses, btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, sharedLongPress, toast, face, hue, copyText } from './ui.js';
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { hideSpoilers, photoOf, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
@@ -304,6 +304,18 @@ const onlyEmoji = (s) => { const x = s.trim(); return x && x.length <= 16 && /^(
 // ------------------------------------------------------------------ the screen
 
 let current = null; // the chat open now (uid)
+const APP = document.documentElement.dataset.installed; // the installed app has no tabs
+// On iPhone and iPad the keyboard goes over the page instead of making it shorter: while it is open the chat takes the height that is
+// left (app.css), so its title stays at the top and the box over the keys
+if (APP === 'ios' && window.visualViewport) {
+  const fit = () => {
+    const root = document.documentElement, keys = root.hasAttribute('data-keyboard') && document.querySelector('.writer');
+    root.style.setProperty('--left-h', keys ? visualViewport.height + 'px' : '100dvh');
+    if (keys) scrollTo(0, 0);
+  };
+  visualViewport.addEventListener('resize', () => requestAnimationFrame(fit));
+  new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['data-keyboard'] });
+}
 const revealed = new Set(); // the spoiler pictures pressed (mid), while the page stays
 
 export async function chatsScreen(root, place, openUid) {
@@ -420,7 +432,7 @@ async function chatScreen(root, c, archived) {
   const leftBtn = iconBtn('panel-left', t('chat_list'), () => toggleLeft(), { class: 'lefttog' });
   // phones: the arrow of SavMail's message on a phone (its icon only, no «Back to…» words): back to the list it came from,
   // through the history when it came from there (the list as it was), else to it
-  const homeA = mobile() ? iconBtn('arrow-left', t(archived ? 'nav_archived' : 'nav_chats'), () => { if (S.from === home || (!archived && S.from === '#')) history.back(); else go(home); }) : h('a.ehome', { href: home, title: t(archived ? 'nav_archived' : 'nav_chats'), 'aria-label': t(archived ? 'nav_archived' : 'nav_chats') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
+  const homeA = mobile() || APP ? iconBtn('arrow-left', t(archived ? 'nav_archived' : 'nav_chats'), () => { if (S.from === home || (!archived && S.from === '#')) history.back(); else go(home); }) : h('a.ehome', { href: home, title: t(archived ? 'nav_archived' : 'nav_chats'), 'aria-label': t(archived ? 'nav_archived' : 'nav_chats') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
   const top = h('header.etop', homeA, mobile() ? null : leftBtn, who, userMenu());
   const screen = h('div.writer.chwriter', top, h('div.emain', left, center, panel, rail));
   put(root, screen);
@@ -459,6 +471,7 @@ async function chatScreen(root, c, archived) {
     drawPanel();
   }
   ctx.setTab = setTab;
+  backCloses(screen, 'has-panel', () => { if (tab) setTab(tab); });
   function drawPanel() {
     if (!tab) return put(panel);
     const body = h('div.pbody');
@@ -576,7 +589,7 @@ function chatRow(c) {
 /** The right click on a chat of a list: Open and Open in a new tab first, as on the rows of the other apps, then its menu. */
 function rowMenu(c) {
   const to = '#/' + (c.archived ? 'archived/' : 'c/') + c.uid;
-  return [['folder-open', t('open'), () => go(to)], ['app-window', t('new_tab'), () => window.open(location.pathname + to, '_blank', 'noopener')], '-', ...chatMenu(c)];
+  return [['folder-open', t('open'), () => go(to)], APP ? null : ['app-window', t('new_tab'), () => window.open(location.pathname + to, '_blank', 'noopener')], '-', ...chatMenu(c)];
 }
 /** What can be done with a chat (right click on the list, the menu of the chat). */
 export function chatMenu(c) {
@@ -649,13 +662,13 @@ async function convView(pane, c, o = {}) {
     put(header,
       h('button.vwho', { type: 'button', onclick: info, title: t('chat_info') }, avatar(c, 36), h('span.vname', h('b', convName(c)), sub)),
       h('span.spacer'),
-      iconBtn('paperclip', t('attach'), () => pickFiles()),
+      APP && mobile() ? null : iconBtn('paperclip', t('attach'), () => pickFiles()), // on a phone the + beside the box does it
       mobile() ? iconBtn('info', t('chat_info'), info) : null, // on phones the rail is not there
       drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => [
         // on phones the rail is not there: its panels are here
         ...(mobile() && o.ctx?.setTab ? [...tabsOf(c).filter(([k]) => k !== 'info').map(([k, ic]) => [ic, t('tab_' + k), () => o.ctx.setTab(k, true)]), '-'] : []),
         // its menu, with the keys of the app before deleting (as Keyboard shortcuts in the ⋮ menu of the editors of the suite)
-        ...((l) => { const cut = l.lastIndexOf('-'); return [...l.slice(0, cut), ['keyboard', t('shortcuts'), () => showShortcuts()], ...l.slice(cut)]; })(chatMenu(c))], { placement: 'bottom-end' }));
+        ...((l) => { const cut = l.lastIndexOf('-'); return [...l.slice(0, cut), document.documentElement.dataset.installed ? null : ['keyboard', t('shortcuts'), () => showShortcuts()], ...l.slice(cut)]; })(chatMenu(c))], { placement: 'bottom-end' }));
   };
   drawHead();
 
@@ -680,7 +693,8 @@ async function convView(pane, c, o = {}) {
   // change the height under the view, not where it is
   let lastTop = 0;
   scroller.addEventListener('scroll', () => { const top = scroller.scrollTop; if (nearBottom()) pinned = true; else if (top < lastTop - 2) pinned = false; lastTop = top; }, { passive: true });
-  if ('ResizeObserver' in window) new ResizeObserver(() => { if (pinned && scroller.isConnected) scroller.scrollTop = scroller.scrollHeight; }).observe(inner);
+  // (the view itself too: the keyboard makes it shorter)
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => { if (pinned && scroller.isConnected) scroller.scrollTop = scroller.scrollHeight; }); ro.observe(inner); ro.observe(scroller); }
   let firstUnread = Math.max(0, S.unread.get(c.uid) || 0);
   // who is writing: a bubble with three dots moving, at the bottom of the chat (Settings › Privacy › Show who is writing)
   const typeBox = h('div.vtyping', { 'aria-live': 'polite' });
@@ -964,6 +978,8 @@ async function convView(pane, c, o = {}) {
     items.push(more);
     const pop = h('div.rpop', { role: 'menu', style: `left:${Math.max(8, Math.min(innerWidth - 300, r.left - 120))}px;top:${Math.max(8, r.top - 56)}px` }, items);
     document.body.append(pop);
+    const closed = window.savBack?.open(() => pop.remove());
+    new MutationObserver((_, me) => { if (!pop.isConnected) { me.disconnect(); closed?.(); } }).observe(document.body, { childList: true });
     const off = (e) => { if (!pop.contains(e.target) && !e.target.closest?.('.emopop')) { pop.remove(); removeEventListener('pointerdown', off, true); } };
     setTimeout(() => addEventListener('pointerdown', off, true), 0);
   }
@@ -1373,7 +1389,7 @@ async function convView(pane, c, o = {}) {
   function closeRec() {
     heard?.stop?.(); heard = null;
     recRow.hidden = true; recRow.replaceChildren(); vrow.hidden = false;
-    if (!mobile()) setTimeout(() => ta.focus(), 30);
+    if (!mobile() && !APP) setTimeout(() => ta.focus(), 30);
   }
   async function sendVoice(v) {
     if (shut()) return;
@@ -1483,7 +1499,7 @@ async function convView(pane, c, o = {}) {
   document.addEventListener('visibilitychange', onVis);
   addEventListener('focus', onVis);
   const tick = setInterval(() => { if (box.list.some((m) => m.exp && m.exp < now())) sweep(c).then(() => drawMsgs()).catch(() => {}); }, 15000);
-  if (!mobile()) setTimeout(() => ta.focus(), 60);
+  if (!mobile() && !APP) setTimeout(() => ta.focus(), 60);
   // what the panels of the screen need: the messages loaded, going to one, the viewer of a picture
   if (o.ctx) Object.assign(o.ctx, { attach: () => { if (!c.left) pickFiles(); }, write: () => ta.focus(), editLast, msgs: () => box.list.filter((m) => !m.exp || m.exp > now()), jump, viewer, hasMore: () => !!box.more, more: async () => { if (!box.more) return false; box = await loadMsgs(c.uid, true); drawMsgs(false); return true; } });
   return async () => {

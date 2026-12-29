@@ -1,7 +1,14 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.22';
+export const VERSION = '1.0.23';
 
 export const CHANGES = [
+  {
+    v: '1.0.23', date: '2026-12-29', items: [
+      ['On a phone the next code is under the current one and covers nothing', 'Sul telefono il prossimo codice sta sotto quello attuale e non copre nulla'],
+      ['In the installed app the Vault is created on one screen, and while it is closed only what can be used is shown', 'Nell’app installata il Vault si crea in una sola schermata, e finché è chiuso si vede solo ciò che si può usare'],
+      ['In the app installed on a phone or a tablet there are no more words and commands made for a browser, and the keyboard does not open by itself where there is something to choose first', 'Nell’app installata su telefono o tablet non ci sono più parole e comandi pensati per il browser, e la tastiera non si apre da sola dove c’è prima qualcosa da scegliere'],
+    ],
+  },
   {
     v: '1.0.22', date: '2026-12-29', items: [
       ['In the search of actions (⌘J or Ctrl+J) the order of the codes has a clear name', 'Nella ricerca delle azioni (⌘J o Ctrl+J) l’ordine dei codici ha un nome chiaro'],

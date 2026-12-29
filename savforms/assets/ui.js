@@ -4,6 +4,8 @@ import { svg } from './icons.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet (../../assets/savoffice/boot.js). */
+export const installed = () => !!document.documentElement.dataset.installed;
 /** Ctrl or Cmd, as people read it. */
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 

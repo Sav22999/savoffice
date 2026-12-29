@@ -83,6 +83,7 @@ sav-menu-item.over, sav-tree-item.over { outline: 2px dashed var(--sav-color-pri
 .cinfo { display: flex; align-items: center; gap: .4rem; padding: .7rem .4rem .7rem .9rem; } .cinfo > div:first-child { flex: 1; min-width: 0; display: grid; }
 .cinfo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .cinfo small { color: var(--sav-color-text-muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .starb { opacity: 0; transition: opacity .15s; } .card:hover .starb, .card:focus-within .starb, .starb.on, .starb:focus-within { opacity: 1; } .starb.on { --sav-tint: 80%; }
+@media (hover: none) { .starb { opacity: 1; } } /* a finger does not stop over a card: on a tablet the star was there but not seen */
 .cglobe { position: absolute; right: .5rem; bottom: .5rem; width: 1.7rem; height: 1.7rem; padding: .38rem; border-radius: 50%; background: rgb(255 255 255 / .94); color: #122320; box-shadow: var(--sav-shadow-sm); } .cglobe.second { right: 2.6rem; }
 .cbadge { position: absolute; left: .5rem; top: .5rem; }
 .dlk::part(body) { padding: .8rem .3rem; }
@@ -225,7 +226,7 @@ sav-tab > * { padding-top: 1rem; }
 .umenu { display: inline-flex; align-items: center; gap: .35rem; flex: none; }
 
 /* ======================================================================================== the spreadsheet */
-.sheetapp { height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--sav-color-bg); } .sheetapp.reading { grid-template-rows: auto minmax(0, 1fr); }
+.sheetapp { height: var(--so-h, 100dvh); display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--sav-color-bg); } .sheetapp.reading { grid-template-rows: auto minmax(0, 1fr); }
 .sheetapp .emain { grid-template-columns: minmax(0, 1fr) auto auto; }
 .scenter { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; background: var(--sav-color-surface); }
 .scenter > .fbar { grid-row: 2; } .scenter > .ghost { grid-row: 3; } .scenter > .sbottom { grid-row: 4; }
@@ -311,6 +312,10 @@ sav-tab > * { padding-top: 1rem; }
 .sl .ac { box-shadow: 0 0 0 1px color-mix(in oklab, var(--cellbg) 70%, transparent); }
 .sl .nt { border-top-width: 0 !important; } .sl .nb { border-bottom-width: 0 !important; } .sl .nl { border-left-width: 0 !important; } .sl .nr { border-right-width: 0 !important; }
 .sl .fh { width: 8px; height: 8px; background: var(--sav-color-primary); border: 1.5px solid var(--cellbg); pointer-events: auto; cursor: crosshair; z-index: 3; touch-action: none; }
+/* chosen with a finger: the corners of the selection, with room around them on the side of the other cells */
+.sl .sh { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--sav-color-primary); border: 2px solid var(--cellbg); box-shadow: 0 1px 3px rgb(0 0 0 / .3); pointer-events: auto; touch-action: none; z-index: 4; }
+.sl .sh::before { content: ""; position: absolute; inset: -4px -20px -20px -4px; } .sl .sh.a::before { inset: -20px -4px -4px -20px; }
+@media (pointer: coarse) { .sl .fh::before { content: ""; position: absolute; inset: -6px -14px -16px; } }
 .sl .fl { border: 2px dashed var(--sav-color-primary); }
 /* the end of a printed page */
 .sl .pbr { border-top: 2px dashed var(--sav-color-primary); margin-top: -1px; height: 0 !important; }
@@ -427,4 +432,28 @@ table.mini.big { font-size: 12px; } table.mini.big td { height: 22px; padding: 0
 /* white text on a colour of its own (also one saved before the darker palette, or chosen by hand): darkened just enough for 4.5:1 */
 @supports (color: oklch(from red l c h)) {
     :is(.sl .pp span) { background-color: oklch(from var(--k) min(l, 0.52) min(c, 0.2) h); }
+}
+
+/* ------------------------------------------------------------------ installed on a phone or a tablet (../../assets/savoffice/boot.js) */
+/* the line of the home of the iPad is over the lowest things; a phone on its side has the camera on one side */
+@media (min-width: 901px) { html[data-installed] :is(.pbody, .rail) { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); } }
+@media (max-width: 900px) { html[data-installed] .sbottom { padding-bottom: .15rem; } } /* the panels are under it, with their own space */
+html[data-installed] :is(.etop, .fmt, .fbar, .sbottom) { padding-left: max(.5rem, env(safe-area-inset-left)); padding-right: max(.5rem, env(safe-area-inset-right)); } html[data-installed] .rail { padding-right: env(safe-area-inset-right); }
+/* writing: the sheets stay, one goes to another one while writing a formula */
+html[data-installed][data-keyboard] .rail { display: none; }
+@media (max-width: 640px) {
+  html[data-installed] .etop { gap: 0; padding-inline: .15rem; } html[data-installed] .etop > :is(.umenu, .people) { display: none; } html[data-installed] .etop > sav-tooltip { display: block; }
+  html[data-installed] .etitle { margin-inline: .1rem .25rem; }
+  html[data-installed] .grid .starb:not(.on) { display: none; } /* two cards side by side: the name comes first, the star is in the menu too */
+}
+/* a phone on its side: the panels are at the side of the sheet, what is left of the height is for the cells */
+@media (max-height: 500px) and (min-width: 560px) {
+  html[data-installed] .etop { padding-block: .15rem; } html[data-installed] .etop .status { display: none; } html[data-installed] :is(.fmt, .fbar) { padding-block: .1rem; }
+  html[data-installed][data-keyboard] :is(.etop, .fmt, .sbottom) { display: none; } html[data-installed][data-keyboard] .fbar { padding-top: max(.1rem, env(safe-area-inset-top)); }
+}
+@media (max-height: 500px) and (min-width: 560px) and (max-width: 900px) {
+  html[data-installed] .sheetapp .emain { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  html[data-installed] .rail { grid-area: 1 / 2; width: calc(4.6rem + env(safe-area-inset-right)); border-top: 0; border-left: 1px solid var(--sav-color-border); } html[data-installed] .rail::part(base) { flex-direction: column; gap: 0; padding-block: 0; }
+  html[data-installed] .sbottom { padding-block: 0 calc(env(safe-area-inset-bottom) / 2); }
+  html[data-installed] .has-panel .epanel { width: min(22rem, 70%); height: auto; align-self: stretch; justify-self: end; border-radius: 0; }
 }

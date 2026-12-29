@@ -306,7 +306,7 @@ export function quickCreate(init, ctx, onclose) {
     toast(t('saved'), 'success');
     ctx.changed();
   };
-  const d = dialog({ title: t('new_event'), width: '27rem', cls: 'qdlg', onclose: () => onclose?.(),
+  const d = dialog({ title: t('new_event'), width: '27rem', cls: 'qdlg', guard: true, onclose: () => onclose?.(),
     body: h('div.form', name, h('div.qwhen', icon('clock'), h('span', when)), cal,
       h('div.qmore', btn(t('more_options'), { size: 'sm', appearance: 'ghost', icon: 'sliders-horizontal', onclick: () => { d.hide(); editEvent(null, { ...init, title: name.value, cal: cal.value }, ctx); } }),
         btn(t('find_date'), { size: 'sm', appearance: 'ghost', icon: 'vote', title: t('find_date_t'), onclick: () => { d.hide(); ctx.startPick(init.allDay ? { day: init.startKey } : { start: iso(init.start), end: iso(init.end) }); } }))),
@@ -332,7 +332,7 @@ export function editEvent(o, init, ctx) {
   let sKey = o ? o.startKey : init?.startKey || dayKey(sMs, tz), eKey = o ? addDays(o.endKey, -1) : init?.endKey ? addDays(init.endKey, -1) : sKey;
   const ps = parts(sMs, tz), pe = parts(eMs, tz);
 
-  const title = h('sav-input.etitle', { label: t('title_l'), value: o ? e.title : init?.title || '', maxlength: 255, autofocus: !o, placeholder: t('title_ph') });
+  const title = h('sav-input.etitle', { label: t('title_l'), value: o ? e.title : init?.title || '', maxlength: 255, autofocus: !o && !document.documentElement.dataset.installed, placeholder: t('title_ph') }); // installed: the keyboard would cover the rest of the sheet
   const allSw = h('sav-switch', { checked: allDay || null, size: 'sm' }, t('all_day'));
   const d1 = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('start'), value: allDay ? sKey : `${ps.y}-${pad(ps.m)}-${pad(ps.d)}`, size: 'sm' });
   // the times say in which zone they are (CET, GMT-5…): the zone of the event, chosen below (the person's own by default)
@@ -467,7 +467,7 @@ export function editEvent(o, init, ctx) {
     toast(t('saved'), 'success');
     ctx.changed();
   };
-  dialog({ title: t(o ? 'edit_event' : 'new_event'), width: '34rem', body, cls: 'eedit', actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: save }], onclose: () => removeEventListener('savcalendar-live', onLive) });
+  dialog({ title: t(o ? 'edit_event' : 'new_event'), width: '34rem', body, cls: 'eedit', guard: true, actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: save }], onclose: () => removeEventListener('savcalendar-live', onLive) });
   void viewTz;
 }
 

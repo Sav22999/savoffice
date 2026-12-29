@@ -9,7 +9,7 @@
  */
 import { api, thumbBg, thumbFor, thumbMissing, whenQuiet } from './store.js';
 import { commands, frame, go, prefs } from './account.js';
-import { btn, empty, errText, h, icon, put } from './ui.js';
+import { btn, empty, errText, h, icon, installed, put } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { picture, tfModule } from './faces.js';
 import { scanNote, scanning, turn } from './share.js';
@@ -153,7 +153,7 @@ export async function animalsPage(root) {
       const a = h('a.plcard', { href: '#/animal/' + k.kind },
         (() => { const im = h('span.plimg'); thumbFor(k.cover).then((u) => { im.style.backgroundImage = `url("${u}")`; }, () => im.append(icon('image'))); return im; })(),
         h('span.pltext', h('b', icon(ANIMAL_ICONS[k.kind] || 'paw-print'), ' ', animalName(k.kind)), h('small', t(k.count === 1 ? 'n_photos_1' : 'n_photos', { n: k.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }))));
-      a.soMenu = () => [['folder-open', t('open_place'), () => go('#/animal/' + k.kind)], ['app-window', t('new_tab'), () => window.open(a.href, '_blank', 'noopener')]];
+      a.soMenu = () => [['folder-open', t('open_place'), () => go('#/animal/' + k.kind)], installed ? null : ['app-window', t('new_tab'), () => window.open(a.href, '_blank', 'noopener')]];
       return a;
     };
     put(box, h('p.muted.small', t('animals_t')), h('div.plgrid', data.kinds.map(card)));

@@ -7,7 +7,7 @@
  * two by two: they are not shown together again, unless a new copy of one of them arrives; then the group comes back with
  * the new one marked, and the photos already said apart are kept (one never goes to the trash for the other).
  */
-import { btn, bytes, confirm, dialog, dropBtn, empty, errText, h, icon, iconBtn, put, select, toast } from './ui.js';
+import { btn, bytes, confirm, dialog, dropBtn, empty, errText, h, icon, iconBtn, inApp, installed, put, selBar, select, toast } from './ui.js';
 import { getLang, placeLocal, t } from './i18n.js';
 import { api, openTab, thumbFor } from './store.js';
 import { commands, frame, go, pageMenu, prefs, setPrefs } from './account.js';
@@ -120,11 +120,12 @@ export async function dupesPage(root) {
     const groups = data.groups;
     box.querySelectorAll('.dugroup').forEach((el) => { const on = sel.has(el.dataset.k); el.classList.toggle('on', on); const c = el.querySelector('sav-checkbox.dupick'); if (c && c.checked !== on) c.checked = on; });
     box.querySelector('.dulist')?.classList.toggle('choosing', sel.size > 0);
+    root.firstElementChild.classList.toggle('choosing', sel.size > 0);
     if (sel.size) {
       const list = chosen(), n = list.reduce((a, g) => a + trashOf(g).length, 0);
-      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); drawHead(); }), h('b', t(sel.size === 1 ? 'n_groups_chosen_1' : 'n_groups_chosen', { n: sel.size })), h('span.grow'),
+      put(head, selBar(() => { sel.clear(); drawHead(); }, t(sel.size === 1 ? 'n_groups_chosen_1' : 'n_groups_chosen', { n: sel.size }), null, [
         btn(h('span.lbl', t('not_dupes')), { icon: 'eye-off', label: t('not_dupes'), size: 'sm', appearance: 'ghost', onclick: () => ignoreMany(list) }),
-        btn(h('span.lbl', t('merge')), { icon: 'merge', label: t('merge'), size: 'sm', variant: 'primary', appearance: 'solid', disabled: !n || null, onclick: () => merge(list) })));
+        btn(h('span.lbl', t('merge')), { icon: 'merge', label: t('merge'), size: 'sm', variant: 'primary', appearance: 'solid', disabled: !n || null, onclick: () => merge(list) })]));
       return;
     }
     const extra = groups.reduce((a, g) => a + trashOf(g).length, 0), free = groups.reduce((a, g) => a + trashOf(g).reduce((b, x) => b + x.size, 0), 0);
@@ -152,7 +153,7 @@ export async function dupesPage(root) {
       w.soMenu = () => [
         on ? null : ['check', t('keep_this'), () => { keep.set(g.items[0].id, x.id); draw(); }],
         g.items.length > 2 ? ['circle-slash', t('not_a_copy'), () => notCopy(g, x)] : null,
-        ['app-window', t(x.video ? 'open_video_tab' : 'open_photo_tab'), () => openTab(x.id)],
+        installed ? null : ['app-window', t(x.video ? 'open_video_tab' : 'open_photo_tab'), () => openTab(x.id)],
         '-', ...groupMenu(g)];
       return w;
     };

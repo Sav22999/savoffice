@@ -11,7 +11,7 @@
  * whose messages are the board (guests.js), another thing.
  */
 import '../../assets/savoffice/report.js'; // the icon of a suspended item (ban), where the icons of savcomponents.com are kept out
-import { btn, colorPop, confirm, copyText, dialog, dropBtn, errText, face, fail, field, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
+import { backCloses, btn, colorPop, confirm, copyText, dialog, dropBtn, errText, face, fail, field, h, icon, iconBtn, installed, mobile, num, primary, put, segmented, select, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { t } from './i18n.js';
 import { S, api, drop, inviteHash, keep, shareLink, toTrash } from './store.js';
@@ -271,9 +271,11 @@ export async function editorScreen(root, id, tab = 'edit', cmLink = null) {
   /** The part chosen here (a field or a card of the panel, a part of the outline): new comments go on it. */
   function cmPick(a) { if (!cm || a === cmAt) return; cmAt = a; if (cmOpenP) cm.draw(); }
   /** The panel of the comments: open (on the part chosen) or closed. */
+  const cmBack = backCloses(() => toggleComments(false));
   function toggleComments(v = !cmOpenP) {
     if (!cm) return;
     cmOpenP = v;
+    cmBack(v && mobile());
     frame.classList.toggle('cm-open', v);
     cmB?.on?.(v);
     if (!v) return;
@@ -310,7 +312,7 @@ export async function editorScreen(root, id, tab = 'edit', cmLink = null) {
   const BARS = window.SavOffice?.bars;
   // phones: no room for the buttons that are also in ⋮
   const barPick = () => { const l = BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF; return mobile() ? l.filter((k) => !['download', 'duplicate', 'print'].includes(k)) : l; };
-  const fixedL = [h('a.ehome', { href: '#/', title: t('back_invites'), 'aria-label': t('back_invites'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
+  const fixedL = [h('a.ehome', { href: '#/', title: t('back_invites'), 'aria-label': t('back_invites'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, installed() ? icon('arrow-left') : h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
     h('div.etitle', title, h('div.emeta', badge, sharedNote, status))];
   const fixedR = [peopleBox, coB, dropBtn('ellipsis-vertical', t('more'), () => [...moreList(), ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : [])], { caret: false, placement: 'bottom-end' }), userMenu()];
   const top = h('header.etop');
@@ -566,8 +568,10 @@ export async function editorScreen(root, id, tab = 'edit', cmLink = null) {
   }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); if (mobile() && cmOpenP) toggleComments(false); /* phones: the panel of the comments covered it */ if (mode !== 'edit') { show('edit'); setTab(e.detail.value, true); } else setTab(e.detail.value); });
   function setTab(name, force) { panelTab = force ? name : panelTab === name ? '' : name; drawSide(); }
+  const panelBack = backCloses(() => { panelTab = ''; drawSide(); });
   function drawSide() {
     frame.classList.toggle('has-panel', mode === 'edit' && !!panelTab);
+    panelBack(mode === 'edit' && !!panelTab && mobile());
     drawRail();
     sync.at(mode === 'guests' ? 'guests' : panelTab);
     stale = false;

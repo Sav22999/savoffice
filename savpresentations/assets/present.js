@@ -1,5 +1,5 @@
 /** The show: full screen, transitions, entrances, tools (laser, pen), speaker view in a second window (speaker.js). */
-import { h, icon, iconBtn, btn, toast, uid, clamp, openLink, isMac, $, $$ } from './core.js';
+import { h, icon, iconBtn, installed, layer, btn, toast, uid, clamp, openLink, isMac, $, $$ } from './core.js';
 import {t} from './i18n.js';
 import {fluidThumb, frameClip, mediaUrl, slideNode} from './render.js';
 import {okLink} from './richtext.js';
@@ -49,7 +49,7 @@ export function startShow(ed, fromSid, { follow = '', presenter: withPresenter =
   const list = () => deck.order().filter((s) => !s.d.hide || s.sid === cur);
   let cur = fromSid || list()[0]?.sid, step = 0, stage = null, auto;
   if (!cur) return;
-  const root = h('div.show', { tabindex: -1, role: 'dialog', 'aria-label': t('show') }), view = h('div.show-v'), bar = h('div.show-bar', { role: 'toolbar', 'aria-label': t('show') }), count = h('span.show-n'), dot = h('div.laser', { hidden: true }), chip = h('div.show-chip', { role: 'status', hidden: true });
+  const root = h('div.show', { tabindex: -1, role: 'dialog', 'aria-label': t('show') }), view = h('div.show-v'), bar = h('div.show-bar', { role: 'toolbar', 'aria-label': t('show') }), count = h('span.show-n'), dot = h('div.laser', { hidden: true }), chip = h('div.show-chip', { role: 'status', hidden: true, onclick: () => { if (black) setBlack(false); else setTool(''); } });
 
   // ---- tools: one at a time; what is on is always written on the screen
   let tool = '', black = false, penColor = PENS[0], drawing = false;
@@ -72,7 +72,7 @@ export function startShow(ed, fromSid, { follow = '', presenter: withPresenter =
     root.classList.toggle('lasering', tool === 'laser'); root.classList.toggle('black', black); root.classList.toggle('tooling', !!tool || black);
     const [ic, txt, key] = black ? ['eye-off', 'black_on', 'B'] : tool === 'laser' ? ['pointer', 'laser_on', 'L'] : tool === 'pen' ? ['pencil', 'pen_on', 'D'] : [];
     chip.hidden = !ic;
-    if (ic) chip.replaceChildren(icon(ic), h('b', t(txt)), h('span', t('turn_off_key', { k: AK(key) })));
+    if (ic) chip.replaceChildren(icon(ic), h('b', t(txt)), h('span', installed ? t('turn_off_tap') : t('turn_off_key', { k: AK(key) })));
   }
   function setTool(v) { tool = v; drawTools(); tell(); }
   function setBlack(v) { black = v; drawTools(); tell(); }
@@ -82,7 +82,7 @@ export function startShow(ed, fromSid, { follow = '', presenter: withPresenter =
   for (const ev of ['pointerup', 'pointercancel']) ink.addEventListener(ev, () => { drawing = false; });
 
   speakB.tip.classList.add('speakb');
-  bar.append(iconBtn('chevron-left', t('prev') + ' · ←', () => prev(), { place: 'top' }), count, iconBtn('chevron-right', t('next') + ' · →', () => next(), { place: 'top' }), h('i'), laserB.tip, penB.tip, pens, blackB.tip, h('i'), overB.tip, speakB.tip, iconBtn('maximize', t('fullscreen') + ' · F', () => full(), { place: 'top' }), iconBtn('x', t('exit') + ' · Esc', () => close(), { place: 'top' }));
+  bar.append(iconBtn('chevron-left', t('prev') + ' · ←', () => prev(), { place: 'top' }), count, iconBtn('chevron-right', t('next') + ' · →', () => next(), { place: 'top' }), h('i'), laserB.tip, penB.tip, pens, blackB.tip, h('i'), overB.tip, installed ? '' : speakB.tip /* a second window: only on a computer */, document.fullscreenEnabled && !installed ? iconBtn('maximize', t('fullscreen') + ' · F', () => full(), { place: 'top' }) : '', iconBtn('x', t('exit') + ' · Esc', () => close(), { place: 'top' }));
   root.append(view, ink, bar, dot, chip);
   document.body.append(root);
   document.body.classList.add('showing');
@@ -202,7 +202,8 @@ export function startShow(ed, fromSid, { follow = '', presenter: withPresenter =
   const onFull = () => { if (document.fullscreenElement) { wasFull = true; $('.show-tip', root)?.remove(); } else if (wasFull) return close(); size(); };
   root.addEventListener('pointermove', (e) => { wake(); if (tool === 'laser') { dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px'; } });
   let tx = null;
-  view.addEventListener('pointerdown', (e) => { tx = { x: e.clientX, y: e.clientY, ty: e.pointerType }; });
+  let finger = false;
+  view.addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; tx = { x: e.clientX, y: e.clientY, ty: e.pointerType }; });
   view.addEventListener('pointerup', (e) => {
     if (!tx) return;
     const dx = e.clientX - tx.x, touch = tx.ty === 'touch'; tx = null;
@@ -215,14 +216,15 @@ export function startShow(ed, fromSid, { follow = '', presenter: withPresenter =
     wake();
   });
   view.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); });
-  view.addEventListener('contextmenu', (e) => { e.preventDefault(); prev(); });
+  view.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!finger) prev(); }); // the right button goes back; a finger that rests does not
   const onChange = (e) => { if (e.detail.ops.some((o) => o.s === cur && o.k === 'slide.set' && Object.keys(o.p).join() === 'notes')) return tell(); if (e.detail.ops.some((o) => o.s === cur || o.k === 'deck.set' || o.k.startsWith('slide.'))) { const s = step; stageRefresh(s); } };
   function stageRefresh(s) { render(1, false); step = Math.min(s, anims().length); reveal(false); }
   deck.addEventListener('change', onChange);
   addEventListener('resize', size); addEventListener('keydown', keys, true); document.addEventListener('fullscreenchange', onFull);
 
+  const closed = layer(() => close());
   function close() {
-    clearTimeout(auto); clearTimeout(hideT);
+    closed(); clearTimeout(auto); clearTimeout(hideT);
     deck.removeEventListener('change', onChange); deck.removeEventListener('people', onPeople);
     deck.setState({ pr: 0, st: 0 });
     removeEventListener('resize', size); removeEventListener('keydown', keys, true); document.removeEventListener('fullscreenchange', onFull);

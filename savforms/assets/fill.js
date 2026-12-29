@@ -4,7 +4,7 @@
  * until they are sent (a closed tab loses nothing). The look is the one chosen by the author: colour, font, background.
  */
 import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
-import { btn, copyText, empty, errText, h, icon, primary, put, toast } from './ui.js';
+import { btn, copyText, empty, errText, h, icon, iconBtn, installed, primary, put, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, formLink } from './store.js';
 import { go, langButton } from './account.js';
@@ -47,6 +47,9 @@ export function pagesOf(items) {
   return pages.filter((p, i) => i === 0 || p.items.length || p.section?.descr);
 }
 
+/** Installed on a phone or a tablet, the way back from a page opened with a link: there is no button of a browser. */
+export const backBtn = () => (installed() ? iconBtn('arrow-left', t('back'), () => (history.length > 1 ? history.back() : go('#/')), { class: 'fback' }) : null);
+
 export async function fillScreen(root, id, editToken = '') {
   scrollTo(0, 0);
   if (!root.firstElementChild?.classList.contains('skel-form')) put(root, skeleton('form')); // the start may have put it already
@@ -60,7 +63,7 @@ export async function fillScreen(root, id, editToken = '') {
   document.title = (f.title || t('untitled')) + ' – SavForms';
   document.body.classList.add('filling');
   const page = themed(h('div.fill'), f.theme), main = h('main.fwrap');
-  const top = h('header.ftop', h('a.fbrand', { href: './', title: 'SavForms' }, h('img', { src: 'icons/favicon.svg', width: 22, height: 22, alt: '' }), h('span', 'Sav', h('b', 'Forms'))), h('div.spacer'),
+  const top = h('header.ftop', backBtn(), h('a.fbrand', { href: './', title: 'SavForms' }, h('img', { src: 'icons/favicon.svg', width: 22, height: 22, alt: '' }), h('span', 'Sav', h('b', 'Forms'))), h('div.spacer'),
     f.isOwner || f.collab ? btn(t('edit_form'), { icon: 'pencil', size: 'sm', appearance: 'outline', href: '#/e/' + f.id }) : null, langButton());
   put(root, page);
   // «Report» (DSA): whoever has the link and is not the owner (../../assets/savoffice/report.js, report.add of the API)

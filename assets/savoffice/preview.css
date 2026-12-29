@@ -58,3 +58,14 @@ summary.arc-r { list-style: none; cursor: pointer; border-radius: 0; } summary.a
 .pvstage .muted { color: var(--sav-color-text-muted); }
 @media (max-width: 640px) { .pvpdf { height: 65vh; } }
 .pvwrap:has(.pvtext) { place-items: stretch; } .pvwrap:has(.pvtext) .pvstage { place-items: stretch; } .pvtext { min-height: 50vh; }
+/* installed on a phone, a file takes the whole screen (SavPhotos has its own viewer, with the same measures) */
+@media (max-width: 640px), (max-height: 500px) {
+  html[data-installed] .pv:not(.viewer)::part(panel) { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; box-sizing: border-box; padding-top: env(safe-area-inset-top); }
+  html[data-installed] .pv:not(.viewer)::part(handle) { display: none; }
+  html[data-installed] .pv:not(.viewer)::part(body) { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 0 env(safe-area-inset-bottom); }
+  html[data-installed] .pv:not(.viewer) .pvwrap { flex: 1 1 auto; min-height: 0; border-radius: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: auto; }
+  html[data-installed] .pv:not(.viewer) .pvinfo { padding: .6rem .9rem; }
+  html[data-installed] .pv:not(.viewer) :is(.pvpdf, .pvtext, .dprev.big, .sprev.big, .oview.big) { max-height: none; height: 100%; }
+}
+/* a finger moves to the file before or after */
+html[data-installed] .pv .pvwrap > sav-tooltip:has(.pvnav), html[data-installed] .pv .pvwrap > .pvnav { display: none; }

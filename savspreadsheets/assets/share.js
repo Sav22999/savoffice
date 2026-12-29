@@ -79,7 +79,7 @@ export async function shareDialog(W) {
       h('section', h('h3', t('sh_general')), access, d.visibility === 'link' ? h('div.prow.lr', h('span', t('sh_anyone')), linkRole) : null, h('div.linkrow', h('code', link), btn(t('copy_link'), { icon: 'link', size: 'sm', appearance: 'outline', onclick: () => copyText(link, t('link_copied')) }))),
       viewers,
       h('section', h('h3', t('once_title')), h('p.muted', t('once_text')), h('div.prow.inv', label, once, hours, btn(t('create'), { onclick: make })),
-        fresh ? h('sav-alert', { variant: 'success', heading: t('once_ready') }, h('div.linkrow', h('code', fresh), btn(t('copy'), { size: 'sm', icon: 'copy', onclick: () => copyText(fresh, t('link_copied')) })), h('small', t('once_note'))) : null,
+        fresh ? h('sav-alert', { variant: 'success', heading: t('once_ready') }, h('div.linkrow', h('code', fresh), btn(t('copy'), { size: 'sm', icon: 'link', onclick: () => copyText(fresh, t('link_copied')) })), h('small', t('once_note'))) : null,
         (d.links || []).map(linkRow)));
   }
   try { draw(await api('share.get', undefined, { doc: pid })); } catch (e) { put(body, h('sav-alert', { variant: 'danger' }, errText(e))); }

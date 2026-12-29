@@ -4,6 +4,15 @@ import { svg } from './icons.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone, what is open over the page closes with "back" before the page does (boot.js): `cls` is the class of `el` that shows it. */
+export function backCloses(el, cls, close, when = mobile) {
+  if (!window.savBack) return;
+  let step = null, seen = false;
+  const end = () => { const done = step; step = null; done?.(); };
+  new MutationObserver(() => { if (el.classList.contains(cls) && when()) step ||= window.savBack.open(() => { step = null; close(); }); else end(); }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  // the page was left with it open
+  new MutationObserver((_, me) => { if (el.isConnected) seen = true; else if (seen) { end(); me.disconnect(); } }).observe(document.body, { childList: true, subtree: true });
+}
 /** Ctrl or Cmd, as people read it. */
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 
@@ -195,3 +204,9 @@ export const hue = (n) => [...(n || '')].reduce((a, c) => (a * 31 + c.codePointA
 export const face = (name, hh, size = 32) => h('sav-avatar', { label: name, title: name, style: `--size:${size}px;--sav-avatar-size:${size}px;background:hsl(${hh ?? hue(name)} 48% 38%);color:#fff;border-radius:50%` });
 export const copyText = async (s, msg) => { try { await navigator.clipboard.writeText(s); toast(msg || t('copied'), 'success'); } catch { dialog({ title: t('copy'), body: h('sav-input', { value: s, readonly: true }) }); } };
 export const empty = (ic, heading, text, ...kids) => h('sav-empty-state', { icon: ic, heading, text: text || '' }, ...kids);
+
+/** In the installed app a list goes on by itself: its «Load more» is pressed as the end comes near. */
+export function goesOn(foot) {
+  const b = document.documentElement.dataset.installed && foot.querySelector('sav-button');
+  if (b) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (b.isConnected) b.click(); } }, { rootMargin: '600px' }).observe(foot);
+}

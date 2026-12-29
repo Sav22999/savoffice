@@ -191,7 +191,7 @@ export function entryDialog(e, init = {}, after) {
     after?.(null);
     return undefined;
   };
-  dialog({ title: t(isNew ? 'tt_new' : running ? 'tt_running_t' : 'tt_edit'), width: '30rem', cls: 'tedlg',
+  dialog({ title: t(isNew ? 'tt_new' : running ? 'tt_running_t' : 'tt_edit'), width: '30rem', cls: 'tedlg', guard: true,
     body: h('div.form', h('div.grid2', listSel, taskBox), day, how, spanBox, lenBox, note, bill),
     actions: [isNew || running ? null : { label: t('delete'), icon: 'trash', run: remove }, { label: t('cancel') }, { label: t(isNew ? 'add' : 'save'), primary: true, run: save }].filter(Boolean) });
 }

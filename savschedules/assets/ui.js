@@ -4,6 +4,21 @@ import { svg } from './icons.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet (../../assets/savoffice/boot.js). */
+export const installed = () => !!document.documentElement.dataset.installed;
+
+/** A panel over the page of a phone: the back of the phone closes it first (installed; boot.js). Say it each time it opens or closes. */
+export function backCloses(close) {
+  let off = null;
+  const drop = () => { removeEventListener('hashchange', drop); const f = off; off = null; f?.(); };
+  return (open) => {
+    if (!open) return drop();
+    if (off || !(off = window.savBack?.open(() => { off = null; drop(); close(); }) || null)) return undefined;
+    return addEventListener('hashchange', drop); // the page was left with the panel open
+  };
+}
+/** Installed, the way back from a page opened with a link or from the list: there is no button of a browser. */
+export const backBtn = () => (installed() ? iconBtn('arrow-left', t('back'), () => (history.length > 1 ? history.back() : (location.hash = '#/')), { class: 'iback', size: 'md' }) : null);
 /** Ctrl or Cmd, as people read it. */
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 

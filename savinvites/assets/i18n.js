@@ -194,7 +194,7 @@ const T = {
   inv_suspended_why: ['Why: {w}', 'Motivo: {w}'],
   email_why: ['For your answer and the link to change it, and for the news of the hosts.', 'Per la tua risposta con il link per cambiarla, e per le novità di chi invita.'],
   g_invites: ['Invitations', 'Inviti'], g_invites_t: ['How new invitations start.', 'Come partono i nuovi inviti.'], timezone_inv_t: ['The times of new invitations are chosen on this clock.', 'Gli orari dei nuovi inviti si scelgono su questo orologio.'],
-  sort_invites: ['Order of the invitations', 'Ordine degli inviti'], sort_date: ['Date of the event', 'Data dell’evento'], back_invites: ['Back to the invitations', 'Torna agli inviti'],
+  sort_invites: ['Order of the invitations', 'Ordine degli inviti'], sort_date: ['Date of the event', 'Data dell’evento'], back: ['Back', 'Indietro'], back_invites: ['Back to the invitations', 'Torna agli inviti'],
   k_party: ['Party', 'Festa'], k_party_t: ['Any reason to celebrate', 'Qualsiasi occasione per festeggiare'],
   k_birthday: ['Birthday', 'Compleanno'], k_birthday_t: ['Candles, cake and friends', 'Candeline, torta e amici'],
   k_kids: ['Kids’ party', 'Festa per bambini'], k_kids_t: ['Games, balloons, parents too', 'Giochi, palloncini, anche i genitori'],
@@ -458,6 +458,9 @@ const T = {
   who_anyone: ['Anybody with the link, without an account', 'Chiunque abbia il link, senza account'], more_settings: ['More settings', 'Altre impostazioni'],
   err_bad_image: ['Choose a PNG, JPEG or WebP picture.', 'Scegli un’immagine PNG, JPEG o WebP.'], err_too_big: ['The picture is too big.', 'La foto è troppo grande.'], err_not_found: ['Not found.', 'Non trovato.'],
 };
+
+/** Installed on a phone the parts and the panels open with a button, they are not at the sides. */
+if (document.documentElement.dataset.installed) Object.assign(T, { cm_on_whole: ['On the whole invitation', 'Su tutto l’invito'] });
 
 let lang = (() => { try { return localStorage.getItem('savinvites-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;

@@ -17,6 +17,8 @@ export const CLASS_COLORS = ['#2f7a4c', '#7d5536', '#a0522d', '#b3261e', '#c2410
 export const TEMPLATES = [['blank', 'plus', '#2f7a4c'], ['maths', 'calculator', '#1d4e89'], ['science', 'flask-conical', '#0f6e56'], ['languages', 'languages', '#a1328c'], ['history', 'landmark', '#7d5536'],
   ['art', 'palette', '#c2410c'], ['music', 'music', '#7e22ce'], ['pe', 'dumbbell', '#b3261e'], ['course', 'graduation-cap', '#0e7490']];
 
+const APP = !!document.documentElement.dataset.installed; // installed on a phone or a tablet: no tabs of a browser
+
 /** When the account last opened each class (prefs().opened: cid -> ISO time), for Recent and the order «Last opened». */
 const opened = () => prefs().opened || {};
 /** A class opened: kept for Recent (the latest 60). */
@@ -72,7 +74,7 @@ function cardMenu(c, redraw) {
   const starred = isStarred(c);
   return [
     ['folder-open', t('open'), to('')],
-    ['external-link', t('open_tab'), () => window.open(new URL('#/c/' + cid, location.href.split('#')[0]).href, '_blank', 'noopener')],
+    APP ? null : ['external-link', t('open_tab'), () => window.open(new URL('#/c/' + cid, location.href.split('#')[0]).href, '_blank', 'noopener')],
     ['clipboard-list', t('nav_work'), to('work')],
     ['users', t('nav_people'), to('people')],
     teacher ? ['table', t('nav_grades'), to('grades')] : null,
@@ -195,7 +197,7 @@ export function classDialog(c = null, tpl = '') {
       go('#/c/' + r.cid + '/people');
       toast(t('class_made'), 'success');
     } }] });
-  requestAnimationFrame(() => name.focus?.());
+  if (!APP) requestAnimationFrame(() => name.focus?.()); // the keyboard would cover the templates
 }
 
 async function join(code) {

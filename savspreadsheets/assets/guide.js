@@ -3,7 +3,7 @@
  * example and the result shown while writing. What it makes is an ordinary formula, written in the cell (or where the
  * caret is, when a formula is being written).
  */
-import { btn, h, iconBtn, put } from './ui.js';
+import { btn, h, iconBtn, installed, put } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { rangeStr } from './model.js';
 import { CATS, FN, desc } from './sigs.js';
@@ -231,7 +231,7 @@ export function guidePanel(x, box, o = {}) {
     q.addEventListener('input', draw);
     draw();
     put(box, h('div.form.guide', h('p.muted.small', t('g_pick_t')), q, cats, list));
-    setTimeout(() => q.focus?.(), 80);
+    if (!installed) setTimeout(() => q.focus?.(), 80); // the keyboard would cover the list
   }
 
   // ---- step 2: its arguments, one by one

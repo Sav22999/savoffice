@@ -1,5 +1,5 @@
 /** Home: the templates and examples to start a new score, the scores of the account (grid or list, search, sort), the starred ones, what the account has in the Catalogue (catalog.js) and the trash. */
-import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, select, tile, toast } from './ui.js';
+import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, select, tile, toast, touch, inApp } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, guestId, guests } from './store.js';
 import { brand, commands, credit, door, go, nav, prefs, setPrefs, userMenu } from './account.js';
@@ -85,7 +85,7 @@ const pickScoreFile = () => { const f = h('input', { type: 'file', accept: ACCEP
 export function newScore_(start) {
   const p = prefs();
   let pick = start || TEMPLATES[0][0], key = 0, ts = '4/4', bpm = 100, measures = 16, pickup = 0;
-  const name = h('sav-input', { label: t('title_l'), placeholder: t('untitled'), maxlength: 160, autofocus: true });
+  const name = h('sav-input', { label: t('title_l'), placeholder: t('untitled'), maxlength: 160, autofocus: !touch, enterkeyhint: 'go' });
   const comp = h('sav-input', { label: t('composer_l'), value: p.composer || '', maxlength: 120 });
   const cards = {};
   const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick));
@@ -134,8 +134,8 @@ export function bottomNav(current) {
   }
   const b = HOME ? HOME.bar('savscores', defs) : { defs, max: 5 };
   const nav = window.SavOffice.bottomNav({ label: t('my_scores'), current, max: b.max,
-    items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.short || d.label, ...(d.id === 'catalog' ? { run: () => toSection(d) } : { href: d.href }) })),
-    more: [['settings', t('settings'), () => go('#/settings')]] });
+    items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.id === 'published' ? d.label : d.short || d.label, short: d.short, ...(d.id === 'catalog' ? { run: () => toSection(d) } : { href: d.href }) })),
+    more: HOME ? [] : [['settings', t('settings'), () => go('#/settings')]] }); // SavOffice.home adds them by itself
   nav.classList.add('hbottom'); // app.css: on phones and tablets it takes the place of the side menu
   const again = (e) => {
     if (e.detail?.app !== 'savscores') return;
@@ -252,7 +252,7 @@ export function homeScreen(root, view = '') {
   const menuItems = () => (HOME ? HOME.menu('savscores', defs, make, place) : defs.map(make));
   const menu = h('sav-menu', { label: t('my_scores'), selectable: true }, menuItems());
   menu.addEventListener('sav-select', (e) => { const d = defs.find((x) => x.id === e.detail.value); if (d) toSection(d); });
-  const nav = h('nav.hside', { 'aria-label': t('my_scores') }, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newScore_() }), menu,
+  const nav = h('nav.hside', { 'aria-label': t('my_scores') }, trash && inApp() ? null : primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newScore_() }), menu,
     door('globe', t('catalog'), t('cat_door_t'), '?catalog'));
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
     h('div.hbody', nav, h('main.hmain', list)), credit(), bottomNav(place)));

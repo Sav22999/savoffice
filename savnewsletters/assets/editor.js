@@ -11,10 +11,11 @@
  * "Preview" and "Send a test" show exactly what subscribers will get.
  */
 
-import {saveSavnew} from './files.js?v=25';
+import {saveSavnew} from './files.js?v=26';
 import {mediaDialog} from '../../assets/savoffice/media.js';
-import {t} from './i18n.js?v=25';
+import {t} from './i18n.js?v=26';
 import {
+    backCloses,
     api,
     ApiError,
     atLeast,
@@ -31,6 +32,7 @@ import {
     h,
     iconBtn,
     input,
+    installed,
     LANG_NAMES,
     modal,
     partsIn,
@@ -43,7 +45,7 @@ import {
     textarea,
     toast,
     uid
-} from './ui.js?v=25';
+} from './ui.js?v=26';
 
 const BLOCKS = ['heading', 'text', 'image', 'button', 'columns', 'media', 'card', 'quote', 'divider', 'spacer', 'social'];
 // blocks that can go inside a column (INNER_TYPES in lib/render.php)
@@ -576,7 +578,7 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange, comman
             await save();
             onBack();
         }
-    }, h('img', {src: 'icons/favicon.svg', width: 34, height: 34, alt: ''})));
+    }, installed() ? icon('back') : h('img', {src: 'icons/favicon.svg', width: 34, height: 34, alt: ''})));
     R.subject = h('sav-input.dtitle', {
         value: E.subject,
         placeholder: t(isTpl ? 'template_name' : 'subject_ph'),
@@ -1052,8 +1054,10 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange, comman
     }
 
     /** The panel open (and the rail, and on phones the bar at the bottom), drawn again after any change of what it shows. */
+    const panelBack = backCloses(() => mobileTab('page'));
     function drawInspector() {
         const mobile = narrow(), page = shell.dataset.mobile === 'page';
+        panelBack(mobile && !page);
         const show = mobile ? (page ? '' : E.panel) : E.panel;
         R.main.classList.toggle('has-panel', !!show);
         const items = (cur) => PANELS.map(([k, ic, l]) => h('sav-bottom-nav-item', {label: t(l), icon: ic, value: k, current: cur === k || null}));

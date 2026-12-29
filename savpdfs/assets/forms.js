@@ -14,7 +14,7 @@
  * A PDF whose form is XFA only (made by Adobe LiveCycle / Designer) has no AcroForm fields: pdf.js and pdf-lib cannot fill
  * or edit it, and the app says so.
  */
-import { btn, confirm, dialog, h, toast } from './ui.js';
+import { autofocus, btn, confirm, dialog, h, toast } from './ui.js';
 import { t } from './i18n.js';
 import { pdfLib } from './engine.js';
 
@@ -278,7 +278,7 @@ export function fieldTools(A) {
     return new Promise((res) => {
       let out = null;
       const k = v.kind, choice = k === 'dropdown' || k === 'list' || k === 'radio';
-      const name = h('sav-input', { label: t('field_name'), value: v.name, maxlength: 120, autofocus: true, help: t('field_name_t') });
+      const name = h('sav-input', { label: t('field_name'), value: v.name, maxlength: 120, autofocus, help: t('field_name_t') });
       const opts = choice ? h('sav-textarea', { label: t('field_options'), value: v.options.join('\n'), rows: 4, help: k === 'radio' && !fresh ? t('field_radio_fixed') : t('field_options_t'), readonly: k === 'radio' && !fresh ? true : null }) : null;
       const val = k === 'check' ? h('sav-switch', { checked: !!v.checked || null, size: 'sm' }, t('field_checked')) : k === 'sig' ? null : h(k === 'textarea' ? 'sav-textarea' : 'sav-input', { label: t(choice ? 'field_default_choice' : 'field_default'), value: v.value || '', rows: k === 'textarea' ? 3 : null });
       const req = h('sav-switch', { checked: v.required || null, size: 'sm' }, t('field_required'));

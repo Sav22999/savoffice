@@ -1322,6 +1322,18 @@ const IT = {
     format_none_t: 'Premi un blocco sulla pagina per vederne qui le impostazioni.',
 };
 
+// installed on a phone or a tablet there is no mouse: these take the place of the texts above
+if (document.documentElement.dataset.installed) {
+    Object.assign(EN, {
+        social_empty: 'Tap to add your profiles', canvas_empty: 'Add the blocks of your newsletter from Elements.', blocks_hint: 'Tap a block to add it under the selected one.', col_empty: 'Select it and add a block',
+        columns_hint: 'Side by side: select a block in a column and tap a block in Elements to add it under it.', links_in_use: 'In the newsletter (the arrows reorder them)', links_in_tpl: 'In the template (the arrows reorder them)',
+    });
+    Object.assign(IT, {
+        social_empty: 'Tocca per aggiungere i tuoi profili', canvas_empty: 'Aggiungi i blocchi della tua newsletter da Elementi.', blocks_hint: 'Tocca un blocco per aggiungerlo sotto quello selezionato.', col_empty: 'Selezionala e aggiungi un blocco',
+        columns_hint: 'Affiancati: seleziona un blocco in una colonna e tocca un blocco in Elementi per aggiungerlo sotto.', links_in_use: 'Nella newsletter (le frecce li riordinano)', links_in_tpl: 'Nel modello (le frecce li riordinano)',
+    });
+}
+
 const DICT = {en: EN, it: IT};
 let lang = detect();
 

@@ -108,8 +108,9 @@ sav-empty-state .prow { margin-top: .6rem; }
 .cnum { display: flex; align-items: baseline; gap: .6rem; min-width: 0; flex-wrap: wrap; }
 /* 7 or 8 digits: the code shrinks with its cell instead of running under the ring */
 .cin > .cnum { container-type: inline-size; } .cval.long { font-size: min(1.75rem, 15.5cqi); }
-/* no room beside a code of 7 or 8 digits on phones: the next one goes in the space under it, so the card does not grow */
-@container (max-width: 18rem) { .cval.long ~ .cnext { position: absolute; left: 0; top: 100%; margin-top: -.2rem; line-height: 1; } }
+/* no room beside a code on phones and in narrow cards: the next one goes in the space under it, so the card does not grow */
+@container (max-width: 18rem) { .cval.long ~ .cnext { position: absolute; left: 0; top: 100%; line-height: 1; } }
+@container (max-width: 14.5rem) { .cval ~ .cnext { position: absolute; left: 0; top: 100%; line-height: 1; } }
 .cval { font: 650 1.75rem/1.15 var(--sav-font); font-variant-numeric: tabular-nums; letter-spacing: .05em; color: var(--sav-color-primary); white-space: nowrap; user-select: all; }
 .code.hid .cval { letter-spacing: .12em; color: var(--sav-color-text-muted); }
 .cnext { color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; font-size: .78rem; white-space: nowrap; }
@@ -198,4 +199,17 @@ sav-empty-state .prow { margin-top: .6rem; }
     .cfav { color: oklch(from var(--sun) min(l, 0.64) c h); }
     .sav-theme-dark .cfav { color: var(--sun); }
     @media (prefers-color-scheme: dark) { .sav-theme-auto .cfav { color: var(--sun); } }
+}
+/* the page that makes the Vault: as in SavDiary and SavChats */
+.vbox { width: min(28rem, 100%); margin: 0 auto; padding: 1rem 0; } .vbox > h2 { margin: 0 0 1rem; text-align: center; }
+/* installed on a phone or a tablet: while the Vault is closed or being made there is nothing to search, to add or to put in order */
+:root[data-installed] .home:has(:is(.vbox, .locked)) :is(.hsearch, .hside > .newd) { visibility: hidden; }
+:root[data-installed] .hmain:has(.vbox) .dhead, :root[data-installed] .home:has(.hmain .vbox) .so-bnav { display: none; } :root[data-installed] .hmain .vbox { padding: 0; }
+/* the Vault is made on one screen of a phone, without scrolling */
+@media (max-width: 640px) {
+  :root[data-installed] body:has(.hmain .vbox) { padding-bottom: 0; } :root[data-installed] .home:has(.hmain .vbox) .credit { display: none; }
+  :root[data-installed] .home:has(.hmain .vbox) { min-height: 100dvh; } :root[data-installed] .home:has(.hmain .vbox) .hbody { padding-bottom: .5rem; } :root[data-installed] .hmain .vbox > h2 { margin-bottom: .6rem; }
+  :root[data-installed] .hmain .vbox > div { gap: .5rem !important; } :root[data-installed] .hmain .vbox sav-alert { font-size: .8rem; line-height: 1.35; --sav-alert-padding: .6rem .8rem; } :root[data-installed] .hmain .vbox sav-alert > sav-icon { display: none; }
+  :root[data-installed] .hmain .vbox p { font-size: .88rem; line-height: 1.35; } :root[data-installed] .hmain .vbox .segm::part(label) { float: inline-start; padding-top: .3rem; } :root[data-installed] .hmain .vbox .segm::part(base) { float: inline-end; }
+  :root[data-installed] .hmain .vbox sav-checkbox { font-size: .88rem; }
 }

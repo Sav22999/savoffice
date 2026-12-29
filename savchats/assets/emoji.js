@@ -59,7 +59,8 @@ export async function emojiPicker(anchor, onPick, { stay = false } = {}) {
   place();
   const off = (e) => { if (!pop.contains(e.target) && !anchor.contains(e.target)) close(); };
   const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); anchor.focus?.(); } };
-  const close = () => { pop.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', key, true); removeEventListener('resize', place); if (open === close) open = null; };
+  const closed = window.savBack?.open(() => close());
+  const close = () => { closed?.(); pop.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', key, true); removeEventListener('resize', place); if (open === close) open = null; };
   close.anchor = anchor; open = close;
   setTimeout(() => addEventListener('pointerdown', off, true), 0);
   addEventListener('keydown', key, true);

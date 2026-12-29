@@ -394,3 +394,36 @@
     margin: 0;
     padding-inline-start: .2rem;
 }
+
+/* installed on a phone (boot.js of SavOffice, assets/installed.js): the window comes up from the bottom, as the sheets of the apps */
+@media (max-width: 640px) {
+    html[data-installed] .idl {
+        margin: auto 0 0;
+        width: 100%;
+        max-width: none;
+        max-height: 92dvh;
+        border-radius: 1.4rem 1.4rem 0 0;
+        padding-bottom: max(1.4rem, env(safe-area-inset-bottom));
+    }
+
+    html[data-installed] .idl-row > .idl-b {
+        flex: 1;
+        min-height: 2.9rem;
+    }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+    html[data-installed] .idl[open] {
+        animation: idl-up .26s cubic-bezier(.2, .8, .3, 1);
+    }
+
+    @keyframes idl-up {
+        from {
+            transform: translateY(40%);
+        }
+    }
+}
+
+html[data-installed] .idl:focus-visible {
+    outline: none;
+}

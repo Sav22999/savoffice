@@ -12,11 +12,13 @@ import {
     h,
     icon,
     iconBtn,
+    installed,
     isMac,
     item,
     mobile,
     ok,
     oops,
+    phone,
     pickFile,
     promptBox,
     state,
@@ -341,23 +343,7 @@ export async function homeScreen(app, q) {
             sort = e.detail.value;
             draw();
         });
-        const fromText = btn(t('from_text'), () => textDialog(t('from_text'), async (slides) => {
-            const meta = fromTemplate(TEMPLATES[0], {
-                    theme: userSetting('theme') || 'violet',
-                    format: userSetting('format', '16-9')
-                }).meta, first = Object.values(slides[0].d.els).find((e) => e.html),
-                title = (first?.html || '').replace(/<[^>]+>/g, '').trim().slice(0, 100) || t('untitled');
-            const r = await api('deck.create', {
-                title,
-                folder,
-                meta,
-                slides: slides.map((x, i) => ({...x, pos: i + 1}))
-            });
-            go('?d=' + r.uid);
-        }, () => context(fromTemplate(TEMPLATES[0], {
-            theme: userSetting('theme') || 'violet',
-            format: userSetting('format', '16-9')
-        }).meta)), {icon: 'sparkles', appearance: 'outline', variant: 'neutral', size: 'sm'});
+        const fromText = phone() ? null : btn(t('from_text'), () => textNew(folder), {icon: 'sparkles', appearance: 'outline', variant: 'neutral', size: 'sm'}); // on a phone it is in the window of the +
         const head = h('div.hhead', h('h1', LS?.title() || title), view === 'folder' && folderMenu(f), h('div.spacer'), LS?.button(), iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog(), {size: 'sm'}), view !== 'templates' && view !== 'latest' && sortMenu, view !== 'templates' && viewBtn, fromText, btn(t('open_file'), async () => {
             const [file] = await pickFile('.savpre,.pptx,.ppt,.odp,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,application/vnd.oasis.opendocument.presentation');
             if (file) openFile(file, folder);
@@ -619,6 +605,25 @@ export function tplCard(x, onclick) {
 }
 
 /** New presentation: name, template (or blank), format, folder. Enter creates it at once. */
+/** A presentation from a text: written or pasted, one slide for each title. */
+const textNew = (folder) => textDialog(t('from_text'), async (slides) => {
+    const meta = fromTemplate(TEMPLATES[0], {
+            theme: userSetting('theme') || 'violet',
+            format: userSetting('format', '16-9')
+        }).meta, first = Object.values(slides[0].d.els).find((e) => e.html),
+        title = (first?.html || '').replace(/<[^>]+>/g, '').trim().slice(0, 100) || t('untitled');
+    const r = await api('deck.create', {
+        title,
+        folder,
+        meta,
+        slides: slides.map((x, i) => ({...x, pos: i + 1}))
+    });
+    go('?d=' + r.uid);
+}, () => context(fromTemplate(TEMPLATES[0], {
+    theme: userSetting('theme') || 'violet',
+    format: userSetting('format', '16-9')
+}).meta));
+
 export async function newDialog(folder, data, tpl = TEMPLATES[0]) {
     const name = h('sav-input', {label: t('deck_name'), placeholder: t('untitled'), maxlength: 150});
     let format = userSetting('format', '16-9');
@@ -690,13 +695,13 @@ export async function newDialog(folder, data, tpl = TEMPLATES[0]) {
             }
         }
     });
-    const body = h('div.newdlg', h('div.two', name, sel), cat, row, formats);
+    const body = h('div.newdlg', phone() ? btn(t('from_text'), () => { dlg.close(true); textNew(folder); }, {icon: 'sparkles', appearance: 'outline', variant: 'neutral', block: true}) : null, h('div.two', name, sel), cat, row, formats);
     const p = dialog(t('new_deck'), body, [[t('cancel'), null, {
         appearance: 'outline',
         variant: 'neutral'
     }], [t('create'), create, {icon: 'plus'}]], {width: '54rem', ref: (d) => (dlg = d)});
     setTimeout(() => {
-        name.focus();
+        if (!installed) name.focus(); // the keyboard would cover the templates
         row.querySelector('.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
     }, 200);
     return p;

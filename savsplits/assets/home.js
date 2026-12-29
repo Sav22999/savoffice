@@ -146,7 +146,9 @@ export async function homeScreen(root, view = '') {
     if (LS) shown = LS.pick(shown, !['starred', 'archived'].includes(view));
     const sorter = drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'balance', 'name'].map((k) => ['', t('sort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
     const viewBtn = iconBtn(mode() === 'grid' ? 'list' : 'layout-grid', t(mode() === 'grid' ? 'as_list' : 'as_grid'), () => setPrefs({ view: mode() === 'grid' ? 'list' : 'grid' }).then(draw));
-    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : term ? t('results_for', { q: term }) : t(V[view][0])), h('div.spacer'), LS?.button(), ordered ? sorter : null, viewBtn, btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : term ? t('results_for', { q: term }) : t(V[view][0])), h('div.spacer'), LS?.button(), ordered ? sorter : null, viewBtn,
+      // on an installed phone the button under the sections has no place of its own: it is here
+      document.documentElement.dataset.installed && matchMedia('(max-width: 900px)').matches ? iconBtn('link', t('open_link'), () => joinDialog()) : null, btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
     const none = term ? empty('search', t('nothing_found'), '') : view === 'archived' ? empty('archive', t('no_archived'), t('no_archived_t')) : view === 'starred' ? empty('star', t('empty_starred'), t('empty_starred_t')) : view === 'recent' ? empty('clock', t('no_recent'), t('no_recent_t')) : view ? empty(V[view][1], t('none_here'), '') : empty('wallet', t('no_groups'), t('no_groups_t'), primary(t('new_group'), { icon: 'plus', onclick: () => newGroupDialog() }));
     put(main, head, view === '' && !term && !LS?.only() ? quick() : null, view === '' && !term && shown.length && !LS?.only() ? h('h2', t('recent')) : null, shown.length ? h('div.' + (mode() === 'grid' ? 'grid' : 'rows'), shown.map(card)) : none);
     commands([t('new_group'), [['plus', t('new_group'), () => newGroupDialog(), 'Alt+Shift+N'], ...KINDS.map(([k, ic]) => [ic, t('k_' + k), () => newGroupDialog(k)]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())], ['link', t('open_link'), () => joinDialog()]]],
@@ -180,7 +182,7 @@ function joinDialog() {
 /** New: a name, a template, the currency and the people (the account is one of them); "Create". As in SavSchedules. */
 export function newGroupDialog(kind = 'trip', given = {}) {
   let k = KINDS.some(([x]) => x === kind) ? kind : 'trip';
-  const name = h('sav-input', { label: t('group_name'), maxlength: 80, autofocus: true, value: String(given.name || '').slice(0, 80) });
+  const name = h('sav-input', { label: t('group_name'), maxlength: 80, autofocus: !document.documentElement.dataset.installed, value: String(given.name || '').slice(0, 80) });
   const cards = {};
   const tables = h('div.condo-t', h('p.muted.small', t('condo_tables_t')),
     ...[['prop', t('tbl_prop'), true], ['stairs', t('tbl_stairs')], ['lift', t('tbl_lift')], ['heat', t('tbl_heat')]].map(([id, label, on]) => h('sav-checkbox', { value: id, checked: on || null, 'data-name': label }, label)));

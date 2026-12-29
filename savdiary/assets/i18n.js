@@ -518,6 +518,19 @@ const T = {
   how_3: ['Write a few lines a day', 'Scrivi poche righe al giorno'],
   how_3_t: ['A face, an emotion, a colour: in a minute.', 'Una faccia, un’emozione, un colore: in un minuto.'],
 };
+
+/** Installed on a phone or a tablet there is no browser to speak of: the device takes its place in the texts, and what needs a mouse is not named. */
+if (document.documentElement.dataset.installed) {
+  const say = (s) => s.replace(/\bin (this|your) browser\b/g, 'on $1 device').replace(/\bin questo browser\b/g, 'su questo dispositivo').replace(/\bnel tuo browser\b/g, 'sul tuo dispositivo')
+    .replace(/\b(this|your) browser\b/gi, '$1 device').replace(/\b(questo|tuo) browser\b/gi, '$1 dispositivo')
+    .replace(/settings of the browser( or of the device)?/g, 'settings of the device').replace(/impostazioni del browser( o del dispositivo)?/g, 'impostazioni del dispositivo');
+  for (const k in T) T[k] = T[k].map(say);
+  Object.assign(T, {
+    no_crypto_t: ['Open SavDiary on an up-to-date device.', 'Apri SavDiary su un dispositivo aggiornato.'],
+    geo_t: ['From the GPS of this device, only when you press: your permission is asked the first time. It stays in the page, encrypted.', 'Dal GPS di questo dispositivo, solo quando premi: la prima volta ti si chiede il permesso. Resta nella pagina, cifrata.'],
+    photos_note: ['Up to {n}, encrypted like the text.', 'Fino a {n}, cifrate come il testo.'],
+  });
+}
 let lang = (() => { try { return localStorage.getItem('savdiary-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
 /** The locale of dates and numbers: British English like the rest of the suite (plain 'en' gave US dates). */

@@ -273,6 +273,7 @@ const T = {
   extracted: ['A new PDF', 'Un nuovo PDF'], extracted_t: ['{n} pages are in “{name}”.', '{n} pagine sono in «{name}».'],
   pages_count: ['{n} pages', '{n} pagine'], choose_all: ['Choose all', 'Scegli tutte'], choose_none: ['Choose none', 'Nessuna'], choose_page: ['Choose page {n}', 'Scegli la pagina {n}'], n_chosen: ['{n} chosen', '{n} scelte'],
   drag_pages: ['Drag a page to move it; tick them to rotate, duplicate, delete or extract several at once.', 'Trascina una pagina per spostarla; spuntale per ruotarne, duplicarne, eliminarne o estrarne più di una insieme.'],
+  drag_pages_m: ['Drag a page by its handle to move it; tick them to rotate, duplicate, delete or extract several at once.', 'Trascina una pagina dalla maniglia per spostarla; spuntale per ruotarne, duplicarne, eliminarne o estrarne più di una insieme.'],
   tool_none: ['Read and select', 'Leggi e seleziona'], tool_text: ['Text', 'Testo'], tool_image: ['Picture', 'Immagine'], tool_draw: ['Draw', 'Disegna'], tool_highlight: ['Highlight', 'Evidenzia'], tool_rect: ['Rectangle', 'Rettangolo'], tool_sign: ['Signature', 'Firma'], tool_retext: ['Edit text', 'Modifica testo'],
   tip_none: ['Choose a tool, or work on the pages on the side. Double-click a line of the PDF to change it.', 'Scegli uno strumento, o lavora sulle pagine a lato. Fai doppio clic su una riga del PDF per cambiarla.'], tip_none_m: ['Choose a tool; the pages are in the side (☰).', 'Scegli uno strumento; le pagine sono nel pannello laterale.'],
   tip_text: ['Press where the text should start, then type on the page.', 'Premi dove deve iniziare il testo, poi scrivi sulla pagina.'], tip_draw: ['Draw on the pages: each line can then be moved, resized or deleted.', 'Disegna sulle pagine: ogni tratto si può poi spostare, ridimensionare o eliminare.'], tip_drag: ['Drag across the page.', 'Trascina sulla pagina.'], tip_choose: ['Choose it first.', 'Prima sceglila.'], tip_retext: ['Press a line of text to change it, then type.', 'Premi una riga di testo per cambiarla, poi scrivi.'],
@@ -359,6 +360,28 @@ export function setLang(l) {
   lang = l === 'it' ? 'it' : 'en';
   try { localStorage.setItem('savpdfs-lang', lang); } catch { /* private mode */ }
   document.documentElement.lang = lang;
+}
+// installed on a phone or a tablet one taps: the same words without the mouse and the keys
+if (document.documentElement.dataset.installed) {
+  Object.assign(T, {
+  verify_text: ['Tap the button to confirm the address and sign in.', 'Tocca il pulsante per confermare l’indirizzo e accedere.'],
+  no_starred_t: ['Choose “Add to favourites” in the menu of a file to keep it here.', 'Scegli «Aggiungi ai preferiti» nel menu di un file per tenerlo qui.'],
+  tip_none: ['Choose a tool, or work on the pages on the side.', 'Scegli uno strumento, o lavora sulle pagine a lato.'], tip_none_m: ['Choose a tool; the pages are in the panel on the side.', 'Scegli uno strumento; le pagine sono nel pannello laterale.'],
+  tip_text: ['Tap where the text should start, then type on the page.', 'Tocca dove deve iniziare il testo, poi scrivi sulla pagina.'],
+  tip_retext: ['Tap a line of text to change it, then type.', 'Tocca una riga di testo per cambiarla, poi scrivi.'],
+  tip_drag: ['Drag across the page; two fingers move it.', 'Trascina sulla pagina; due dita la spostano.'], tip_draw: ['Draw on the pages; two fingers move them.', 'Disegna sulle pagine; due dita le spostano.'],
+  place_t: ['Tap or drag on a page to place it.', 'Tocca o trascina su una pagina per metterla.'],
+  sign_t: ['Sign with a finger or a pen.', 'Firma con un dito o una penna.'],
+  tip_typing: ['Tap outside when it is done.', 'Tocca fuori quando hai finito.'],
+  tip_text_sel: ['Drag it to move it, its corners to resize it; tap it twice to type.', 'Trascinalo per spostarlo, dagli angoli per ridimensionarlo; toccalo due volte per scrivere.'],
+  tip_form_sel: ['Tap a field to choose it: drag it to move it, its corners to resize it.', 'Tocca un campo per sceglierlo: trascinalo per spostarlo, dagli angoli per ridimensionarlo.'],
+  tip_form_add: ['Draw the field on the page (or tap where it goes).', 'Disegna il campo sulla pagina (o tocca dove va).'], tip_form_move: ['Drag to move · corners to resize', 'Trascina per spostare · angoli per ridimensionare'],
+  auto_hide: ['Hide the bar while reading', 'Nascondi la barra mentre leggi'], auto_hide_t: ['On a phone; it comes back with a tap.', 'Sul telefono; torna con un tocco.'],
+  no_bookmarks_t: ['While you read, tap the bookmark in the bar to mark a page.', 'Mentre leggi, tocca il segnalibro nella barra per segnare una pagina.'],
+  });
+  // what stays in «this browser» stays, for who has the app, on this device
+  const DEVICE = [[/\bin this browser/g, 'on this device'], [/\bIn this browser/g, 'On this device'], [/\b(this|your) browser/g, '$1 device'], [/\bThis browser/g, 'This device'], [/\bin questo browser/g, 'su questo dispositivo'], [/\bIn questo browser/g, 'Su questo dispositivo'], [/\b(questo|tuo) browser/g, '$1 dispositivo'], [/\bQuesto browser/g, 'Questo dispositivo']];
+  for (const [k, v] of Object.entries(T)) if (Array.isArray(v)) T[k] = v.map((s) => (typeof s === 'string' && s.includes('browser') ? DEVICE.reduce((x, [a, b]) => x.replace(a, b), s) : s));
 }
 const DEV = /^(localhost|127\.)/.test(location.hostname);
 export const t = (k, v = {}) => { if (!T[k] && DEV) console.warn('i18n missing:', k); return (T[k] ? T[k][lang === 'it' ? 1 : 0] : k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m); };

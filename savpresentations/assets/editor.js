@@ -1,5 +1,5 @@
 /** The screen of a presentation: editing for who can, looking (with comments and personal notes) for the others. */
-import { state, api, get, h, icon, btn, iconBtn, item, tile, isApp, openLink, segmented, $, $$, clamp, uid, go, oops, ok, toast, errText, mobile, isMac, userSetting, dialog, confirmBox, promptBox, uploadPicture, copyText, fileName } from './core.js';
+import { state, api, get, h, icon, btn, iconBtn, item, tile, isApp, openLink, installed, layer, phone, toList, segmented, $, $$, clamp, uid, go, oops, ok, toast, errText, mobile, isMac, userSetting, dialog, confirmBox, promptBox, uploadPicture, copyText, fileName } from './core.js';
 import { t } from './i18n.js';
 import { brand, logo } from './auth.js';
 import { ownShortcuts, userMenu } from './home.js';
@@ -75,7 +75,7 @@ export async function deckScreen(app, deckId, q) {
   zoomEl.addEventListener('change', (e) => { if (!zoomSet) stage.setZoom((e.detail?.value ?? zoomEl.value) / 100); });
   ed.onZoom = (v) => { zoomSet = true; zoomEl.value = v; zoomSet = false; };
   const menu = h('sav-dropdown', { placement: 'bottom-end', 'sheet-on-mobile': true, label: deck.title }, h('sav-button', { slot: 'trigger', icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }));
-  const fillMenu = () => { const e = deck.canEdit; menu.querySelectorAll(':not([slot="trigger"])').forEach((x) => { if (x.parentElement === menu) x.remove(); }); menu.append(...[mobile() && ed.editor && item('undo', 'undo-2', t('undo')), mobile() && ed.editor && item('redo', 'redo-2', t('redo')), mobile() && item('present', 'play', t('present')), (deck.canEdit || deck.meta.opts?.download !== false) && window.SavOffice?.driveItem?.(mobile()) && item('drive', 'cloud-upload', window.SavOffice.driveItem(mobile()).label), mobile() && h('sav-divider'), e && item('options', 'settings', t('deck_options')), e && !deck.limited && !deck.local && item('vers', 'history', t('versions')), e && h('sav-divider'), item('over', 'layout-grid', t('overview')), item('find', 'replace', t('find_replace')), e && item('text', 'file-text', t('add_from_text')), e && item('credits', 'copyright', t('credits_slide')), h('sav-divider'), (e || deck.meta.opts.download !== false) && item('dl', 'download', t('download')), !deck.local && state.user && (e || deck.meta.opts.copy !== false) && item('copy', 'copy-plus', t('make_copy')), !deck.local && item('link', 'link', t('copy_link')), deck.local && state.user && item('upload', 'cloud-upload', t('move_to_account')), deck.guest && item('upload', 'cloud-upload', t('guest_save')), h('sav-divider'), ed.editor && item('mode', 'arrow-left-right', t('mode_change')), !mobile() && item('tools', 'settings-2', window.SavOffice?.bars ? window.SavOffice.bars.menuLabel() : t('toolbar_edit')), !mobile() && ed.ribbon && item('bars', 'so-rb', window.SavOffice.bars.modeItem().label), item('keys', 'keyboard', t('shortcuts')), deck.role !== 'owner' && item('report', 'flag', t('report'), { variant: 'danger' })].filter(Boolean)); };
+  const fillMenu = () => { const e = deck.canEdit; menu.querySelectorAll(':not([slot="trigger"])').forEach((x) => { if (x.parentElement === menu) x.remove(); }); menu.append(...[mobile() && !installed && ed.editor && item('undo', 'undo-2', t('undo')), mobile() && !installed && ed.editor && item('redo', 'redo-2', t('redo')), mobile() && !installed && item('present', 'play', t('present')), (deck.canEdit || deck.meta.opts?.download !== false) && window.SavOffice?.driveItem?.(mobile()) && item('drive', 'cloud-upload', window.SavOffice.driveItem(mobile()).label), mobile() && h('sav-divider'), e && item('options', 'settings', t('deck_options')), e && !deck.limited && !deck.local && item('vers', 'history', t('versions')), e && h('sav-divider'), item('over', 'layout-grid', t('overview')), item('find', 'replace', t('find_replace')), e && item('text', 'file-text', t('add_from_text')), e && item('credits', 'copyright', t('credits_slide')), h('sav-divider'), (e || deck.meta.opts.download !== false) && item('dl', 'download', t('download')), !deck.local && state.user && (e || deck.meta.opts.copy !== false) && item('copy', 'copy-plus', t('make_copy')), !deck.local && item('link', 'link', t('copy_link')), deck.local && state.user && item('upload', 'cloud-upload', t('move_to_account')), deck.guest && item('upload', 'cloud-upload', t('guest_save')), h('sav-divider'), ed.editor && item('mode', 'arrow-left-right', t('mode_change')), !mobile() && item('tools', 'settings-2', window.SavOffice?.bars ? window.SavOffice.bars.menuLabel() : t('toolbar_edit')), !mobile() && ed.ribbon && item('bars', 'so-rb', window.SavOffice.bars.modeItem().label), !phone() && item('keys', 'keyboard', t('shortcuts')), deck.role !== 'owner' && item('report', 'flag', t('report'), { variant: 'danger' })].filter(Boolean)); };
   fillMenu();
   ed.options = () => dialog(t('deck_options'), optionsBody(ed), [[t('done'), true]], { width: '40rem' });
   ed.download = () => downloadMenu(ed);
@@ -192,7 +192,7 @@ export async function deckScreen(app, deckId, q) {
   }
 
   const present = h('sav-button', { icon: 'play', onclick: () => show() , class: 'presentb' }, h('span.insl', t('present')));
-  const presentM = h('sav-dropdown', { 'sheet-on-mobile': true, placement: 'bottom-end' }, h('sav-button.presentm', { slot: 'trigger', icon: 'chevron-down', label: t('more'), square: true }), item('here', 'play', t('present_here'), { kbd: '⇧F5' }), item('start', 'play', t('present_start'), { kbd: 'F5' }), !isApp && h('sav-divider'), !isApp && item('view', 'presentation', t('present_speaker')));
+  const presentM = h('sav-dropdown', { 'sheet-on-mobile': true, placement: 'bottom-end' }, h('sav-button.presentm', { slot: 'trigger', icon: 'chevron-down', label: t('more'), square: true }), item('here', 'play', t('present_here'), { kbd: '⇧F5' }), item('start', 'play', t('present_start'), { kbd: 'F5' }), !isApp && !installed && h('sav-divider'), !isApp && !installed && item('view', 'presentation', t('present_speaker')));
   presentM.addEventListener('sav-select', (e) => ({ here: () => show(ed.sid), start: () => show(deck.order()[0]?.sid), view: () => show(ed.sid, { presenter: true }) })[e.detail.value]());
   // the search of the commands (⌘J) is the ⌘ of SavOffice after ⋮ (savoffice-apps), as in every app of the suite: it opens
   // this editor's palette
@@ -202,7 +202,7 @@ export async function deckScreen(app, deckId, q) {
   const shareB = h('sav-button.shareb', { icon: 'user-plus', appearance: 'soft', square: mobile() || null, label: ed.shareLabel(), onclick: () => ed.share() }, mobile() ? null : h('span.insl', ed.shareLabel()));
   ed.onShare = (n) => { ed.shared = n; shareB.setAttribute('label', ed.shareLabel()); const l = shareB.querySelector('.insl'); if (l) l.textContent = ed.shareLabel(); };
   // the pieces of the bars that each person may show or not, and in what order (⋮ → Customise the bars, kept with the account)
-  const homeA = h('a.ehome', { href: './', 'data-go': true, title: t('home'), 'aria-label': t('home') }, logo(30)), etitle = h('div.etitle', { 'data-so-name': '' }, title, status), presentG = h('sav-button-group.pgroup', present, presentM);
+  const homeA = installed ? iconBtn('arrow-left', t('back'), () => toList(), { class: 'mback' }) : h('a.ehome', { href: './', 'data-go': true, title: t('home'), 'aria-label': t('home') }, logo(30)), etitle = h('div.etitle', { 'data-so-name': '' }, title, status), presentG = h('sav-button-group.pgroup', present, presentM);
   // on the right, always: ⋮, the apps of SavOffice and the account (signed out too: the apps, then Sign in)
   const accountEl = state.user ? userMenu() : !mobile() && (h('span.umenu', h('savoffice-apps', { current: 'savpresentations' }), btn(t('sign_in'), () => { if (deck.guest) return void needAccount(t('guest_save')); /* the presentation comes along (SavOffice.guest) */ sessionStorage.setItem('sp-back', location.pathname + location.search); go('?signin=login'); }, { appearance: 'outline', variant: 'neutral' })));
   const T2 = { undo: ed.editor && undoB, redo: ed.editor && redoB, people, share: (deck.guest || (!deck.local && (deck.role === 'owner' || deck.role === 'editor'))) && shareB /* a guest: it says an account is needed */, download: !mobile() && (deck.canEdit || deck.meta.opts.download !== false) && iconBtn('download', t('download'), () => downloadMenu(ed)) };
@@ -213,7 +213,9 @@ export async function deckScreen(app, deckId, q) {
   /** The title bar: the logo and the title first, ⋮ and the account last (always); between them the list, in its order. */
   function layoutTitle() { top.replaceChildren(...[homeA, etitle, ...barList('title', TITLE_DEF, TITLE_ITEMS()).map((k) => barEl(k, T2)), menu, accountEl].filter(Boolean)); }
   layoutTitle();
-  const strip = h('sav-sortable.strip', { 'aria-label': t('slides'), direction: mobile() ? 'horizontal' : null, handle: deck.canWrite && !mobile() ? null : '.never' }), addB = h('sav-button', { icon: 'plus', appearance: 'soft', variant: 'primary', block: true, size: 'sm', onclick: () => ed.addSlide() }, t('new_slide')); // an «Add» inside a panel: soft, as in the suite
+  // the slides in a row under the page; an installed phone on its side has them in a column beside it
+  const inRow = () => mobile() && !(installed && matchMedia('(max-height: 500px) and (min-width: 560px)').matches);
+  const strip = h('sav-sortable.strip', { 'aria-label': t('slides'), direction: inRow() ? 'horizontal' : null, handle: deck.canWrite && !mobile() ? null : '.never' }), addB = h('sav-button', { icon: 'plus', appearance: 'soft', variant: 'primary', block: true, size: 'sm', onclick: () => ed.addSlide() }, t('new_slide')); // an «Add» inside a panel: soft, as in the suite
   const left = h('aside.eleft', strip, deck.canWrite && addB), panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
   // speaker notes of the page, under it
   const notesT = h('sav-textarea', { rows: 3, resize: 'vertical', size: 'sm', maxlength: 8000, placeholder: t('speaker_notes_ph'), 'aria-label': t('speaker_notes') }), notesBar = h('div.enotes', { hidden: true }, notesT);
@@ -256,7 +258,7 @@ export async function deckScreen(app, deckId, q) {
   // the width of the small slides: what the column leaves after the number and the ring of the chosen one (2.5px), and
   // after its scroll bar when it has one; at most 150px. A fixed width cut the ring on the right.
   const stripFit = () => {
-    if (mobile()) return 92;
+    if (mobile()) return inRow() ? 92 : 84;
     const cw = strip.clientWidth, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     return cw ? Math.max(96, Math.min(150, Math.floor(cw - 3 - 6 - 1.7 * rem))) : 140;
   };
@@ -552,9 +554,11 @@ export async function deckScreen(app, deckId, q) {
   function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); // at the bottom (phones, tablets): from the fifth panel on, "More"
     rail.replaceChildren(...tabs().map(([k, ic, l, r]) => { const n = k === 'comments' || k === 'notes' ? marks.count(k) : 0; return h('sav-bottom-nav-item', { label: t(r || l), icon: ic, value: k, badge: n || null, current: ed.tab === k }); })); }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(ed.tab === e.detail.value ? '' : e.detail.value); });
+  let panelDone = null; // over the slide on phones and tablets: the back of the system closes it
   function setTab(k) {
     if (k !== 'props') ed.backTab = '';
     ed.tab = k;
+    panelDone?.(); panelDone = k && mobile() ? layer(() => setTab('')) : null;
     app.classList.toggle('has-panel', !!k);
     drawRail(); drawPanel(true); stage.overlayNow();
   }
@@ -758,12 +762,12 @@ export async function deckScreen(app, deckId, q) {
   addEventListener('keydown', onKey); addEventListener('copy', onCopy); addEventListener('cut', onCopy); addEventListener('paste', onPaste);
   // buttons of the panel do not take the focus away from the text being written
   panel.addEventListener('mousedown', (e) => { if (ed.editing && !e.composedPath().some((x) => /^(INPUT|TEXTAREA)$/.test(x.tagName))) e.preventDefault(); });
-  const onResize = () => { if (stripFit() !== stripW) { mobile() ? strip.setAttribute('direction', 'horizontal') : strip.removeAttribute('direction'); drawStrip(); } };
+  const onResize = () => { if (stripFit() !== stripW || inRow() !== (strip.getAttribute('direction') === 'horizontal')) { inRow() ? strip.setAttribute('direction', 'horizontal') : strip.removeAttribute('direction'); drawStrip(); } };
   addEventListener('resize', onResize);
   // the column changes width on its own too (shown again, a scroll bar): the small slides follow it
   if (typeof ResizeObserver === 'function') { let raf = 0; new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(onResize); }).observe(strip); }
   // swipe between slides on phones (viewers)
-  if (!ed.editor) { let x0 = null; stage.scroller.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true }); stage.scroller.addEventListener('touchend', (e) => { if (x0 == null || ed.picking) return; const dx = e.changedTouches[0].clientX - x0, l = deck.order(), i = deck.index(ed.sid); if (Math.abs(dx) > 60) ed.goto(l[clamp(i + (dx < 0 ? 1 : -1), 0, l.length - 1)].sid); }, { passive: true }); }
+  if (!ed.editor) { let x0 = null; stage.scroller.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true }); stage.scroller.addEventListener('touchend', (e) => { if (x0 == null || ed.picking || stage.larger()) return; const dx = e.changedTouches[0].clientX - x0, l = deck.order(), i = deck.index(ed.sid); if (Math.abs(dx) > 60) ed.goto(l[clamp(i + (dx < 0 ? 1 : -1), 0, l.length - 1)].sid); }, { passive: true }); }
 
   let running = null;
   function show(from, opt) { if (!deck.slides.size || running) return; ed.closeText(); ed.saveNotes(); const cur = deck.slide(ed.sid); running = startShow(ed, from || (cur && !cur.d.hide ? ed.sid : undefined), opt); ed.onShowEnd = (sid) => { running = null; ed.goto(sid); stage.draw(); deck.setState({ s: sid }); }; }

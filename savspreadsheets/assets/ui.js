@@ -4,6 +4,18 @@ import { svg } from './icons.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet (../../assets/savoffice/boot.js): 'ios', 'android', 'pwa', or '' in a browser. */
+export const installed = document.documentElement.dataset.installed || '';
+/** Installed, on the narrow screen of a phone. */
+export const phone = () => !!installed && matchMedia('(max-width: 640px)').matches;
+/** A field to write in at once: not on a phone or a tablet, where the keyboard would cover what is asked. */
+export const autofocus = !installed;
+/** Something of ours is open over the screen: the back of the system closes it first (savBack in boot.js). Gives what to call when it closes by itself. */
+export const layer = (close) => window.savBack?.open(close) || (() => {});
+let from = null;
+if (installed) addEventListener('hashchange', (e) => { from = new URL(e.oldURL).hash; }, true);
+/** Back to the list: to the step it was opened from, when that is where it was, so that the back of the system does not return here. */
+export const toList = () => { if (from !== null && /^(#\/?(?!(d|settings|changelog)\b).*)?$/.test(from)) history.back(); else location.replace('#/'); };
 /** Ctrl or Cmd, as people read it. */
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 

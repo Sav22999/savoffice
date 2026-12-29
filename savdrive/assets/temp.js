@@ -6,7 +6,7 @@
  *                       extend, revoke
  *   tempPage()          #/t/<token>: the page of who receives it, without an account (lib/temp.php on the server)
  */
-import { btn, bytes, confirm, copyText, dialog, empty, errText, fail, h, icon, iconBtn, primary, put, segmented, toast } from './ui.js';
+import { backBtn, btn, bytes, confirm, copyText, dialog, empty, errText, fail, h, icon, iconBtn, inApp, installed, primary, put, segmented, toast, touch } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, upload } from './store.js';
 import { brand, credit, langButton, reportDialog, userMenu } from './account.js';
@@ -109,8 +109,8 @@ export function tempDialog({ items = null, files: initial = [], onDone } = {}) {
     total.classList.toggle('qwarn', sum > free());
   };
   const add = (fs) => { for (const f of fs) if (!files.some((x) => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified)) files.push(f); drawFiles(); };
-  const zone = h('sav-dropzone', { multiple: true, label: t('temp_drop'), help: t('temp_drop_help') });
-  zone.addEventListener('change', (e) => { add([...(e.detail?.files || zone.files || [])]); zone.clear?.(); });
+  const zone = h('sav-dropzone', { multiple: true, label: t(touch ? 'temp_tap' : 'temp_drop'), help: t('temp_drop_help') });
+  zone.addEventListener('change', (e) => { add([...(e.detail?.files || zone.files || [])]); zone.formResetCallback?.(); }); // they are listed under it, by kind
 
   const what = drive ? h('div.tfiles', items.map((x) => h('div.tfile', h('span.tic', { style: `--fc:${kindOf(x).c}` }, icon(kindOf(x).ic)), h('span.tname', { title: x.name }, x.name), h('small.muted', x.kind === 'folder' ? t('folder_l') : bytes(x.size)))))
     : h('div.stack', zone, list, total);
@@ -189,7 +189,7 @@ function extendDialog(link, onDone) {
 export async function tempView({ head, body, reload, space }) {
   // soft, as the other buttons at the top of a page (the solid one is New in the side menu); hidden while the empty state offers it
   const newBtn = btn(t('temp_new'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => tempDialog({ onDone: (r) => { space?.(r); reload(); } }) });
-  put(head, h('h1', t('temp')), h('span.grow'), newBtn);
+  put(head, h('h1', t('temp')), h('span.grow'), inApp() ? null : newBtn); // installed on a phone it is the button +
   put(body, skeleton('rows', { n: 4, head: false }));
   let r;
   try { r = await api('temp.list'); } catch (e) { put(body, empty('cloud-off', errText(e), '', btn(t('retry'), { onclick: () => tempView({ head, body, reload, space }) }))); return; }
@@ -197,7 +197,7 @@ export async function tempView({ head, body, reload, space }) {
   const note = h('sav-alert.tnote', { variant: 'neutral' }, t('temp_note'));
   if (!r.links.length) {
     newBtn.hidden = true;
-    put(body, note, h('div.dempty', empty('timer', t('temp_empty'), t('temp_empty_t'), h('div.prow.wrap.cen', primary(t('temp_new'), { icon: 'upload', onclick: () => newBtn.click() })))));
+    put(body, note, h('div.dempty', empty('timer', t('temp_empty'), t('temp_empty_t'), inApp() ? null : h('div.prow.wrap.cen', primary(t('temp_new'), { icon: 'upload', onclick: () => newBtn.click() })))));
     return;
   }
   const revoke = async (l) => {
@@ -234,7 +234,7 @@ export async function tempView({ head, body, reload, space }) {
 
 /** #/t/<token>: names, sizes, expiry, "Download"; for many files a ZIP or one by one. No account needed. */
 export async function tempPage(root, tok) {
-  const top = () => h('header.htop', brand(S.user ? '#/' : '#/welcome'), h('div.spacer'), S.user ? userMenu() : langButton());
+  const top = () => h('header.htop', installed && S.user ? backBtn('#/') : null, brand(S.user ? '#/' : '#/welcome'), h('div.spacer'), S.user ? userMenu() : langButton());
   const keyName = 'savdrive-tk-' + tok;
   let key = '';
   try { key = sessionStorage.getItem(keyName) || ''; } catch { /* private mode */ }
@@ -247,7 +247,7 @@ export async function tempPage(root, tok) {
     return;
   }
   if (f.locked) {
-    const pass = h('sav-password', { 'no-meter': true, label: t('temp_password'), autocomplete: 'current-password', autofocus: true });
+    const pass = h('sav-password', { 'no-meter': true, label: t('temp_password'), autocomplete: 'current-password', autofocus: !installed });
     const err = h('small.qwarn', { hidden: true });
     const open = primary(t('temp_unlock'), { icon: 'lock', block: true, onclick: async () => {
       try {

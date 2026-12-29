@@ -3,6 +3,7 @@ const T = {
   // general
   account: ['Account', 'Account'], bar_period: ['The period shown', 'Il periodo mostrato'],
   move_next_day: ['Move to the next day', 'Sposta al giorno dopo'],
+  back: ['Back', 'Indietro'], leave_q: ['Close without saving?', 'Chiudere senza salvare?'], leave_t: ['What you wrote here will be lost.', 'Quello che hai scritto qui andrà perso.'], leave_go: ['Close', 'Chiudi'],
   cancel: ['Cancel', 'Annulla'], close: ['Close', 'Chiudi'], save: ['Save', 'Salva'], delete: ['Delete', 'Elimina'], create: ['Create', 'Crea'], add: ['Add', 'Aggiungi'], done: ['Done', 'Fatto'],
   shortcuts: ['Keyboard shortcuts', 'Scorciatoie da tastiera'], actions_search: ['Search the actions', 'Cerca tra le azioni'],
   copy: ['Copy', 'Copia'], copied: ['Copied', 'Copiato'], more: ['More', 'Altro'], retry: ['Try again', 'Riprova'], remove: ['Remove', 'Rimuovi'], name: ['Name', 'Nome'], search: ['Search', 'Cerca'],
@@ -430,6 +431,17 @@ Object.assign(T, {
 });
 
 T.places_taken_l = T.places_taken_l || T.places_taken;
+
+/** Installed on a phone or a tablet there is no mouse: these take the place of the texts above. */
+if (document.documentElement.dataset.installed) {
+  Object.assign(T, {
+    month_hint: ['Tap the days to propose them as whole days.', 'Tocca i giorni per proporli come giornate intere.'], month_hint_slots: ['Tap a day to open its week.', 'Tocca un giorno per aprire la sua settimana.'],
+    no_dates_t: ['Tap the calendar to propose a time, or switch to the month for whole days.', 'Tocca il calendario per proporre un orario, o passa al mese per le giornate intere.'],
+    no_slots_t: ['Tap the week to add a slot, or add a series.', 'Tocca la settimana per aggiungere un posto, o aggiungi una serie.'],
+    pick_hint: ['Tap a free hour to propose it; tap it again to take it away.', 'Tocca un orario libero per proporlo; toccalo di nuovo per toglierlo.'], pick_hint_month: ['Tap the days to propose.', 'Tocca i giorni da proporre.'],
+    drop_ics: ['Choose a .savcal or .ics file', 'Scegli un file .savcal o .ics'],
+  });
+}
 
 let lang = (() => { try { return localStorage.getItem('savcalendar-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;

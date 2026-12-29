@@ -236,6 +236,30 @@ window.Identity = (() => {
         return matchMedia('(prefers-color-scheme: dark)').matches;
     };
 
+    /** Installed on a phone, "back" closes the window, not the page: a step in the history that the app never sees. SavOffice has
+        one for all its windows (savBack). It gives what to call when the window closes in another way. */
+    function step(close) {
+        if (window.savBack) return window.savBack.open(close);
+        if (!document.documentElement.dataset.installed) return () => {};
+        let on = true;
+        const back = (e) => {
+            e.stopImmediatePropagation();
+            removeEventListener('popstate', back, true);
+            if (on) {
+                on = false;
+                close();
+            }
+        };
+        history.pushState({...history.state, idl: 1}, '');
+        addEventListener('popstate', back, true);
+        return () => {
+            if (on) {
+                on = false;
+                history.back();
+            }
+        };
+    }
+
     function open(title, onclose) {
         const body = el('div', {class: 'idl-body'});
         const h = el('h2', {id: 'idl-title'}, title);
@@ -243,12 +267,17 @@ window.Identity = (() => {
         if (cfg.accent) d.style.setProperty('--idl-accent', cfg.accent);
         if (cfg.onAccent) d.style.setProperty('--idl-on-accent', cfg.onAccent);
         document.body.append(d);
+        const closed = step(() => d.close());
         d.addEventListener('close', () => {
+            closed();
             d.remove();
             onclose?.();
         });
         // keys and clicks stay in the dialog: some projects listen on the whole page
         for (const ev of ['keydown', 'keyup', 'pointerdown', 'click']) d.addEventListener(ev, (e) => e.stopPropagation());
+        if (document.documentElement.dataset.installed) d.addEventListener('click', (e) => { // a tap outside closes it, as the other sheets
+            if (e.target === d && e.clientY < d.getBoundingClientRect().top) d.close();
+        });
         d.showModal();
         return {
             d, body, title: (s) => {

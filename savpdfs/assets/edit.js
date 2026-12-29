@@ -20,7 +20,7 @@
  * step keeps the bytes of the document and the list of the objects; the last UNDO_MAX, within UNDO_BYTES). The objects
  * follow their page (by its reference in the PDF) when the pages are moved; rotating a page writes its objects into it.
  */
-import { btn, colorPop, confirm, dialog, drop, errText, fail, h, iconBtn, mobile, put, select, toast, unToast } from './ui.js';
+import { btn, colorPop, confirm, dialog, drop, errText, fail, h, iconBtn, mobile, phone, put, select, toast, unToast } from './ui.js';
 import { t } from './i18n.js';
 import { S } from './store.js';
 import { pageCanvas, pdfLib } from './engine.js';
@@ -672,6 +672,7 @@ export async function startEdit(ctx) {
   }
   function down(e) {
     if (E.busy || e.button > 0) return;
+    if (e.pointerType === 'touch' && !e.isPrimary && E.tool) { cancel(); return; } // a second finger: the pages are moved (viewer.js), nothing is drawn
     if (FT.down(e)) return;
     const oel = e.target.closest?.('.edobjs .eo');
     if (oel) {
@@ -811,7 +812,9 @@ export async function startEdit(ctx) {
   for (const [k] of TOOLS) EB['t_' + (k || 'none')] = toolBtns.get(k);
   const row1 = h('div.edrow');
   function layoutBar() {
-    const list = barList('tools', EDIT_DEF, EDIT_ITEMS()), els = list.map((k) => barEl(k, EB)), at = list.indexOf('save');
+    // on an installed phone Save and Done are in the bar above, always in sight
+    if (phone()) ctx.editEnd([saveMenu, doneB]);
+    const list = barList('tools', EDIT_DEF, EDIT_ITEMS()).filter((k) => !phone() || (k !== 'save' && k !== 'done')), els = list.map((k) => barEl(k, EB)), at = list.indexOf('save');
     if (at >= 0) els.splice(at, 0, selInfo); else els.push(selInfo);
     put(row1, els);
   }
@@ -907,7 +910,9 @@ export async function startEdit(ctx) {
   function paintPanel() {
     const n = doc.getPageCount();
     for (const x of [...E.sel]) if (x > n) E.sel.delete(x);
-    const sort = h('sav-sortable.edsort', { direction: 'vertical' });
+    // with a finger a page is moved by its handle, or the list could not be scrolled
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const sort = h('sav-sortable.edsort', touch ? { direction: 'grid', columns: mobile() ? '2' : '1', grip: 'end', handle: 'grip' } : { direction: 'vertical' });
     for (let i = 1; i <= n; i++) {
       const pic = h('span.th-pic', { style: `aspect-ratio:${(V.sizes[i] || V.sizes[1]).w} / ${(V.sizes[i] || V.sizes[1]).h}` });
       const cb = h('sav-checkbox', { checked: E.sel.has(i) || null, 'aria-label': t('choose_page', { n: i }), 'data-no-drag': '' });
@@ -929,7 +934,7 @@ export async function startEdit(ctx) {
       pageCanvas(V.doc, i, 110).then((c) => pic.replaceChildren(c)).catch(() => {});
     }
     sort.addEventListener('sav-sort', (e) => { const { from, to } = e.detail; if (from !== to && from != null && to != null) move(from, to); });
-    put(panel, h('div.edph', h('b', n === 1 ? t('one_page') : t('pages_count', { n })), btn(t(E.sel.size === n ? 'choose_none' : 'choose_all'), { size: 'sm', appearance: 'ghost', onclick: () => { if (E.sel.size === n) E.sel.clear(); else for (let i = 1; i <= n; i++) E.sel.add(i); paintPanel(); paintBar(); } })), h('p.muted.small', t('drag_pages')), sort);
+    put(panel, h('div.edph', h('b', n === 1 ? t('one_page') : t('pages_count', { n })), btn(t(E.sel.size === n ? 'choose_none' : 'choose_all'), { size: 'sm', appearance: 'ghost', onclick: () => { if (E.sel.size === n) E.sel.clear(); else for (let i = 1; i <= n; i++) E.sel.add(i); paintPanel(); paintBar(); } })), h('p.muted.small', t(touch ? 'drag_pages_m' : 'drag_pages')), sort);
   }
   if (tabsEl) tabsEl.hidden = true;
   side.append(panel);

@@ -300,7 +300,7 @@ const T = {
     outline: ['Outline', 'Struttura'],
     comments: ['Comments', 'Commenti'],
     notes: ['My notes', 'Le mie note'],
-    focus: ['Focus mode', 'Modalità concentrazione'],
+    focus: ['Focus mode', 'Modalità concentrazione'], focus_out: ['Leave the focus mode', 'Esci dalla modalità concentrazione'],
     shortcuts: ['Keyboard shortcuts', 'Scorciatoie da tastiera'],
     zoom: ['Zoom', 'Zoom'],
     fit: ['Fit width', 'Adatta alla larghezza'],
@@ -572,6 +572,25 @@ export function setLang(l) {
     document.documentElement.lang = lang;
 }
 
+// installed on a phone or a tablet one taps: the same words without the mouse and the keys
+if (document.documentElement.dataset.installed) {
+  Object.assign(T, {
+  img_drop: ['Tap to choose the images', 'Tocca per scegliere le immagini'],
+  drag_insert: T.tap_insert,
+  crop_hint: ['Drag the frame or its handles.', 'Trascina la cornice o le sue maniglie.'],
+  drawing_hint: ['Draw with a finger or a pen: good for a signature too.', 'Disegna con il dito o con la penna: va bene anche per una firma.'],
+  verify_text: ['One tap and you can start writing.', 'Un tocco e puoi iniziare a scrivere.'],
+  band_dbl: ['Tip: tap twice the top or bottom margin of a page to write them.', 'Suggerimento: tocca due volte il margine alto o basso di una pagina per scriverli.'],
+  band_dbl_header: ['Tap twice to write the header', 'Tocca due volte per scrivere l’intestazione'],
+  band_dbl_footer: ['Tap twice to write the footer', 'Tocca due volte per scrivere il piè di pagina'],
+  paste_keys: ['Hold your finger on the text and choose Paste.', 'Tieni premuto sul testo e scegli Incolla.'],
+  empty_starred_t: ['Choose “Add to favourites” in the menu of a document to find it here.', 'Scegli «Aggiungi ai preferiti» nel menu di un documento per ritrovarlo qui.'],
+  band_help: ['Tap a field to add it where you are writing:', 'Tocca un campo per aggiungerlo dove stai scrivendo:'],
+  });
+  // what stays in «this browser» stays, for who has the app, on this device
+  const DEVICE = [[/\bin this browser/g, 'on this device'], [/\bIn this browser/g, 'On this device'], [/\b(this|your) browser/g, '$1 device'], [/\bThis browser/g, 'This device'], [/\bin questo browser/g, 'su questo dispositivo'], [/\bIn questo browser/g, 'Su questo dispositivo'], [/\b(questo|tuo) browser/g, '$1 dispositivo'], [/\bQuesto browser/g, 'Questo dispositivo']];
+  for (const [k, v] of Object.entries(T)) if (Array.isArray(v)) T[k] = v.map((s) => (typeof s === 'string' && s.includes('browser') ? DEVICE.reduce((x, [a, b]) => x.replace(a, b), s) : s));
+}
 export const t = (k, v = {}) => (T[k] ? T[k][lang === 'it' ? 1 : 0] : k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
 export const has = (k) => !!T[k];
 

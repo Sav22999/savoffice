@@ -16,6 +16,9 @@ import { detailFigure, figure, moodPicker } from './art.js';
 import { chooseFiles, sendAll, thumb, viewer } from './photos.js';
 import { used } from './diary.js';
 
+/** Installed on a phone or a tablet the page has a bar of its own, with the way back, in the place of the one of the app (app.css). */
+const APP = !!document.documentElement.dataset.installed;
+
 export async function editorScreen(root, uid, newDay) {
   const main = frame(root, 'diary');
   main.classList.add('editing');
@@ -289,16 +292,16 @@ export async function editorScreen(root, uid, newDay) {
     if (!shown('places') && shown('location')) fields.splice(fields.length - (shown('people') ? 1 : 0) - (shown('tags') ? 1 : 0), 0, sec('location', 'locate-fixed', t('location'), geoBlock()));
     photoCard = shown('photos') ? photosField() : null;
     if (photoCard) fields.push(photoCard);
-    const hidden = FIELDS.filter((k) => !shown(k));
+    const hidden = FIELDS.filter((k) => !shown(k)), dates = h('div.edates', date, time);
     put(box,
       // back to the calendar, the statistics… it was opened from: a small «← Calendar» above the page; from the diary itself
       // none: the logo leads there (Esc too)
-      fromName() ? h('div.backl', btn(fromName(), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', title: t('back_list') + ' (Esc)', onclick: () => back() })) : null,
-      h('div.ebar', h('div.edates', date, time), h('span.spacer'), status, fav, menu),
-      h('sav-card.writer', { appearance: 'outlined' }, h('div.wtop', dayName, sameDay), title, h('div.moodrow', h('span.flabel', t('mood_q')), mood), text),
+      !APP && fromName() ? h('div.backl', btn(fromName(), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', title: t('back_list') + ' (Esc)', onclick: () => back() })) : null,
+      h('div.ebar', APP ? iconBtn('arrow-left', fromName() || t('back_list'), () => back(), { class: 'ebackb' }) : dates, h('span.spacer'), status, fav, menu),
+      h('sav-card.writer', { appearance: 'outlined' }, h('div.wtop', dayName, APP ? dates : null, sameDay), title, h('div.moodrow', h('span.flabel', t('mood_q')), mood), text),
       h('div.fields', fields),
       hidden.length ? h('p.muted.small.center.hiddenf', t('fields_hidden', { n: hidden.length }), ' ', h('a', { href: '#/settings/diary' }, t('fields_choose'))) : null);
-    if (!uid && !p.text) setTimeout(() => text.focus?.(), 60);
+    if (!uid && !p.text && !APP) setTimeout(() => text.focus?.(), 60); // on a phone the keyboard would cover the mood and the fields
     // the search of actions (⌘J), asked each time it opens; nothing of the page is offered once the Vault is locked
     commands([t('page'), () => (!isOpen() || !p ? [] : [
       ['save', t('save'), () => save(), 'Mod+S'], ['arrow-left', t('back_list'), () => back(), 'Esc'],
@@ -332,12 +335,14 @@ export async function editorScreen(root, uid, newDay) {
     if (e.key === 'Escape' && !document.querySelector('sav-dialog[open], sav-drawer[open], sav-popover[open], sav-dropdown[open]') && !e.composedPath().some((n) => /^(sav-date-picker|sav-time-picker|sav-chip-input|sav-command)$/.test(n.localName || ''))) { e.preventDefault(); back(); }
   };
   const onUnload = (e) => { if (dirty || saving) { save(); e.preventDefault(); e.returnValue = ''; } };
+  const onHide = () => { if (document.hidden && dirty) save(); }; // an app put aside may be closed without a word
   const onDrop = (e) => { if (!photoCard || !e.dataTransfer?.files?.length) return; e.preventDefault(); photoCard.more([...e.dataTransfer.files]); };
   const onOver = (e) => { if (photoCard && [...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); };
   const onLock = () => { p = null; draw(); }; // locked: what was written goes from memory (it was saved)
   // the page changed on another device and was read again (the list, on return): shown only if nothing is being written here
   addEventListener('keydown', onKey);
   addEventListener('beforeunload', onUnload);
+  document.addEventListener('visibilitychange', onHide);
   box.addEventListener('drop', onDrop);
   box.addEventListener('dragover', onOver);
   addEventListener('dy-lock', onLock);
@@ -349,6 +354,7 @@ export async function editorScreen(root, uid, newDay) {
     clearTimeout(timer);
     removeEventListener('keydown', onKey);
     removeEventListener('beforeunload', onUnload);
+    document.removeEventListener('visibilitychange', onHide);
     removeEventListener('dy-lock', onLock);
     // a new page left without anything in it: the photos sent for it go
     if (!x && sentHere.length) dropPhotos(sentHere)?.catch(() => {});

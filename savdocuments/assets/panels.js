@@ -1,5 +1,5 @@
 /** The side panel of the editor: elements to insert, format of what is selected, page, style, images. */
-import { btn, colorField, dialog, errText, fail, field, h, icon, iconBtn, mobile, num, PASTEL, put, range, row, sec, segmented, select, tile, toggle } from './ui.js';
+import { autofocus, btn, colorField, dialog, errText, fail, field, h, icon, iconBtn, installed, mobile, num, PASTEL, put, range, row, sec, segmented, select, tile, toggle } from './ui.js';
 import { t } from './i18n.js';
 import { api } from './store.js';
 import { FONTS, fontStack, LOOKS, SIZES } from './settings.js';
@@ -22,7 +22,7 @@ const iconSvg = (n) => svgOf(ICON_PATHS[n], '-1 -1 26 26', true);
 
 export function elementsPanel(W) {
   const drag = (what) => ({ draggable: 'true', ondragstart: (e) => { e.dataTransfer.setData('text/sd-insert', what); e.dataTransfer.effectAllowed = 'copy'; } });
-  const add = (what, label, body, cls = '') => tile(label, () => W.insert(what), { ...drag(what), class: 'ins-t ' + cls }, body);
+  const add = (what, label, body, cls = '') => tile(label, () => { if (installed && mobile()) W.setTab(W.tab); W.insert(what); }, { ...drag(what), class: 'ins-t ' + cls }, body);
   const big = (what, ic, label) => add(what, label, h('span.bigt', icon(ic), h('span', label)), 'big');
   const search = h('sav-input', { size: 'sm', type: 'search', placeholder: t('search_icons'), clearable: true });
   search.addEventListener('keydown', (e) => e.stopPropagation());
@@ -189,7 +189,7 @@ export function styleForm(s, up) {
 
 /** Search of free pictures: onpick(id of the picture, now in the document, title, credit). */
 function searchPictures(W, onpick) {
-  const q = h('sav-input', { placeholder: t('img_q'), type: 'search', size: 'sm', clearable: true, autofocus: true }, icon('search', { slot: 'prefix' })), res = h('div.imgs'), credit = h('sav-switch', { checked: true, size: 'sm' }, t('img_credit')), more = h('div');
+  const q = h('sav-input', { placeholder: t('img_q'), type: 'search', size: 'sm', clearable: true, autofocus }, icon('search', { slot: 'prefix' })), res = h('div.imgs'), credit = h('sav-switch', { checked: true, size: 'sm' }, t('img_credit')), more = h('div');
   let page = 1, busy = false;
   const find = async (next) => {
     if (busy || q.value.trim().length < 2) return;
@@ -267,7 +267,7 @@ export function imageDialog(W, open = 'image') {
 
 export function imagesPanel(W) {
   const drop = h('sav-dropzone', { label: t('img_drop'), accept: 'image/*', multiple: true });
-  drop.addEventListener('change', () => { const list = [...(drop.files || [])].filter((f) => f.type.startsWith('image/')); if (list.length) { W.addFiles(list); drop.clear?.(); } });
+  drop.addEventListener('change', () => { const list = [...(drop.files || [])].filter((f) => f.type.startsWith('image/')); if (list.length) { W.addFiles(list); drop.formResetCallback?.(); } });
   // the pictures kept in SavDrive, next to the ones of the device
   const fromDrive = window.SavOffice?.pickDrive ? h('sav-button', { icon: 'hard-drive', size: 'sm', appearance: 'outline', variant: 'neutral', class: 'imgdrive', onclick: async () => { const f = await window.SavOffice.pickDrive({ kind: 'image', multiple: true }); if (f.length) W.addFiles(f); } }, window.SavOffice.driveLabel()) : null;
   if (!W.store.remote) return h('div', sec(t('img_upload'), drop, fromDrive), h('p.muted.hint', t('img_account')), h('p.muted.hint', t('img_note')));

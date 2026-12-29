@@ -28,7 +28,7 @@ share_head('savspreadsheets', ['d' => '#/d/'], static function (string $n, strin
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
-    <link rel="stylesheet" href="../identity/identity.css?v=4">
+    <link rel="stylesheet" href="../identity/identity.css?v=5">
     <link rel="stylesheet" href="<?= $v('../assets/brand/credit.css') ?>">
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
 </head>
@@ -39,7 +39,7 @@ share_head('savspreadsheets', ['d' => '#/d/'], static function (string $n, strin
 <script src="<?= $v('../assets/savoffice/boot.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
-<script defer src="../identity/identity.js?v=5"></script>
+<script defer src="../identity/identity.js?v=6"></script>
 <script type="module" src="<?= $v('assets/app.js') ?>"></script>
 </body>
 </html>

@@ -1459,7 +1459,7 @@ tr.click { cursor: pointer; }
     .hside > sav-menu, .gtabs::part(nav) { display: none; } /* the places and the tabs of a group are in the bar at the bottom (SavOffice.bottomNav) */
     .grid2, .grid3, .add-row { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } .grid.tpls { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } .grid.tpls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ------------------------------------------------------------------ the editor: its bar as in SavDocuments and SavSchedules */
 .ehome { display: grid; flex: none; } .ehome img { border-radius: 9px; display: block; }
@@ -1573,3 +1573,37 @@ sav-input.bad::part(base) { border-color: var(--sav-color-danger); }
 @supports (color: oklch(from red l c h)) {
     .gdot { background-color: oklch(from var(--g, #c2307a) min(l, 0.52) min(c, 0.2) h); }
 }
+
+/* phones and tablets: a subscriber is two lines (the address, then language, browser, from, since) and not a table wider than the screen */
+@media (max-width: 900px) {
+    .tbl thead { display: none; } .tbl tbody, .tbl table { display: block; }
+    .tbl tbody tr { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .35rem; padding: .6rem .8rem; border-bottom: 1px solid var(--sav-color-border); } .tbl tbody tr:last-child { border-bottom: 0; } .tbl tbody tr:has(td.num) { padding-right: 3rem; }
+    .tbl .sav-table-t tbody td { padding: 0; border: 0; font-size: .82rem; color: var(--sav-color-text-muted); }
+    .tbl .sav-table-t tbody td:first-child { flex: 1 0 100%; font-size: .95rem; color: var(--sav-color-text); overflow-wrap: anywhere; } .tbl td:nth-child(n + 3):nth-child(-n + 5)::before { content: "· "; }
+    .tbl .sav-table-t td.none { display: none; } .tbl .sav-table-t tbody td.num { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); }
+}
+@media (min-width: 761px) and (max-width: 900px) { .rmain > .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } } /* four in a row, not three and one */
+@media (max-width: 640px) {
+    .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } .filters > .spacer { display: none; } .filters > sav-select { width: auto; } .filters > sav-input { grid-column: 1 / -1; max-width: none; } .filters > sav-select:first-child:not(:has(~ sav-select)) { grid-column: 1 / -1; }
+    .tpl-picker .tchoice { --sav-choice-min: 7.5rem; } .tcard .starb:not([pressed]) { display: none; } /* it is in the menu too: the name has the room */
+}
+/* on phones and tablets + floats at the bottom: over the fields of the settings, and where there is nothing to add, it is not there */
+@media (max-width: 900px) { .resp:is([data-tab=settings], [data-tab=subscribers]) > .so-fab, .hside:is([data-cur=account], [data-cur=changelog]) .newbtn { display: none !important; } }
+
+/* installed on a phone or a tablet (../../assets/savoffice/boot.js): the page of a group has one bar, with the way back; its numbers
+   and its words are in the first tab, the others start with what they hold; no card around the cards */
+html[data-installed] .ehome { place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; color: var(--sav-color-text); font-size: 1.15rem; } html[data-installed] .ehome:active { background: var(--sav-color-surface-2); }
+html[data-installed] .htop.rtop { gap: .4rem; padding-block: max(.5rem, env(safe-area-inset-top)) .5rem; } html[data-installed] .rtop > .spacer { display: block; } html[data-installed] .iback { margin-left: -.4rem; }
+html[data-installed] .rmain { padding-top: .9rem; } html[data-installed] .resp > .credit, html[data-installed] .uplink { display: none; }
+@media (max-width: 900px) {
+    html[data-installed] .rtop .addb { display: none; } /* it floats at the bottom */ html[data-installed] .resp:has(> .so-fab) .rmain { padding-bottom: 5.5rem; } /* the last row never under it */
+    html[data-installed] .resp[data-tab]:not([data-tab=newsletters]) :is(.rmain > .stats, .rtitle > p, .rtitle > .rk) { display: none; } html[data-installed] .resp:is([data-tab=settings], [data-tab=templates]) .rmain > sav-alert { display: none; }
+    html[data-installed] .hhead.sub > sav-button { display: none; } /* + makes it */
+    html[data-installed] .tabcard { --sav-card-padding: 0; } html[data-installed] .tabcard::part(base) { border: 0; background: none; box-shadow: none; } html[data-installed] .tabcard .tab-body { padding-top: 0; min-height: 0; }
+}
+@media (max-width: 640px) {
+    html[data-installed] .rmain > .stats sav-stat::part(icon) { display: none; }
+    html[data-installed] .sgrid .prow.wrap-start > sav-button { flex: 1 0 100%; } html[data-installed] .sgrid .prow.wrap-start > sav-button::part(base) { width: 100%; }
+}
+/* a phone held sideways is short: the bar of the editor on one line, as the one of the other pages */
+@media (max-width: 900px) and (max-height: 500px) { html[data-installed] .ed-mobile-tabs sav-bottom-nav-item::part(base) { grid-auto-flow: column; align-items: center; justify-content: center; gap: .35rem; min-height: 36px; padding-block: 0; } }

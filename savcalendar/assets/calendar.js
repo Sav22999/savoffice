@@ -9,7 +9,7 @@
  * Choosing dates for SavSchedules: "Find a date" turns drawing on the grid into choosing options for a poll or a sheet
  * of slots; the tray at the bottom creates it (cal.sch.create) and opens it in SavSchedules.
  */
-import { ask, btn, dialog, drop, empty, fail, h, icon, iconBtn, MAC, mobile, primary, put, segmented, toast, errText } from './ui.js';
+import { ask, btn, dialog, drop, empty, fail, h, icon, iconBtn, inApp, MAC, mobile, primary, put, segmented, swipe, toast, errText } from './ui.js';
 import { t, getLang } from './i18n.js';
 import { S, api, calById, taskDone } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -44,7 +44,8 @@ const D = { from: 0, to: 0, events: [], schedules: [], newsletters: [], tasks: [
 /** Asks the server for what may touch [a, b) (a margin of two days on each side). */
 export async function load(a, b, force) {
   if (!force && a >= D.from && b <= D.to) return false;
-  const n = ++D.turn, from = a - 2 * 864e5, to = b + 2 * 864e5;
+  // a day or a week: also the ones next to it, there at once when a finger moves to them
+  const n = ++D.turn, more = b - a < 8 * 864e5 ? b - a : 0, from = a - more - 2 * 864e5, to = b + more + 2 * 864e5;
   const r = await api('cal.events', undefined, { from: iso(from), to: iso(to) });
   if (n !== D.turn) return false;
   Object.assign(D, { from, to, events: r.events, schedules: r.schedules || [], newsletters: r.newsletters || [], tasks: r.tasks || [], forms: r.forms || [], classes: r.classes || [], invites: r.invites || [], birthdays: r.birthdays || [], trackers: r.trackers || [] });
@@ -153,10 +154,18 @@ const tentative = (o) => o.e.status === 'tentative';
 
 // ------------------------------------------------------------------ the screen
 
+let hoursAt = null; // where the hours were scrolled: kept from a day to another, and when the same day is drawn again
+let slide = 0; // the next screen comes in from this side (a finger moved the calendar sideways)
+
+// choosing dates for SavSchedules: kept from a week, or a view, to another (each address draws the screen again); left with the calendar
+const pick = { on: false, list: [] };
+let pickBack = null; // installed: the back of the phone ends the choice of the dates first
+const stopPick = () => { pick.on = false; pick.list = []; const b = pickBack; pickBack = null; b?.(); };
+addEventListener('hashchange', () => { if (pick.on && !/^(#\/?((day|week|month|agenda)\b.*)?)?$/.test(location.hash)) stopPick(); });
+
 export async function calendarScreen(root, view = '', k = '', opts = {}) {
   view = VIEWS.includes(view) ? view : prefs().view || (mobile() ? 'day' : 'week');
   k = /^\d{4}-\d{2}-\d{2}$/.test(k) ? k : todayKey(viewTz());
-  const pick = { on: false, list: [] }; // choosing dates for SavSchedules
   let leaving = false;
 
   const side = h('nav.cside', { 'aria-label': t('calendars') });
@@ -164,8 +173,10 @@ export async function calendarScreen(root, view = '', k = '', opts = {}) {
   const title = h('h1.ctitle');
   const q = h('sav-input', { type: 'search', placeholder: t('search_events'), 'aria-label': t('search'), clearable: true, pill: true, size: 'sm' }, icon('search', { slot: 'prefix' }));
   q.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && q.value.trim().length > 1) searchDialog(q.value.trim(), (o) => go(`#/day/${o}`)); });
-  const drawer = h('sav-drawer.cdrawer', { label: t('calendars'), placement: 'start' });
-  const menuBtn = iconBtn('menu', t('calendars'), () => { put(drawer, sidebar(api_side())); drawer.show(); }, { class: 'only-mobile' });
+  // installed on a phone it is a sheet from the bottom, opened from the bar there
+  const drawer = inApp() && matchMedia('(max-width: 640px)').matches ? h('sav-dialog.cdrawer', { label: t('calendars'), 'sheet-on-mobile': true }) : h('sav-drawer.cdrawer', { label: t('calendars'), placement: 'start' });
+  const openCals = () => { put(drawer, sidebar(api_side())); drawer.show(); };
+  const menuBtn = iconBtn('menu', t('calendars'), openCals, { class: 'only-mobile' });
   /** Which day comes first and which days the week and month views show: a panel that stays open while it is used. */
   const daysBtn = h('sav-button', { slot: 'trigger', icon: 'calendar-range', label: t('week_days'), title: t('week_days'), appearance: 'ghost', size: 'sm', square: true });
   const daysMenu = h('sav-popover.daysp', { placement: 'bottom-end', heading: t('week_days'), 'sheet-on-mobile': true }, daysBtn);
@@ -176,7 +187,7 @@ export async function calendarScreen(root, view = '', k = '', opts = {}) {
   // the title bar: the logo on the left, ⋮, the apps and the account on the right (always); between them the buttons each person
   // chooses, in their order (⋮ → Customise the bars, kept with the account). Going back and forth, today and the period shown stay
   // together (on a phone they make a row of their own).
-  const T2 = { today: btn(t('today'), { size: 'sm', onclick: () => go(`#/${view}/${todayKey(viewTz())}`) }), prev: iconBtn('chevron-left', t('previous'), () => step(-1), { kbd: '←' }), next: iconBtn('chevron-right', t('next'), () => step(1), { kbd: '→' }),
+  const T2 = { today: btn(t('today'), { size: 'sm', onclick: () => { hoursAt = null; go(`#/${view}/${todayKey(viewTz())}`); } }), prev: iconBtn('chevron-left', t('previous'), () => step(-1), { kbd: '←' }), next: iconBtn('chevron-right', t('next'), () => step(1), { kbd: '→' }),
     period: title, search: h('div.csearch', q), view: viewSel, days: daysMenu, new: iconBtn('plus', t('new_event'), () => newEvent(), { kbd: 'Alt+Shift+C' }) };
   const TITLE_ITEMS = [['today', 'calendar-check', t('today')], ['prev', 'chevron-left', t('previous')], ['next', 'chevron-right', t('next')], ['period', 'calendar', t('bar_period'), { lock: true }], ['new', 'plus', t('new_event')], ['search', 'search', t('search_events')], ['view', 'calendar-days', t('view')], ['days', 'calendar-range', t('week_days')]];
   const TITLE_DEF = ['today', 'prev', 'next', 'period', '~', 'search', 'view', 'days'];
@@ -187,6 +198,9 @@ export async function calendarScreen(root, view = '', k = '', opts = {}) {
     !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['settings', t('settings'), () => go('#/settings')]], { placement: 'bottom-end' });
   const top = h('header.ctop'), accountEl = userMenu();
   function layoutTitle() {
+    // installed on a phone or a tablet: the bar of the other apps (logo, search, apps, account), and under it the period shown;
+    // the calendars are in the bar at the bottom, the days of the week and the rest in the settings
+    if (inApp()) return put(top, brand(), h('div.spacer'), iconBtn('search', t('search_events'), findEvents), accountEl, h('div.chead', h('div.cnav', T2.period, T2.prev, T2.next, T2.today)));
     const list = BARS ? BARS.layout(barPick()) : TITLE_DEF, out = [];
     let group = null;
     for (const k of list) {
@@ -206,7 +220,9 @@ export async function calendarScreen(root, view = '', k = '', opts = {}) {
   BARS?.attach?.({ title: top }, barsDialog);
   // phones and tablets: the views in the bar at the bottom of SavOffice (the choice of the view at the top is left out)
   const VI = { day: 'calendar', week: 'calendar-range', month: 'calendar-days', agenda: 'list' };
-  const bnav = window.SavOffice?.bottomNav?.({ label: t('view'), current: view, items: VIEWS.map((v) => ({ value: v, icon: VI[v], label: t('v_' + v), run: () => go(`#/${v}/${k}`) })) });
+  const bnav = window.SavOffice?.bottomNav?.({ label: t('view'), current: view, items: [...VIEWS.map((v) => ({ value: v, icon: VI[v], label: t('v_' + v), run: () => go(`#/${v}/${k}`) })),
+    // not a view: the sheet with the calendars, and the view shown stays marked
+    document.documentElement.dataset.installed ? { value: 'cals', icon: 'menu', label: t('calendars'), run: () => { openCals(); bnav.setCurrent(view); } } : null] });
   // on phones the button for a new event floats above the bar at the bottom (assets/savoffice/savoffice.js)
   const fab = h('sav-button.so-fab', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', label: t('new_event'), onclick: () => newEvent() });
   put(root, h('div.capp', top, h('div.cbody', side, h('div.cwrap', main, tray)), drawer, fab, bnav));
@@ -238,13 +254,14 @@ export async function calendarScreen(root, view = '', k = '', opts = {}) {
     const list = occurrences(a, b);
     const [k0, k1] = rangeOf(view, k);
     // the day view: the short weekday in a desktop bar («Wed 16 December 2026»), which also holds the search; on phones the title has a row of its own
-    const period = view === 'month' ? monthLabel(k) : view === 'day' ? (mobile() ? longDay(k) : dayLabel(k, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })) : view === 'agenda' ? `${dayLabel(k0, { day: 'numeric', month: 'short' })} – ${dayLabel(addDays(k1, -1), { day: 'numeric', month: 'short', year: 'numeric' })}` : weekTitle(k0, k1);
+    const period = view === 'month' ? monthLabel(k) : view === 'day' ? (inApp() ? dayLabel(k, { day: 'numeric', month: 'long', year: 'numeric' }) : mobile() ? longDay(k) : dayLabel(k, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })) : view === 'agenda' ? `${dayLabel(k0, { day: 'numeric', month: 'short' })} – ${dayLabel(addDays(k1, -1), { day: 'numeric', month: 'short', year: 'numeric' })}` : weekTitle(k0, k1);
     // the capital letter in the text itself (not ::first-letter, which the width of the title did not count: «Dicembre 20…»)
     title.textContent = period.charAt(0).toUpperCase() + period.slice(1);
     document.title = title.textContent + ' – SavCalendar';
     if (view === 'month') put(main, monthView(k, list, ctx, pick));
     else if (view === 'agenda') put(main, agendaView(k0, k1, list, ctx));
     else put(main, timeView(view === 'day' ? [k] : weekDays(k), list, ctx, pick));
+    if (slide) { main.firstElementChild?.classList.add(slide > 0 ? 'in-next' : 'in-prev'); slide = 0; }
     drawTray();
   }
 
@@ -254,29 +271,30 @@ export async function calendarScreen(root, view = '', k = '', opts = {}) {
     if (first) pick.list.push(first);
     if (view === 'agenda') return go(`#/week/${k}`);
     draw();
-    toast(t(view === 'month' ? 'pick_hint_month' : 'pick_hint'), 'primary', { duration: 6000 });
+    if (!mobile() && !inApp()) toast(t(view === 'month' ? 'pick_hint_month' : 'pick_hint'), 'primary', { duration: 6000 }); // small screens: the tray says it already, the notice covered its buttons
   }
   function drawTray() {
     tray.hidden = !pick.on;
+    if (pick.on && !pickBack) pickBack = window.savBack?.open(() => { pickBack = null; stopPick(); pick.redraw(); });
     if (!pick.on) return;
     const n = pick.list.length;
     put(tray, h('div.tray-in', icon('vote'), h('div.tray-t', h('b', n ? t(n === 1 ? 'picked_1' : 'picked_n', { n }) : t('pick_none')), h('small.muted', t(view === 'month' ? 'pick_hint_month' : 'pick_hint'))),
-      h('div.spacer'), btn(t('cancel'), { size: 'sm', appearance: 'ghost', onclick: () => { pick.on = false; pick.list = []; draw(); } }),
+      h('div.spacer'), btn(t('cancel'), { size: 'sm', appearance: 'ghost', onclick: () => { stopPick(); draw(); } }),
       btn(t('k_slots'), { size: 'sm', icon: 'ticket', disabled: !n, onclick: () => scheduleDialog('slots', pick.list, viewTz(), afterPick) }),
       primary(t('k_poll'), { size: 'sm', icon: 'vote', disabled: !n, onclick: () => scheduleDialog('poll', pick.list, viewTz(), afterPick) })));
   }
   /** The poll or the sheet is made: its dates show up in the calendar (SavSchedules layer). */
-  const afterPick = () => { pick.on = false; pick.list = []; changed(); };
+  const afterPick = () => { stopPick(); changed(); };
   pick.redraw = draw;
   pick.tray = drawTray;
 
   // ---------------------------------------------------------------- keys
   // the search: the field of the bar, or a window of its own where the bar has no room for it (a narrow one)
-  const findEvents = async () => {
+  async function findEvents() {
     if (q.getClientRects().length) { q.focus(); q.select?.(); return; }
     const term = ((await ask(t('search_events'), t('search'), q.value, t('search'))) || '').trim();
     if (term.length > 1) searchDialog(term, (o) => go(`#/day/${o}`));
-  };
+  }
   const onKey = (e) => {
     if (!e.defaultPrevented && (MAC ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f' && !q.getClientRects().length && !document.querySelector('sav-dialog[open]')) { e.preventDefault(); findEvents(); return; }
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || document.querySelector('sav-dialog[open]')) return;
@@ -304,8 +322,14 @@ export async function calendarScreen(root, view = '', k = '', opts = {}) {
   addEventListener('savcalendar-conflict', onConflict);
 
   if (prefs().view !== view && VIEWS.includes(view)) setPrefs({ view }).catch(() => {});
+  if (navigator.maxTouchPoints) swipe(main, (dir) => { slide = dir; step(dir); });
+  // turned (a tablet from upright to its side): the bar of the other shape
+  const wide = matchMedia('(max-width: 900px)'), onTurn = () => { layoutTitle(); draw(); };
+  wide.addEventListener('change', onTurn);
   drawSide();
-  put(main, view === 'agenda' ? skeleton('rows', { head: false }) : skeleton('calendar', { head: false }));
+  // what is already here is shown at once, and asked again behind it
+  if (range()[0] >= D.from && range()[1] <= D.to) draw();
+  else put(main, view === 'agenda' ? skeleton('rows', { head: false }) : skeleton('calendar', { head: false }));
   await refresh(true);
   // the link of an email about a comment (#/event/<id>, app.js): the event opens on its day, with its comments
   if (opts.open && side.isConnected) {
@@ -317,7 +341,7 @@ export async function calendarScreen(root, view = '', k = '', opts = {}) {
   // only by the screen still shown: a file of SavDrive arrives a moment after the first screen, which another one replaces
   // (app.js: route) while this one waits for the events; its sidebar is no longer in the page, nor would the import show there
   if (S.pendingFile && side.isConnected) { const f = S.pendingFile; S.pendingFile = null; openFile(api_side(), f, window.SavOffice?.driveBefore?.()); }
-  return () => { leaving = true; stopLive(); removeEventListener('savcalendar-conflict', onConflict); removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); };
+  return () => { leaving = true; stopLive(); wide.removeEventListener('change', onTurn); removeEventListener('savcalendar-conflict', onConflict); removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); };
 }
 
 function weekTitle(a, b) {
@@ -369,16 +393,19 @@ function monthView(k, list, ctx, pick) {
   const [k0] = rangeOf('month', k), [, m] = keyParts(k), today = todayKey(ctx.tz()), tz = ctx.tz();
   const on = new Set(shownDays()), cols = Array.from({ length: 7 }, (_, i) => addDays(k0, i)).filter((d) => on.has(weekday(d)));
   const names = cols.map((d) => h('div', dayLabel(d, { weekday: mobile() ? 'narrow' : 'short' })));
-  const max = mobile() ? 2 : 3;
+  const max = inApp() && innerHeight > 700 ? 4 : inApp() && innerHeight < 480 ? 2 : mobile() ? 2 : 3;
   const byDay = new Map();
   for (const o of list) for (let d = o.startKey; d < o.endKey; d = addDays(d, 1)) { if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(o); }
   const picked = new Set(pick.list.filter((p) => p.day).map((p) => p.day));
-  const cells = Array.from({ length: 42 }, (_, i) => addDays(k0, i)).filter((d) => on.has(weekday(d))).map((d) => {
+  // installed: only the weeks of the month, so each has more room
+  const weeks = inApp() ? [4, 5, 6].find((n) => keyParts(addDays(k0, n * 7))[1] !== m) || 6 : 6;
+  const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(k0, i)).filter((d) => on.has(weekday(d))).map((d) => {
     const items = (byDay.get(d) || []).sort((a, b) => (longOne(b) - longOne(a)) || a.s - b.s);
     const more = items.length - max;
     const cell = h('div.mcell' + (keyParts(d)[1] !== m ? '.out' : '') + (d === today ? '.today' : '') + (picked.has(d) ? '.picked' : ''), {
       onclick: () => {
         if (pick.on) { const at = pick.list.findIndex((p) => p.day === d); if (at >= 0) pick.list.splice(at, 1); else pick.list.push({ day: d }); return pick.redraw(); }
+        if (inApp()) return go(`#/day/${d}`); // under a finger a day opens, as in the calendars of phones: + makes the event
         quickCreate({ allDay: true, startKey: d, endKey: addDays(d, 1) }, ctx);
       },
       soMenu: placeMenu(pick, () => quickCreate({ allDay: true, startKey: d, endKey: addDays(d, 1) }, ctx), d),
@@ -389,12 +416,13 @@ function monthView(k, list, ctx, pick) {
     return cell;
   });
   void tz;
-  return h('div.month' + (pick.on ? '.picking' : ''), { style: `--cols:${cols.length}` }, h('div.mnames', names), h('div.mgrid', cells));
+  return h('div.month' + (pick.on ? '.picking' : ''), { style: `--cols:${cols.length};--weeks:${weeks}` }, h('div.mnames', names), h('div.mgrid', cells));
 }
 
 /** Everything of one day, in a dialog (from "+3 more"). */
 function dayList(d, items, ctx) {
-  const dlg = dialog({ title: longDay(d), width: '24rem', body: h('div.dlist', items.map((o) => { const c = chip(o, ctx, { bar: longOne(o) }); c.addEventListener('click', () => dlg.hide()); return c; })), actions: [{ label: t('open_day'), run: () => go(`#/day/${d}`) }, { label: t('close') }] });
+  const day = longDay(d);
+  const dlg = dialog({ title: day.charAt(0).toUpperCase() + day.slice(1), width: '24rem', body: h('div.dlist', items.map((o) => { const c = chip(o, ctx, { bar: longOne(o) }); c.addEventListener('click', () => dlg.hide()); return c; })), actions: [{ label: t('open_day'), run: () => go(`#/day/${d}`) }, { label: t('close') }] });
 }
 
 // ------------------------------------------------------------------ agenda
@@ -426,7 +454,9 @@ function layout(items) {
 
 function timeView(days, list, ctx, pick) {
   const tz = ctx.tz(), today = todayKey(tz), n = days.length;
-  const head = h('div.tv-head', { style: `--n:${n}` }, h('div.gut', h('small', tzShort(tz))), days.map((d) => h('button.tv-day' + (d === today ? '.today' : ''), { type: 'button', onclick: () => go(`#/day/${d}`) }, h('small', dayLabel(d, { weekday: 'short' })), h('b', String(keyParts(d)[2])))));
+  // installed on a phone or a tablet, one day has its whole week above it: another day is one tap away
+  const strip = n === 1 && inApp() ? Array.from({ length: 7 }, (_, i) => addDays(weekStart(days[0]), i)) : null;
+  const head = h('div.tv-head' + (strip ? '.strip' : ''), { style: `--n:${strip ? 7 : n}` }, h('div.gut', h('small', tzShort(tz))), (strip || days).map((d) => h('button.tv-day' + (d === today ? '.today' : '') + (strip && d === days[0] ? '.on' : ''), { type: 'button', 'aria-current': strip && d === days[0] ? 'date' : null, onclick: () => go(`#/day/${d}`) }, h('small', dayLabel(d, { weekday: 'short' })), h('b', String(keyParts(d)[2])))));
   const allRow = allDayRow(days, list, ctx, pick);
 
   // the hours
@@ -450,7 +480,7 @@ function timeView(days, list, ctx, pick) {
   const ti = days.indexOf(today);
   if (ti >= 0) { const p = parts(Date.now(), tz); body.append(h('div.now', { style: `--i:${ti};top:${(p.h * 60 + p.mi) * HH / 60}px` })); }
   const scroll = h('div.tv-scroll', body);
-  requestAnimationFrame(() => { const p = parts(Date.now(), tz), start = ti >= 0 ? Math.max(0, p.h - 2) : (prefs().dayStart ?? 8); scroll.scrollTop = start * HH; });
+  requestAnimationFrame(() => { const p = parts(Date.now(), tz), start = ti >= 0 ? Math.max(0, p.h - 2) : (prefs().dayStart ?? 8); scroll.scrollTop = hoursAt ?? start * HH; scroll.addEventListener('scroll', () => { if (scroll.isConnected) hoursAt = scroll.scrollTop; }, { passive: true }); });
   return h('div.tv' + (pick.on ? '.picking' : ''), head, allRow, scroll);
 }
 
@@ -467,7 +497,7 @@ function allDayRow(days, list, ctx, pick) {
   const bars = list.filter(longOne).map((o) => { const cs = days.map((d, i) => (d >= o.startKey && d < o.endKey ? i : -1)).filter((i) => i >= 0); return { o, a: cs[0], b: cs.length ? cs[cs.length - 1] + 1 : 0 }; }).filter((x) => x.b > x.a);
   const lanes = [];
   for (const x of bars.sort((p, q) => p.a - q.a || (q.b - q.a) - (p.b - p.a))) { let l = lanes.findIndex((end) => end <= x.a); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = x.b; x.lane = l; }
-  const max = mobile() ? 2 : 3, over = lanes.length > max, open = over && allOpen;
+  const max = inApp() && innerHeight < 480 ? 1 : mobile() ? 2 : 3, over = lanes.length > max, open = over && allOpen;
   const shown = over && !open ? max - 1 : lanes.length, rows = Math.max(1, over && !open ? max : lanes.length);
   const row = h('div.tv-all' + (open ? '.open' : '') + (n === 1 ? '.one' : ''), { style: `--n:${n}` });
   const toggle = (v) => { allOpen = v; row.replaceWith(allDayRow(days, list, ctx, pick)); };
@@ -600,9 +630,10 @@ function dragBlock(b, o, ctx, tz) {
       b.style.top = `${top0 + dy * HH / 60}px`;
       b.style.transform = `translateX(${dcol * col0.getBoundingClientRect().width}px)`;
     };
-    const up = () => {
+    const up = (ev) => {
       b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up);
-      if (!dragging) { openItem(o, ctx); return; }
+      // a finger that scrolls the hours, or goes to another day, starting from an event does not open it
+      if (!dragging) { if (ev.type === 'pointerup' && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 10) openItem(o, ctx); return; }
       if (!dy && !dcol) { b.classList.remove('dragging'); b.style.transform = ''; return; }
       // the days between the two columns (with hidden days they are more than the columns); across a change of summer
       // time a day is not 24 hours: the move keeps the wall clock of the view

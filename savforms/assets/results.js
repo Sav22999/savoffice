@@ -9,7 +9,7 @@ import { getLang, t, when } from './i18n.js';
 import { api, formLink, keep } from './store.js';
 import { OTHER, STATIC, kindIcon } from './models.js';
 import { answerText } from './inputs.js';
-import { headCard, themed } from './fill.js';
+import { backBtn, headCard, themed } from './fill.js';
 import { addDays, dayLabel, duration, moment } from './time.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
 
@@ -202,13 +202,14 @@ export async function ownerResults(box, F, ctx = {}) {
 
 /** The charts for who answered (#/s/<form>), when the form shows them. */
 export async function publicSummary(root, id) {
+  scrollTo(0, 0);
   if (!root.firstElementChild?.classList.contains('skel-form')) put(root, skeleton('form')); // the start may have put it already
   try {
     const r = await api('pub.summary', undefined, { id });
     const f = r.form;
     document.title = t('results_of', { t: f.title || t('untitled') }) + ' – SavForms';
     document.body.classList.add('filling');
-    put(root, themed(h('div.fill'), f.theme), h('header.ftop', h('a.fbrand', { href: './' }, h('img', { src: 'icons/favicon.svg', width: 22, height: 22, alt: '' }), h('span', 'Sav', h('b', 'Forms')))),
+    put(root, themed(h('div.fill'), f.theme), h('header.ftop', backBtn(), h('a.fbrand', { href: './' }, h('img', { src: 'icons/favicon.svg', width: 22, height: 22, alt: '' }), h('span', 'Sav', h('b', 'Forms')))),
       h('main.fwrap.results', headCard(f, h('p.muted', t('public_results', { n: r.summary.total })), h('div.prow', f.state === 'open' ? btn(t('answer_it'), { icon: 'pencil', size: 'sm', href: '#/f/' + f.id }) : null)), summaryView(f, r.summary, true)));
     root.firstChild.append(...[...root.childNodes].slice(1));
   } catch (e) {

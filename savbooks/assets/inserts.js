@@ -1,5 +1,5 @@
 /** Dialogs of what is inserted: link, note, formula, special characters, drawing, table. */
-import { btn, colorField, dialog, h, iconBtn, num, range, row, select, tile, toast, toggle } from './ui.js';
+import { autofocus, btn, colorField, dialog, h, iconBtn, num, range, row, select, tile, toast, toggle } from './ui.js';
 import { t } from './i18n.js';
 import { cleanHref, cleanNode, esc } from './clean.js';
 import { cleanObject, objectWidth } from './objects.js';
@@ -32,7 +32,7 @@ const FORMULAS = [['x^2'], ['x_i'], ['\\frac{a}{b}'], ['\\sqrt{x}'], ['\\sqrt[n]
 const GREEK = 'alpha beta gamma delta epsilon theta lambda mu pi rho sigma phi omega Delta Sigma Omega infty pm times cdot le ge ne approx to in subset cup cap forall exists partial nabla'.split(' ');
 export function mathDialog(W, span) {
   const { ed } = W, c = ed.caret() || W.lastCaret, block0 = span?.parentNode.matches('.eq');
-  const src = h('sav-textarea', { label: t('math_src'), rows: 3, value: span?.dataset.m || '', maxlength: 800, autofocus: true, spellcheck: 'false' }), view = h('div.mathview'), own = h('sav-switch', { checked: span ? block0 : true }, t('math_block'));
+  const src = h('sav-textarea', { label: t('math_src'), rows: 3, value: span?.dataset.m || '', maxlength: 800, autofocus, spellcheck: 'false' }), view = h('div.mathview'), own = h('sav-switch', { checked: span ? block0 : true }, t('math_block'));
   if (span) own.hidden = true;
   const paint = () => { view.innerHTML = src.value.trim() ? mathml(src.value, span ? block0 : own.checked) : ''; };
   src.addEventListener('input', paint);

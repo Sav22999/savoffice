@@ -1,5 +1,5 @@
 /** The side panel of the editor: elements to insert, properties, layouts, themes, pictures and videos. SavComponents only. */
-import { h, icon, btn, iconBtn, item, tile, segmented, dialog, $, $$, clamp, oops, ok, userSetting, mobile, pickFile } from './core.js';
+import { h, icon, btn, iconBtn, item, tile, segmented, dialog, $, $$, clamp, oops, ok, userSetting, installed, mobile, pickFile } from './core.js';
 import { t } from './i18n.js';
 import { THEMES, FONTS, FORMATS, slideContext, styleOf, context, gradient } from './themes.js';
 import { addDeckFont, fontDialog } from './fonts.js';
@@ -99,10 +99,11 @@ function drawing(cmds, box, stroke) {
 }
 export function elementsPanel(ed) {
   const drag = (what) => ({ draggable: true, ondragstart: (e) => { e.dataTransfer.setData('text/sp-insert', what); e.dataTransfer.effectAllowed = 'copy'; } });
-  const add = (what, label, body, cls = '') => tile(label, () => ed.insert(what), { ...drag(what), title: label, class: 'ins-t ' + cls }, body);
+  const put = (what) => { if (installed && mobile()) ed.setTab(''); ed.insert(what); }; // on a phone the slide needs the room of the panel
+  const add = (what, label, body, cls = '') => tile(label, () => put(what), { ...drag(what), title: label, class: 'ins-t ' + cls }, body);
   const txt = (role, label) => add('text:' + role, label, label, 'p-' + role);
   const shape = (s) => { const [w, hh] = /arrow|chevron|homeplate|speech|parallelogram|cloud|wave|half|trapezoid/.test(s) ? [40, 28] : s === 'rect' || s === 'round' ? [38, 28] : [30, 30]; return add('shape:' + s, t('sh_' + s), drawing(shapePath(s, w, hh), `${(w - 40) / 2 - 2} ${(hh - 34) / 2 - 2} 44 38`), 'sq'); };
-  const big = (what, ic, label, fn) => tile(label, fn || (() => ed.insert(what)), { ...(fn ? {} : drag(what)), class: 'ins-t big' }, icon(ic), h('span', label));
+  const big = (what, ic, label, fn) => tile(label, fn || (() => put(what)), { ...(fn ? {} : drag(what)), class: 'ins-t big' }, icon(ic), h('span', label));
   let q = '';
   const icons = h('div.pgrid'), search = h('sav-input', { size: 'sm', type: 'search', placeholder: t('search_icons'), clearable: true });
   const drawIcons = () => icons.replaceChildren(...ICON_NAMES.filter((n) => !q || n.includes(q)).slice(0, q ? 60 : 36).map((n) => add('icon:' + n, n, drawing(iconCmds(n), '-1 -1 26 26', true), 'sq')));
@@ -145,7 +146,7 @@ export function pagePanel(ed) {
 /** Asks for an icon to put on the page. Resolves with its name, or null. */
 export function pickIcon() {
   let dlg, res = null;
-  const grid = h('div.pgrid.wideicons'), q = h('sav-input', { type: 'search', placeholder: t('search_icons'), clearable: true, autofocus: true });
+  const grid = h('div.pgrid.wideicons'), q = h('sav-input', { type: 'search', placeholder: t('search_icons'), clearable: true, autofocus: !installed });
   const draw = () => { const w = q.value.trim().toLowerCase().replace(/\s+/g, '-'); grid.replaceChildren(...ICON_NAMES.filter((n) => !w || n.includes(w)).map((n) => tile(n, () => { res = n; dlg.close(n); }, { title: n, class: 'ins-t sq' }, drawing(iconCmds(n), '-1 -1 26 26', true)))); };
   q.addEventListener('input', draw); q.addEventListener('sav-clear', draw); q.addEventListener('keydown', (e) => e.stopPropagation());
   draw();

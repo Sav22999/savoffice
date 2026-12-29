@@ -4,8 +4,8 @@
  *   pages, scripts and styles: network first, the kept copy when offline · icons: kept copy first
  */
 importScripts('../assets/savoffice/offline-sw.js?v=2'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savsplits-64';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/offline-keep.js', '../assets/savoffice/report.js', '../assets/savoffice/levels.js', '../assets/savoffice/offline-queue.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
+const CACHE = 'savsplits-65';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/offline-keep.js', '../assets/savoffice/report.js', '../assets/savoffice/levels.js', '../assets/savoffice/offline-queue.js', '../identity/identity.css?v=5', '../identity/identity.js?v=6',
   ...['account.js', 'app.css', 'app.js', 'bankcsv.js', 'budget.js', 'changelog.js', 'clash.js', 'comments.js', 'expense.js', 'files.js', 'group.js', 'hero.js', 'home.js', 'i18n.js', 'icons.js', 'money.js', 'office.js', 'options.js', 'store.js', 'time.js', 'ui.js', 'version.js'].map((f) => 'assets/' + f)];
 
 self.addEventListener('install', (e) => e.waitUntil(self.SavOfficeData.fill(CACHE, SHELL).then(() => self.skipWaiting())));

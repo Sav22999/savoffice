@@ -362,6 +362,20 @@ const T = {
   k_new: ['A new code', 'Un nuovo codice'],
   k_lock: ['Lock or unlock the Vault', 'Blocca o sblocca il Vault'],
 };
+
+/** Installed on a phone or a tablet there is no browser to speak of: the device takes its place in the texts, and what needs a mouse is not named. */
+if (document.documentElement.dataset.installed) {
+  const say = (s) => s.replace(/\bin (this|your) browser\b/g, 'on $1 device').replace(/\bin questo browser\b/g, 'su questo dispositivo').replace(/\bnel tuo browser\b/g, 'sul tuo dispositivo')
+    .replace(/\b(this|your) browser\b/gi, '$1 device').replace(/\b(questo|tuo) browser\b/gi, '$1 dispositivo')
+    .replace(/settings of the browser( or of the device)?/g, 'settings of the device').replace(/impostazioni del browser( o del dispositivo)?/g, 'impostazioni del dispositivo');
+  for (const k in T) T[k] = T[k].map(say);
+  Object.assign(T, {
+    no_crypto_t: ['Open SavAuthenticator on an up-to-date device.', 'Apri SavAuthenticator su un dispositivo aggiornato.'],
+    imp_intro: ['Choose the export of your old app, or paste its text. Nothing leaves this device before being encrypted.', 'Scegli l’export della tua vecchia app, oppure incolla il suo testo. Niente esce da questo dispositivo prima di essere cifrato.'],
+    imp_drop: ['Choose the file (also a PDF), or a picture of the QR code', 'Scegli il file (anche un PDF), o un’immagine del codice QR'],
+    sort_manual_t: ['Codes: hold the handle of a code and drag it where you want it', 'Codici: tieni premuta la maniglia di un codice e trascinalo dove vuoi'],
+  });
+}
 let lang = (() => { try { return localStorage.getItem('savauthenticator-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
 /** The locale of dates: British English, or Italian */

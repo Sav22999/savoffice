@@ -1,7 +1,15 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.17';
+export const VERSION = '1.2.18';
 
 export const CHANGES = [
+  {
+    v: '1.2.18', date: '2026-12-29', items: [
+      ['In the installed app a page of the diary has a bar with a back arrow, and the day and the time are in the page', 'Nell’app installata una pagina del diario ha una barra con la freccia per tornare indietro, e giorno e ora sono nella pagina'],
+      ['What you are writing is saved also when you leave the app for another one', 'Quello che stai scrivendo si salva anche quando passi a un’altra app'],
+      ['In the installed app the list of the pages goes on by itself while you scroll', 'Nell’app installata l’elenco delle pagine continua da solo mentre scorri'],
+      ['In the installed app the Vault is created on one screen', 'Nell’app installata il Vault si crea in una sola schermata'],
+    ],
+  },
   {
     v: '1.2.17', date: '2026-12-29', items: [
       ['In the search of actions (⌘J or Ctrl+J) there are also the mood, the weather, the filters, the photos and the fields of the page', 'Nella ricerca delle azioni (⌘J o Ctrl+J) ci sono anche l’umore, il meteo, i filtri, le foto e i campi della pagina'],

@@ -1,7 +1,14 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.9';
+export const VERSION = '1.6.10';
 
 export const CHANGES = [
+  {
+    v: '1.6.10', date: '2026-12-29', items: [
+      ['In the installed app, on a phone: your schedules are the first thing you see, every page has its back arrow and the bars take less room', 'Nell’app installata, sul telefono: le tue pianificazioni sono la prima cosa che vedi, ogni pagina ha la freccia per tornare indietro e le barre occupano meno spazio'],
+      ['In the installed app the back of the phone closes the open panel first, then leaves the schedule', 'Nell’app installata il tasto indietro del telefono chiude prima il pannello aperto, poi esce dalla pianificazione'],
+      ['On a phone held sideways the panels of a schedule are at the side, so the calendar has room', 'Con il telefono in orizzontale i pannelli di una pianificazione sono di lato, così il calendario ha spazio'],
+    ],
+  },
   {
     v: '1.6.9', date: '2026-12-29', items: [
       ['The search of actions (⌘J or Ctrl+J) finds each section of the settings, also by the names of what is in it, and opens also while you write in a field; the actions of a menu carry the name of what they act on', 'La ricerca delle azioni (⌘J o Ctrl+J) trova ogni sezione delle impostazioni, anche dai nomi di ciò che contiene, e si apre anche mentre scrivi in un campo; le azioni di un menu portano il nome di ciò su cui agiscono'],

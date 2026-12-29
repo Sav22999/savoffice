@@ -7,7 +7,7 @@
  *                               only while the report is open: every look is written in the log of the administrators
  * Whoever sees it can report the calendar, or one of its events (../../assets/savoffice/report.js).
  */
-import { btn, copyText, dialog, empty, errText, h, icon, iconBtn, primary, put, toast } from './ui.js';
+import { btn, copyText, dialog, empty, errText, h, icon, iconBtn, inApp, primary, put, toast } from './ui.js';
 import { t, getLang } from './i18n.js';
 import { S, api, calById } from './store.js';
 import { brand, credit, go, prefs } from './account.js';
@@ -103,7 +103,7 @@ async function page(root, src, o = {}) {
     : [primary(t('link_open'), { icon: 'calendar', href: '#/' })];
   if (info.feed) acts.push(btn(t('link_subscribe'), { icon: 'rss', onclick: () => copyText(info.feed.replace(/^https?:\/\//, 'webcal://'), t('link_copied')), title: t('link_subscribe_t') }));
   put(root, h('div.lkpage',
-    h('header.ltop', brand(S.user ? '#/' : '#/welcome'), h('div.spacer'), S.user ? null : btn(t('sign_in'), { appearance: 'outline', href: '#/signin', onclick: () => sessionStorage.setItem('savcalendar-next', location.hash) })),
+    h('header.ltop', inApp() && !o.review ? iconBtn('arrow-left', t('back'), () => (history.length > 1 ? history.back() : go('#/')), { class: 'lkback' }) : null, brand(S.user ? '#/' : '#/welcome'), h('div.spacer'), S.user ? null : btn(t('sign_in'), { appearance: 'outline', href: '#/signin', onclick: () => sessionStorage.setItem('savcalendar-next', location.hash) })),
     h('main.lkmain',
       o.review ? h('sav-alert', { variant: 'warning', appearance: 'soft' }, icon('eye', { slot: 'icon' }), h('b', t('review_title')), ' ', t('review_t')) : null,
       o.review && info.suspended ? h('sav-alert', { variant: 'danger', appearance: 'soft' }, icon('ban', { slot: 'icon' }), t('review_suspended', { note: info.suspended.note || '—' })) : null,

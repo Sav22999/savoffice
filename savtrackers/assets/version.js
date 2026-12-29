@@ -1,7 +1,15 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.3';
+export const VERSION = '1.2.4';
 
 export const CHANGES = [
+  {
+    v: '1.2.4', date: '2026-12-29', items: [
+      ['Writing in an item no longer makes the page scroll away and stay empty', 'Scrivere in un elemento non fa più scorrere via la pagina lasciandola vuota'],
+      ['In the installed app trackers and items have a back arrow, and «back» closes the open panel or the cooking mode first', 'Nell’app installata tracker ed elementi hanno la freccia per tornare indietro, e «indietro» chiude prima il pannello aperto o la modalità cucina'],
+      ['On a phone the + button no longer covers the open panel, and a tap beside the list of the trackers closes it', 'Sul telefono il pulsante + non copre più il pannello aperto, e un tocco accanto all’elenco dei tracker lo chiude'],
+      ['What’s new has its cards again, as in the other apps', 'Le novità hanno di nuovo i loro riquadri, come nelle altre app'],
+    ],
+  },
   {
     v: '1.2.3', date: '2026-12-29', items: [
       ['In the search of actions there are also the search inside a tracker and «Save now» in an item', 'Nella ricerca delle azioni ci sono anche la ricerca dentro un tracker e «Salva subito» in un elemento'],

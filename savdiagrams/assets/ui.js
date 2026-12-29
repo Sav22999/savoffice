@@ -4,6 +4,9 @@ import { svg } from './icons.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet (assets/savoffice/boot.js); inApp: with the one-column layout of phones and small tablets;
+ *  touch: a finger has no files to drag and nothing to hover. */
+export const installed = !!document.documentElement.dataset.installed, inApp = () => installed && mobile(), touch = installed || matchMedia('(hover: none) and (pointer: coarse)').matches;
 /** Ctrl or Cmd, as people read it. */
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 
@@ -57,17 +60,19 @@ export const item = (value, ic, label, o = {}) => h('sav-menu-item', { value, va
 
 /** items: [icon, label, run, {kbd, danger, check, disabled, style}] | '-' | {head} | Node | falsy */
 function fillMenu(d, items) {
-  const list = items.filter(Boolean);
+  const list = menuList(items, o.label);
   list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3])));
   d.addEventListener('sav-select', (e) => { const i = list[+e.detail.value]; if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
   return d;
 }
+/** The items of a menu. On a phone it is a sheet with its title: a first line that says the same is left out. */
+const menuList = (items, label) => { const list = items.filter(Boolean); return list[0]?.head && list[0].head === label && matchMedia('(max-width: 640px)').matches ? list.slice(1) : list; };
 /** A menu of a button. items may be a function, asked again every time it opens. */
 export function drop(trigger, items, o = {}) {
   trigger.slot = 'trigger';
   const d = h('sav-dropdown', { placement: o.placement || 'bottom-start', label: o.label || trigger.getAttribute('label') || trigger.textContent, 'sheet-on-mobile': o.sheet !== false }, trigger);
   let list = [];
-  const build = () => { for (const x of [...d.children]) if (x !== trigger) x.remove(); list = (typeof items === 'function' ? items() : items).filter(Boolean); list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3]))); };
+  const build = () => { for (const x of [...d.children]) if (x !== trigger) x.remove(); list = menuList(typeof items === 'function' ? items() : items, d.getAttribute('label')); list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3]))); };
   if (typeof items === 'function') { for (const ev of ['pointerdown', 'keydown']) trigger.addEventListener(ev, () => { if (!d.open) build(); }, true); } else build();
   d.addEventListener('sav-select', (e) => { e.stopPropagation(); const i = list[+e.detail.value]; if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
   return d;
@@ -169,7 +174,9 @@ export function dialog({ title, body, actions = [], width = '30rem', onclose, cl
   return d;
 }
 export const confirm = (title, text, label, danger = true) => new Promise((res) => { let yes = false; dialog({ title, width: '27rem', body: h('p', text), actions: [{ label: t('cancel') }, { label, danger, primary: !danger, run: () => { yes = true; } }], onclose: () => res(yes) }); });
-export const ask = (title, label, value = '', okLabel = t('save')) => new Promise((res) => { let out = null; const i = h('sav-input', { label, value, maxlength: 160, autofocus: true }); dialog({ title, width: '26rem', body: i, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = i.value.trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }); });
+/** A name that is there already is chosen whole when its window opens: what is typed takes its place, instead of going after it. */
+export const whole = (i) => { i.addEventListener('focusin', () => requestAnimationFrame(() => i.select?.()), { once: true }); return i; };
+export const ask = (title, label, value = '', okLabel = t('save')) => new Promise((res) => { let out = null; const i = whole(h('sav-input', { label, value, maxlength: 160, autofocus: true, enterkeyhint: 'done' })); dialog({ title, width: '26rem', body: i, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = i.value.trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }); });
 
 export const hue = (n) => [...(n || '')].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 360, 7);
 export const face = (name, hh, size = 32) => h('sav-avatar', { label: name, title: name, style: `--size:${size}px;--sav-avatar-size:${size}px;background:hsl(${hh ?? hue(name)} 48% 38%);color:#fff;border-radius:50%` });

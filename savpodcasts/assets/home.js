@@ -3,7 +3,7 @@
  * feeds that are old are read again (pod.refresh, again while some are still arriving after an import): when something
  * new came, the lists are drawn again.
  */
-import { btn, empty, fail, h, primary, put, soItems, toggle } from './ui.js';
+import { btn, empty, fail, h, primary, put, soItems, toggle, goesOn } from './ui.js';
 import { t } from './i18n.js';
 import { EPS, S, api, keep } from './store.js';
 import { commands, followedCommands, prefs, setPrefs } from './account.js';
@@ -108,11 +108,13 @@ export async function homeScreen(root) {
       const x = await api('pod.home', undefined, { before: latest[latest.length - 1]?.date });
       latest = latest.concat(keep(x.latest));
       fill();
-      if (!x.more) b.remove();
+      if (!x.more) b.remove(); else goesOn(moreBox);
     } }) : null;
+    const moreBox = h('div', loadMore);
+    goesOn(moreBox);
     const hideSw = toggle(t('hide_played'), hide, (v) => { hide = v; setPrefs({ hidePlayed: v }).catch(() => {}); fill(); });
     // last and quieter: what was listened to the end lately
-    put(body, contBox, showNew ? [section(t('new_eps'), hideSw), latest.length ? list : empty('podcast', t('no_eps'), ''), loadMore] : null, againBox,
+    put(body, contBox, showNew ? [section(t('new_eps'), hideSw), latest.length ? list : empty('podcast', t('no_eps'), ''), moreBox] : null, againBox,
       !contBox && !againBox && !showNew ? empty('home', t('home_all_hidden'), t('home_all_hidden_t'), btn(t('open_settings'), { icon: 'settings', href: '#/settings/home' })) : null);
   };
 

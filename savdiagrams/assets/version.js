@@ -1,7 +1,14 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.6';
+export const VERSION = '1.5.7';
 
 export const CHANGES = [
+  {
+    v: '1.5.7', date: '2026-12-29', items: [
+      ['In the installed app the editor is made for fingers: larger tools as wide as the phone, the zoom at the top where it covers nothing, an arrow to go back and the comments in a panel that leaves the diagram in sight', 'Nell’app installata l’editor è fatto per le dita: strumenti più grandi, larghi quanto il telefono, lo zoom in alto dove non copre niente, una freccia per tornare indietro e i commenti in un pannello che lascia vedere il diagramma'],
+      ['A diagram never opens on an empty point of the page: if nothing of it would be in sight, it is shown whole', 'Un diagramma non si apre più su un punto vuoto della pagina: se non se ne vedrebbe niente, viene mostrato tutto'],
+      ['When you rename something the name is already selected: what you type takes its place', 'Quando rinomini qualcosa il nome è già selezionato: ciò che scrivi prende il suo posto'],
+    ],
+  },
   {
     v: '1.5.6', date: '2026-12-29', items: [
       ['In the search of actions there are also what you can do with the shapes selected: copy, lock, add a sibling, order, align', 'Nella ricerca delle azioni ci sono anche ciò che si può fare con le forme selezionate: copia, blocca, aggiungi un fratello, ordina, allinea'],

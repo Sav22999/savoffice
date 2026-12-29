@@ -4,6 +4,23 @@ import { svg } from './icons.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet (../assets/savoffice/boot.js), on a screen where the places are in the bar at the bottom. */
+export const inApp = () => !!document.documentElement.dataset.installed && mobile();
+/** A finger that moves sideways on el: run(1) to the left (what comes next), run(-1) to the right. What is under the finger
+ *  follows it; not from the edges of the screen (there the system goes back). Moving up and down scrolls, as always. */
+export function swipe(el, run) {
+  let x0 = 0, y0 = 0, dx = 0, on = null, t0 = 0;
+  const move = (v, ease) => { const c = el.firstElementChild; if (c) { c.style.transition = ease ? 'transform .18s ease' : ''; c.style.transform = v ? `translateX(${v}px)` : ''; } };
+  el.addEventListener('touchstart', (e) => { const p = e.touches[0]; on = e.touches.length === 1 && p.clientX > 24 && p.clientX < innerWidth - 24 ? null : false; x0 = p.clientX; y0 = p.clientY; dx = 0; t0 = e.timeStamp; }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (on === false) return;
+    const p = e.touches[0]; dx = p.clientX - x0;
+    if (on === null && Math.hypot(dx, p.clientY - y0) > 10) on = Math.abs(dx) > Math.abs(p.clientY - y0) * 1.4;
+    if (on) move(dx * .85);
+  }, { passive: true });
+  const end = (e) => { if (!on) return; on = false; const far = Math.abs(dx) > Math.min(110, innerWidth / 4) || (Math.abs(dx) > 35 && e.timeStamp - t0 < 260); if (e.type === 'touchend' && far) run(dx < 0 ? 1 : -1); else move(0, true); };
+  el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+}
 /** Ctrl or Cmd, as people read it. */
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 
@@ -144,7 +161,7 @@ export const colorField = (label, value, onpick, opt = {}) => h('div.cf', h('spa
 // ------------------------------------------------------------------ dialogs
 
 /** dialog({title, body, actions: [{label, primary, danger, run}], width}); run returning false keeps it open. */
-export function dialog({ title, body, actions = [], width = '30rem', onclose, cls }) {
+export function dialog({ title, body, actions = [], width = '30rem', onclose, cls, guard }) {
   const d = h('sav-dialog' + (cls ? '.' + cls : ''), { label: title, style: `--width:min(${width}, calc(100vw - 2rem))`, 'sheet-on-mobile': true });
   d.append(...[body].flat().filter(Boolean));
   const err = h('sav-alert', { variant: 'danger', hidden: true, class: 'dlg-err' });
@@ -161,6 +178,12 @@ export function dialog({ title, body, actions = [], width = '30rem', onclose, cl
   }
   document.body.append(d);
   d.addEventListener('sav-after-hide', (e) => { if (e.target !== d) return; d.remove(); onclose?.(); });
+  // guard: what was typed is not lost by a slip (the back of the phone, a tap outside, Escape): it asks first; "Cancel" closes at once
+  if (guard) {
+    let typed = false;
+    for (const n of ['input', 'change']) d.addEventListener(n, () => { typed = true; });
+    d.addEventListener('sav-request-close', (e) => { if (e.target !== d || !typed) return; e.preventDefault(); confirm(t('leave_q'), t('leave_t'), t('leave_go')).then((yes) => { if (yes) d.hide(); }); });
+  }
   d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && d.primary && /^(sav-input|sav-password)$/.test(e.target.localName) && !e.defaultPrevented) { e.preventDefault(); d.primary.click(); } });
   customElements.whenDefined('sav-dialog').then(() => d.show());
   return d;

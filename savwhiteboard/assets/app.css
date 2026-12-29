@@ -273,3 +273,32 @@ body.onboard .so-guest { top: calc(max(.6rem, env(safe-area-inset-top)) + 3.6rem
 .cmts .cmh { display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; } .cmts .cmh b { font-size: .88rem; } .cmts .cmh small, .cmts .cmn { color: var(--sav-color-text-muted); font-size: .76rem; }
 .cmts .cm p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
 .cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }
+
+/* installed on a phone or a tablet (html[data-installed]): the star is in the menu of a card, here it only marks; the name has the width of the card */
+html[data-installed] .cinfo .starb:not(.on) { display: none; }
+@media (max-width: 640px) {
+  html[data-installed] .cinfo { gap: 0; padding: .6rem .1rem .65rem .75rem; } html[data-installed] .cinfo b { font-size: .92rem; } html[data-installed] .grid .card > .cinfo > :is(sav-dropdown, .starb) { margin-top: -.35rem; }
+}
+
+/* installed: the editor. The way back is an arrow, also where the logo was */
+html[data-installed] .wtop .mback { display: inline-flex; } html[data-installed] .wtop .wbrand { display: none; }
+html[data-installed] .wb { overflow: clip; } /* a panel out of sight, or a field with the keyboard, never moves the canvas with its bars */
+@media (max-width: 640px) {
+  /* the title has the room of what is in ⋮ too */
+  html[data-installed] .wtop :is(.dlb, .cmbw:has(> [hidden])) { display: none; }
+  /* the comments over the first half, what they are about under them; the whole height while one is written */
+  html[data-installed] .cpanel { left: .5rem; right: .5rem; width: auto; bottom: auto; height: 54%; } html[data-installed][data-keyboard] .cpanel { bottom: .5rem; height: auto; }
+  /* the tools as wide as the screen, each as large as a finger */
+  html[data-installed] .dock { left: .5rem; right: .5rem; max-width: none; transform: none; align-items: stretch; }
+  html[data-installed] .tools { justify-content: space-between; } html[data-installed] .tools sav-button { --_h: 2.5rem; }
+  html[data-installed] .props { max-width: none; } html[data-installed] .props sav-button { --_h: 2.35rem; }
+  html[data-installed] .props .psep { display: none; }
+  html[data-installed] .props .pgroup:has(> .sws) { flex: 1 1 100%; flex-wrap: nowrap; gap: 0; } html[data-installed] .props .sws { flex: 1 1 auto; min-width: 0; }
+  html[data-installed] .props .szs { flex: 1 1 9rem; min-width: 0; }
+  html[data-installed] .props :is(.sws, .szs)::part(base) { display: flex; flex-wrap: nowrap; overflow: visible; }
+  html[data-installed] .props :is(.sws, .szs) sav-radio { flex: 1 1 0; min-width: 0; } html[data-installed] .props :is(.sws, .szs) sav-radio::part(base) { flex: 1; min-width: 0; padding: 0; }
+}
+@media (min-width: 641px) and (max-height: 500px) { /* a phone on its side: the options in one row, the board stays in sight */
+  html[data-installed] .props, html[data-installed] .props .pgroup { flex-wrap: nowrap; } html[data-installed] .props { justify-content: safe center; max-width: 100%; }
+  html[data-installed] .props :is(.sws, .szs) sav-radio::part(base) { min-width: 1.75rem; padding: 0; }
+}

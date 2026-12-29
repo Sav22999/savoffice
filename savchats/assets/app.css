@@ -649,3 +649,7 @@ a.lp:hover { border-color: var(--sav-color-border-strong, var(--sav-color-text-m
 .invlist{display:grid;gap:.4rem}
 .invrow{align-items:center}
 .invrow .grow{display:grid}
+
+/* ------------------------------------------------------------------ installed on a phone or a tablet */
+/* the keyboard open: the chat is as high as what is left (chats.js), and there is no line of the phone to stay over */
+:root[data-installed][data-keyboard] .writer { height: var(--left-h, 100dvh); } :root[data-installed][data-keyboard] .vcomp { padding-bottom: .5rem; }

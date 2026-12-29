@@ -347,7 +347,7 @@ function listPage() {
 /** What can be done with a contact of the list, as on the rows of SavContacts. */
 function contactMenu(k) {
   const to = '#/contacts/' + k.id;
-  return [['folder-open', t('open'), () => go(to)], ['app-window', t('new_tab'), () => window.open(location.pathname + to, '_blank', 'noopener')], '-',
+  return [['folder-open', t('open'), () => go(to)], document.documentElement.dataset.installed ? null : ['app-window', t('new_tab'), () => window.open(location.pathname + to, '_blank', 'noopener')], '-',
     ['message-circle', t('message'), () => go('#/c/' + directWith(k.id).uid)], ['scan-line', t('verify'), () => verifyDialog(k.id)], ['pencil', t('rename'), () => renameContact(k.id)], '-',
     ['ban', t(k.blocked ? 'unblock' : 'block'), () => putContact({ id: k.id, blocked: !k.blocked })],
     ['flag', t('report'), () => import('./reports.js').then((x) => x.reportChat(directWith(k.id))).catch(fail), { danger: true }],

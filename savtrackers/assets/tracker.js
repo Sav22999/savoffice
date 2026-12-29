@@ -5,7 +5,7 @@
  * fields, look, opening, share, the shopping list of the recipes, backup). Opened from its read-only link it can only be read.
  */
 import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
-import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, mobile, primary, put, select, tile, toast, waiting } from './ui.js';
+import { backCloses, btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, mobile, primary, put, select, tile, toast, waiting } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, loadTracker, photoUrl, setTracker } from './store.js';
 import { commands, go, langButton, prefs, setPrefs, userMenu } from './account.js';
@@ -208,7 +208,8 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   title.addEventListener('input', () => { tracker.name = title.value.trim(); later(); drawRows(); document.title = `${tracker.name || t('untitled')} – SavTrackers`; search.placeholder = t('search_in', { n: tracker.name }); });
   const kind = h('span.etk', { style: `--c:${tracker.color}` }, icon(tracker.icon || 'list-checks'), h('span', own ? tpl ? tpl[3] : t('tpl_own') : t('shared_by', { n: S.T.by || '' })));
   const etitle = h('div.etitle', title, h('div.esub', kind, status));
-  const homeA = h('a.ehome', { href: own ? '#/' : base, title: 'SavTrackers', 'aria-label': 'SavTrackers' }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
+  const homeA = document.documentElement.dataset.installed ? h('a.ehome.eback', { href: S.user ? '#/' : '#/welcome', 'aria-label': t('my_trackers') }, icon('arrow-left'))
+    : h('a.ehome', { href: own ? '#/' : base, title: 'SavTrackers', 'aria-label': 'SavTrackers' }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
   const star = own ? h('sav-favourite-button', { icon: 'star', appearance: 'ghost', label: t('starred'), pressed: !!tracker.starred }) : null;
   const setStar = (on) => { tracker.starred = on; if (star) star.pressed = on; setTracker({ id: tracker.id, starred: on }); api('trk.tracker.star', { id: tracker.id, on }).catch(fail); };
   star?.addEventListener('change', (e) => setStar(!!e.detail?.pressed));
@@ -335,6 +336,9 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   const frame = h('div.writer.trackw', { style: `--tc:${tracker.color}` }, susNote ? h('div', top, susNote) : top, tools, h('div.emain', left, h('section.ecenter', h('div.desk', h('div.tpaper', backRow, body)), bottom), panel, rail));
   if (hasLeft && !mobile() && localStorage.getItem(LK) !== '0') frame.classList.add('left-open');
   leftB?.on(frame.classList.contains('left-open'));
+  backCloses(frame, 'has-panel', () => { if (tab) setTab(tab); }); backCloses(frame, 'left-open', () => toggleLeft(false));
+  // on a phone the list lies over the page: a tap beside it closes it
+  frame.querySelector('.ecenter').addEventListener('click', (e) => { if (mobile() && frame.classList.contains('left-open')) { e.preventDefault(); e.stopPropagation(); toggleLeft(false); } }, true);
   if (tab) frame.classList.add('has-panel');
   put(root, frame);
   drawViews(); drawRail(); drawPanel(); draw();

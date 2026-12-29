@@ -1,7 +1,15 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.8';
+export const VERSION = '1.3.9';
 
 export const CHANGES = [
+  {
+    v: '1.3.9', date: '2026-12-29', items: [
+      ['In the installed app, on phones and tablets: hold a finger on a file to choose it, then tap the others; how many are chosen is at the top and what you can do with them is at the bottom, under the thumb', 'Nell’app installata, su telefoni e tablet: tieni il dito su un file per selezionarlo, poi tocca gli altri; in alto c’è quanti sono e in basso, sotto il pollice, che cosa puoi farne'],
+      ['In the installed app a folder has its name with the way back, and going back finds the list where you left it', 'Nell’app installata una cartella ha il suo nome con la freccia per tornare indietro, e tornando ritrovi l’elenco dove l’avevi lasciato'],
+      ['In the installed app sorting, the list or the cards and the rest are buttons on one row, and the button + no longer covers «New folder» in an empty drive', 'Nell’app installata ordine, elenco o schede e il resto sono pulsanti su una sola riga, e il pulsante + non copre più «Nuova cartella» in un drive vuoto'],
+      ['When you rename something the name is already selected: what you type takes its place', 'Quando rinomini qualcosa il nome è già selezionato: ciò che scrivi prende il suo posto'],
+    ],
+  },
   {
     v: '1.3.8', date: '2026-12-29', items: [
       ['The address of a file in Recent or Favourites opens its preview, or the folder: links from outside, such as widgets, get straight to it.', 'L\'indirizzo di un file in Recenti o Preferiti apre la sua anteprima, o la cartella: i collegamenti da fuori, come i widget, ci arrivano subito.'],

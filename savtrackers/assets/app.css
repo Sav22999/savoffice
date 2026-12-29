@@ -400,7 +400,7 @@ body.cooking { overflow: hidden; }
 .irt { display: grid; min-width: 0; flex: 1; line-height: 1.25; } .irt b { font-size: .86rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .irt small { font-size: .74rem; color: var(--sav-color-text-muted); }
 .ist { flex: none; color: var(--sav-color-warning); font-size: .85rem; }
 .ecenter { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
-.desk { overflow: auto; padding: 1.2rem 1rem 30vh; overscroll-behavior: contain; }
+.desk { position: relative; overflow: auto; padding: 1.2rem 1rem 30vh; overscroll-behavior: contain; }
 .ipaper { width: 100%; max-width: 880px; margin: 0 auto; }
 .ebottom { display: flex; align-items: center; gap: .15rem; padding: .2rem .6rem; min-height: 2.6rem; background: var(--sav-color-surface); border-top: 1px solid var(--sav-color-border); font-variant-numeric: tabular-nums; }
 .epos { padding: 0 .3rem; } .efill { color: var(--sav-color-text-muted); margin-left: .6rem; }
@@ -475,3 +475,28 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; }
         .sav-theme-auto :where(.rate, .ist) { color: var(--sav-color-warning); }
     }
 }
+@media (hover: none) { .starb { opacity: 1; } } /* no pointer to show it */
+
+/* ------------------------------------------------------------------ installed on a phone or a tablet */
+/* the templates of a new tracker: small tiles, three in a row, so the rest of the window is in sight too */
+@media (max-width: 640px) {
+  :root[data-installed] .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } :root[data-installed] .pret small { display: none; }
+  :root[data-installed] .pret::part(body) { flex-direction: column; gap: .3rem; padding: .6rem .3rem; text-align: center; } :root[data-installed] .pret strong { font-size: .78rem; line-height: 1.2; }
+}
+/* the cards are narrow: the star is in their menu, and shows once it is on */
+@media (max-width: 640px) { :root[data-installed] .card .starb:not(.on) { display: none; } }
+/* an arrow back in the place of the logo: on an item it goes to its tracker, so the row over the page is not needed */
+:root[data-installed] .eback { width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 50%; color: inherit; font-size: 1.3rem; } :root[data-installed] .eback:active { background: var(--sav-color-surface-2); }
+:root[data-installed] .pback { display: none; }
+@media (max-width: 640px) { :root[data-installed] .etop .umenu:has(sav-avatar) { display: none; } } /* the account is in the bar of the home */
+@media (max-width: 900px) { .norail .ebottom { padding-bottom: max(.2rem, env(safe-area-inset-bottom)); } } /* nothing under it on an item: over the line of the phone */
+@media (max-width: 640px) { .grid .cthumb .ckind { display: none; } .grid .cthumb { padding: 0 .75rem; gap: .65rem; } sav-stat { --sav-stat-size: 1.25rem; } }
+@media (max-width: 900px) { :root .has-panel .ttools .enew.so-fabm { display: none; } } /* it would be over the buttons of the open panel */
+/* the page of the changes, as in the other apps */
+.chlog .vlist { display: grid; gap: 1rem; margin-top: 1.2rem; max-width: 46rem; }
+.vcard { background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 16px; padding: 1rem 1.2rem 1.1rem; }
+.chhead { display: flex; align-items: center; gap: .6rem; } .chhead .grow { flex: 1; } .chhead time { color: var(--sav-color-text-muted); font-size: .85rem; }
+.vnow { color: var(--sav-color-primary); font-weight: 600; }
+.vcard ul { margin: .75rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; } .vcard li { line-height: 1.45; }
+.credit .vlink { font-variant-numeric: tabular-nums; text-decoration: none; padding: .05rem .5rem; border-radius: 99px; border: 1px solid var(--sav-color-border); }
+.credit .vlink:hover { border-color: currentColor; }

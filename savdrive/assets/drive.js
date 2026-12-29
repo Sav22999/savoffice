@@ -4,7 +4,7 @@
  *   #/  My drive · #/f/<id> a folder · #/recent · #/starred · #/shared · #/temp (temporary links: assets/temp.js) · #/trash · #/search/<words> · #/vault[/<id>] (vault.js)
  */
 import { qr } from './qr.js';
-import { ask, btn, renameDialog, bytes, confirm, copyText, ctxAt, dialog, drop, empty, errText, face, fail, h, icon, iconBtn, item, menuAt, mobile, primary, put, segmented, select, toast } from './ui.js';
+import { ask, backBtn, btn, chooser, dropBtn, inApp, installed, selBar, renameDialog, bytes, confirm, copyText, ctxAt, dialog, drop, empty, errText, face, fail, h, icon, iconBtn, item, menuAt, mobile, primary, put, scrolls, segmented, select, toast, whole } from './ui.js';
 import { getLang, has, t, when } from './i18n.js';
 import { eta, duration, aboutLeft } from '../../assets/savoffice/eta.js';
 import { S, api, apiAgain, readable, fileUrl, heicThumb, lazyImg, sendCover, setExtraRequests, setUploading, thumbFor, thumbUrl, upload, onOtherTab } from './store.js';
@@ -542,7 +542,7 @@ export async function home(root, a, b, c) {
   const office = a === 'o' && /^sav[a-z]+$/.test(b || '') ? { app: b, folder: c ? decodeURIComponent(c) : null } : null;
   const where = office ? 'office' : a === 'f' && b ? b : VIEWS[a] ? a : a === 'search' ? 'search' : a === 'vault' ? 'vault' : 'root';
   const q = a === 'search' ? decodeURIComponent(b || '') : '';
-  const sel = new Set();
+  const sel = new Set(), choose = chooser(sel, () => draw());
   let data = { items: [], path: [] }, alive = true, dragging = null, viewer = null; // viewer: the preview open now
 
   // --- header
@@ -591,7 +591,7 @@ export async function home(root, a, b, c) {
     const b = HOME ? HOME.bar('savdrive', PLACES()) : { defs: PLACES(), max: 5 };
     return window.SavOffice.bottomNav({ label: t('places'), current: placeOf(), max: b.max,
       items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: placeHref(d.id) })),
-      more: [['settings', t('settings'), () => go('#/settings')]] });
+      more: HOME ? [] : [['settings', t('settings'), () => go('#/settings')]] });
   };
   let bnav = bottom();
   const bcurrent = (v) => bnav?.setCurrent(v);
@@ -614,7 +614,7 @@ export async function home(root, a, b, c) {
   const sortBy = () => prefs().sort || 'name';
 
   const ipanel = h('aside.ipanel', { 'aria-label': t('details') });
-  const newSlot = where === 'vault' ? h('div.newd') : newMenu(); // the Vault puts its own New there
+  const newSlot = where === 'vault' || (where === 'trash' && inApp()) ? h('div.newd') : where === 'temp' && inApp() ? h('div.newd', primary(t('temp_new'), { icon: 'plus', size: 'lg', class: 'newb', onclick: () => newTemp() })) : newMenu(); // the Vault puts its own New there; nothing new is made in the trash
   const hbody = h('div.hbody' + (prefs().info && !mobile() && where !== 'vault' ? '.withinfo' : ''), h('nav.hside', newSlot, nav, spaceBox), main, ipanel);
   put(root, h('div.home.drive', h('header.htop', brand(), search, h('div.spacer'), userMenu()), hbody, credit(), bnav));
   document.title = 'SavDrive';
@@ -794,7 +794,7 @@ export async function home(root, a, b, c) {
     const it = e.target.closest('[data-id]');
     if (it) {
       const x = data.items.find((y) => y.id === it.dataset.id) || data.extra?.find((y) => y.id === it.dataset.id);
-      if (!x) return;
+      if (!x || (!x.office && choose.hold(x.id))) return;
       if (sel.has(x.id) && sel.size > 1) return at(selMenu(), t(sel.size === 1 ? 'n_selected_1' : 'n_selected', { n: sel.size }));
       return at(menuOf(x), x.name);
     }
@@ -827,6 +827,7 @@ export async function home(root, a, b, c) {
   };
   const page = root.firstElementChild; // before the menu of the app (app.js, on root), which then sees it handled
   page.addEventListener('contextmenu', onMenu);
+  page.addEventListener('pointerdown', (e) => choose.down(e), true);
   // q: a file just uploaded (it appears here if it went into this folder); null: the list again, from the server.
   // Shown one by one for a few files, in groups for many (liveBatch: 5, 10 or 25), never waiting more than LIVE_WAIT
   let fresh = [], freshTimer = 0;
@@ -857,6 +858,7 @@ export async function home(root, a, b, c) {
 
   // ---------------------------------------------------------------- loading and drawing
 
+  let opening = true;
   async function load(qq = q, quiet = false) {
     // "Temporary": the temporary links, drawn by assets/temp.js
     if (where === 'temp' && !qq) { data = { items: [], path: [] }; sel.clear(); setCommands([]); return tempView({ head, body, reload: () => load('', true), space: spaceOf }); }
@@ -874,6 +876,7 @@ export async function home(root, a, b, c) {
       nav.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', !!mark && m.getAttribute('value') === mark)); bcurrent(mark);
       for (const id of [...sel]) if (!data.items.some((x) => x.id === id)) sel.delete(id);
       draw();
+      if (!quiet) { if (opening) scrolls.enter(pageHash); else scrollTo(0, 0); opening = false; } // the results of a search start at the top
     } catch (e) {
       if (!alive) return;
       if (e.code === 'not_found' || e.code === 'in_trash') { toast(t(office ? 'office_gone' : 'err_folder_gone', { app: NAMES[office?.app] || '' }), 'neutral'); go('#/'); return; }
@@ -886,6 +889,7 @@ export async function home(root, a, b, c) {
     if (typeof data.office === 'string') {
       // My drive › the app › its folders; and a way to the app itself
       const app = data.office, crumbs = [{ href: '#/', name: t('my_drive') }, { href: '#/o/' + app, name: NAMES[app] || app }, ...data.path.map((f) => ({ href: `#/o/${app}/${encodeURIComponent(f.id)}`, name: f.name }))];
+      if (inApp()) return inner(crumbs.at(-2).href, crumbs.at(-1).name);
       return h('div.crumbwrap', h('sav-breadcrumb.crumbs', { label: t('path') }, crumbs.map((x, i) => h('sav-breadcrumb-item', { href: i === crumbs.length - 1 ? null : x.href }, x.name))),
         h('sav-badge.lvl', { variant: 'neutral', appearance: 'soft', pill: true, title: t('office_note', { app: NAMES[app] || app }) }, appIcon(app, 14), t('office_badge')));
     }
@@ -900,10 +904,13 @@ export async function home(root, a, b, c) {
     const shTitle = n ? (hs.people ? t('chip_shared') : t('chip_shared_from', { name: hs.upFrom?.name || '' })) + ' · ' + (n === 1 ? t('chip_1') : t('chip_n', { n })) + ' — ' + t('people_manage') : '';
     const chip = n && where !== 'root' ? h('button.shchip' + (hs.people ? '' : '.up'), { type: 'button', title: shTitle, 'aria-label': shTitle, onclick: (e) => { e.stopPropagation(); peopleDialog({ id: where, kind: 'folder', name: data.path?.at(-1)?.name || '', people: hs.people, peopleUp: hs.peopleUp }); } },
       icon('users'), h('span', String(n))) : null;
-    const bc = h('sav-breadcrumb.crumbs', { label: t('path') }, crumbs.map((c, i) => { const x = h('sav-breadcrumb-item', { href: i === crumbs.length - 1 ? null : c.id === 'withme' ? '#/withme' : c.id ? '#/f/' + c.id : '#/', 'data-crumb': c.id || 'root' }, c.name, i === crumbs.length - 1 ? chip : null); if (i < crumbs.length - 1 && c.id !== 'withme' && (!data.sharedRoot || can(data, 'move'))) dropTarget(x, () => c.id); return x; }));
     const lvl = data.sharedRoot && data.role && data.role !== 'owner' ? h('sav-badge.lvl', { variant: 'neutral', appearance: 'soft', pill: true, title: t('lv_' + data.role + '_t') }, icon('users'), t('lv_' + data.role)) : null;
+    if (inApp() && crumbs.length > 1) { const up = crumbs.at(-2).id; return inner(up === 'withme' ? '#/withme' : up ? '#/f/' + up : '#/', crumbs.at(-1).name, chip, lvl); }
+    const bc = h('sav-breadcrumb.crumbs', { label: t('path') }, crumbs.map((c, i) => { const x = h('sav-breadcrumb-item', { href: i === crumbs.length - 1 ? null : c.id === 'withme' ? '#/withme' : c.id ? '#/f/' + c.id : '#/', 'data-crumb': c.id || 'root' }, c.name, i === crumbs.length - 1 ? chip : null); if (i < crumbs.length - 1 && c.id !== 'withme' && (!data.sharedRoot || can(data, 'move'))) dropTarget(x, () => c.id); return x; }));
     return h('div.crumbwrap', bc, lvl);
   }
+  /** Installed on a phone: the name of the folder with the way back, not the path of a page. */
+  const inner = (href, name, ...more) => h('div.crumbwrap.inner', backBtn(href), h('h1', { title: name }, name), more);
 
   function draw() {
     if (where === 'temp' && !data.q) return; // assets/temp.js draws it
@@ -916,10 +923,12 @@ export async function home(root, a, b, c) {
     data.extra = [...apps, ...hits];
     const folders = items.filter((x) => x.kind === 'folder' && !x.special), files = [...items.filter((x) => x.kind === 'file'), ...hits];
     // header: the path or the name of the view, or what can be done with the chosen items
-    if (sel.size) {
-      const chosen = data.items.filter((x) => sel.has(x.id)), allStar = chosen.every((x) => x.starred), one = chosen.length === 1 ? chosen[0] : null;
-      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); draw(); }), h('b', t(sel.size === 1 ? 'n_selected_1' : 'n_selected', { n: sel.size })), h('span.grow'), infoBtn(),
-        where === 'trash' ? [btn(t('restore'), { icon: 'rotate-ccw', size: 'sm', onclick: () => restore([...sel]) }), btn(t('delete_forever'), { icon: 'trash-2', size: 'sm', variant: 'danger', onclick: () => destroy([...sel]) })]
+    choose.mark(page);
+    if (choose.on) {
+      const chosen = data.items.filter((x) => sel.has(x.id)), allStar = chosen.every((x) => x.starred), none = !chosen.length, one = chosen.length === 1 ? chosen[0] : null;
+      put(head, selBar(() => choose.clear(), t(sel.size === 1 ? 'n_selected_1' : 'n_selected', { n: sel.size }),
+        [inApp() && sel.size < data.items.length ? iconBtn('square-check', t('select_all'), () => { data.items.forEach((x) => sel.add(x.id)); draw(); }) : null, none ? null : infoBtn()],
+        none ? null : where === 'trash' ? [btn(t('restore'), { icon: 'rotate-ccw', size: 'sm', onclick: () => restore([...sel]) }), btn(t('delete_forever'), { icon: 'trash-2', size: 'sm', variant: 'danger', onclick: () => destroy([...sel]) })]
           : [chosen.every((x) => can(x, 'read')) ? iconBtn('download', chosen.length > 1 ? t('download_n', { n: chosen.length }) : t('download'), () => downloadAll(chosen)) : null,
             one && can(one, 'owner') ? iconBtn('user-plus', t(one.people || one.peopleUp ? 'people_manage' : 'people'), () => peopleDialog(one)) : null,
             one && can(one, 'owner') && !one.special ? iconBtn('link', t(one.shared ? 'link_manage' : 'share_link'), () => shareDialog(one)) : null,
@@ -928,6 +937,14 @@ export async function home(root, a, b, c) {
             chosen.every((x) => can(x, 'delete')) ? iconBtn('trash', t('to_trash'), () => trash([...sel])) : null,
             // the rest (temporary link, copy and cut, the other apps…) in its ⋮, as in the menu of the chosen items
             selMenu(true).length ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), title: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => selMenu(true), { placement: 'bottom-end', label: t(sel.size === 1 ? 'n_selected_1' : 'n_selected', { n: sel.size }) }) : null]));
+    } else if (inApp()) {
+      // a phone: the title and three or four buttons, the rest in ⋮
+      const app = typeof data.office === 'string' ? data.office : '';
+      put(head, title(), h('span.grow'),
+        data.items.some((x) => !x.office) ? iconBtn('square-check', t('choose'), () => choose.start()) : null, where === 'recent' || !data.items.length ? null : dropSort(),
+        !data.items.length ? null : iconBtn(view() === 'list' ? 'grid' : 'list', t(view() === 'list' ? 'v_grid' : 'v_list'), () => { setPrefs({ view: view() === 'list' ? 'grid' : 'list' }).catch(() => {}); draw(); }),
+        dropBtn('ellipsis-vertical', t('more'), () => [app ? ['external-link', t('open_app', { app: NAMES[app] || app }), () => window.open(appUrl(app), '_blank', 'noopener')] : ['info', t('details'), () => toggleInfo()],
+          [HISTORY_ICON, undoText('history'), () => historyDialog()], ...(where === 'trash' && items.length ? ['-', ['trash-2', t('empty_trash'), emptyTrash, { danger: true }]] : [])], { caret: false, placement: 'bottom-end' }));
     } else {
       put(head, title(), h('span.grow'),
         where === 'trash' && items.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: emptyTrash }) : null,
@@ -943,7 +960,8 @@ export async function home(root, a, b, c) {
               : where === 'withme' ? empty('users', t('no_withme'), t('no_withme_t'))
                 : !writable() ? empty('folder', t('folder_empty'), '')
               : where === 'recent' ? empty('clock', t('no_recent'), t('no_recent_t'))
-                : empty('upload', t(data.path?.length ? 'folder_empty' : 'drive_empty'), t(data.path?.length ? 'folder_empty_t' : 'drive_empty_t'), h('div.prow.wrap.cen', primary(t('upload_files'), { icon: 'upload', onclick: () => pick().then((fs) => uploadAll(fs.map((file) => ({ file, path: '' })), here())) }), btn(t('new_folder'), { icon: 'folder-plus', onclick: () => newFolder() }))));
+                : inApp() ? empty('upload', t(data.path?.length ? 'folder_empty' : 'drive_empty'), t('empty_tap')) // the button + is there
+                : empty('upload', t(data.path?.length ? 'folder_empty' : 'drive_empty'), installed ? '' : t(data.path?.length ? 'folder_empty_t' : 'drive_empty_t'), h('div.prow.wrap.cen', primary(t('upload_files'), { icon: 'upload', onclick: () => pick().then((fs) => uploadAll(fs.map((file) => ({ file, path: '' })), here())) }), btn(t('new_folder'), { icon: 'folder-plus', onclick: () => newFolder() }))));
     if (!items.length && !apps.length && !hits.length) {
       put(body, where === 'root' && !data.q ? officeRow() : null, h('div.dempty', emptyState())); // the quick start only in My drive itself
       return;
@@ -1002,7 +1020,7 @@ export async function home(root, a, b, c) {
     draw();
   }
   /** Show the details panel for one item (the context-menu "Information"): select it, then open the panel (a dialog on phones). */
-  function showInfo(x) { sel.clear(); sel.add(x.id); draw(); if (!infoOpen()) toggleInfo(); }
+  function showInfo(x) { const was = [...sel]; sel.clear(); sel.add(x.id); if (mobile()) { toggleInfo(); sel.clear(); was.forEach((id) => sel.add(id)); return; } draw(); if (!infoOpen()) toggleInfo(); }
   const infoMemo = new Map();
   const getInfo = (id, v) => { const k = id + '|' + (v || ''); if (!infoMemo.has(k)) infoMemo.set(k, api('node.info', undefined, { id }).then((r) => r.info).catch((e) => { infoMemo.delete(k); throw e; })); return infoMemo.get(k); };
   let infoTurn = 0;
@@ -1014,7 +1032,7 @@ export async function home(root, a, b, c) {
   const dt = (iso) => (iso ? new Date(iso).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' }) : '—');
   /** What the panel shows: the chosen item, the chosen items together, the folder that is open, or the place. */
   async function infoContent() {
-    const row = (label, ...v) => (v.filter((x) => x !== null && x !== undefined && x !== '').length ? h('div.irow', h('dt', label), h('dd', v)) : null);
+    const row = (label, ...v) => (v.filter((x) => x !== null && x !== undefined && x !== '').length ? h('div.irow', h('dt', label), h('dd', { 'data-select': true }, v)) : null);
     const close = mobile() ? null : iconBtn('x', t('close'), () => toggleInfo());
     const chosen = data.items.filter((x) => sel.has(x.id));
     if (chosen.length > 1) {
@@ -1078,7 +1096,7 @@ export async function home(root, a, b, c) {
     const draw = () => {
       const q = String(find.value || '').trim().toLowerCase(), secs = new Map();
       for (const [sec, k, v] of rows) if (!q || k.toLowerCase().includes(q) || v.toLowerCase().includes(q)) { if (!secs.has(sec)) secs.set(sec, []); secs.get(sec).push([k, v]); }
-      put(list, [...secs].map(([sec, l]) => h('section', h('h4', sec), h('dl', l.map(([k, v]) => h('div', h('dt', k), h('dd', v)))))));
+      put(list, [...secs].map(([sec, l]) => h('section', h('h4', sec), h('dl', l.map(([k, v]) => h('div', h('dt', k), h('dd', { 'data-select': true }, v)))))));
     };
     find.addEventListener('input', draw);
     put(body, find, list);
@@ -1091,12 +1109,12 @@ export async function home(root, a, b, c) {
     if (where === 'recent') return list;
     return [...list].sort((x, y) => (x.kind === y.kind ? by(x, y) : x.kind === 'folder' ? -1 : 1));
   }
-  const dropSort = () => drop(h('sav-button', { icon: 'arrow-up-down', size: 'sm', appearance: 'ghost', variant: 'neutral', caret: true, title: t('sort'), label: t('sort') }, h('span.lbl', t('sort_' + sortBy()))),
+  const dropSort = () => drop(h('sav-button', { icon: 'arrow-up-down', size: 'sm', appearance: 'ghost', variant: 'neutral', caret: !inApp(), square: inApp() || null, title: t('sort'), label: t('sort') }, inApp() ? null : h('span.lbl', t('sort_' + sortBy()))),
     () => ['name', 'updated', 'size'].map((k) => ['', t('sort_' + k), () => { setPrefs({ sort: k }).catch(() => {}); draw(); }, { check: sortBy() === k }]), { placement: 'bottom-end', label: t('sort') });
 
   /** The quick start: a new file of an app of SavOffice in one press (at the top of My drive). */
   function officeRow() {
-    if (prefs().hideOffice) return null;
+    if (prefs().hideOffice || (inApp() && data.items.length)) return null; // installed, the button + has them
     // it folds away like the section of the apps (foldOffice), or goes altogether with its ×
     return h('section.offrow', appsFold(h('div.offlist', Object.entries(KINDS).map(([k, x]) => h('button.offb', { type: 'button', onclick: () => newOffice(k) }, appIcon(x.app, 34), h('span', h('b', t(x.k)), h('small', x.name))))), t('create_office'), 'foldOffice'),
       iconBtn('x', t('hide'), () => { setPrefs({ hideOffice: true }).catch(() => {}); draw(); }));
@@ -1203,8 +1221,9 @@ export async function home(root, a, b, c) {
     if (x.kind === 'folder') n.dataset.folder = x.id;
     // a click opens; with Ctrl/⌘ or Shift, or while something is chosen, it chooses
     n.addEventListener('click', (e) => {
+      if (choose.ended()) return;
       if (x.office) return open(x);
-      if (e.ctrlKey || e.metaKey || e.shiftKey || sel.size) { if (e.shiftKey && sel.size) rangeTo(x); else if (sel.has(x.id)) sel.delete(x.id); else sel.add(x.id); draw(); return; }
+      if (e.ctrlKey || e.metaKey || e.shiftKey || choose.on) { if (e.shiftKey && sel.size) rangeTo(x); else if (sel.has(x.id)) sel.delete(x.id); else sel.add(x.id); draw(); return; }
       open(x);
     });
     n.addEventListener('keydown', (e) => { if (e.target !== n) return; if (e.key === 'Enter') open(x); else if (e.key === ' ' && !x.office) { e.preventDefault(); if (sel.has(x.id)) sel.delete(x.id); else sel.add(x.id); draw(); } });
@@ -1350,12 +1369,12 @@ export async function home(root, a, b, c) {
    * file opens with its address, once the file is there: an empty one opened first would belong to SavDrive, and the app
    * would then load inside it. A browser needs the empty one: it lets a page open a window only during the click.
    */
-  const INSTALLED = () => !!window.SavOfficeDesktop || navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some((m) => matchMedia(`(display-mode: ${m})`).matches);
+  const INSTALLED = () => installed || !!window.SavOfficeDesktop || navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some((m) => matchMedia(`(display-mode: ${m})`).matches);
   async function newOffice(k) {
     const x = KINDS[k];
     let name = null, win = null, after = false;
     await new Promise((res) => {
-      const i = h('sav-input', { label: t('name'), value: t(x.k + '_new'), maxlength: 200, autofocus: true });
+      const i = whole(h('sav-input', { label: t('name'), value: t(x.k + '_new'), maxlength: 200, autofocus: true, enterkeyhint: 'done' }));
       const opn = h('sav-switch', { checked: true }, t('open_after', { app: x.name }));
       dialog({ title: t('new_kind', { kind: t(x.k) }), width: '28rem', body: h('div.form', h('div.kindhead', appIcon(x.app, 44), h('div', h('b', x.name), h('small.muted', t('kind_note', { ext: '.' + k })))), i, opn),
         actions: [{ label: t('cancel') }, { label: t('create'), primary: true, run: () => { const v = i.value.trim(); if (!v) return false; name = v; after = opn.checked; if (after && !INSTALLED()) win = window.open('about:blank', '_blank'); return undefined; } }], onclose: res });
@@ -1491,7 +1510,9 @@ export async function home(root, a, b, c) {
     };
     if (mine) list.append(h('sav-menu-item', { value: '' }, icon('hard-drive', { slot: 'prefix' }), t('my_drive')));
     add('', mine ? 1 : 0, false);
-    list.addEventListener('sav-select', (e) => { target = e.detail.value || null; list.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', m.getAttribute('value') === (target || ''))); });
+    const mark = () => list.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', m.getAttribute('value') === (target || '')));
+    list.addEventListener('sav-select', (e) => { target = e.detail.value || null; mark(); });
+    mark(); // where they go if nothing is chosen
     dialog({ title: ids.length === 1 ? t('move_1') : t('move_n', { n: ids.length }), width: '28rem', body: h('div.mbox', list), actions: [{ label: t('cancel') }, { label: t('move_here'), primary: true, run: () => move(ids, target) }] });
   }
 
@@ -1851,5 +1872,5 @@ export async function home(root, a, b, c) {
   const onBack = () => { if (!document.hidden) recentAgain(); };
   addEventListener('visibilitychange', onBack); addEventListener('focus', onBack);
   const liveIv = setInterval(() => { if (!document.hidden) recentAgain(); }, 15000);
-  return () => { alive = false; stopDrop?.(); removeEventListener('savoffice-home', onHome); clearTimeout(liveT); clearInterval(liveIv); stopTabs(); removeEventListener('visibilitychange', onBack); removeEventListener('focus', onBack); afterUpload = null; afterUnzip = null; spaceBox = null; removeEventListener('keydown', onKey); removeEventListener('paste', onPaste); removeEventListener('copy', onCopy); removeEventListener('cut', onCopy); page.removeEventListener('contextmenu', onMenu); document.querySelector('.ctxm')?.remove(); };
+  return () => { alive = false; scrolls.leave(pageHash); stopDrop?.(); removeEventListener('savoffice-home', onHome); clearTimeout(liveT); clearInterval(liveIv); stopTabs(); removeEventListener('visibilitychange', onBack); removeEventListener('focus', onBack); afterUpload = null; afterUnzip = null; spaceBox = null; removeEventListener('keydown', onKey); removeEventListener('paste', onPaste); removeEventListener('copy', onCopy); removeEventListener('cut', onCopy); page.removeEventListener('contextmenu', onMenu); document.querySelector('.ctxm')?.remove(); };
 }

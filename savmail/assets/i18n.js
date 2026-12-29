@@ -75,7 +75,7 @@ const T = {
   how_3: ['Read and write', 'Leggi e scrivi'], how_3_t: ['From any browser; on a new device the PIN of your SavOffice Vault opens it.', 'Da qualsiasi browser; su un nuovo dispositivo la apre il PIN del tuo Vault di SavOffice.'],
 
   // the vault: first mailbox, unlocking
-  setup_kicker: ['Locked with your Vault', 'Chiusa con il tuo Vault'], setup_title: ['Welcome to SavMail', 'Benvenuto in SavMail'],
+  setup_go: ['Get started', 'Inizia'], setup_kicker: ['Locked with your Vault', 'Chiusa con il tuo Vault'], setup_title: ['Welcome to SavMail', 'Benvenuto in SavMail'],
   setup_text: ['Add the email addresses you want to read here: pick the provider, write the address and its password. SavMail finds the settings and checks them before saving anything.', 'Aggiungi gli indirizzi email che vuoi leggere qui: scegli il provider, scrivi l’indirizzo e la sua password. SavMail trova le impostazioni e le controlla prima di salvare qualsiasi cosa.'],
   pt_lock: ['Locked with your Vault', 'Chiusa con il tuo Vault'], pt_lock_t: ['The passwords are encrypted and only your SavOffice Vault opens them.', 'Le password sono cifrate e le apre solo il tuo Vault di SavOffice.'],
   pt_track: ['No trackers', 'Niente tracciamenti'], pt_track_t: ['Pictures from the internet are held back until you ask.', 'Le immagini da internet restano bloccate finché non le chiedi.'],

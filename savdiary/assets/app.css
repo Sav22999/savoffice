@@ -369,3 +369,24 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; }
 @supports (color: oklch(from red l c h)) {
     .sw { color: oklch(from var(--c) clamp(0, (0.6 - l) * 1000, 1) 0 h); }
 }
+/* installed on a phone or a tablet: while the Vault is closed or being made there is nothing to search or to write */
+:root[data-installed] .home:has(:is(.hmain .vbox, .locked)) :is(.hsearch, .hside > .newd, .hside > .newb, .so-fab) { visibility: hidden; }
+:root[data-installed] .hmain:has(.vbox) .dhead, :root[data-installed] .home:has(.hmain .vbox) .so-bnav { display: none; } :root[data-installed] .hmain .vbox { padding: 0; }
+/* installed on a phone or a tablet: a page being written has its own bar (back, saved, the star, more) in the place of the one of the app */
+:root[data-installed] .ebar { flex-wrap: nowrap; padding: .35rem 0; } :root[data-installed] .ebackb { margin-inline-start: -.4rem; }
+:root[data-installed] .edates { margin: .5rem 0 .2rem; } :root[data-installed] .wtop { margin-bottom: .5rem; }
+@media (max-width: 900px) {
+  :root[data-installed] .home:has(.editing) > :is(.htop, .so-bnav), :root[data-installed] .home:has(.editing) :is(.so-fab, .hside .newb) { display: none; } :root[data-installed] body:has(.editing) { padding-bottom: env(safe-area-inset-bottom); }
+  :root[data-installed] .home:has(.editing) .hbody { padding-top: 0; }
+  :root[data-installed] .ebar { top: 0; min-height: 3.4rem; margin-inline: calc(-1 * clamp(.8rem, 2vw, 1.6rem)); padding: max(.35rem, env(safe-area-inset-top)) clamp(.8rem, 2vw, 1.6rem) .35rem; border-bottom: 1px solid var(--sav-color-border); }
+  :root[data-installed] .editp { margin-inline: auto; }
+}
+@media (max-width: 640px) { :root[data-installed] .dhead > .segm { order: 2; flex: 1 0 100%; } :root[data-installed] .dhead > .segm::part(base) { display: flex; } :root[data-installed] .dhead > .segm > sav-radio { flex: 1; } }
+/* the Vault is made on one screen of a phone, without scrolling */
+@media (max-width: 640px) {
+  :root[data-installed] body:has(.hmain .vbox) { padding-bottom: 0; } :root[data-installed] .home:has(.hmain .vbox) .credit { display: none; }
+  :root[data-installed] .home:has(.hmain .vbox) { min-height: 100dvh; } :root[data-installed] .home:has(.hmain .vbox) .hbody { padding-bottom: .5rem; } :root[data-installed] .hmain .vbox > h2 { margin-bottom: .6rem; }
+  :root[data-installed] .hmain .vbox > div { gap: .5rem !important; } :root[data-installed] .hmain .vbox sav-alert { font-size: .8rem; line-height: 1.35; --sav-alert-padding: .6rem .8rem; } :root[data-installed] .hmain .vbox sav-alert > sav-icon { display: none; }
+  :root[data-installed] .hmain .vbox p { font-size: .88rem; line-height: 1.35; } :root[data-installed] .hmain .vbox .segm::part(label) { float: inline-start; padding-top: .3rem; } :root[data-installed] .hmain .vbox .segm::part(base) { float: inline-end; }
+  :root[data-installed] .hmain .vbox sav-checkbox { font-size: .88rem; }
+}

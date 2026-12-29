@@ -1,7 +1,14 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.2';
+export const VERSION = '1.3.3';
 
 export const CHANGES = [
+  {
+    v: '1.3.3', date: '2026-12-29', items: [
+      ['In the installed app, on a phone: your invitations are the first thing you see, every page has its back arrow and the bar at the top stays in sight', 'Nell’app installata, sul telefono: i tuoi inviti sono la prima cosa che vedi, ogni pagina ha la freccia per tornare indietro e la barra in alto resta in vista'],
+      ['In the installed app the back of the phone closes the open panel or the comments first, then leaves the invitation', 'Nell’app installata il tasto indietro del telefono chiude prima il pannello aperto o i commenti, poi esce dall’invito'],
+      ['Guests, on a phone: the numbers take one row and long email addresses are read in full', 'Ospiti, sul telefono: i numeri stanno su una riga e gli indirizzi email lunghi si leggono per intero'],
+    ],
+  },
   {
     v: '1.3.2', date: '2026-12-29', items: [
       ['The page of the guests is in the search of actions (⌘J or Ctrl+J): add, filter, change, remind, news, CSV', 'La pagina degli ospiti è nella ricerca delle azioni (⌘J o Ctrl+J): aggiungi, filtra, modifica, ricorda, novità, CSV'],

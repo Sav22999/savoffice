@@ -192,7 +192,7 @@ const T = {
   none_following: ['You follow no podcast yet', 'Non segui ancora nessun podcast'], none_progress: ['Nothing half listened', 'Niente a metà'], none_starred: ['No favourite episodes', 'Nessun episodio preferito'], none_starred_t: ['Add an episode to your favourites to keep it here.', 'Aggiungi un episodio ai preferiti per tenerlo qui.'], none_history: ['Nothing listened yet', 'Ancora niente di ascoltato'],
   sort_latest: ['Latest episode', 'Ultimo episodio'], sort_title: ['By title', 'Per titolo'], sort_added: ['Followed lately', 'Seguiti di recente'], new_n: ['{n} new', '{n} nuovi'],
   queue_t: ['What plays next, in order: drag to change it.', 'Cosa viene riprodotto dopo, in ordine: trascina per cambiarlo.'], queue_empty: ['The queue is empty', 'La coda è vuota'], queue_empty_t: ['Add episodes with “Play next” or “Add to the queue”.', 'Aggiungi episodi con «Riproduci dopo» o «Aggiungi alla coda».'],
-  clear_queue: ['Empty the queue', 'Svuota la coda'], clear_queue_t: ['Every episode will leave the queue.', 'Tutti gli episodi lasceranno la coda.'], now_playing: ['Now playing', 'In riproduzione'], up_next: ['Up next', 'A seguire'],
+  clear_queue: ['Empty the queue', 'Svuota la coda'], clear_queue_t: ['Every episode will leave the queue.', 'Tutti gli episodi lasceranno la coda.'], back: ['Back', 'Indietro'], now_playing: ['Now playing', 'In riproduzione'], up_next: ['Up next', 'A seguire'],
 
   // player
   player: ['Player', 'Lettore'], open_player: ['Open the player', 'Apri il lettore'], hide_player: ['Hide the player', 'Nascondi il lettore'], show_player: ['Show the player', 'Mostra il lettore'],

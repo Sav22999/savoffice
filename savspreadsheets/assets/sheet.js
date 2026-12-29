@@ -1,5 +1,5 @@
 /** The screen of a workbook: bars, the formula bar, the grid, the tabs of the sheets, the side panels. */
-import { ask, btn, colorPop, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, errText, face, fail, h, icon, iconBtn, INKS, item, K, keepCaret, MAC, menuAt, mobile, PASTEL, primary, put, select, tidy, tile, toast } from './ui.js';
+import { ask, btn, colorPop, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, errText, face, fail, h, icon, iconBtn, INKS, installed, item, K, keepCaret, layer, MAC, menuAt, mobile, PASTEL, phone, primary, put, select, tidy, tile, toast, toList } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, keep, local, offline } from './store.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
@@ -117,7 +117,7 @@ export async function openSheet(root, pid, opt = {}) {
   // the pieces of the title bar and of the status bar that each person may show or not (⋮ → Customise the bars)
   const SB = { addSheet: editable ? iconBtn('plus', t('add_sheet'), () => addSheet(), { place: 'top' }) : null, sheets: dropBtn('menu', t('all_sheets'), () => book.sheets.map((s) => [s.hidden ? 'eye-off' : 'sheet', s.name, () => { if (s.hidden && editable) change([{ t: 'sheet', id: s.id, p: { hidden: false } }]); switchTo(s.id); }, { check: s === sh }]), { placement: 'top-start', caret: false }), stats: statsEl, zoom: zoomEl };
   const bottom = h('div.sbottom');
-  const homeA = h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', { 'data-so-name': '' }, title, status);
+  const homeA = installed ? iconBtn('arrow-left', t('back'), () => toList(), { size: 'md', class: 'mback' }) : h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', { 'data-so-name': '' }, title, status);
   // on the right, always: ⋮, the apps of SavOffice and the account (signed out too: the apps, then Sign in)
   const accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savspreadsheets' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' }));
   const TB2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, download: mobile() || lim.noDownload ? null : downB,
@@ -688,7 +688,7 @@ export async function openSheet(root, pid, opt = {}) {
     if (ce.parentNode !== p) p.append(ce);
     const st = styleAt(sh, r, c, sh.cells[key(r, c)]);
     const left = grid.x(c) - x0, topY = grid.y(r) - y0, w = grid.x(c2 + 1) - grid.x(c), hh = grid.y(r2 + 1) - grid.y(r);
-    Object.assign(ce.style, { left: left + 'px', top: topY + 'px', minWidth: w + 'px', minHeight: hh + 'px', fontSize: ((st.fz || book.settings.fontSize || 10) * 1.333 * z()) + 'px', fontFamily: st.ff ? FONT_STACK[st.ff] : '', fontWeight: st.b ? 700 : '', fontStyle: st.i ? 'italic' : '', textAlign: st.ha === 'c' ? 'center' : st.ha === 'r' ? 'right' : 'left', background: st.bg || '' });
+    Object.assign(ce.style, { left: left + 'px', top: topY + 'px', minWidth: w + 'px', minHeight: hh + 'px', fontSize: ((st.fz || book.settings.fontSize || 10) * 1.333 * z()) + 'px', fontFamily: st.ff ? FONT_STACK[st.ff] : '', fontWeight: st.b ? 700 : '', fontStyle: st.i ? 'italic' : '', textAlign: st.ha === 'c' ? 'center' : st.ha === 'r' ? 'right' : 'left', background: st.bg || '', color: (st.bg && st.c) || '' });
     grow();
   }
   const meter = h('span.cemeter', { 'aria-hidden': 'true' });
@@ -1526,7 +1526,7 @@ export async function openSheet(root, pid, opt = {}) {
     ['insRow', 'between-horizontal-start', tn('ins_rows_above', 1)], ['insCol', 'between-vertical-start', tn('ins_cols_left', 1)], ['delRow', 'table-rows-split', tn('del_rows', 1)], ['delCol', 'table-columns-split', tn('del_cols', 1)], ['fmtCells', 'sliders-horizontal', t('format_cells')],
     ['dropdown', 'list-collapse', t('dv_dropdown')], ['checkbox', 'square-check', t('dv_check')], ['guide', 'square-function', t('g_title')], ['comment', 'message-square-text', t('c_add')], ['find', 'search', t('find')], ['print', 'printer', t('print')], ['pages', 'file-scan', t('page_guides')],
     ['sortAZ', 'arrow-down-a-z', t('sort_az')], ['sortZA', 'arrow-down-z-a', t('sort_za')], ['fitCols', 'wand-sparkles', t('fit_cols')]].filter(([k]) => B[k]);
-  const TB_DEFAULT = ['paint', '|', 'font', 'size', '|', 'bold', 'italic', 'underline', 'strike', 'color', 'fill', '|', 'borders', 'merge', 'ha', 'wrap', 'rot', '|', 'cur', 'pct', 'dec0', 'dec1', 'nf', '|', 'sum', 'chart', 'image', 'filter', 'sort', 'freeze', 'cf', 'dv', '|', 'clear'];
+  const TB_DEFAULT = phone() ? ['bold', 'italic', 'color', 'fill', 'ha', '|', 'sum', 'cur', 'pct', 'nf', 'dec0', 'dec1', '|', 'borders', 'merge', 'wrap', '|', 'chart', 'image', 'filter', 'sort', '|', 'font', 'size', 'underline', 'strike', 'rot', '|', 'freeze', 'cf', 'dv', 'paint', 'clear'] : ['paint', '|', 'font', 'size', '|', 'bold', 'italic', 'underline', 'strike', 'color', 'fill', '|', 'borders', 'merge', 'ha', 'wrap', 'rot', '|', 'cur', 'pct', 'dec0', 'dec1', 'nf', '|', 'sum', 'chart', 'image', 'filter', 'sort', 'freeze', 'cf', 'dv', '|', 'clear'];
   /** The toolbar chosen ('|' a separator): kept with the account (prefs().bars.tools), or the usual one. */
   const tbChosen = () => barPick('tools', TB_DEFAULT, TB_ITEMS(), prefs().tools);
   /** The toolbar laid out in the order of the list (separators and spaces too). */
@@ -1891,8 +1891,10 @@ export async function openSheet(root, pid, opt = {}) {
   function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); // at the bottom (phones, tablets): from the fifth panel on, "More"
     put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t(k === 'notes' ? 'rail_notes' : 'tab_' + k), icon: ic, value: k, badge: k === 'comments' ? W.comments.filter((c) => !c.parent && !c.resolved && !c.private).length || null : null, current: W.tab === k }))); }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(e.detail.value); });
+  let panelDone = null; // over the sheet on phones and tablets: the back of the system closes it
   function setTab(name, force) {
     W.tab = W.tab === name && !force ? '' : name;
+    panelDone?.(); panelDone = W.tab && mobile() ? layer(() => setTab(W.tab)) : null;
     frame.classList.toggle('has-panel', !!W.tab);
     drawRail();
     drawPanel();
@@ -2113,11 +2115,11 @@ export async function openSheet(root, pid, opt = {}) {
     return [...(mobile() && !S.user ? [['log-in', t('sign_in'), () => { location.hash = '#/signin'; }], '-'] : []),
       // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead); phones: undo and redo too (the title bar has no room for them)
       ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
-      ...(mobile() && editable ? [['undo-2', t('undo'), () => undo()], ['redo-2', t('redo'), () => undo(true)], '-'] : []),
+      ...(mobile() && !installed && editable ? [['undo-2', t('undo'), () => undo()], ['redo-2', t('redo'), () => undo(true)], '-'] : []),
       ['replace', t('find'), () => setTab('find', true), { kbd: 'Mod+F' }], editable && !isLocal && data.doc.versions !== false ? ['history', t('history'), () => setTab('history', true)] : null, isOwner && !isLocal ? ['users', t('sheet_perm'), () => permDialog(sh)] : null, editable ? ['settings', t('book_settings'), () => W.settingsDialog()] : null, '-',
       mobile() && !lim.noDownload ? ['download', t('download'), () => downloadDialog()] : null, lim.noDownload ? null : ['printer', t('print'), () => printSheet(), { kbd: 'Mod+P' }], ['file-scan', t('page_guides_m', { p: t('paper_' + pagePrefs().paper.toLowerCase()) }), () => toggleGuides(), { check: pagePrefs().guides }], editable ? ['file-up', t('import_into'), () => import('./actions.js').then((a) => a.importInto(W))] : null,
       !isLocal && S.user && !lim.noCopy ? ['copy-plus', t('duplicate'), () => duplicate()] : null, isGuest ? null : ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}?d=${pid}`, t('link_copied'))], '-',
-      !mobile() && window.SavOffice?.bars ? ['settings-2', window.SavOffice.bars.menuLabel(), () => toolbarDialog()] : null, !mobile() && editable && window.SavOffice?.bars?.modeItem ? ((m) => [m.icon, m.label, m.run])(window.SavOffice.bars.modeItem()) : null, ['keyboard', t('shortcuts'), () => shortcuts()], !owner && !isLocal ? ['flag', t('report'), () => reportDialog(pid)] : null];
+      !mobile() && window.SavOffice?.bars ? ['settings-2', window.SavOffice.bars.menuLabel(), () => toolbarDialog()] : null, !mobile() && editable && window.SavOffice?.bars?.modeItem ? ((m) => [m.icon, m.label, m.run])(window.SavOffice.bars.modeItem()) : null, phone() ? null : ['keyboard', t('shortcuts'), () => shortcuts()], !owner && !isLocal ? ['flag', t('report'), () => reportDialog(pid)] : null];
   }
   zoomEl.addEventListener('change', (e) => { W.zoom = Math.max(0.5, Math.min(2, (+(e.detail?.value ?? zoomEl.value) || 100) / 100)); localStorage.setItem('savspreadsheets-zoom', W.zoom); disp = new Map(); fitRows(); grid.refresh(); drawCharts(); place(); });
 
@@ -2183,6 +2185,7 @@ export async function openSheet(root, pid, opt = {}) {
     document.removeEventListener('cut', onCut);
     document.removeEventListener('paste', onPaste);
     removeEventListener('beforeunload', unload);
+    panelDone?.();
     removeEventListener('keydown', docKey);
     ownShortcuts(null);
   };

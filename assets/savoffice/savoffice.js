@@ -398,7 +398,10 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       q.addEventListener('sav-clear', () => setTimeout(filter));
       q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const first = items.find(([a]) => !a.hidden); if (first) { e.preventDefault(); if (DESK) first[0].click(); else location.href = first[0].href; } } });
       // every time it opens: the field empty, and focused only where a keyboard is likely (not to open the keyboard of a phone)
-      pop.addEventListener('sav-show', () => { q.value = ''; refresh(); filter(); pull(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(() => q.focus(), 60); });
+      pop.addEventListener('sav-show', () => { q.value = ''; refresh(); filter(); pull();
+        if (matchMedia('(hover: hover) and (pointer: fine)').matches) { setTimeout(() => q.focus(), 60); return; }
+        q.disabled = true; setTimeout(() => { q.disabled = false; }, 60); // the popover gives the focus to its first field: here it would open the keyboard
+      });
       pop.addEventListener('sav-hide', () => { edit(false); });
       // the guide of this app (of SavOffice where no app is open), in a new tab: what is being done here stays as it is; in
       // SavOffice for Mac in the browser (the windows open there what is not an app of the suite)
@@ -495,8 +498,11 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   .landing[data-sol="phone"] > .ltop { padding-top: .5rem; padding-bottom: .3rem; }
   [data-sol="phone"] .sop-s:not(.sop-list) { flex-direction: row; align-items: center; gap: 1.6rem; padding-inline: 2rem; } [data-sol="phone"] .sop-s:not(.sop-list) > * { flex: 1 1 0; } [data-sol="phone"] .sop-s:not(.sop-list) .sop-t { text-align: left; }
   [data-sol="phone"] .sop-s .sop-art { align-self: stretch; min-height: 0; margin: 0; } [data-sol="phone"] .sop-t h1, [data-sol="phone"] .sop-t h2 { font-size: 1.45rem; } [data-sol="phone"] .sop-t p { font-size: .92rem; }
-  [data-sol="phone"] .sop-l { grid-template-columns: 1fr 1fr; max-width: 48rem; } [data-sol="phone"] .sop-s.sop-list { justify-content: flex-start; }
-  [data-sol="phone"] .sop-dock { grid-template-columns: auto minmax(0, 24rem); justify-content: center; align-items: center; padding-top: .4rem; } [data-sol="phone"] .sop-more { order: -1; }
+  [data-sol="phone"] .sop-s.sop-list { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; align-content: center; gap: .7rem 1.8rem; padding: 0 2rem; } [data-sol="phone"] .sop-list > .sop-t { text-align: left; margin: 0; } [data-sol="phone"] .sop-list:has(> .sop-l) > .sop-t { grid-row: 1 / span 3; } [data-sol="phone"] .sop-s:not(.sop-list) { overflow: hidden; }
+  [data-sol="phone"] .sop-list > .sop-l { grid-column: 2; grid-row: 1 / span 3; gap: .5rem; max-width: none; } [data-sol="phone"] .sop-l li { grid-template-columns: 2rem minmax(0, 1fr); gap: 0 .7rem; } [data-sol="phone"] .sop-l .sol-ic { width: 1.8rem; height: 1.8rem; font-size: .9rem; } [data-sol="phone"] .sop-l b { font-size: .88rem; } [data-sol="phone"] .sop-l span:not(.sol-ic) { font-size: .78rem; line-height: 1.3; }
+  [data-sol="phone"] .sop-list > .sop-apps { grid-column: 2; grid-row: 1 / span 2; max-width: none; gap: .45rem; } [data-sol="phone"] .sop-apps img { width: 30px; height: 30px; } [data-sol="phone"] .sop-list > .sop-ck { grid-column: 1; margin: 0; gap: .35rem; font-size: .84rem; }
+  [data-sol="phone"] .sop-dock { grid-template-columns: auto minmax(16rem, 24rem); justify-content: center; align-items: center; padding-top: .4rem; } [data-sol="phone"] .sop-more { order: -1; flex-wrap: nowrap; } [data-sol="phone"] .sop-more > *::part(base) { padding-inline: .5rem; font-size: .86rem; }
+  [data-sol="phone"] .sop-list:has(> .sop-l > li:nth-child(4)) { grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); } [data-sol="phone"] .sop-l:has(> li:nth-child(4)) { grid-template-columns: 1fr 1fr; gap: .8rem 1.2rem; }
 }
 /* a tablet: larger, the commands on one line; on its side the words stand next to the picture */
 [data-sol="tablet"] .sop-s { gap: 2rem; padding: 1rem 4rem 1rem; } [data-sol="tablet"] .sop-t h1, [data-sol="tablet"] .sop-t h2 { font-size: clamp(2.2rem, 4.6vw, 3.1rem); } [data-sol="tablet"] .sop-t p { font-size: 1.15rem; margin-top: .9rem; }
@@ -601,6 +607,10 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const suite = slide('sop-list', text('h2', W('one_h'), W('one_p', '', APPS.length)), el('div', { class: 'sop-apps', 'aria-hidden': 'true' }, ...APPS.map((a) => fav(a[0], 38, { loading: 'lazy' }))),
       el('ul', { class: 'sop-ck' }, ...['c1', 'c2', 'c3'].map((k) => el('li', { html: CHECK }, W(k)))));
     const car = el('sav-carousel', { class: 'sop-car', label: W('steps', name), 'data-wait': '' }, first, suite);
+    // the dots go with the finger: by itself the carousel looks where it is only when the scrolling has stopped
+    let ahead = 0;
+    const follow = (e) => { if (e.target !== car.vp || ahead) return; ahead = requestAnimationFrame(() => { ahead = 0; car.syncIndex(); }); };
+    customElements.whenDefined('sav-carousel').then(() => car.shadowRoot.addEventListener('scroll', follow, { capture: true, passive: true }));
     const sheet = el('sav-action-sheet', { class: 'sop-sheet', label: name, 'no-cancel': '', size: 'full' });
     const dock = el('div', { class: 'sop-dock' }, el('div', { class: 'sop-acts' }, as(bIn, '', { size: 'lg', appearance: 'outline' }), as(bStart, '', { size: 'lg' })),
       el('div', { class: 'sop-more' }, as(bGuest, '', { appearance: 'ghost' }), ...others.map((b) => as(b, '', { appearance: 'ghost', variant: 'neutral' })), el('sav-button', { appearance: 'ghost', variant: 'neutral', onclick: () => sheet.show() }, W('info'))));
@@ -3317,10 +3327,13 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const bar = mine || field ? null : window.SavOffice?.bars?.at?.(target);
     if (bar) out.push(['so-settings-2', w('customize'), bar.open], '-');
     const link = target.closest?.('a[href]'), img = target.closest?.('img'), sel = String(getSelection() || '');
-    if (link && !link.getAttribute('href').startsWith('#')) out.push(['so-external-link', w('open_link'), () => link.click()], ['so-app-window', w('new_tab'), () => window.open(link.href, '_blank', 'noopener')], ['so-link', w('copy_link'), () => navigator.clipboard?.writeText(link.href)], '-');
+    // installed on a phone or a tablet, what is of a browser (tabs, addresses, the page to load again) is not offered
+    const app = !!document.documentElement.dataset.installed, away = link && link.host !== location.host;
+    if (app) { if (away) out.push(['so-external-link', w('open_link'), () => link.click()], ['so-link', w('copy_link'), () => navigator.clipboard?.writeText(link.href)], '-'); }
+    else if (link && !link.getAttribute('href').startsWith('#')) out.push(['so-external-link', w('open_link'), () => link.click()], ['so-app-window', w('new_tab'), () => window.open(link.href, '_blank', 'noopener')], ['so-link', w('copy_link'), () => navigator.clipboard?.writeText(link.href)], '-');
     else if (link) out.push(['so-link', w('copy_link'), () => navigator.clipboard?.writeText(link.href)], '-');
     // not on a thing of the app with its own menu (a tile of SavPhotos says by itself how to open its photo or video)
-    if (img && !mine && img.src && !img.src.startsWith('data:')) out.push(['so-image', w('open_image'), () => window.open(img.src, '_blank', 'noopener')], '-');
+    if (img && !mine && !app && img.src && !img.src.startsWith('data:')) out.push(['so-image', w('open_image'), () => window.open(img.src, '_blank', 'noopener')], '-');
     if (field) {
       const g = grab(field), has = !!g.text || !!sel;
       // a field that cannot be changed (read-only, disabled, a board seen as a viewer): copy and select only
@@ -3332,7 +3345,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         ...(field.isContentEditable ? [['so-letter-text', w('copy_plain'), async () => { try { await navigator.clipboard.writeText(g.text); } catch { keysNote('C'); } }, { disabled: !g.text }], ['so-clipboard-paste', w('paste'), () => pasteRich(g, field)], ['so-clipboard-type', w('paste_plain'), () => pasteIn(g)]] : [['so-clipboard-paste', w('paste'), () => pasteIn(g)]]),
         ['so-square-check', w('select_all'), () => { field.focus(); field.select ? field.select() : document.execCommand('selectAll'); }], '-');
     } else if (sel.trim()) out.push(['so-copy', w('copy'), () => navigator.clipboard?.writeText(sel)], '-');
-    if (o.general !== false) {
+    if (app) { if (o.general !== false && refreshFn) out.push(['so-refresh-cw', w('refresh'), () => refreshFn()]); }
+    else if (o.general !== false) {
       if (window.SavOffice?.palette) out.push(['so-command', w('palette') + ' (' + (window.SavOffice.paletteKey || (IS_MAC ? '⌘J' : 'Ctrl+J')) + ')', () => window.SavOffice.palette()]);
       if (history.length > 1) out.push(['so-arrow-left', w('back'), () => history.back()]);
       out.push(refreshFn ? ['so-refresh-cw', w('refresh'), () => refreshFn()] : ['so-refresh-cw', w('reload'), () => location.reload()]);
@@ -3348,6 +3362,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   }
   // ---- the menu: sav-context-menu of SavComponents (1.2.1+) on the whole page. It opens with the right click, a long press on
   // touch screens, the menu key and Shift F10, and never takes the focus from a text field (its caret and selection stay)
+  const installedApp = document.documentElement.dataset.installed;
   let cm = null, list = [], pending = null, lastTouch = false, viaClick = null, lastDown = null;
   const make = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (v != null && v !== false) e.setAttribute(k, v === true ? '' : v); e.append(...kids.filter(Boolean)); return e; };
   const keys = (k) => (IS_MAC ? k.replace(/Mod\+?|Ctrl\+/g, '⌘').replace(/Shift\+?/g, '⇧').replace(/Alt\+?/g, '⌥') : k.replace(/Mod/g, 'Ctrl'));
@@ -3379,6 +3394,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       if (t.closest?.('sav-dropdown[open], sav-popover[open], sav-command')) { e.preventDefault(); return; }
       // (a long press, or the contextmenu event that Android sends for it)
       if (lastTouch && drawing(t)) { e.preventDefault(); return; }
+      // installed, words that are read (data-select): the system chooses them, with its handles, and this menu would cover them
+      if (lastTouch && installedApp && t.closest?.('[data-select]')) { e.preventDefault(); return; }
       // a long press (no contextmenu event, as on iPhone and iPad): the app hears it as a right click, so the menus it shows
       // for one (a file, a cell, a slide) come with a long press too; the menu of the app fills this one (ctxAt → show)
       if (!viaClick && lastTouch) {
@@ -3444,7 +3461,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     if (e.defaultPrevented || e.shiftKey || e.__savContext || !cm?.show) return;
     const t = e.composedPath()[0] instanceof Element ? e.composedPath()[0] : e.target;
     if (!editable(t) || t.closest?.('sav-dropdown[open], sav-popover[open], sav-command')) return;
-    if (e.pointerType === 'touch') return; // a long press in a field: the system's handles to select and paste
+    if (e.pointerType === 'touch' || (lastTouch && installedApp)) return; // a long press in a field, or two taps (Chromium calls them a mouse): the system's handles to select and paste
     if (cm.show(e.clientX, e.clientY, t)) e.preventDefault();
   });
   /** A menu of the app's own items at a point of the window (items as in fill), as the right click shows it: the apps'
@@ -3497,14 +3514,69 @@ body:has(sav-bottom-nav) :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){botto
 :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb)::part(base){width:3.5rem;height:3.5rem;min-width:0;padding:0;justify-content:center;font-size:1.25rem;border-radius:18px;box-shadow:0 8px 24px rgb(0 0 0 / .2)}
 :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb)::part(label){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hside .newd{position:absolute}.hside:not(:has(>:not(.newbtn,.newb,.newd,sav-menu,sav-tree,.navh,.side-more,.vstate,.quota))){margin-bottom:var(--so-side-gap,-.75rem)}}
+/* installed on a phone or a tablet (boot.js): the home of every app is a screen of an app. One bar with the search in it and the list at once:
+   the numbers are on the cards already, the models are behind the button + (they stay while there is nothing), the button + floats on tablets too */
+@media (max-width:900px){
+:root[data-installed] .htop{flex-wrap:nowrap;gap:.5rem}:root[data-installed] .htop>.hsearch{order:0;flex:1 1 0;min-width:0;margin:0}:root[data-installed] .htop:has(>.hsearch)>.spacer{display:none}
+:root[data-installed] .hside .sidebox{display:none}
+/* the address of a link is for copying it: its button, as wide as the row */
+:root[data-installed] .linkrow>code{display:none}:root[data-installed] .linkrow>code~sav-button{flex:1}:root[data-installed] .linkrow>code~sav-button::part(base){width:100%}:root[data-installed] .hbody{row-gap:.2rem}
+/* the last row of a list goes above the + */
+:root[data-installed] body:has(:is(.so-fab,.so-fabm,.newbtn,.newb)) .hbody:has(.grid,.rows,.dgrid,.dlist,.cgrid,.crows):not(:has(sav-empty-state)){padding-bottom:5rem}
+:root[data-installed] :is(.hhead,.dhead){flex-wrap:nowrap;gap:.25rem;margin-bottom:.8rem}:root[data-installed] :is(.hhead,.dhead) h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-installed] .hmain:has(.grid,.rows,.shelf) .quick,:root[data-installed] .hmain:has(.quick) .quick~h2,:root[data-installed] .hmain:has(.quick) sav-empty-state{display:none}
+:root[data-installed] :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){display:block;position:fixed;inset:auto max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) auto;z-index:30;width:3.5rem;min-width:0;margin:0}
+:root[data-installed] body:has(sav-bottom-nav) :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){bottom:calc(5.4rem + env(safe-area-inset-bottom))}
+:root[data-installed] :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb)::part(base){width:3.5rem;height:3.5rem;min-width:0;padding:0;justify-content:center;font-size:1.25rem;border-radius:18px;box-shadow:0 8px 24px rgb(0 0 0 / .2)}
+:root[data-installed] :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb)::part(label){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media (max-width:900px) and (max-height:500px){:root[data-installed] .so-bnav sav-bottom-nav-item::part(base){grid-auto-flow:column;align-items:center;justify-content:center;gap:.35rem;min-height:36px;padding-block:0}
+:root[data-installed] body:has(.so-bnav){padding-bottom:calc(3rem + env(safe-area-inset-bottom))}:root[data-installed] body:has(.so-bnav) .home{min-height:calc(100dvh - 3rem - env(safe-area-inset-bottom))}
+:root[data-installed] body:has(sav-bottom-nav) :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){bottom:calc(3.8rem + env(safe-area-inset-bottom))}}
+/* installed on a phone: the buttons of a sheet side by side, the main one last on the right, as the sheets of the system: one under the other they took a third of the screen */
+@media (max-width:640px){:root[data-installed] sav-dialog::part(footer){flex-flow:row wrap;padding-block:.7rem max(.7rem,env(safe-area-inset-bottom))}
+:root[data-installed] sav-dialog>[slot="footer"]{width:auto;flex:1 1 auto}:root[data-installed] sav-dialog>[slot="footer"]::part(base){padding-inline:.6rem}}
+/* the notices are over the bar at the bottom, beside the button + */
+@media (max-width:900px){:root[data-installed] sav-toast-stack[placement^="bottom"]{inset:auto .75rem calc(.75rem + env(safe-area-inset-bottom));width:auto;max-width:28rem}
+:root[data-installed] body:has(sav-bottom-nav) sav-toast-stack[placement^="bottom"]{bottom:calc(5.4rem + env(safe-area-inset-bottom))}
+:root[data-installed] body:has(.so-fab,.so-fabm,.hside .newbtn,.hside .newb) sav-toast-stack[placement^="bottom"]{right:5.4rem}
+:root[data-installed][data-keyboard] sav-toast-stack[placement^="bottom"]{bottom:.75rem}}
+@media (hover:none){:root[data-installed] :is(savoffice-apps>.so-cmd,sav-menu-item>kbd){display:none}
+/* the notes of a mouse: with a finger they open after the tap, over what it opened */
+:root[data-installed] sav-tooltip::part(body){display:none!important}
+:root[data-installed] .umenu sav-menu-label{text-transform:none;letter-spacing:0;font-weight:400;font-size:.875rem}
+/* the shortcuts of a keyboard are not on a phone */
+@media (max-width:640px),(max-height:500px){:root[data-installed] .umenu sav-menu-item:has(>sav-icon:is([name=keyboard],[name=so-keyboard])){display:none}}
+/* the cross of a window: as big as a finger, in the same place */
+:root[data-installed] :is(sav-dialog,sav-drawer)::part(close-button){width:2.75rem;height:2.75rem;margin:-.45rem -.45rem -.45rem 0}}
+:root[data-installed][data-keyboard] :is(.so-bnav,.so-fab,.so-fabm,.hside .newbtn,.hside .newb){display:none!important}:root[data-installed][data-keyboard] body:has(.so-bnav){padding-bottom:0}
+@media (max-width:640px){:root[data-installed] .htop .brand span{display:none}
+:root[data-installed] :is(.hhead,.dhead) sav-button[icon]::part(label){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root[data-installed] :is(.hhead,.dhead) sav-button[icon]::part(base){width:2.25rem;min-width:0;padding:0;justify-content:center;border-color:transparent}
+:root[data-installed] .grid .card .starb:not(.on):not([pressed]){display:none}}
 @media print{:is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){display:none!important}}
 .so-fmore{display:none}
 @media (max-width:760px){.so-fmore{display:inline-flex}:root.so-nofoot body:has(sav-dropdown>sav-avatar[slot="trigger"],.so-fmore) .credit{display:block;box-sizing:border-box;height:1rem;min-height:0;padding:0;margin-block:0;border:0}:root.so-nofoot body:has(sav-dropdown>sav-avatar[slot="trigger"],.so-fmore) .credit>*{display:none}
 :root.so-nofoot body:has(.so-fab,.so-fabm,.hside .newbtn,.hside .newb):has(sav-dropdown>sav-avatar[slot="trigger"],.so-fmore) .credit{height:5rem}}
 .so-made{padding:.9rem 1rem .3rem;display:flex;justify-content:center}
+/* installed: no footers; signing in is a screen of the app, all in sight, with its logo (never in the square of the icon) */
+:root.so-nofoot[data-installed] body:has(sav-dropdown>sav-avatar[slot="trigger"],.so-fmore) .credit{display:block;box-sizing:border-box;height:1rem;min-height:0;padding:0;margin-block:0;border:0}
+:root.so-nofoot[data-installed] body:has(sav-dropdown>sav-avatar[slot="trigger"],.so-fmore) .credit>*,:root[data-installed] .authp>.credit{display:none}
+:root[data-installed] .so-fmore{display:inline-flex}:root[data-installed] .authp :is(.brand,savoffice-apps,[data-so-palette]){display:none}
+:root[data-installed] .authp .amain{place-items:safe center;padding:0 1.25rem calc(.9rem + env(safe-area-inset-bottom))}
+:root[data-installed] .authp .auth .segm.wide{display:block}:root[data-installed] .authp .auth .segm.wide::part(base){display:flex;width:100%;box-sizing:border-box}
+:root[data-installed] .authp .auth .segm.wide>sav-radio{flex:1;display:grid;text-align:center}:root[data-installed] .authp .auth .segm.wide>sav-radio::part(base){justify-content:center}
+:root[data-installed] .authp .auth .form{gap:.7rem}:root[data-installed] .authp .auth sav-divider{margin-block:.35rem}
+:root[data-installed] .authp .aw::before{content:"";width:6rem;height:6rem;margin:0 auto .5rem;background:url(icons/favicon.svg) center/contain no-repeat;filter:drop-shadow(0 8px 12px rgb(0 0 0 / .16))}
+:root[data-installed] .authp .aw:has(.auth sav-checkbox)::before{width:4.25rem;height:4.25rem;margin-bottom:0}
+:root[data-installed] .authp .amain:has(>.acard){align-content:center;gap:1.4rem}:root[data-installed] .authp .amain:has(>.acard)::before{content:"";width:6rem;height:6rem;background:url(icons/favicon.svg) center/contain no-repeat;filter:drop-shadow(0 8px 12px rgb(0 0 0 / .16))}
+:root[data-installed][data-keyboard] .authp .amain:has(>.acard)::before{display:none}
+@media (min-width:641px) and (max-height:880px){:root[data-installed] .authp .aw:has(.auth sav-checkbox)::before{display:none}:root[data-installed] .authp .auth{--sav-card-padding:1.4rem}}
+:root[data-installed][data-keyboard] .authp .aw::before{display:none}:root[data-installed][data-keyboard] .authp .amain{padding-bottom:1rem}
+@media (max-width:640px){:root[data-installed] .authp :is(.auth,.acard){--sav-card-padding:3px;margin:0 -3px;border:0;box-shadow:none;background:none}:root[data-installed] .authp :is(.auth,.acard)::part(base){border:0;box-shadow:none;background:none}}
+@media (max-height:520px){:root[data-installed] .authp .aw::before{display:none}:root[data-installed] .authp .amain{padding-bottom:1rem}}
 .so-sheet sav-menu-item[aria-current]{font-weight:600}.so-sheet sav-menu-item[aria-current]>sav-icon{color:var(--sav-color-primary)}`;
   // its two icons (Lucide, ISC licence), so it looks the same in every app whatever icons the app carries
-  const ICONS = { ellipsis: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>', check: '<path d="M20 6 9 17l-5-5"/>', languages: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>', dots: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>' };
+  const ICONS = { ellipsis: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>', check: '<path d="M20 6 9 17l-5-5"/>', languages: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>', dots: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>', left: '<path d="m15 18-6-6 6-6"/>', sort: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>' };
   const icons = () => { if (icons.done || !window.Sav?.registerIcon) return; icons.done = true; for (const [k, v] of Object.entries(ICONS)) window.Sav.registerIcon('so-' + k, v); };
   const css = () => { icons(); if (!document.getElementById('so-bnav-css')) (document.head || document.documentElement).append(make('style', { id: 'so-bnav-css' }, CSS)); };
   css();
@@ -3605,9 +3677,11 @@ body:has(sav-bottom-nav) :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){botto
 
   // ---- the footer of an app, on phones: rows of the menu of the account
   let foot = null;
-  const small = matchMedia('(max-width: 760px)');
+  // an installed app has no footer on tablets either, nor on the pages to sign in (boot.js: html[data-installed])
+  const phone = matchMedia('(max-width: 760px)'), installed = () => !!document.documentElement.dataset.installed;
+  const small = { get matches() { return phone.matches || installed(); } };
   function footer(name, credit, setLang) { css(); foot = { name, credit, setLang }; document.documentElement.classList.add('so-nofoot'); }
-  const FOOT = { lang: ['Language', 'Lingua'], about: ['About', 'Informazioni su'], more: ['More', 'Altro'], news: ['What’s new', 'Novità'] };
+  const FOOT = { lang: ['Language', 'Lingua'], about: ['About', 'Informazioni su'], more: ['More', 'Altro'], news: ['What’s new', 'Novità'], back: ['Back', 'Indietro'] };
   const f = (k) => FOOT[k][it() ? 1 : 0];
   const langSheet = () => actionSheet({ title: f('lang'), items: [['English', 'en'], ['Italiano', 'it']].map(([label, l]) => [null, label, () => { if (l !== (it() ? 'it' : 'en')) foot.setLang(l); }, { current: l === (it() ? 'it' : 'en') }]) });
   function aboutSheet() {
@@ -3643,10 +3717,109 @@ body:has(sav-bottom-nav) :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){botto
       return;
     }
     // nobody signed in, on a page of the app that has a footer: a button ⋮ with the same rows
-    if (box.querySelector('.so-fmore') || box.closest('.landing, .authp') || !document.querySelector('.credit') || document.querySelector('.landing, .authp')) return;
+    const signing = installed() && box.closest('.authp');
+    if (signing && !box.querySelector('.so-aback')) { // the way back to the first page: there is no button of a browser
+      const back = make('sav-button', { class: 'so-aback', icon: 'so-left', label: f('back'), title: f('back'), appearance: 'ghost', variant: 'neutral', square: true });
+      back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.hash = '#/welcome'; });
+      box.prepend(back);
+    }
+    if (box.querySelector('.so-fmore') || (!signing && (box.closest('.landing, .authp') || !document.querySelector('.credit') || document.querySelector('.landing, .authp')))) return;
     const b = make('sav-button', { class: 'so-fmore', icon: 'so-dots', label: f('more'), title: f('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' });
     b.addEventListener('click', () => actionSheet({ title: foot.name, items: [['so-languages', f('lang') + ' · ' + (it() ? 'Italiano' : 'English'), () => setTimeout(langSheet, 60)], ['info', f('about') + ' ' + foot.name, () => setTimeout(aboutSheet, 60)]] }));
     box.append(b);
+  }
+
+  // installed on a phone: the order of the list, a word with an arrow next to the title of a home, is an icon as the other buttons there
+  if (installed()) {
+    let soon = 0;
+    const order = () => {
+      soon = 0;
+      // nobody drags files into an app of a phone or a tablet: the areas for them say what a finger does
+      for (const z of document.querySelectorAll('sav-dropzone:not([data-so-tap])')) {
+        const pictures = /^image\/[^,]*(,\s*(image\/|\.heic|\.heif)[^,]*)*$/.test(z.getAttribute('accept') || ''), many = z.hasAttribute('multiple'), was = z.getAttribute('label') || '';
+        z.dataset.soTap = '';
+        if (was && !/trascin|rilasci|\bdrop\b|\bdrag\b/i.test(was)) continue;
+        z.setAttribute('label', it() ? 'Tocca per scegliere ' + (pictures ? (many ? 'le immagini' : 'un’immagine') : many ? 'i file' : 'un file') : 'Tap to choose ' + (pictures ? (many ? 'the pictures' : 'a picture') : many ? 'the files' : 'a file'));
+      }
+      if (!matchMedia('(max-width: 640px)').matches) return;
+      for (const b of document.querySelectorAll('.hhead > sav-dropdown > sav-button[caret]:not([icon])')) { b.title = b.textContent.trim(); b.removeAttribute('caret'); b.setAttribute('icon', 'so-sort'); }
+    };
+    const again = () => { soon ||= requestAnimationFrame(() => { order(); strip(); }); };
+    // the strip of the clock takes the colour of <body> (page.js of the iOS app): over an editor, which covers the page, the one of its bar
+    let top = '';
+    const strip = () => {
+      const bar = document.querySelector('.writer>.etop,.sheetapp>.etop,.editor>.etop,.sc>.stop,.viewer .vbar,body>.nb,body>*>.nb,.wb');
+      const c = bar ? getComputedStyle(bar).backgroundColor.replace(/^rgba\((.+), [\d.]+\)$/, 'rgb($1)').replace(/ \/ [\d.]+\)$/, ')') : '';
+      if (c !== top) document.body.style.backgroundColor = top = c;
+    };
+    new MutationObserver(again).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(again).observe(document.documentElement, { attributes: true });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again);
+  }
+
+  /* Installed on a phone or a tablet (boot.js), the settings and «What's new» of every app are inner screens: a bar with the way back
+     and the name of the page, in place of the logo, the apps and the account. On a phone the settings are first the list of their
+     sections, each a screen of its own at the address it has already (#/settings/NAME: the links to a section still work); on a
+     tablet the sections stay beside the one shown. The panels of sav-tabs are the app's own: only their tabs give way to the list. */
+  if (installed()) {
+    css(); document.head.append(make('style', { id: 'so-inner' }, `
+:root[data-installed] .so-inner>:is(.brand,.spacer,savoffice-apps,[data-so-palette],.umenu,sav-dropdown){display:none}
+:root[data-installed] .so-inner{flex-wrap:nowrap;gap:.25rem;padding-block:max(.35rem,env(safe-area-inset-top)) .35rem;min-height:3.25rem}
+:root[data-installed] .so-inner>h1{flex:1;min-width:0;margin:0;font-size:1.2rem;letter-spacing:-.015em;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-installed] .so-shd:empty,.so-ihelp{display:none}
+:root[data-installed] .smain:has(>.so-shd:empty){padding-top:.6rem}:root[data-installed] .smain>.so-shd:empty+p.muted{margin-top:0}
+:root[data-installed] :is(.otabs,.stabs){margin-top:.25rem}
+:root[data-installed] :is(.otabs,.stabs)[placement]::part(rail){position:sticky;top:calc(3.75rem + env(safe-area-inset-top))}:root[data-installed] :is(.otabs,.stabs)[placement]::part(tab){min-height:2.75rem}
+.so-sets{display:none;margin-block:.25rem 1rem}.so-secs .so-sets{display:block}.so-sets sav-list-item::part(base){min-height:3.35rem;padding-block:.5rem}.so-sets sav-list-item::part(title){font-weight:500}.so-sets sav-icon[slot=prefix]{font-size:1.2rem;color:var(--sav-color-primary)}
+.so-secs :is(.otabs,.stabs){display:none}.so-sec :is(.otabs,.stabs)::part(rail){display:none}
+/* the name of the section is in the bar already */
+.so-sec .so-same{display:none}
+@media (prefers-reduced-motion:no-preference){.so-in{animation:so-in .22s cubic-bezier(.2,.7,.3,1)}@keyframes so-in{from{opacity:.3;transform:translateX(28%)}}}
+/* a row of the settings on a phone: a switch stays beside its words, only what needs the width goes under them */
+@media (max-width:700px){:root[data-installed] .orow:has(>.orow-c>sav-switch:only-child){flex-wrap:nowrap}:root[data-installed] .orow>.orow-c:has(>sav-switch:only-child){width:auto;flex:none}}`));
+    const narrow = matchMedia('(max-width: 640px)'), pages = new Set();
+    const inner = () => {
+      for (const p of pages) if (!p.main.isConnected) pages.delete(p);
+      for (const main of document.querySelectorAll('.setp main.smain, main:has(>sav-tabs:is(.otabs,.stabs)), main:has(>*>sav-tabs:is(.otabs,.stabs))')) {
+        if (main.soInner) continue;
+        const bar = main.closest('.home')?.querySelector('.htop') || main.parentElement.querySelector(':scope>.htop'), h1 = main.querySelector('h1');
+        if (!bar || !h1) continue;
+        main.soInner = true;
+        const tabs = main.querySelector('sav-tabs:is(.otabs,.stabs)'), name = h1.textContent;
+        const at = () => (location.hash.match(/^#\/settings\/([^/?]+)/) || [])[1] || '';
+        const back = make('sav-button', { icon: 'so-left', label: f('back'), title: f('back'), appearance: 'ghost', variant: 'neutral', square: true });
+        back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.replace(tabs && narrow.matches && at() ? '#/settings' : '#/'); });
+        for (let e = h1.parentElement; e !== main; e = e.parentElement) if (e.children.length < 3) e.classList.add('so-shd');
+        bar.classList.add('so-inner'); bar.prepend(back, h1);
+        if (!tabs) continue;
+        main.querySelectorAll('p').forEach((p) => { if (!tabs.contains(p)) p.classList.add('so-ihelp'); }); // «they hold for this account on every device»
+        const secs = [...tabs.children].filter((x) => x.localName === 'sav-tab'), shown = () => secs.find((x) => x.hasAttribute('active')) || secs[0];
+        for (const s of secs) { const x = s.querySelector('h2, h3'); if (x && x.textContent.trim() === s.getAttribute('label')) x.classList.add('so-same'); }
+        const list = make('sav-list', { class: 'so-sets', appearance: 'card' }, ...secs.map((s) => {
+          const row = make('sav-list-item', { button: true }, make('sav-icon', { slot: 'prefix', name: s.getAttribute('icon') }), s.getAttribute('label'));
+          row.addEventListener('click', () => { history.pushState(null, '', '#/settings/' + s.getAttribute('name')); tabs.select(s); page.show(true); });
+          return row;
+        }));
+        if (foot) { // the way to what's new, the privacy and the terms, as in the menu of the account
+          const about = make('sav-list-item', { button: true }, make('sav-icon', { slot: 'prefix', name: 'info' }), f('about') + ' ' + foot.name);
+          about.addEventListener('click', aboutSheet); list.append(about);
+        }
+        const page = { main, show(enters) {
+          const one = narrow.matches && at() ? shown() : null;
+          main.classList.toggle('so-secs', narrow.matches && !one); main.classList.toggle('so-sec', !!one);
+          if (narrow.matches) tabs.removeAttribute('placement'); else tabs.setAttribute('placement', 'start');
+          h1.textContent = one ? one.getAttribute('label') : name;
+          if (!enters) return;
+          scrollTo(0, 0); const x = one || list; x.classList.add('so-in'); x.addEventListener('animationend', () => x.classList.remove('so-in'), { once: true });
+        } };
+        tabs.before(list); pages.add(page); page.show();
+      }
+    };
+    narrow.addEventListener('change', () => pages.forEach((p) => p.show()));
+    addEventListener('popstate', () => pages.forEach((p) => p.main.isConnected && /^#\/settings\b/.test(location.hash) && p.show()));
+    let queued = 0;
+    new MutationObserver(() => { queued ||= Promise.resolve().then(() => { queued = 0; inner(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+    inner();
   }
 
   window.SavOffice = Object.assign(window.SavOffice || {}, { bottomNav, actionSheet, railMore, footer, besideApps });

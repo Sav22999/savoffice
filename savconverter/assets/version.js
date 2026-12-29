@@ -1,7 +1,14 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.28';
+export const VERSION = '1.0.29';
 
 export const CHANGES = [
+  {
+    v: '1.0.29', date: '2026-12-29', items: [
+      ['Adding files a second time no longer adds the earlier ones again', 'Aggiungere file una seconda volta non aggiunge più anche quelli di prima'],
+      ['In the installed app files are chosen with a tap, from the device, a folder or SavDrive; with files in the list, the list comes first', 'Nell’app installata i file si scelgono con un tocco, dal dispositivo, da una cartella o da SavDrive; con dei file nell’elenco, l’elenco viene prima di tutto'],
+      ['In the installed app all the tools are a list easy to scroll, and with the phone on its side the bar no longer covers the files', 'Nell’app installata tutti gli strumenti sono un elenco comodo da scorrere, e con il telefono in orizzontale la barra non copre più i file'],
+    ],
+  },
   {
     v: '1.0.28', date: '2026-12-29', items: [
       ['In the search of actions (⌘J or Ctrl+J) there are also where the results go and every section', 'Nella ricerca delle azioni (⌘J o Ctrl+J) ci sono anche dove vanno i risultati e tutte le sezioni'],

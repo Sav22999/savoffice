@@ -7,7 +7,7 @@
  * With a stylus, fingers only move the board (palm rejection), switched on the first time a stylus touches it.
  * Every change goes into the history (undo/redo) and into the next save, which sends only what changed.
  */
-import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, mobile, put, toast } from './ui.js';
+import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, mobile, put, toast, installed } from './ui.js';
 import { comments } from './comments.js';
 import { getLang, t } from './i18n.js';
 import { S, api, guests, isGuestId } from './store.js';
@@ -778,6 +778,7 @@ export async function boardScreen(root, id) {
     } else {
       Object.assign(s, { font: `${i.b ? 700 : 400} ${i.fs * V.z}px/${LINE} ${FONTS[i.ff]}`, color: i.c, textAlign: i.al, height: 'auto' });
       s.width = i.w ? i.w * V.z + 'px' : '2em';
+      s.whiteSpace = i.w ? '' : 'pre'; // a text without a width never breaks its lines, on the board or while it is written
       if (!i.w) { s.width = '0'; s.width = Math.max(i.fs * V.z * .8, editor.scrollWidth + 4) + 'px'; }
       s.height = '0'; s.height = editor.scrollHeight + 'px';
     }
@@ -1055,7 +1056,9 @@ export async function boardScreen(root, id) {
   // every tool has its button; which ones the dock shows and in what order is a choice of each person (⋮ → Customise the bars)
   for (const [k, ic, key] of TOOLS) tb[k] = iconBtn(k === 'shape' ? SHAPE_ICONS[opt('shape').k] : ic, t('tool_' + k), () => setTool(k), { place: 'top', kbd: key, size: matchMedia('(max-width: 640px)').matches ? 'sm' : 'md' });
   const TL_ITEMS = TOOLS.map(([k, ic]) => [k, ic, t('tool_' + k)]);
-  const TL_DEF = TOOLS.flatMap(([k]) => (k === 'hand' || k === 'laser' || (k === 'image' && withComments) ? [k, '|'] : [k]));
+  // on a phone, in the app: the tools that fit at the size of a finger; the others are in ⋮
+  const phone = () => installed && matchMedia('(max-width: 640px)').matches, REST = ['laser', 'image', 'comment'];
+  const TL_DEF = phone() ? TOOLS.map(([k]) => k).filter((k) => !REST.includes(k)) : TOOLS.flatMap(([k]) => (k === 'hand' || k === 'laser' || (k === 'image' && withComments) ? [k, '|'] : [k]));
   /** A bar as each person chose it (kept with the account): its list, in order, with '|' a separator, '_' a fixed space and
    *  '~' an adaptive one (SavOffice.bars); what it has at first when nothing was chosen. */
   const BARS = window.SavOffice?.bars;
@@ -1177,6 +1180,7 @@ export async function boardScreen(root, id) {
     ['download', t('save_savwhi'), () => exp(saveSavwhi)], '-', ['image', t('save_png'), () => exp(savePng)], ['file-image', t('save_svg'), () => exp(saveSvg)], ['file-text', t('save_pdf'), () => exp(savePdf)],
   ];
   const downloadB = drop(h('sav-button', { icon: 'download', label: t('download_as'), title: t('download_as'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), dlList, { placement: 'bottom-end', label: t('download_as') });
+  downloadB.classList.add('dlb');
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
   // Download from the menu: the formats where the menu is (the button of the bar may have been taken away)
   const downloadMenu = () => { const r = moreB.getBoundingClientRect(); ctxAt(Math.max(8, r.right - 240), r.bottom + 4, dlList, { label: t('download_as') }); };
@@ -1189,19 +1193,20 @@ export async function boardScreen(root, id) {
   const moreList = () => tidy([
     // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
-    mobile() ? ['palette', t('board_look'), () => lookB.button.click()] : null,
+    matchMedia('(max-width: 640px)').matches ? ['palette', t('board_look'), () => lookB.button.click()] : null,
     // (a board only to look at: nothing that changes it)
     canEdit() ? ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A' }] : null,
     canEdit() ? ['clipboard-paste', t('paste'), () => pasteFromMenu(...toWorld(size().l + size().w / 2, size().t + size().h / 2)), { kbd: 'Mod+V' }] : null,
     canEdit() ? ['image', t('insert_image'), () => pickImage()] : null,
+    phone() && canEdit() ? ['laser', t('tool_laser'), () => setTool('laser')] : null,
     // from the sketch to the diagram: SavDiagrams (same account) reads this board and makes a diagram of its shapes, texts and arrows
     anon ? null : ['workflow', t('to_diagram'), async () => { if (isGuest) return needAccount(t('guest_diagram')); await flush(); window.open('../savdiagrams/#/from-board/' + B.id, '_blank', 'noopener'); }],
-    '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
+    '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen && !installed ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
     // Share is in the title bar; here only when it was taken out of the bar
     role === 'owner' && !suspended && !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('share') ? ['user-plus', t('share_board'), () => shareDialog()] : null,
-    cm && !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('comments') ? ['message-square', t('comments'), () => toggleComments()] : null,
+    cm && (phone() || !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('comments')) ? ['message-square', t('comments'), () => toggleComments()] : null,
     '-', ['download', t('download'), () => downloadMenu()], isGuest || anon || suspended || review ? null : ['copy-plus', t('duplicate'), () => duplicateBoard()], isGuest ? null : ['link', t('copy_link'), () => copyText(location.href, t('link_copied'))],
-    '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
+    '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, phone() ? null : ['keyboard', t('shortcuts'), () => shortcuts()],
     ...(role === 'owner' && !isGuest ? ['-', ['trash', t('to_trash'), () => trashBoard(), { danger: true }]] : []),
     ...(role !== 'owner' && !isGuest && !review ? ['-', ['flag', t('report'), () => report()]] : []),
   ]);
@@ -1367,9 +1372,12 @@ export async function boardScreen(root, id) {
     drawPins();
   }
   /** The panel of the comments: open (on a point, or the whole board) or closed. */
+  let cmStep = null; // open: the back of the phone closes the panel first
   function toggleComments(v = !cmOpenP, a = '') {
     if (!cm) return;
     cmOpenP = v;
+    cmStep?.();
+    cmStep = v ? window.savBack?.open(() => toggleComments(false)) : null;
     wrap.classList.toggle('cmopen', v);
     cmB.on(v);
     if (v) {
@@ -1543,8 +1551,10 @@ export async function boardScreen(root, id) {
   await customElements.whenDefined('sav-button');
   requestAnimationFrame(() => {
     const s = size();
-    if (saved) { V = { x: saved.x + s.w / 2, y: saved.y + s.h / 2, z: saved.z }; applyView(); viewDirty = false; clearTimeout(viewTimer); }
-    else { fit(undefined, false); viewDirty = false; clearTimeout(viewTimer); }
+    if (saved) { V = { x: saved.x + s.w / 2, y: saved.y + s.h / 2, z: saved.z }; applyView(); }
+    // no place kept, or one with nothing of the board in it on this screen (kept on a larger one, or far away): all of it
+    if (!saved || (items.size && ![...items.values()].some((i) => overlaps(bounds(i), { x: (20 - V.x) / V.z, y: (70 - V.y) / V.z, w: (s.w - 40) / V.z, h: (s.h - 190) / V.z })))) fit(undefined, false);
+    viewDirty = false; clearTimeout(viewTimer);
   });
   if (S.pendingImport) { const list = S.pendingImport; S.pendingImport = null; void list; }
   // shared with Read only or Comment: a word on what can be done; who comments finds the comments open (not on phones,

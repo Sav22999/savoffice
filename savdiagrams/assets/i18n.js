@@ -201,7 +201,7 @@ const T = {
   from_board: ['From a SavWhiteboard sketch', 'Da uno schizzo di SavWhiteboard'], from_board_t: ['Pick a board: its shapes, texts and arrows become a diagram (the board stays as it is).', 'Scegli una lavagna: forme, testi e frecce diventano un diagramma (la lavagna resta com’è).'],
   no_boards: ['No boards in SavWhiteboard yet', 'Ancora nessuna lavagna in SavWhiteboard'], boards_off: ['SavWhiteboard does not answer: sign in there and try again.', 'SavWhiteboard non risponde: accedi lì e riprova.'], sketch_done: ['The sketch is now a diagram', 'Lo schizzo ora è un diagramma'],
 
-  nav_diagrams: ['Diagrams', 'Diagrammi'], nav_templates: ['Templates', 'Modelli'], templates_t: ['Press one to start a new diagram from it.', 'Premine uno per iniziare un nuovo diagramma da lì.'],
+  nav_diagrams: ['Diagrams', 'Diagrammi'], nav_templates: ['Templates', 'Modelli'], templates_t: ['Press one to start a new diagram from it.', 'Toccane uno per iniziare un nuovo diagramma da lì.'],
 
   // the editor
   back_home: ['All diagrams', 'Tutti i diagrammi'], saved: ['Saved', 'Salvato'], saving: ['Saving…', 'Salvataggio…'], not_saved: ['Not saved: trying again', 'Non salvato: riprovo'], offline_wait: ['Offline: it will be saved when the connection is back', 'Senza connessione: verrà salvato quando torna'],
@@ -303,6 +303,11 @@ const T = {
   err_too_many_people: ['Too many people on this diagram.', 'Troppe persone su questo diagramma.'], err_already_shared: ['This person already has access: change the end of their access, or remove them first.', 'Questa persona ha già accesso: cambia la fine del suo accesso, oppure toglila prima.'],
   err_bad_window: ['Choose a start or an end to come, within five years; the end after the start.', 'Scegli un inizio o una fine futuri, entro cinque anni; la fine dopo l’inizio.'], err_bad_until: ['Choose a time to come, within five years.', 'Scegli un momento futuro, entro cinque anni.'],
 };
+// installed on a phone or a tablet: a finger, no mouse and no keys
+if (document.documentElement.dataset.installed) Object.assign(T, {
+  empty_starred_t: ['Choose «Add to favourites» in the menu of a diagram to find it here.', 'Scegli «Aggiungi ai preferiti» nel menu di un diagramma per ritrovarlo qui.'],
+  hint_shape: ['Tap the page to place it, or drag to give it a size.', 'Tocca la pagina per posarla, o trascina per darle una misura.'],
+});
 
 let lang = (() => { try { return localStorage.getItem('savdiagrams-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;

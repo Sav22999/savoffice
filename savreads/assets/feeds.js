@@ -4,7 +4,7 @@
  * counts as read; any of them can be saved to the reading list. On phones the feed or folder is chosen at the top of the
  * page (the side becomes a row of places there, as in SavDrive).
  */
-import { btn, dropBtn, empty, h, icon, iconBtn, put, segmented, select, soItems, toast } from './ui.js';
+import { btn, dropBtn, empty, h, icon, iconBtn, put, segmented, select, soItems, toast, goesOn } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, setCounts } from './store.js';
 import { commands, feedCommands, go, prefs, setPrefs } from './account.js';
@@ -67,6 +67,7 @@ export async function feedsScreen(root, kind = '', arg = '') {
     if (fresh) put(list, items.length ? items.map(row) : empty(unread ? 'check-check' : 'rss', t(unread ? 'empty_items' : 'empty_items_all'), unread ? t('empty_items_t') : '', unread ? btn(t('all'), { size: 'sm', onclick: () => { unread = false; paintHead(); load(true); } }) : null));
     else list.append(...r.items.map(row));
     put(foot, more ? btn(t('load_more'), { onclick: () => load(false) }) : null);
+    goesOn(foot);
   }
 
   const markAll = async () => {

@@ -207,7 +207,7 @@ const T = {
   h_renamed: ['«{from}» renamed «{name}»', '«{from}» rinominata «{name}»'], h_copied: ['Copy made: «{name}»', 'Copia creata: «{name}»'], h_emptied: ['Trash emptied', 'Cestino svuotato'],
   h_star: ['«{name}» added to Favourites', '«{name}» aggiunta ai Preferiti'], h_unstar: ['«{name}» taken out of Favourites', '«{name}» tolta dai Preferiti'],
   h_share_off: ['{who} can no longer reach «{name}»', '{who} non può più raggiungere «{name}»'],
-  copy_link: ['Copy the link', 'Copia il link'], link_copied: ['Link copied', 'Link copiato'], nav_templates: ['Templates', 'Modelli'], templates_t: ['Press one to start a new board on it.', 'Premine uno per iniziare una nuova lavagna su quella carta.'],
+  copy_link: ['Copy the link', 'Copia il link'], link_copied: ['Link copied', 'Link copiato'], nav_templates: ['Templates', 'Modelli'], templates_t: ['Press one to start a new board on it.', 'Toccane uno per iniziare una nuova lavagna su quella carta.'],
   title_l: ['Title', 'Titolo'], untitled: ['Untitled board', 'Lavagna senza titolo'], items_n: ['{n} items', '{n} elementi'], items_1: ['1 item', '1 elemento'], items_0: ['Empty', 'Vuota'], changed_w: ['changed {w}', 'modificata {w}'],
   as_list: ['Show as a list', 'Mostra come elenco'], as_grid: ['Show as a grid', 'Mostra come griglia'], sort_updated: ['Last changed', 'Ultima modifica'], sort_title: ['By title', 'Per titolo'], sort_opened: ['Last opened', 'Ultima apertura'],
   t_blank: ['Blank', 'Bianca'], t_dots: ['Dots', 'Puntini'], t_grid: ['Squares', 'Quadretti'], t_lines: ['Lines', 'Righe'], t_iso: ['Isometric', 'Isometrica'], t_black: ['Blackboard', 'Lavagna nera'], t_green: ['Green board', 'Lavagna verde'], t_dark: ['Dark', 'Scura'], t_kraft: ['Kraft paper', 'Carta kraft'], t_blueprint: ['Blueprint', 'Cianografia'], t_staff: ['Music staff', 'Pentagramma'], t_mm: ['Graph paper', 'Carta millimetrata'], t_hex: ['Hexagons', 'Esagoni'], t_tab: ['Guitar tab', 'Tablatura'], t_chalkstaff: ['Music blackboard', 'Lavagna musicale'],
@@ -242,7 +242,7 @@ const T = {
   search_images: ['Search pictures', 'Cerca immagini'], search_hint: ['Search in English for more results.', 'Cerca in inglese per avere più risultati.'], only_free: ['Only free without credits', 'Solo liberi senza crediti'],
   source_site: ['Where to search (one or more)', 'Dove cercare (uno o più)'], src_openverse: ['Openverse', 'Openverse'], src_wikimedia: ['Wikimedia Commons', 'Wikimedia Commons'], src_pexels: ['Pexels', 'Pexels'], src_pixabay: ['Pixabay', 'Pixabay'],
   cite_search: ['Write the source on the board', 'Scrivi la fonte sulla lavagna'], cite_search_t: ['Pictures that require it always have it.', 'Chi la richiede ce l’ha sempre.'], more_results: ['More', 'Altri'],
-  drop_pictures: ['Drop pictures here', 'Trascina qui le immagini'], max_picture: ['Up to 15 MB each', 'Fino a 15 MB l’una'], space_used: ['{a} of {b}', '{a} di {b}'], no_pictures: ['No pictures yet.', 'Ancora nessuna immagine.'],
+  tap_pictures: ['Tap to choose pictures', 'Tocca per scegliere le immagini'], drop_pictures: ['Drop pictures here', 'Trascina qui le immagini'], max_picture: ['Up to 15 MB each', 'Fino a 15 MB l’una'], space_used: ['{a} of {b}', '{a} di {b}'], no_pictures: ['No pictures yet.', 'Ancora nessuna immagine.'],
   delete_picture: ['Delete picture', 'Elimina immagine'], delete_picture_t: ['It disappears from every board that uses it.', 'Sparisce da tutte le lavagne che la usano.'], uploading: ['Sending the picture…', 'Invio dell’immagine…'],
   err_image_big: ['This picture is too big: 15 MB at most', 'Questa immagine è troppo grande: al massimo 15 MB'], err_image_type: ['This is not a picture we can use', 'Questa non è un’immagine utilizzabile'],
   err_import_failed: ['It could not be downloaded: try another one', 'Non si riesce a scaricare: provane un’altra'], err_quota: ['Your space of SavOffice is full (one for every app, the space of SavDrive): free some to save more.', 'Il tuo spazio di SavOffice è pieno (uno per tutte le app, quello di SavDrive): liberane un po’ per salvare altro.'],
@@ -267,6 +267,11 @@ const T = {
   conflict_keep: ['Keep mine', 'Tieni la mia'], conflict_merged: ['Somebody else changed the same item at the same time: both changes were kept.', 'Qualcun altro ha cambiato lo stesso elemento nello stesso momento: sono state tenute entrambe le modifiche.'],
   err_search_expired: ['Search again, please', 'Ripeti la ricerca'], err_search_failed: ['The portal does not answer: try another one', 'Il portale non risponde: provane un altro'], err_text_required: ['Write at least two letters.', 'Scrivi almeno due lettere.'],
 };
+// installed on a phone or a tablet: a finger, no mouse and no keys
+if (document.documentElement.dataset.installed) Object.assign(T, {
+  empty_starred_t: ['Choose «Add to favourites» in the menu of a board to find it here.', 'Scegli «Aggiungi ai preferiti» nel menu di una lavagna per ritrovarla qui.'],
+  cm_pin_t: ['Tap a point of the board to comment on it.', 'Tocca un punto della lavagna per commentarlo.'],
+});
 
 let lang = (() => { try { return localStorage.getItem('savwhiteboard-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;

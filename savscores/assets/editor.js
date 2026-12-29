@@ -9,7 +9,7 @@
  * note, a rest or a measure; the palettes put on the selection what they hold. Every change goes into the history
  * (undo/redo) and into the next save, which sends only the measures that changed.
  */
-import { btn, confirm, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, mobile, put, toast } from './ui.js';
+import { btn, confirm, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, installed, K, mobile, put, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, guests, isGuest } from './store.js';
 import { commands, go, ownShortcuts, prefs, setPrefs, userMenu } from './account.js';
@@ -83,7 +83,7 @@ export async function editorScreen(root, id) {
   let sel = null, caret = null, ghost = null, playAt = null, gone = false, textEd = null;
   // rest: the Rest tool is on (a click on a staff writes a rest of d, as a click writes a note with it off)
   const input = { on: false, d: 4, dt: 0, v: 0, rest: false };
-  let zoom = P.zoom || (mobile() ? .8 : 1), lastStep = null;
+  let zoom = (!installed && P.zoom) || (mobile() ? .8 : 1), lastStep = null;
   /** The language of the names of the notes: chosen in the settings, else the one of the score, else of the app. */
   const noteLang = () => P.noteLang || settings.nl || (it ? 'it' : 'en');
   const hist = [], fut = [], dirty = new Set();
@@ -1092,6 +1092,9 @@ export async function editorScreen(root, id) {
   const exp = async (name) => { closeText(); const f = await import('./files.js'); try { await f[name](doc()); if (guest && name === 'saveSavsco' && !busy()) guestDirty = false; } catch (e) { fail(e); } };
   const dlList = [['download', t('save_savsco'), () => exp('saveSavsco')], '-', ['file-text', t('save_pdf'), () => exp('savePdf')], ['file-music', t('save_musicxml'), () => exp('saveMusicXML')], ['audio-lines', t('save_midi'), () => exp('saveMidi')], ['image', t('save_png'), () => exp('savePng')], ['file-image', t('save_svg'), () => exp('saveSvg')], '-', ['printer', t('print'), () => exp('printScore'), { kbd: 'Mod+P' }]];
   const downloadB = drop(h('sav-button', { icon: 'download', label: t('download_as'), title: t('download_as'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), dlList, { placement: 'bottom-end', label: t('download_as') });
+  // on a phone, in the app, Download is only in ⋮: the title has its room
+  const phone = () => installed && matchMedia('(max-width: 640px)').matches;
+  downloadB.classList.add('dlb');
   const importFile = () => { const f = h('input', { type: 'file', accept: '.savsco,.musicxml,.mxl,.xml' }); f.addEventListener('change', async () => { if (!f.files[0]) return; try { const { readScoreFile } = await import('./files.js'); const d = await readScoreFile(f.files[0]); appendScore(d); } catch (e) { fail(e); } }); f.click(); };
   const moreList = () => [
     ['file-pen-line', t('score_info'), () => setTab('page')],
@@ -1105,10 +1108,11 @@ export async function editorScreen(root, id) {
     '-',
     ['plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }], ['m-before', t('insert_measure'), () => addMeasure(false), { kbd: 'Shift+M' }], ['m-after', t('insert_after'), () => addMeasure(true), { kbd: 'M' }], ['trash-2', t('delete_measures'), () => deleteMeasures(), { kbd: 'Mod+Del' }],
     ['file-up', t('add_from_file'), () => importFile()],
+    phone() ? ['download', t('download'), () => ctxAt(innerWidth - 248, 60, dlList, { label: t('download_as') })] : null,
     '-', ['square-check', t('select_all'), () => select({ k: 'range', m0: 0, m1: measures().length - 1, s0: 0, s1: keys().length - 1 }, true), { kbd: 'Mod+A' }],
     ['zoom-in', t('zoom_in'), () => setZoom(zoom * 1.15), { kbd: 'Mod+=' }], ['zoom-out', t('zoom_out'), () => setZoom(zoom / 1.15), { kbd: 'Mod+-' }], ['scan', t('zoom_width'), () => fitWidth()],
-    document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {})] : null,
-    !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
+    document.documentElement.requestFullscreen && !installed ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {})] : null,
+    !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, phone() ? null : ['keyboard', t('shortcuts'), () => shortcuts()],
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? ['-', ['cloud-upload', d.label, d.run]] : []; })()),
   ];
   // «Share» in the title bar: a globe while anybody with the link can open the score
@@ -1119,7 +1123,7 @@ export async function editorScreen(root, id) {
   const setTitle = (v) => { if (ro || !v || v === title) return; title = v; titleIn.value = v; titleDirty = true; document.title = title + ' – SavScores'; render(); queueSave(300); };
   // the title bar, as in the other editors of SavOffice: the icon (home), the title with what happened to the saving under
   // it, undo and redo, what goes on the score; on the right Play, download, ⋮ and the account
-  const homeA = h('a.ehome', { href: guest ? '#/welcome' : '#/', title: t('back_home'), 'aria-label': t('back_home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
+  const homeA = installed ? iconBtn('arrow-left', t('back_home'), () => go(guest ? '#/welcome' : '#/')) : h('a.ehome', { href: guest ? '#/welcome' : '#/', title: t('back_home'), 'aria-label': t('back_home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
   const insB = h('span.ins.mhide', iconBtn('mic-vocal', t('lyrics'), () => startText('lyr'), { kbd: 'Mod+L' }), iconBtn('hash', t('chord'), () => startText('ch'), { kbd: 'Mod+K' }), iconBtn('type', t('staff_text'), () => startText('tx'), { kbd: 'Mod+T' }),
     iconBtn('m-mark', t('rehearsal'), () => measureProps({ mark: nextMark() }), { kbd: 'Mod+M' }), iconBtn('m-before', t('m_before_t'), () => addMeasure(false), { kbd: 'Shift+M' }), iconBtn('m-after', t('m_after_t'), () => addMeasure(true), { kbd: 'M' }), iconBtn('plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }));
   // between the title and ⋮ the buttons each person chose (⋮ → Customise the bars); Play is always there
@@ -1164,7 +1168,8 @@ export async function editorScreen(root, id) {
     panel.replaceChildren(h('div.phead', h('h2', t(TABS.find((x) => x[0] === tab)[2])), iconBtn('x', t('close'), () => setTab(''))), h('div.pbody', panelBody()));
     panel.querySelector('.pbody').scrollTop = y;
   }
-  function setTab(k) { tab = k; wrap?.classList.toggle('has-panel', !!k); if (!mobile()) ed.setPref({ tab: k }); drawRail(); drawPanel(true); }
+  let tabStep = null; // on phones and tablets a panel is a sheet over the score: the back of the phone closes it first
+  function setTab(k) { tab = k; wrap?.classList.toggle('has-panel', !!k); tabStep?.(); tabStep = k && mobile() ? window.savBack?.open(() => setTab('')) : null; if (!mobile()) ed.setPref({ tab: k }); drawRail(); drawPanel(true); }
   const deepActive = () => { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a; };
   const typingInPanel = () => { const a = deepActive(); return a && panel.contains(a.getRootNode().host || a) && /^(INPUT|TEXTAREA)$/.test(a.tagName); };
   /** After a change: the properties follow the selection; the other panels show the score as it is now (not while typing). */
@@ -1202,7 +1207,7 @@ export async function editorScreen(root, id) {
   const pagesLabel = h('span.muted.small');
   const zoomLabel = h('sav-button.zl', { size: 'sm', appearance: 'ghost', variant: 'neutral', title: t('zoom_100') }, '100%');
   zoomLabel.addEventListener('click', () => setZoom(1));
-  const setZoom = (z) => { zoom = Math.max(.3, Math.min(3, z)); resize(); paint(); ed.setPref({ zoom }); };
+  const setZoom = (z) => { zoom = Math.max(.3, Math.min(3, z)); resize(); paint(); if (!mobile() && !installed) ed.setPref({ zoom }); }; // a phone or a tablet opens a score as wide as its screen: its zoom is not the one of the computer
   const fitWidth = () => { const w = scroller.clientWidth - 40, p = L.pages[0]; if (p) setZoom(w / (p.w * settings.page.sp * MM)); };
   const foot = h('footer.sfoot', h('span.mhide', stripB), statusLine, h('span.spacer'), pagesLabel, iconBtn('zoom-out', t('zoom_out'), () => setZoom(zoom / 1.15), { place: 'top' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => setZoom(zoom * 1.15), { place: 'top' }));
   function updateStatusLine() {
@@ -1284,8 +1289,14 @@ export async function editorScreen(root, id) {
   let drag = null, tapped = null;
   /** The selected note (or chord) sounds, as when the arrows reach it. */
   const soundSel = () => { const x = selEv(); if (x && !x.e.r && P.sound !== false && !playing()) previewNotes(sel.ni >= 0 ? [x.e.n[sel.ni]].filter(Boolean) : x.e.n, x.sk); };
+  // a finger that scrolls the score writes and selects nothing: what it touches counts when it is lifted
+  let touched = null;
   scroller.addEventListener('pointerdown', (e) => {
     tapped = null;
+    if (e.pointerType !== 'touch') return press(e);
+    touched = e.isPrimary ? { x: e.clientX, y: e.clientY } : null;
+  });
+  function press(e) {
     if (e.button === 2) return;
     // the mark of the comments of a measure: its comments
     const mk = e.target.closest?.('.cmk');
@@ -1326,7 +1337,7 @@ export async function editorScreen(root, id) {
       return;
     }
     select(null, true);
-  });
+  }
   scroller.addEventListener('pointermove', (e) => {
     if (drag) {
       const k = px(), steps = Math.round((drag.y - e.clientY) / (k * .5));
@@ -1355,8 +1366,41 @@ export async function editorScreen(root, id) {
     if (s || was) paint();
   });
   const endDrag = () => { if (drag) { const d = drag; drag = null; if (d.recorded) { const loc = locate(d.id); if (loc) { const ns = loc.e.n; const n = ns.findIndex((q) => q.s === d.start.s + d.steps); sel = { k: 'ev', id: d.id, ni: n }; paint(); refreshProps(); } } } };
-  scroller.addEventListener('pointerup', () => { const id = tapped, moved = drag?.recorded; tapped = null; endDrag(); if (id && !moved && sel?.id === id) soundSel(); });
-  scroller.addEventListener('pointercancel', () => { tapped = null; endDrag(); });
+  scroller.addEventListener('pointerup', (e) => { if (touched && Math.hypot(e.clientX - touched.x, e.clientY - touched.y) < 12) press(e); touched = null; const id = tapped, moved = drag?.recorded; tapped = null; endDrag(); if (id && !moved && sel?.id === id) soundSel(); });
+  scroller.addEventListener('pointercancel', () => { tapped = touched = null; endDrag(); });
+  // in the app two fingers do not enlarge the page: they enlarge the score, drawn at its new size when they are lifted
+  if (installed) {
+    let two = null;
+    const span = (e) => { const [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; };
+    scroller.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 2) return;
+      e.preventDefault();
+      touched = null;
+      const s = span(e), r = sheets.getBoundingClientRect(), y = (el) => el.box.getBoundingClientRect();
+      const el = pageEls.find((q) => y(q).bottom > s.y) || pageEls.at(-1), b = y(el);
+      two = { d: s.d, k: 1, z: zoom, el, fx: (s.x - b.left) / b.width, fy: (s.y - b.top) / b.height };
+      sheets.style.transformOrigin = `${s.x - r.left}px ${s.y - r.top}px`;
+    }, { passive: false });
+    scroller.addEventListener('touchmove', (e) => {
+      if (!two || e.touches.length !== 2) return;
+      e.preventDefault();
+      const s = span(e);
+      two.k = Math.max(.3, Math.min(3, two.z * s.d / two.d)) / two.z;
+      two.x = s.x; two.y = s.y;
+      sheets.style.transform = `scale(${two.k})`;
+    }, { passive: false });
+    const lifted = () => {
+      if (!two) return;
+      const { k, z, el, fx, fy, x, y } = two;
+      two = null;
+      sheets.style.transform = '';
+      if (x === undefined) return;
+      setZoom(z * k);
+      const b = el.box.getBoundingClientRect();
+      scroller.scrollBy(b.left + fx * b.width - x, b.top + fy * b.height - y);
+    };
+    for (const ev of ['touchend', 'touchcancel']) scroller.addEventListener(ev, lifted);
+  }
   scroller.addEventListener('pointerleave', () => { if (ghost) { ghost = null; paint(); } });
   scroller.addEventListener('dblclick', (e) => {
     const pt = pointOf(e);
@@ -1367,6 +1411,7 @@ export async function editorScreen(root, id) {
     if (s) { setInput(true); caret = { mi: s.box.mi, sk: s.box.sk, v: input.v, at: s.at }; paint(); }
   });
   scroller.addEventListener('contextmenu', (e) => {
+    touched = null;
     const pt = pointOf(e);
     if (!pt) return;
     e.preventDefault();
@@ -1549,7 +1594,7 @@ export async function editorScreen(root, id) {
   render();
   resize();
   // no zoom chosen yet: the page as wide as the space there is (never bigger than its real size)
-  if (!P.zoom) requestAnimationFrame(() => { const p = L.pages[0], w = scroller.clientWidth - 40; if (p && !gone && w > 200 && p.w * settings.page.sp * MM > w) { zoom = w / (p.w * settings.page.sp * MM); resize(); paint(); } });
+  if (!P.zoom || mobile() || installed) requestAnimationFrame(() => { const p = L.pages[0], w = scroller.clientWidth - 40; if (p && !gone && w > 200 && p.w * settings.page.sp * MM > w) { zoom = w / (p.w * settings.page.sp * MM); resize(); paint(); } });
   syncBar();
   refreshProps();
   undoB.button.disabled = true; redoB.button.disabled = true;

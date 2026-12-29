@@ -36,7 +36,10 @@ const home = () => { corner.popover = null; document.body.append(corner); };
 
 export function upPanel({ h, icon, iconBtn, btn, t }) {
   let el = null, head = null, titleB = null, timeS = null, actBox = null, minBtn = null, barEl = null, aboveBox = null, list = null, moreEl = null, belowBox = null;
-  let min = false, frame = 0, model = null, actSig = '';
+  // on a phone, installed, only its title and its bar: a third of the screen is too much for a list nobody reads. A file that
+  // did not go opens it
+  let small = !!document.documentElement.dataset.installed && matchMedia('(max-width: 640px), (max-height: 500px)').matches;
+  let min = small, frame = 0, model = null, actSig = '';
   const rows = new Map(); // key → its row element
   const runs = new Map(); // key of an action → what it does now (the buttons call the latest)
 
@@ -45,7 +48,7 @@ export function upPanel({ h, icon, iconBtn, btn, t }) {
     titleB = h('b');
     timeS = h('small.utime.muted');
     actBox = h('span.uacts');
-    minBtn = iconBtn('chevron-down', t('collapse'), () => { min = !min; paint(); });
+    minBtn = iconBtn('chevron-down', t('collapse'), () => { min = !min; small = false; paint(); });
     head = h('div.uhead', h('div.utitle', { role: 'status', 'aria-live': 'polite' }, titleB, timeS), h('span.grow'), minBtn, actBox);
     barEl = h('sav-progress-bar.ubar', { value: 0, max: 100 });
     aboveBox = h('div.uabove');
@@ -118,6 +121,7 @@ export function upPanel({ h, icon, iconBtn, btn, t }) {
     const m = model;
     if (!m) { el?.remove(); if (corner && !corner.children.length) corner.remove(); el = null; rows.clear(); runs.clear(); actSig = ''; return; }
     if (!el) build();
+    if (small && m.rows?.some((r) => r.state === 'error')) min = small = false;
     // put over a window (raise) that is closed now: back in its place, under the menus and the windows of the app
     if (corner.popover && !corner.closest('sav-dialog[open]')) home();
     if (titleB.textContent !== m.title) titleB.textContent = m.title;

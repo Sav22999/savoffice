@@ -176,3 +176,9 @@ export const hue = (n) => [...(n || '')].reduce((a, c) => (a * 31 + c.codePointA
 export const face = (name, hh, size = 32) => h('sav-avatar', { label: name, title: name, style: `--size:${size}px;--sav-avatar-size:${size}px;background:hsl(${hh ?? hue(name)} 48% 38%);color:#fff;border-radius:50%` });
 export const copyText = async (s, msg) => { try { await navigator.clipboard.writeText(s); toast(msg || t('copied'), 'success'); } catch { dialog({ title: t('copy'), body: h('sav-input', { value: s, readonly: true }) }); } };
 export const empty = (ic, heading, text, ...kids) => h('sav-empty-state', { icon: ic, heading, text: text || '' }, ...kids);
+
+/** In the installed app a list goes on by itself: its «Load more» is pressed as the end comes near. */
+export function goesOn(foot) {
+  const b = document.documentElement.dataset.installed && foot.querySelector('sav-button');
+  if (b) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (b.isConnected) b.click(); } }, { rootMargin: '600px' }).observe(foot);
+}

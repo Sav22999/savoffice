@@ -30,6 +30,22 @@ function following(active) {
     cover(p.thumb, p.title, 'xs'), h('span', p.title), p.new ? h('b.side-new', String(p.new > 99 ? '99+' : p.new)) : null), { soMenu: podMenu(p) }))));
 }
 
+/** In the installed app, on the pages opened from another one (a podcast, an episode, an author): an arrow back, and the title once its place has scrolled away. */
+const inner = () => document.documentElement.dataset.installed && /^#\/(p|e|author|category)\//.test(location.hash);
+function backArrow() {
+  return h('a.eback', { href: S.user ? '#/' : '#/discover', 'aria-label': t('back'), onclick: (e) => { if (S.turns > 1) { e.preventDefault(); history.back(); } } }, icon('arrow-left'));
+}
+function titleOf(main) {
+  const name = h('b.hname', { 'aria-hidden': 'true' });
+  const follow = () => {
+    if (!name.isConnected) { removeEventListener('scroll', follow); return; }
+    const h1 = main.querySelector('h1');
+    name.textContent = h1 && h1.getBoundingClientRect().bottom < name.parentNode.offsetHeight ? h1.textContent : '';
+  };
+  addEventListener('scroll', follow, { passive: true });
+  return name;
+}
+
 /**
  * frame(root, active, ...content): active is home | discover | library | queue | p<id> (a podcast) | settings.
  * Returns the <main>, where the page can put more later.
@@ -55,7 +71,7 @@ export function frame(root, active, ...content) {
   const side = h('nav.hside', { 'aria-label': 'SavPodcasts' }, primary(t('add_podcast'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => go('#/discover') }), menu, following(active));
   const main = h('main.hmain', content);
   // the bar at the bottom: the pinned places; with some left out, the last place is "More" (the action sheet of SavOffice)
-  const bottom = h('sav-bottom-nav.bnav', { fixed: true, label: 'SavPodcasts' });
+  const bottom = h('sav-bottom-nav.bnav.so-bnav', { fixed: true, label: 'SavPodcasts' });
   const paintBar = () => {
     const b = HOME ? HOME.bar('savpodcasts', defs()) : { defs: defs(), max: 5 };
     const fits = b.defs.length <= b.max, shown = fits ? b.defs : b.defs.slice(0, b.max - 1), rest = fits ? [] : b.defs.slice(b.max - 1);
@@ -66,7 +82,7 @@ export function frame(root, active, ...content) {
   };
   paintBar();
   const q = location.hash.startsWith('#/discover/') ? decodeURIComponent(location.hash.split('/')[2] || '') : '';
-  put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', searchBox(q)), h('div.spacer'), S.user ? userMenu() : guestMenu()), h('div.hbody', side, main), credit(), bottom));
+  put(root, h('div.home', h('header.htop', { class: inner() ? 'inner' : '' }, inner() ? backArrow() : null, brand(), h('div.hsearch', searchBox(q)), inner() ? titleOf(main) : null, h('div.spacer'), S.user ? userMenu() : guestMenu()), h('div.hbody', side, main), credit(), bottom));
   // the side follows the podcasts followed and the queue while the page stays
   const again = () => { if (!side.isConnected) { removeEventListener('pod-subs', again); removeEventListener('pod-queue', again); return; } const f = following(active); side.querySelector('.side-subs')?.remove(); if (f) side.append(f); const qi = menu.querySelector('sav-menu-item[value="queue"]'); qi?.querySelector('sav-badge')?.remove(); if (S.queue.length) qi?.append(h('sav-badge', { slot: 'suffix', pill: true, size: 'sm', variant: 'neutral', appearance: 'soft' }, String(S.queue.length))); const bq = bottom.querySelector('sav-bottom-nav-item[value="queue"]'); if (bq && S.queue.length) bq.setAttribute('badge', String(S.queue.length)); else bq?.removeAttribute('badge'); };
   addEventListener('pod-subs', again);

@@ -83,7 +83,7 @@ export function frame(root, active, ...content) {
   const main = h('main.hmain', content);
   const feeds = place === 'feeds';
   const q = location.hash.startsWith('#/search/') ? decodeURIComponent(location.hash.slice(9)) : location.hash.startsWith('#/feeds/q/') ? decodeURIComponent(location.hash.slice(10)) : '';
-  const bar = h('sav-bottom-nav.rbottom', { fixed: true, label: 'SavReads' });
+  const bar = h('sav-bottom-nav.rbottom.so-bnav', { fixed: true, label: 'SavReads' });
   // the pinned places in the bar (four at most: "More" is always there, with the tags), the others under "More"
   let inBar = [], rest = [];
   const splitBar = () => { const b = HOME ? HOME.bar('savreads', homeDefs()) : { defs: homeDefs(), max: 5 }; inBar = b.defs.slice(0, Math.min(4, b.max - 1)); rest = b.defs.slice(inBar.length); };

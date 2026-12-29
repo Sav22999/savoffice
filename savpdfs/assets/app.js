@@ -119,7 +119,8 @@ async function route() {
   let ok = true;
   try { ok = (await was?.()) !== false; } catch { /* a page that left badly */ }
   // the viewer with changes not saved asked, and the person stayed: the address goes back to it
-  if (!ok) { leave = was; if (location.hash !== here) history.replaceState(null, '', here); return; }
+  // (a new step of the history: replacing the one the Back arrived at, the next Back would leave the app)
+  if (!ok) { leave = was; if (location.hash !== here) history.pushState(null, '', here); return; }
   if (n !== turn) return;
   here = location.hash;
   commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own

@@ -189,7 +189,7 @@ export async function readerScreen(root, kind, id) {
     const custom = !matchMedia('(max-width: 900px)').matches && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null;
     const more = isItem ? (custom ? dropBtn('ellipsis-vertical', t('more'), () => [custom], { caret: false, placement: 'bottom-end' }) : null)
       : dropBtn('ellipsis-vertical', t('more'), () => { const m = articleMenu(a, { onChange: paintTop, onDelete: () => go('#/'), highlights: () => hls })(); if (custom) m.splice(m.lastIndexOf('-'), 0, '-', custom); return m; }, { caret: false, placement: 'bottom-end' }); // Customise before the delete, which stays last (SavDocuments)
-    // the logo leads back (Esc too); the arrow only where the logo is hidden (very narrow phones: app.css .mback)
+    // the logo leads back (Esc too); the arrow only where the logo is hidden (very narrow phones, and the installed app: app.css .mback)
     const backB = iconBtn('arrow-left', t('back'), back, { kbd: 'Esc' }); backB.classList.add('mback');
     put(top, backB, h('a.rbrand', { href: isItem ? '#/feeds' : '#/', title: 'SavReads' }, h('img', { src: 'icons/favicon.svg', alt: 'SavReads', width: 28, height: 28 })),
       (BARS ? BARS.layout(barPick()) : TITLE_DEF).map((k) => (k === '|' ? h('span.rsep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('span.spacer') : T2[k])), more, accountEl);
@@ -323,7 +323,8 @@ export async function readerScreen(root, kind, id) {
   // ------------------------------------------------------------- where the reading got to
   const scrollable = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const span = () => { const r = text.getBoundingClientRect(), s = scrollY + r.top - innerHeight * .3; return [Math.max(0, s), Math.max(s + 1, Math.min(scrollable(), scrollY + r.bottom - innerHeight * .7))]; };
-  const progressNow = () => { const [s, e] = span(); return Math.max(0, Math.min(1, (scrollY - s) / (e - s))); };
+  let seenY = 0; // the last place read: on the way back the browser has already moved the page to where the list was
+  const progressNow = () => { const [s, e] = span(); return Math.max(0, Math.min(1, (seenY - s) / (e - s))); };
   let sent = a.progress || 0, timer = null, moved = false, archivedAtEnd = false;
   const send = (final) => {
     if (isItem) return;
@@ -336,6 +337,7 @@ export async function readerScreen(root, kind, id) {
   };
   const onScroll = () => {
     moved = true;
+    seenY = scrollY;
     const [s, e] = span();
     bar.firstChild.style.width = Math.max(0, Math.min(100, ((scrollY - s) / (e - s)) * 100)) + '%';
     clearTimeout(timer);

@@ -172,7 +172,7 @@ export async function codesScreen(root, place = 'codes') {
   let vaultMaker = null; // the form that makes the Vault, kept while the page is drawn again
   function lockedView() {
     const why = vaultError;
-    if (why === 'vault_none') return (vaultMaker ||= h('div', { style: 'max-width:30rem;margin:0 auto;padding:1rem 0' }, h('h2', { style: 'margin:0 0 1rem;text-align:center' }, t('need_vault')), vaultForm(() => { vaultMaker = null; asked = false; draw(); })));
+    if (why === 'vault_none') return (vaultMaker ||= h('div.vbox', h('h2', t('need_vault')), vaultForm(() => { vaultMaker = null; asked = false; draw(); })));
     if (why === 'not_activated') return empty('hard-drive', t('need_drive'), t('need_drive_t', { email: S.user.email }), btn(t('retry'), { icon: 'refresh-cw', onclick: () => { asked = false; draw(); } }));
     if (why === 'no_crypto') return empty('shield-alert', t('no_crypto'), t('no_crypto_t'));
     if (why && why !== 'cancelled') return empty(why === 'network' ? 'wifi-off' : 'cloud-off', t(why === 'network' ? 'vault_offline' : 'vault_err'), why === 'network' ? t('vault_offline_t') : errText({ code: why }), btn(t('retry'), { icon: 'refresh-cw', onclick: () => tryUnlock() }));

@@ -50,7 +50,7 @@ export async function workScreen(root, pid, sid) {
   let side;
   if (!teacher) side = mine(r, ro, reload);
   else side = review(r, sid, ro);
-  const { sp, commandGroups, here } = classSpace(root, k, { view: null, current: pid });
+  const { sp, commandGroups, here } = classSpace(root, k, { view: null, current: pid, up: sid ? '#/w/' + pid : `#/c/${c.cid}/work` });
   // the way back to the class's Classwork, above the page as «My groups» above a group in SavSplits (also on phones)
   const back = h('div.backl', btn(t('nav_work'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => go('#/c/' + c.cid + '/work') }));
   put(sp.center, back, h('div.wgrid', { class: teacher ? 'teach' : '' }, info, side));

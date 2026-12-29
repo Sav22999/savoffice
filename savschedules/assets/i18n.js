@@ -4,7 +4,7 @@ const T = {
   cancel: ['Cancel', 'Annulla'], close: ['Close', 'Chiudi'], save: ['Save', 'Salva'], delete: ['Delete', 'Elimina'], create: ['Create', 'Crea'], add: ['Add', 'Aggiungi'], done: ['Done', 'Fatto'],
   shortcuts: ['Keyboard shortcuts', 'Scorciatoie da tastiera'], actions_search: ['Search the actions', 'Cerca tra le azioni'],
   copy: ['Copy', 'Copia'], copied: ['Copied', 'Copiato'], more: ['More', 'Altro'], retry: ['Try again', 'Riprova'], remove: ['Remove', 'Rimuovi'], name: ['Name', 'Nome'], search: ['Search', 'Cerca'],
-  open: ['Open', 'Apri'], edit: ['Edit', 'Modifica'], home: ['Home', 'Home'], send: ['Send', 'Invia'], restore: ['Restore', 'Ripristina'], refresh: ['Refresh', 'Aggiorna'], print: ['Print', 'Stampa'],
+  open: ['Open', 'Apri'], edit: ['Edit', 'Modifica'], home: ['Home', 'Home'], back: ['Back', 'Indietro'], send: ['Send', 'Invia'], restore: ['Restore', 'Ripristina'], refresh: ['Refresh', 'Aggiorna'], print: ['Print', 'Stampa'],
   previous: ['Previous', 'Precedente'], next: ['Next', 'Successivo'], today: ['Today', 'Oggi'], or: ['or', 'oppure'], yes: ['Yes', 'Sì'], no: ['No', 'No'], maybe: ['If need be', 'Se serve'], total: ['Total', 'Totale'],
   status: ['Status', 'Stato'], view: ['View', 'Vista'], week: ['Week', 'Settimana'], month: ['Month', 'Mese'], date: ['Date', 'Data'], time: ['Time', 'Ora'], from: ['From', 'Dalle'], to: ['To', 'Alle'],
   free: ['Free', 'Libero'], taken: ['Taken', 'Occupato'], people: ['People', 'Persone'], dates: ['Dates', 'Date'], places: ['Places', 'Posti'], reason: ['Reason', 'Motivo'],
@@ -64,7 +64,7 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   preview: ['Preview as a guest', 'Anteprima come ospite'], share: ['Share', 'Condividi'], add_first: ['Add at least one date or slot first.', 'Aggiungi prima almeno una data o uno slot.'],
   length: ['Length', 'Durata'], new_length: ['New slots last', 'I nuovi slot durano'], new_length_poll: ['New times last', 'I nuovi orari durano'], series: ['Add a series', 'Aggiungi una serie'],
   month_hint: ['Click the days to propose them as whole days.', 'Clicca i giorni per proporli come giornate intere.'], month_hint_slots: ['Click a day to open its week.', 'Clicca un giorno per aprire la sua settimana.'],
-  all_day: ['All day', 'Tutto il giorno'], all_day_s: ['day', 'giorno'], add_all_day: ['Add as a whole day', 'Aggiungi come giornata intera'], edit_option: ['Change', 'Modifica'], places_n: ['{n} places', '{n} posti'], times_n: ['{n} times', '{n} orari'],
+  all_day: ['All day', 'Tutto il giorno'], all_day_s: ['day', 'giorno'], add_all_day: ['Add as a whole day', 'Aggiungi come giornata intera'], edit_option: ['Change', 'Modifica'], places_n: ['{n} places', '{n} posti'], times_n: ['{n} times', '{n} orari'], times_1: ['1 time', '1 orario'],
   added_n: ['{n} added', '{n} aggiunti'], remove_option: ['Remove?', 'Rimuovere?'], remove_option_t: ['{n} answers chose it: they will lose this choice.', '{n} risposte l’hanno scelto: perderanno questa scelta.'],
   option_label: ['Note on this time (optional)', 'Nota su questo orario (facoltativa)'], label_help: ['A place, a room, a detail.', 'Un luogo, una stanza, un dettaglio.'], label_help_slots: ['A room, a teacher, a task…', 'Una stanza, un insegnante, un compito…'],
   label_ph: ['e.g. Online', 'es. Online'], label_ph_slots: ['e.g. Room 2', 'es. Aula 2'], option_has: ['{n} people already chose it.', '{n} persone l’hanno già scelto.'],
@@ -238,6 +238,14 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   asg_forced_warn_s: ['{n} slots go to someone who said they are not available.', '{n} slot vanno a chi ha detto di non essere disponibile.'], asg_forced_warn_s1: ['One slot goes to someone who said they are not available.', 'Uno slot va a chi ha detto di non essere disponibile.'],
   err_too_many_slots: ['Someone has more slots than the rules allow.', 'Qualcuno ha più slot di quanti ne permettano le regole.'], err_rule_broken: ['The slots break a required rule.', 'Gli slot infrangono una regola obbligatoria.'],
 };
+/** Installed on a phone or a tablet there is no mouse: these take the place of the texts above. */
+if (document.documentElement.dataset.installed) {
+  Object.assign(T, {
+    month_hint: ['Tap the days to propose them as whole days.', 'Tocca i giorni per proporli come giornate intere.'], month_hint_slots: ['Tap a day to open its week.', 'Tocca un giorno per aprire la sua settimana.'],
+    no_dates_t: ['Tap the calendar to propose a time, or switch to the month for whole days.', 'Tocca il calendario per proporre un orario, o passa al mese per le giornate intere.'],
+    no_slots_t: ['Tap the week to add a slot, or add a series.', 'Tocca la settimana per aggiungere uno slot, o aggiungi una serie.'],
+  });
+}
 T.places_taken_l = T.places_taken_l || T.places_taken;
 
 let lang = (() => { try { return localStorage.getItem('savschedules-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');

@@ -215,6 +215,9 @@ export async function diaryScreen(root, place = 'diary') {
     put(box, top, notes, chipsRow, todayCard(), found, place === 'trash' ? h('p.muted.small.tnote', t('trash_note', { n: S.trashDays })) : null,
       groups.map((g) => h('section.month', g.key !== 'trash' ? h('h2.mhead', monthName(+g.key.slice(0, 4), +g.key.slice(5))) : null, h('div.entries', g.list.map(cardOf)))),
       all.length > shown ? h('div.more', btn(t('show_more', { n: Math.min(STEP, all.length - shown) }), { onclick: () => { shown += STEP; draw(); } })) : null);
+    // in the installed app the list goes on by itself, as the end of it comes near
+    const end = document.documentElement.dataset.installed && box.querySelector('.more');
+    if (end) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (end.isConnected) { shown += STEP; draw(); } } }, { rootMargin: '500px' }).observe(end);
   }
 
   // ---------------------------------------------------------------- following what changes

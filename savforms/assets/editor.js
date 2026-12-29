@@ -8,7 +8,7 @@
  * the look and the comments are dialogs.
  */
 import '../../assets/savoffice/report.js'; // the icon of a suspended item (ban), where the icons of savcomponents.com are kept out
-import { btn, colorPop, copyText, dialog, drop, dropBtn, empty, face, fail, h, icon, iconBtn, mobile, put, sec, segmented, select, tile, toast } from './ui.js';
+import { btn, colorPop, copyText, dialog, drop, dropBtn, empty, face, fail, h, icon, iconBtn, installed, mobile, put, sec, segmented, select, tile, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { getLang, t } from './i18n.js';
 import { S, api, formLink, keep } from './store.js';
@@ -145,7 +145,10 @@ export async function editorScreen(root, id, tab = 'questions') {
   const bnav = window.SavOffice?.bottomNav?.({ label: t('tabs'), current: tab, items: [['questions', 'clipboard-list'], ['answers', 'chart-column'], ['settings', 'settings']].map(([v, ic]) => ({ value: v, icon: ic, label: t('tab_' + v), run: () => { tabs.value = v; history.replaceState(null, '', '#/e/' + F.id + '/' + v); show(v); } })) });
   // suspended by the administrators after a report: the owner keeps it and reads why (DSA art. 17); nobody answers it
   const susNote = F.suspended ? h('sav-alert.esus', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('form_suspended')), ' ', t('form_suspended_own'), F.suspended.note ? h('div', h('small', t('form_suspended_why', { w: F.suspended.note }))) : null) : null;
-  const tabbar = h('div.etabbar', tabs), frame = h('div.editor', bar, tabbar, susNote, body, bnav);
+  // phones and tablets: the button that adds a question always at hand, as + in the home (the one under the form is far below a long form)
+  const fab = canEdit ? h('sav-button.so-fab', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', label: t('add_question'), onclick: () => window.SavOffice?.actionSheet?.({ title: t('add_question'),
+    items: ['text', 'choice', 'scale', 'time', 'layout'].flatMap((g) => ['-', ...KINDS.filter((k) => k[2] === g).map(([k, ic]) => [ic, kindName(k), () => addItem(k)])]) }) }) : null;
+  const tabbar = h('div.etabbar', tabs), frame = h('div.editor', bar, tabbar, susNote, body, bnav, fab);
   put(root, frame);
   // how tall the two bars are: the panel and the rail of the questions stay right under them (app.css: --bars)
   // (and the bar of the tabs right under the title bar: --etop)
@@ -164,7 +167,9 @@ export async function editorScreen(root, id, tab = 'questions') {
   syncTitle();
 
   function show(v) {
+    if (v !== tab) scrollTo(0, 0); // each of the three is a page of its own
     tab = v;
+    if (fab) fab.hidden = v !== 'questions';
     bnav?.setCurrent(v);
     if (v === 'answers') { flush(); import('./results.js').then((m) => { if (tab === 'answers' && !gone) m.ownerResults(body, F, { flush, canEdit }); }); return; }
     if (v === 'settings') return settingsTab();

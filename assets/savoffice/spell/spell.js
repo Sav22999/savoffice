@@ -407,7 +407,7 @@ export function settings() {
   const field = el('sav-input', { size: 'sm', placeholder: tx('mine_add'), 'aria-label': tx('mine_add'), maxlength: 60, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   const addIt = () => { const w = norm(String(field.value || '').trim()); if (!w || /\s/.test(w)) return; set({ words: [...P.words, w] }); field.value = ''; drawWords(); };
   field.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); addIt(); } });
-  const body = el('div', { class: 'so-sps', 'data-so-nospell': true }, CAN ? null : el('sav-alert', { variant: 'warning' }, tx('old')), sw('on', tx('on'), tx('on_t')), el('section', {}, kinds), el('section', {}, sw('ai', tx('ai'), tx('ai_t'))),
+  const body = el('div', { class: 'so-sps', 'data-so-nospell': true }, CAN ? null : el('sav-alert', { variant: 'warning' }, tx('old')), sw('on', tx('on'), tx('on_t')), el('section', {}, kinds), matchMedia('(hover: hover)').matches ? el('section', {}, sw('ai', tx('ai'), tx('ai_t'))) : null,
     el('section', {}, el('div', {}, el('h3', {}, tx('langs')), el('p', {}, tx('langs_t'))), chips),
     el('section', {}, el('div', {}, el('h3', {}, tx('mine')), el('p', {}, tx('mine_t'))), words, el('div', { class: 'so-sps-a' }, field, el('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral', onclick: addIt }, tx('add_go')))));
   const lock = () => { for (const r of kinds) r.querySelector('sav-switch').toggleAttribute('disabled', !P.on); };

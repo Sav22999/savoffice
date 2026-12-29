@@ -6,7 +6,7 @@
  * field; saved by itself a moment after each change, ⌘S at once). Opened from a read-only link it can only be read.
  */
 import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
-import { btn, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, mobile, put, tile, toast, waiting } from './ui.js';
+import { backCloses, btn, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, mobile, put, tile, toast, waiting } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, loadItem, loadTracker, photoUrl, plain, setTracker, uploadPhoto } from './store.js';
 import { commands, go, langButton, prefs, setPrefs, userMenu } from './account.js';
@@ -199,7 +199,8 @@ export async function itemScreen(root, src, iid, editing) {
   if (own && editing && !draft.title) setTimeout(() => title.focus(), 80);
   const tkLink = h(base ? 'a.etk' : 'span.etk', { href: base || null, style: `--c:${tracker.color}`, onclick: base ? (e) => { e.preventDefault(); leave(base); } : null }, icon(tracker.icon || 'list-checks'), h('span', tracker.name));
   const etitle = h('div.etitle', title, h('div.esub', tkLink, status));
-  const homeA = h('a.ehome', { href: own ? '#/' : base || '#/welcome', title: 'SavTrackers', 'aria-label': 'SavTrackers' }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
+  const homeA = document.documentElement.dataset.installed ? h('a.ehome.eback', { href: editing ? open(item, false) : base || (S.user ? '#/' : '#/welcome'), 'aria-label': t('back'), onclick: (e) => { e.preventDefault(); leave(e.currentTarget.getAttribute('href')); } }, icon('arrow-left'))
+    : h('a.ehome', { href: own ? '#/' : base || '#/welcome', title: 'SavTrackers', 'aria-label': 'SavTrackers' }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
   // read or write, as Editing / Reading in SavDocuments: the icon and, where there is room, the word
   const modeSel = own ? h('sav-radio-group.emode', { appearance: 'buttons', size: 'sm', value: editing ? 'edit' : 'read', 'aria-label': t('mode'), onchange: (e) => goMode(e.currentTarget.value === 'edit') },
     [['read', 'book-open', t('mode_read')], ['edit', 'pencil', t('mode_edit')]].map(([v, ic, l]) => h('sav-radio', { value: v, title: l }, icon(ic), h('span.lbl', l)))) : null;
@@ -306,6 +307,9 @@ export async function itemScreen(root, src, iid, editing) {
   const frame = h('div.writer.itemw', { style: `--tc:${tracker.color}` }, top, h('div.emain.norail', left, h('section.ecenter', desk, bottom), panel));
   if (hasLeft && (mobile() ? false : localStorage.getItem(LK) !== '0')) frame.classList.add('left-open');
   leftB?.on(frame.classList.contains('left-open'));
+  backCloses(frame, 'has-panel', () => { if (tab) setTab(tab); }); backCloses(frame, 'left-open', () => toggleLeft(false));
+  // on a phone the list lies over the page: a tap beside it closes it
+  frame.querySelector('.ecenter').addEventListener('click', (e) => { if (mobile() && frame.classList.contains('left-open')) { e.preventDefault(); e.stopPropagation(); toggleLeft(false); } }, true);
   if (tab) frame.classList.add('has-panel');
   put(root, frame);
   drawRail(); drawPanel(); draw();

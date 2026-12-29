@@ -1,7 +1,14 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.4';
+export const VERSION = '1.5.5';
 
 export const CHANGES = [
+  {
+    v: '1.5.5', date: '2026-12-29', items: [
+      ['In the installed app, on a phone: your forms are the first thing you see, and a button + adds a question from a list', 'Nell’app installata, sul telefono: i tuoi moduli sono la prima cosa che vedi, e un pulsante + aggiunge una domanda da un elenco'],
+      ['Changing between Questions, Answers and Settings starts from the top', 'Passando tra Domande, Risposte e Impostazioni si riparte dall’alto'],
+      ['On a phone the grid questions with four answers fit in the screen', 'Sul telefono le domande a griglia con quattro risposte stanno nello schermo'],
+    ],
+  },
   {
     v: '1.5.4', date: '2026-12-29', items: [
       ['In the search of actions there are also the link of the form and what the Answers and Settings tabs contain', 'Nella ricerca delle azioni ci sono anche il link del modulo e ciò che contengono le schede Risposte e Impostazioni'],

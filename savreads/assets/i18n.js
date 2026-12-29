@@ -236,6 +236,9 @@ const T = {
   open_drive: ['Opened from SavDrive', 'Aperto da SavDrive'],
 };
 
+// Inside the installed app the ways to save that belong to a browser are not shown (options.js): one is left
+if (document.documentElement.dataset.installed) T.g_saving_t = ['Another way to save what you find, besides pasting the address.', 'Un altro modo per salvare quello che trovi, oltre a incollare l’indirizzo.'];
+
 let lang = (() => { try { return localStorage.getItem('savreads-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
 export function setLang(l) {

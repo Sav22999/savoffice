@@ -1,5 +1,5 @@
 /** Home: documents, folders, templates, shared ones, trash. */
-import { ask, btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, select, tile, toast } from './ui.js';
+import { ask, autofocus, btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, select, tile, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, keep, local, offline } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, settings, userMenu } from './account.js';
@@ -34,7 +34,7 @@ export const tplCard = (id, onclick, o = {}) => tile(tplName(id), onclick, { cla
 /** New document: name, template, page, look, folder. */
 export function newDialog(folders, folder, start = 'blank', mine = []) {
   let chosen = start, size = '', land = '', look = '';
-  const name = h('sav-input', { label: t('rename_doc'), placeholder: t('untitled'), maxlength: 160, autofocus: true }), fol = folders?.length ? select(t('folder_l'), [['', t('no_folder')], ...folders.map((f) => [String(f.id), f.name])], folder ? String(folder) : '', null, { size: 'md' }) : null;
+  const name = h('sav-input', { label: t('rename_doc'), placeholder: t('untitled'), maxlength: 160, autofocus }), fol = folders?.length ? select(t('folder_l'), [['', t('no_folder')], ...folders.map((f) => [String(f.id), f.name])], folder ? String(folder) : '', null, { size: 'md' }) : null;
   const grid = h('div.tplpick'), cards = {};
   const cat = h('sav-chip-group', { label: t('templates'), required: true, value: 'all' }, h('sav-chip', { value: 'all', selected: true }, t('all')), mine.length ? h('sav-chip', { value: 'mine' }, t('my_templates')) : null, TPL_CATS.map((c) => h('sav-chip', { value: c }, catName(c))));
   const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === chosen));

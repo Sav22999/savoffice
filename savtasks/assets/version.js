@@ -1,7 +1,15 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.6';
+export const VERSION = '1.6.7';
 
 export const CHANGES = [
+  {
+    v: '1.6.7', date: '2026-12-29', items: [
+      ['In the installed app, on a phone: «Lists» is in the bar at the bottom, the menu at the top is gone and each list uses the whole screen', 'Nell’app installata, sul telefono: «Liste» è nella barra in basso, il menu in alto non c’è più e ogni lista usa tutto lo schermo'],
+      ['Closing a new task, list or time entry by mistake asks first, so what you wrote is not lost', 'Se chiudi per sbaglio una nuova attività, una lista o un tempo l’app te lo chiede prima, così non perdi quello che hai scritto'],
+      ['Matrix, on a phone: writing a new card no longer covers the square below; in the dark theme the names of the squares are easier to read', 'Matrice, sul telefono: scrivere una nuova scheda non copre più il riquadro sotto; nel tema scuro i nomi dei riquadri si leggono meglio'],
+      ['The dates of the next days are no longer written twice', 'Le date dei prossimi giorni non sono più scritte due volte'],
+    ],
+  },
   {
     v: '1.6.6', date: '2026-12-29', items: [
       ['In the search of actions there are also the quick add, a new board, table, Gantt, matrix or habits, the archived lists and the labels in use', 'Nella ricerca delle azioni ci sono anche l’aggiunta veloce, una nuova bacheca, tabella, Gantt, matrice o abitudini, gli elenchi archiviati e le etichette in uso'],

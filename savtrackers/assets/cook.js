@@ -71,7 +71,9 @@ export function cookMode(tracker, item, ctx) {
   shell.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
   shell.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 70) go(dx < 0 ? 1 : -1); x0 = null; });
   const vis = () => { if (document.visibilityState === 'visible' && shell.isConnected) keepAwake(); };
+  const closed = window.savBack?.open(() => close()); // "back" of a phone leaves this mode, not the recipe
   function close() {
+    closed?.();
     removeEventListener('keydown', keys, true);
     document.removeEventListener('visibilitychange', vis);
     wake?.release?.().catch(() => {}); wake = null;

@@ -4,7 +4,7 @@
  * the tags; a picture on the right. A press opens the reader. "Select" turns the rows into choices (as in SavDrive): a bar
  * takes the place of the header, with what can be done to all of them at once.
  */
-import { btn, confirm, dialog, drop, dropBtn, empty, fail, favBtn, h, icon, iconBtn, put, soItems, toast } from './ui.js';
+import { backCloses, btn, confirm, dialog, drop, dropBtn, empty, fail, favBtn, h, icon, iconBtn, put, soItems, toast, goesOn } from './ui.js';
 import { day, t, when } from './i18n.js';
 import { S, api, minutes, setCounts } from './store.js';
 import { commands, feedCommands, tagCommands, go, prefs, setPrefs } from './account.js';
@@ -112,6 +112,7 @@ export async function listScreen(root, view, arg = '') {
   };
   const bulk = async (x, msg) => { const ids = [...sel]; const r = await api('rd.update', { ids, ...x }); setCounts(r); toast(t(msg), 'success'); stopSel(); load(true); };
   const stopSel = () => { sel.clear(); main.classList.remove('selecting'); list.querySelectorAll('.pick').forEach((p) => { p.checked = false; }); paintHead(); };
+  backCloses(main, 'selecting', stopSel, () => true);
   function paintHead() {
     if (ctx.selecting()) {
       put(headBox, h('div.dhead.selbar', iconBtn('x', t('cancel'), stopSel), h('h1', t('selected', { n: sel.size })), h('span.spacer'),
@@ -137,6 +138,7 @@ export async function listScreen(root, view, arg = '') {
     }
     put(list, items.map((a) => articleRow(a, ctx)));
     put(foot, more ? btn(t('load_more'), { onclick: () => load(false) }) : null);
+    goesOn(foot);
   }
   async function load(fresh) {
     if (fresh) { offset = 0; items = []; }
@@ -185,6 +187,7 @@ export async function highlightsScreen(root) {
     more = r.more;
     list.append(...r.highlights.map(card));
     put(foot, more ? btn(t('load_more'), { onclick: load }) : null);
+    goesOn(foot);
     return r.highlights.length;
   };
   const n = await load();

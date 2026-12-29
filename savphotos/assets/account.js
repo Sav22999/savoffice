@@ -2,7 +2,7 @@
  * The account (the one of SavDrive), the settings of SavPhotos, the frame of every page (header, side menu, bottom bar of
  * phones) and the pages of whoever cannot use SavPhotos yet: not signed in, not confirmed, waiting.
  */
-import { btn, bytes, drop, empty, face, h, icon, item, primary, put, toast, dialog, K } from './ui.js';
+import { btn, bytes, drop, empty, face, h, icon, inApp, item, primary, put, toast, dialog, K } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
 import { VERSION } from './version.js';
 import { S, api, driveUrl } from './store.js';
@@ -173,6 +173,8 @@ function newMenu() {
   return d;
 }
 
+/** On a phone the button + is where photos are added, not over the pages that only look for them. */
+const NO_ADD = ['locations', 'people', 'animals', 'cats', 'memories', 'duplicates', 'vault'];
 /**
  * The page with its frame, the same of SavDrive: the header (the search of the photos), the side menu (New, the places,
  * the space) and the page. On phones the side menu becomes a row under the header, as in SavDrive.
@@ -208,7 +210,7 @@ export function frame(root, current, main, o = {}) {
     const nb = bottom(); if (bnav && nb) { bnav.replaceWith(nb); bnav = nb; }
   };
   put(root, h('div.home' + (o.cls ? '.' + o.cls : ''), h('header.htop', brand(), search, h('div.spacer'), userMenu()),
-    h('div.hbody' + (o.aside && o.info ? '.withinfo' : ''), h('nav.hside', newMenu(), nav, spaceBox()), main, o.aside || null), credit(), bnav));
+    h('div.hbody' + (o.aside && o.info ? '.withinfo' : ''), h('nav.hside', inApp() && NO_ADD.includes(current) ? h('div.newd') : newMenu(), nav, spaceBox()), main, o.aside || null), credit(), bnav));
   return main;
 }
 

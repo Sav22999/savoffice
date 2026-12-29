@@ -5,7 +5,7 @@
  * news (also by email to the guests who left an address). A co-host who only looks or comments (o.role 'viewer',
  * 'commenter') sees all of it and changes nothing; deleting answers for good is for the owner.
  */
-import { btn, confirm, dialog, dropBtn, empty, fail, h, icon, iconBtn, num, put, segmented, select, toast } from './ui.js';
+import { btn, confirm, dialog, dropBtn, empty, fail, h, icon, iconBtn, installed, mobile, num, put, segmented, select, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, keep } from './store.js';
 import { richText } from './invite.js';
@@ -26,9 +26,11 @@ export async function guestsView(box, E, o = {}) {
   /** An answer written (or changed) by the hosts. */
   function editGuest(g) {
     const G = g ? { ...g, answers: { ...g.answers } } : { name: '', email: '', answer: 'yes', adults: 0, kids: 0, note: '', answers: {} };
-    const name = h('sav-input', { label: t('guest_name'), value: G.name, maxlength: 80, autofocus: true });
+    const name = h('sav-input', { label: t('guest_name'), value: G.name, maxlength: 80, autofocus: !installed() });
     const email = h('sav-input', { label: t('guest_email'), type: 'email', value: G.email, maxlength: 190 });
-    const ans = segmented(t('answer'), G.answer, ['yes', 'maybe', 'no', 'wait'].map((k) => [k, '=' + t('a_' + k), t('a_' + k)]), (v) => { G.answer = v; }, { class: 'wide' });
+    // on a phone the four words side by side are cut
+    const ans = mobile() ? select(t('answer'), ['yes', 'maybe', 'no', 'wait'].map((k) => [k, t('a_' + k)]), G.answer, (v) => { G.answer = v; }, { size: 'md' })
+      : segmented(t('answer'), G.answer, ['yes', 'maybe', 'no', 'wait'].map((k) => [k, '=' + t('a_' + k), t('a_' + k)]), (v) => { G.answer = v; }, { class: 'wide' });
     const ad = num(t('host_adults'), G.adults, (v) => { G.adults = Math.round(v); }, { min: 0, max: 20 });
     const kd = num(t('kids_with'), G.kids, (v) => { G.kids = Math.round(v); }, { min: 0, max: 20 });
     const note = h('sav-textarea', { label: t('note_label'), value: G.note, rows: 2, resize: 'auto', maxlength: 1000 });

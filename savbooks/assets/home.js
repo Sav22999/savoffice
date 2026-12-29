@@ -1,5 +1,5 @@
 /** Home: books (as covers), folders, templates, shared ones, trash; a book from SavDocuments or from a file. */
-import { ask, btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, select, tile, toast } from './ui.js';
+import { ask, autofocus, btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, phone, primary, put, select, tile, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, keep, local, offline } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, settings, userMenu } from './account.js';
@@ -42,7 +42,7 @@ export const tplCard = (id, onclick, o = {}) => tile(tplName(id), onclick, { cla
 /** New document: name, template, page, look, folder. */
 export function newDialog(folders, folder, start = 'blank', mine = []) {
   let chosen = start, size = '', land = '', look = '';
-  const name = h('sav-input', { label: t('rename_doc'), placeholder: t('untitled'), maxlength: 160, autofocus: true }), fol = folders?.length ? select(t('folder_l'), [['', t('no_folder')], ...folders.map((f) => [String(f.id), f.name])], folder ? String(folder) : '', null, { size: 'md' }) : null;
+  const name = h('sav-input', { label: t('rename_doc'), placeholder: t('untitled'), maxlength: 160, autofocus }), fol = folders?.length ? select(t('folder_l'), [['', t('no_folder')], ...folders.map((f) => [String(f.id), f.name])], folder ? String(folder) : '', null, { size: 'md' }) : null;
   const grid = h('div.tplpick'), cards = {};
   const cat = h('sav-chip-group', { label: t('templates'), required: true, value: 'all' }, h('sav-chip', { value: 'all', selected: true }, t('all')), mine.length ? h('sav-chip', { value: 'mine' }, t('my_templates')) : null, TPL_CATS.map((c) => h('sav-chip', { value: c }, catName(c))));
   const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === chosen));
@@ -55,7 +55,7 @@ export function newDialog(folders, folder, start = 'blank', mine = []) {
     if (!TEMPLATES[chosen]) { const r = await api('doc.duplicate', { doc: chosen, title: title || mine.find((x) => x.id === chosen)?.title }); if (fol?.value) await api('doc.move', { doc: r.doc.id, folder: +fol.value }); go('#/d/' + r.doc.id); return; }
     await create(chosen, { title, folder: fol?.value ? +fol.value : undefined, over: { ...(look ? LOOKS[look] : {}), ...(size ? { size } : {}), ...(land ? { landscape: land === '1' } : {}) } });
   };
-  const d = dialog({ title: t('new_doc'), width: '58rem', cls: 'newdlg', body: h('div.form', h('div.grid2', name, fol), cat, grid, h('div.grid2', select(t('o_size'), [['', t('of_template')], ...Object.keys(SIZES).map((k) => [k, `${k} · ${SIZES[k].map((x) => Math.round(x * 10) / 10).join(' × ')} mm`])], '', (v) => { size = v; }, { size: 'md' }), select(t('look'), [['', t('of_template')], ...Object.keys(LOOKS).map((k) => [k, t('look_' + k)])], '', (v) => { look = v; }, { size: 'md' }))), actions: [{ label: t('cancel') }, { label: t('create'), icon: 'plus', primary: true, run }] });
+  const d = dialog({ title: t('new_doc'), width: '58rem', cls: 'newdlg', body: h('div.form', phone() ? btn(t('from_sd'), { icon: 'file-input', block: true, onclick: () => { d.hide(); fromSavDocuments(folder); } }) : null, h('div.grid2', name, fol), cat, grid, h('div.grid2', select(t('o_size'), [['', t('of_template')], ...Object.keys(SIZES).map((k) => [k, `${k} · ${SIZES[k].map((x) => Math.round(x * 10) / 10).join(' × ')} mm`])], '', (v) => { size = v; }, { size: 'md' }), select(t('look'), [['', t('of_template')], ...Object.keys(LOOKS).map((k) => [k, t('look_' + k)])], '', (v) => { look = v; }, { size: 'md' }))), actions: [{ label: t('cancel') }, { label: t('create'), icon: 'plus', primary: true, run }] });
   grid.addEventListener('dblclick', () => d.primary.click());
   setTimeout(() => grid.querySelector('.on')?.scrollIntoView({ block: 'nearest' }), 250);
 }
@@ -205,7 +205,7 @@ export async function home(root, view = '', arg = '') {
       view === 'templates' && !term ? null : [(view === 'recent' || view === 'reading') && !folder ? null : sortMenu, viewBtn],
       view === 'trash' && !term ? (list.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'outline', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t', { n: list.length }), t('delete_forever')))) return; try { const r = await api('doc.empty_trash', {}); undoable(t('u_emptied', { n: r.deleted ?? list.length }), null, { variant: 'neutral', icon: 'trash-2' }); } catch (e) { fail(e); } reload(); } }) : null)
         : view === 'reading' && !term ? (epubs.length ? addBtn() : null)
-        : [btn(t('from_sd'), { size: 'sm', icon: 'file-input', appearance: 'outline', variant: 'neutral', onclick: () => fromSavDocuments(folder?.id), title: t('from_sd_t') }), btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => importFile(folder?.id), title: t('open_book_t') })]);
+        : [phone() ? null : btn(t('from_sd'), { size: 'sm', icon: 'file-input', appearance: 'outline', variant: 'neutral', onclick: () => fromSavDocuments(folder?.id), title: t('from_sd_t') }), btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => importFile(folder?.id), title: t('open_book_t') })]);
     const body = [];
     if (S.offline) body.push(h('sav-alert.offbar', { variant: 'warning', heading: t('offline_on') }, t('offline_on_t')));
     if (locals.length && !term && view === '') body.push(h('section', h('h2', t(S.offline ? 'waiting_net' : 'on_device')), S.offline ? null : h('p.muted.small.tnote', t('on_device_t')), h('div.grid', locals.map((l) => card({ id: l.id, title: l.title, local: true, mine: true, updated: new Date(l.updated).toISOString(), words: null, pv: { settings: l.content.settings, blocks: l.content.blocks.map((b) => b.h) } })))));

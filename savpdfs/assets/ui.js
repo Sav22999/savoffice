@@ -4,6 +4,24 @@ import { svg } from './icons.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet (../../assets/savoffice/boot.js): 'ios', 'android', 'pwa', or '' in a browser. */
+export const installed = document.documentElement.dataset.installed || '';
+/** Installed, on the narrow screen of a phone. */
+export const phone = () => !!installed && matchMedia('(max-width: 640px)').matches;
+/** A field to write in at once: not on a phone or a tablet, where the keyboard would cover what is asked. */
+export const autofocus = !installed;
+/** Something of ours is open over the screen: the back of the system closes it first (savBack in boot.js). Gives what to call when it closes by itself. */
+export const layer = (close) => window.savBack?.open(close) || (() => {});
+let from = null;
+if (installed) addEventListener('hashchange', (e) => { from = new URL(e.oldURL).hash; }, true);
+/** Back to the list: to the step it was opened from, when that is where it was, so that the back of the system does not return here. */
+export const toList = () => { if (from !== null && /^(#\/?(?!(v|settings|changelog)\b).*)?$/.test(from)) history.back(); else location.replace('#/'); };
+/** Words that are read (data-select) held with a finger: the system chooses them, with its handles; the menu of the app would cover them. */
+{
+  let finger = false;
+  addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; }, true);
+  document.addEventListener('sav-show', (e) => { if (finger && e.target.localName === 'sav-context-menu' && e.detail?.target?.closest?.('[data-select]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+}
 /** Ctrl or Cmd, as people read it. */
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 
@@ -84,7 +102,7 @@ export const item = (value, ic, label, o = {}) => h('sav-menu-item', { value, va
 function fillMenu(d, items) {
   const list = items.filter(Boolean);
   list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3])));
-  d.addEventListener('sav-select', (e) => { const i = list[+e.detail.value]; if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
+  d.addEventListener('sav-select', (e) => { const i = list[+e.detail.value]; if (e.detail.checked !== undefined) d.hide(); if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
   return d;
 }
 /** A menu of a button. items may be a function, asked again every time it opens. */
@@ -94,7 +112,8 @@ export function drop(trigger, items, o = {}) {
   let list = [];
   const build = () => { for (const x of [...d.children]) if (x !== trigger) x.remove(); list = (typeof items === 'function' ? items() : items).filter(Boolean); list.forEach((i, n) => d.append(i === '-' ? h('sav-divider') : i instanceof Node ? i : i.head ? h('sav-menu-label', i.head) : item(String(n), i[0], i[1], i[3]))); };
   if (typeof items === 'function') { for (const ev of ['pointerdown', 'keydown']) trigger.addEventListener(ev, () => { if (!d.open) build(); }, true); } else build();
-  d.addEventListener('sav-select', (e) => { e.stopPropagation(); const i = list[+e.detail.value]; if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
+  // a checked item is a choice, not a toggle: sav-dropdown would only flip its own tick and stay open, leaving several ticked
+  d.addEventListener('sav-select', (e) => { e.stopPropagation(); const i = list[+e.detail.value]; if (e.detail.checked !== undefined) d.hide(); if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
   return d;
 }
 export const dropBtn = (ic, label, items, o = {}) => drop(h('sav-button', { icon: ic, label: o.text ? null : label, title: label, caret: o.caret !== false, appearance: o.appearance || 'ghost', variant: o.variant || 'neutral', size: o.size || 'sm' }, o.text ? h('span.lbl', label) : null), items, { label, ...o });
@@ -190,7 +209,7 @@ export function dialog({ title, body, actions = [], width = '30rem', onclose, cl
   return d;
 }
 export const confirm = (title, text, label, danger = true) => new Promise((res) => { let yes = false; dialog({ title, width: '27rem', body: h('p', text), actions: [{ label: t('cancel') }, { label, danger, primary: !danger, run: () => { yes = true; } }], onclose: () => res(yes) }); });
-export const ask = (title, label, value = '', okLabel = t('save')) => new Promise((res) => { let out = null; const i = h('sav-input', { label, value, maxlength: 160, autofocus: true }); dialog({ title, width: '26rem', body: i, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = i.value.trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }); });
+export const ask = (title, label, value = '', okLabel = t('save')) => new Promise((res) => { let out = null; const i = h('sav-input', { label, value, maxlength: 160, autofocus }); dialog({ title, width: '26rem', body: i, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = i.value.trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }); });
 
 export const hue = (n) => [...(n || '')].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 360, 7);
 export const face = (name, hh, size = 32) => h('sav-avatar', { label: name, title: name, style: `--size:${size}px;--sav-avatar-size:${size}px;background:hsl(${hh ?? hue(name)} 48% 38%);color:#fff;border-radius:50%` });

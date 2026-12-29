@@ -150,7 +150,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .pret.on::part(base) { border-color: var(--c); box-shadow: 0 0 0 2px var(--c); }
 .sav-theme-dark .qpic, .sav-theme-dark .pret sav-icon { color: color-mix(in oklab, var(--c) 55%, #fff); } @media (prefers-color-scheme: dark) { .sav-theme-auto .qpic, .sav-theme-auto .pret sav-icon { color: color-mix(in oklab, var(--c) 55%, #fff); } }
 /* the star of a card: shown on hover, always once it is on (as in SavSplits) */
-.ccard .starb { opacity: 0; transition: opacity .15s; } .ccard:hover .starb, .ccard:focus-within .starb, .ccard .starb.on { opacity: 1; }
+.ccard .starb { opacity: 0; transition: opacity .15s; } .ccard:hover .starb, .ccard:focus-within .starb, .ccard .starb.on { opacity: 1; } @media (hover: none) { .ccard .starb { opacity: 1; } }
 sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of the suite's stars, not the theme's darker indicator (SavMail rule) */
 /* the classes as a list: the band of the class on the left, what is due or to review, the foot on the right */
 .crows { display: grid; gap: .5rem; }
@@ -247,7 +247,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of
 
 /* ------------------------------------------------------------------ tablets and phones */
 @container desk (max-width: 860px) { .wgrid, .wgrid.teach { grid-template-columns: minmax(0, 1fr); } .wside { position: static; } }
-@media (max-width: 800px) { .wcounts { gap: .6rem; } .wrow { flex-wrap: wrap; row-gap: .25rem; } .wrow > .wmain { flex: 1 1 calc(100% - 3rem); } .wrow > sav-dropdown { order: 1; } .wrow > :not(.wmain):not(sav-dropdown) { order: 2; margin-left: 3.2rem; } } /* on a phone the title takes the line, what it says goes under it */
+@media (max-width: 800px) { .wcounts { gap: .6rem; } .wrow { flex-wrap: wrap; row-gap: .25rem; } .wrow > .wmain { flex: 1 1 calc(100% - 4rem); } .wrow > sav-dropdown { order: 1; } .wrow > :not(.wmain):not(sav-dropdown) { order: 2; margin-left: 3.2rem; } } /* on a phone the title takes the line, what it says goes under it */
 
 /* where the uploaded files go (SavDrive) */
 .drivenote { display: flex; align-items: center; gap: .35rem; margin-top: .45rem; font-size: .78rem; }
@@ -293,7 +293,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of
 .otx { flex: 1; display: grid; min-width: 0; line-height: 1.25; } .otx span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .otx small { color: var(--sav-color-text-muted); font-size: .74rem; font-weight: 400; }
 .odone { color: var(--sav-color-success, #2e7d4f); flex: none; } .omenu sav-menu-item::part(label) { min-width: 0; } .oitem .oic { margin-inline-end: .1rem; } /* the classwork as the side menu of the homes */ .oempty { padding: 0 1rem; margin: 0; }
 .lscrim { display: none; } /* phones: the page behind the panel on the left, a tap closes it */
-.ecenter { min-width: 0; min-height: 0; display: grid; } .desk { overflow: auto; container: desk / inline-size; overscroll-behavior: contain; }
+.ecenter { min-width: 0; min-height: 0; display: grid; } .desk { position: relative; overflow: auto; container: desk / inline-size; overscroll-behavior: contain; }
 .cpage { width: 100%; max-width: 1180px; margin: 0 auto; padding: 1.1rem clamp(.9rem, 2.4vw, 2rem) 3rem; }
 .epanel { width: 0; overflow: hidden; background: var(--sav-color-surface); border-left: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .has-panel .epanel { width: 340px; border-left-width: 1px; }
 .epanel .invite { --sav-card-padding: .9rem; } .epanel .invite .prow.wrap { align-items: flex-start; }
@@ -307,7 +307,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of
   .has-panel .epanel { width: auto; align-self: end; height: min(70%, 34rem); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .22); }
   .cpage { padding: .8rem .8rem 2rem; } body:has(.space) sav-toast-stack[placement="bottom-start"] { inset: auto auto calc(4.6rem + env(safe-area-inset-bottom)) .75rem; }
 }
-@media (max-width: 640px) { .tshare, .etop .umenu sav-avatar { --_h: 2.2rem; --_px: .5rem; } .ehome img { width: 30px; height: 30px; } .etitle { padding: 0 .2rem; } .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .csub2, .tsave, .etop savoffice-apps { display: none; } .etitle { flex: 1; } .etop > .spacer { display: none; } .etop .umenu { border: 0; padding-left: 0; margin-left: 0; } }
+@media (max-width: 640px) { .tshare, .etop .umenu sav-avatar { --_h: 2.2rem; --_px: .5rem; } .ehome img { width: 30px; height: 30px; } .etitle { padding: 0 .2rem; } .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .csub2, .tsave, .etop savoffice-apps { display: none; } .etitle { flex: 1; } .etop > .spacer, .etop .eacts > .spacer { display: none; } .etop .umenu { border: 0; padding-left: 0; margin-left: 0; } }
 .psec3 { display: grid; gap: .6rem; padding: .4rem 0 1.2rem; border-bottom: 1px solid var(--sav-color-border); margin-bottom: .9rem; } .psec3:last-child { border: 0; margin: 0; }
 .psec3 h3 { display: flex; align-items: center; gap: .35rem; font-size: .95rem; } .psec3 h3 sav-icon { color: var(--sav-color-primary); }
 .icode { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .5rem .55rem .9rem; border-radius: 12px; background: var(--sav-color-surface-2); } .icode b { font-size: 1.45rem; }
@@ -320,3 +320,15 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of
 .lookw { max-width: 46rem; margin: 1.5rem auto 3rem; padding: 0 1rem; display: grid; gap: 1rem; } .lookc { display: block; } .lookc h2 { margin: .6rem 0 .3rem; display: flex; align-items: center; gap: .4rem; }
 .ipeople { display: grid; gap: .5rem; } .lnk { display: grid; gap: .45rem; } .lnk .so-lv-until { justify-self: start; }
 .prs .ptx .so-lv-until { margin-top: .15rem; }
+
+/* ------------------------------------------------------------------ installed on a phone or a tablet */
+/* an arrow back in the place of the logo; joining a class is in the menu of «+»; the templates are for who has no classes yet */
+:root[data-installed] .eback { width: 2.5rem; height: 2.5rem; margin: 0; place-items: center; border-radius: 50%; color: inherit; font-size: 1.3rem; } :root[data-installed] .eback:active { background: var(--sav-color-surface-2); }
+:root[data-installed] .cpage > .backl { display: none; }
+@media (max-width: 900px) { :root[data-installed] :is(.hside .sidelink, .hmain:has(.cgrid, .crows) .quick) { display: none; } }
+@media (max-width: 640px) { :root[data-installed] .etop .umenu { display: none; } } /* the account is in the bar of the home */
+/* the templates of a new class: small tiles, three in a row, so the name is in sight too */
+@media (max-width: 640px) {
+  :root[data-installed] .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } :root[data-installed] .pret small { display: none; }
+  :root[data-installed] .pret::part(body) { flex-direction: column; gap: .3rem; padding: .6rem .3rem; text-align: center; } :root[data-installed] .pret strong { font-size: .78rem; line-height: 1.2; }
+}

@@ -256,6 +256,18 @@ const T = {
   err_already_shared: ['This account is already in the group.', 'Questo account è già nel gruppo.'], err_changed: ['Someone else changed it meanwhile: open it again.', 'Qualcun altro l’ha modificato nel frattempo: riaprilo.'], err_expense_gone: ['This expense was deleted meanwhile.', 'Questa spesa è stata eliminata nel frattempo.'],
 };
 
+/** Installed on a phone or a tablet there is no browser to speak of: the device takes its place in the texts, and what needs a mouse is not named. */
+if (document.documentElement.dataset.installed) {
+  const say = (s) => s.replace(/\bin (this|your) browser\b/g, 'on $1 device').replace(/\bin questo browser\b/g, 'su questo dispositivo').replace(/\bnel tuo browser\b/g, 'sul tuo dispositivo')
+    .replace(/\b(this|your) browser\b/gi, '$1 device').replace(/\b(questo|tuo) browser\b/gi, '$1 dispositivo')
+    .replace(/settings of the browser( or of the device)?/g, 'settings of the device').replace(/impostazioni del browser( o del dispositivo)?/g, 'impostazioni del dispositivo');
+  for (const k in T) T[k] = T[k].map(say);
+  Object.assign(T, {
+    photos_drop: ['Choose the photos', 'Scegli le foto'],
+    import_drop: ['Choose the CSV of your bank', 'Scegli il CSV della tua banca'],
+  });
+}
+
 let lang = (() => { try { return localStorage.getItem('savsplits-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
 export function setLang(l) {

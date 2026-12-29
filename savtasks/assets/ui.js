@@ -4,6 +4,8 @@ import { svg } from './icons.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
+/** Installed on a phone or a tablet held upright (../../assets/savoffice/boot.js): the places are in the bar at the bottom. */
+export const inApp = () => !!document.documentElement.dataset.installed && mobile();
 /** Ctrl or Cmd, as people read it. */
 export const K = (s) => s.replace('Mod', MAC ? '⌘' : 'Ctrl').replace('Alt', MAC ? '⌥' : 'Alt').replace('Shift', MAC ? '⇧' : 'Shift').replace(/\+/g, MAC ? '' : '+');
 
@@ -144,7 +146,7 @@ export const colorField = (label, value, onpick, opt = {}) => h('div.cf', h('spa
 // ------------------------------------------------------------------ dialogs
 
 /** dialog({title, body, actions: [{label, primary, danger, run}], width}); run returning false keeps it open. */
-export function dialog({ title, body, actions = [], width = '30rem', onclose, cls }) {
+export function dialog({ title, body, actions = [], width = '30rem', onclose, cls, guard }) {
   const d = h('sav-dialog' + (cls ? '.' + cls : ''), { label: title, style: `--width:min(${width}, calc(100vw - 2rem))`, 'sheet-on-mobile': true });
   d.append(...[body].flat().filter(Boolean));
   const err = h('sav-alert', { variant: 'danger', hidden: true, class: 'dlg-err' });
@@ -161,6 +163,12 @@ export function dialog({ title, body, actions = [], width = '30rem', onclose, cl
   }
   document.body.append(d);
   d.addEventListener('sav-after-hide', (e) => { if (e.target !== d) return; d.remove(); onclose?.(); });
+  // guard: what was typed is not lost by a slip (the back of the phone, a tap outside, Escape): it asks first; "Cancel" closes at once
+  if (guard) {
+    let typed = false;
+    for (const n of ['input', 'change']) d.addEventListener(n, () => { typed = true; });
+    d.addEventListener('sav-request-close', (e) => { if (e.target !== d || !typed) return; e.preventDefault(); confirm(t('leave_q'), t('leave_t'), t('leave_go')).then((yes) => { if (yes) d.hide(); }); });
+  }
   d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && d.primary && /^(sav-input|sav-password)$/.test(e.target.localName) && !e.defaultPrevented) { e.preventDefault(); d.primary.click(); } });
   customElements.whenDefined('sav-dialog').then(() => d.show());
   return d;

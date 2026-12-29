@@ -8,7 +8,7 @@
  * it or restoring it does the same to its file of SavDrive (drive.js). The copy this browser keeps (offline.js) is only a
  * cache, never shown.
  */
-import { ask, btn, confirm, drop, empty, fail, h, icon, iconBtn, primary, put, tile, toast } from './ui.js';
+import { ask, btn, confirm, drop, empty, fail, h, icon, iconBtn, installed, primary, put, tile, toast } from './ui.js';
 import { day, getLang, t, when } from './i18n.js';
 import { S, api, setCounts, thumbUrl } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
@@ -154,7 +154,7 @@ export async function filesScreen(root, view = 'mine') {
     else if (view === 'starred') body.push(empty('star', t('no_starred'), t('no_starred_t')));
     else body.push(empty('file-text', t('empty_pdfs'), t('empty_pdfs_t'), h('div.prow.wrap.center', primary(t('open_file'), { icon: 'file-up', onclick: () => openDevice() }), window.SavOffice?.pickDrive ? btn(t('open_drive'), { icon: 'hard-drive', onclick: () => openDrive() }) : null, btn(t('new_blank'), { icon: 'file-plus', appearance: 'ghost', onclick: () => newBlank() }))));
     put(main, head, body);
-    commands([t('new'), [['file-up', t('open_device'), () => openDevice()], ['folder-up', t('open_folder'), () => openFolder()], window.SavOffice?.pickDrive ? ['hard-drive', t('open_drive'), () => openDrive()] : null, ['file-plus', t('new_blank'), () => newBlank()], ['images', t('new_images'), () => fromImages()]]],
+    commands([t('new'), [['file-up', t('open_device'), () => openDevice()], /^(ios|android)$/.test(installed) ? null : ['folder-up', t('open_folder'), () => openFolder()], window.SavOffice?.pickDrive ? ['hard-drive', t('open_drive'), () => openDrive()] : null, ['file-plus', t('new_blank'), () => newBlank()], ['images', t('new_images'), () => fromImages()]]],
       [t('tl_title'), TOOLS.map(([id, ic, name]) => [ic, t(name), () => runTool(id)?.catch?.(fail)])],
       [t('home'), [...Object.keys(VIEWS).map((v) => [VIEWS[v][1], t(VIEWS[v][0]), v === 'mine' ? '#/' : '#/' + v]), ['bookmark', t('nav_bookmarks'), '#/bookmarks']]],
       [t('nav_mine'), (LS ? LS.out(files) : files).filter((f) => !f.trashed).slice(0, 80).map((f) => ['file-text', f.name, () => go('#/v/' + f.id)])]);

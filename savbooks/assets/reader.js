@@ -14,7 +14,7 @@
  *              measure is taken from the side where the lines begin, so the rest does not change
  *   fixed      a page of an EPUB drawn at one size (comics, picture books): scaled to the window, two facing pages together
  */
-import { btn, copyText, dialog, drop, empty, fail, h, icon, iconBtn, mobile, put, segmented, select, toast, toggle } from './ui.js';
+import { btn, copyText, dialog, drop, empty, fail, h, icon, iconBtn, fromReader, installed, mobile, put, segmented, select, toast, toggle } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, places } from './store.js';
 import { go } from './account.js';
@@ -110,7 +110,7 @@ export async function openReader(root, pid, book) {
 
   // ------------------------------------------------------------------ frame
 
-  const host = h('div.rdhost'), shell = host.attachShadow({ mode: 'open' });
+  const host = h('div.rdhost', { 'data-select': '' }) /* words are chosen to copy or highlight them, in the installed app too */, shell = host.attachShadow({ mode: 'open' });
   const style = document.createElement('style'), view = h('div.v'), flow = h('div.flow', { lang: book.lang || null, dir: rtl ? 'rtl' : null });
   view.append(flow);
   shell.append(style, view);
@@ -123,7 +123,7 @@ export async function openReader(root, pid, book) {
   const fullB = document.fullscreenEnabled && !mobile() ? iconBtn('maximize', t('rr_full'), () => full(), { kbd: 'F', size: 'md' }) : null;
   // the logo leads back to the books (as in the writer), no arrow; on phones highlights and search go in ⋮, so the title is not cut
   const phone = matchMedia('(max-width: 640px)').matches;
-  const top = h('header.rdtop', h('a.ehome', { href: book.home || '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), h('div.rdtitle', h('b', title), chapter),
+  const top = h('header.rdtop', installed ? iconBtn('arrow-left', t('home'), () => fromReader(book.home), { size: 'md', place: 'right' }) : h('a.ehome', { href: book.home || '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), h('div.rdtitle', h('b', title), chapter),
     iconBtn('list', t('chapters'), () => contents(), { size: 'md' }), phone ? null : [iconBtn('highlighter', t('mk_title'), () => marks.panel(), { size: 'md' }), iconBtn('search', t('rr_find'), () => finder(), { kbd: 'Mod+F', size: 'md' })], lookPop(), fullB,
     book.edit ? btn(h('span.lbl', t('rr_edit')), { icon: 'pencil', label: t('rr_edit'), appearance: 'soft', variant: 'primary', onclick: () => go(book.edit) }) : null,
     drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => menu(), { placement: 'bottom-end', label: title }));

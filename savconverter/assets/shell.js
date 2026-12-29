@@ -4,7 +4,7 @@
  * page in the middle and the footer. On phones and tablets the places are in the bar at the bottom (SavOffice.bottomNav)
  * and the side becomes a row with "New". A guest (no account) has the converter alone, under a bar with «Sign in».
  */
-import { h, icon, item, put } from './ui.js';
+import { h, icon, inApp, item, put } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S } from './store.js';
 import { appsButton, brand, credit, go, langButton, userMenu } from './account.js';
@@ -32,8 +32,9 @@ function searchBox() {
 export function newMenu() {
   const trig = h('sav-button', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', block: true, slot: 'trigger', class: 'newb' }, t('new'));
   const d = h('sav-dropdown.newd', { placement: 'bottom-start', 'sheet-on-mobile': true, label: t('new') }, trig,
-    item('device', 'file-up', t('open_device')), item('folder', 'folder-up', t('open_folder')), item('drive', 'hard-drive', t('open_drive')));
-  d.addEventListener('sav-select', (e) => { const v = String(e.detail.value); setTimeout(() => { const r = v === 'device' ? pickDevice() : v === 'folder' ? pickFolder() : pickDrive(); r?.catch?.(() => {}); }, 20); });
+    item('device', 'file-up', t('open_device')), item('folder', 'folder-up', t('open_folder')), item('drive', 'hard-drive', t('open_drive')),
+    inApp() ? [h('sav-divider'), item('tools', 'arrow-right', t('tl_all'))] : null);
+  d.addEventListener('sav-select', (e) => { const v = String(e.detail.value); setTimeout(() => { if (v === 'tools') return import('./tools.js').then((m) => m.toolsDialog()); const r = v === 'device' ? pickDevice() : v === 'folder' ? pickFolder() : pickDrive(); r?.catch?.(() => {}); }, 20); });
   return d;
 }
 

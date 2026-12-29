@@ -536,6 +536,14 @@ const T = {
   err_too_many_photos: ["Too many photos for one item.","Troppe foto per un elemento."],
 };
 
+/** Installed on a phone or a tablet there is no browser and no mouse: these take the place of the texts above. */
+if (document.documentElement.dataset.installed) {
+  Object.assign(T, {
+    photos_drop: ['Choose the photos', 'Scegli le foto'],
+    osm_t: ['The maps of OpenStreetMap: the pictures of the map come from their servers. Off, the maps are drawn without asking anybody.', 'Le mappe di OpenStreetMap: le immagini della mappa arrivano dai loro server. Spento, le mappe si disegnano senza chiedere niente a nessuno.'],
+  });
+}
+
 
 let lang = (() => { try { return localStorage.getItem('savtrackers-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;

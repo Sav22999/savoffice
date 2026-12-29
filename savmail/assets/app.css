@@ -205,7 +205,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
 .attp:hover { background: color-mix(in oklab, var(--sav-color-primary) 8%, transparent); } .attp:focus-visible, .attd:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: -2px; }
 .attd { display: grid; place-items: center; padding: 0 .6rem; border: 0; background: none; font: inherit; cursor: pointer; color: var(--sav-color-text-muted); border-left: 1px solid var(--sav-color-border); }
 .attd:hover { color: var(--sav-color-primary); background: color-mix(in oklab, var(--sav-color-primary) 8%, transparent); }
-.attn { min-width: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .attp small { color: var(--sav-color-text-muted); }
+.attn { min-width: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .attp small { color: var(--sav-color-text-muted); white-space: nowrap; flex: none; }
 .unsub { margin-top: 1rem; display: flex; align-items: center; gap: .3rem; } .rquick { display: flex; gap: .5rem; margin-top: 1.4rem; flex-wrap: wrap; }
 /* the message in a window of its own (a double click): its subject is the title, its bar stays while the text scrolls */
 .msgdlg::part(body) { padding: 0; overflow: hidden; display: flex; flex-direction: column; } .msgdlg::part(header) { padding-bottom: .6rem; } .msgdlg::part(title) { overflow-wrap: anywhere; }
@@ -341,3 +341,28 @@ sav-avatar.logo { box-shadow: 0 0 0 1px var(--sav-color-border); border-radius: 
 .vask.vask > * { margin: 0; } .vask > sav-alert, .vask > sav-input, .vask > sav-button { justify-self: stretch; } .vask [hidden] { display: none; }
 .vways { display: grid; justify-items: start; gap: .35rem; } .vways sav-button[appearance="ghost"] { margin-inline-start: -.8rem; } /* their words in line with the rest */
 .unl .ulock { margin-bottom: .35rem; } .unl h1 { margin: 0; } .unl .vask { margin-top: -.1rem; } .unl .ufoot { margin-inline: -.8rem; }
+/* installed on a phone or a tablet */
+.vstart { display: none; } .aact { flex-wrap: wrap; } @media (max-width: 640px) { .aact { gap: 0; } .aact > :last-child { margin-right: -.7rem; } } /* the three of them in one row */
+@media (max-width: 900px) {
+  html[data-installed] .home.app.fixed:has(.mail:is([data-pane="read"], .selecting)) .so-fab.mfab { display: none; }
+  html[data-installed][data-keyboard] body:has(.so-bnav) .home.app.fixed { bottom: 0; }
+  /* the welcome: one screen, with its button at the bottom */
+  html[data-installed] .home.app.noside .hbody { padding-top: 0; } html[data-installed] .hbody:has(.welcome.first) { padding-bottom: 0; }
+  html[data-installed] .welcome { padding-top: 0; } html[data-installed] .welcome:not(.first) .vintro, html[data-installed] .welcome.first .vcard2 { display: none; }
+  html[data-installed] .welcome.first { min-height: calc(100dvh - 9.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); align-items: stretch; justify-items: center; }
+  html[data-installed] .welcome.first .vintro { display: flex; flex-direction: column; width: min(30rem, 100%); } html[data-installed] .welcome.first .vpoints { display: grid; } html[data-installed] .welcome.first .vpoints li:first-child { margin-top: 0; }
+  html[data-installed] .welcome.first .kicker { align-self: start; } html[data-installed] .vstart { display: block; margin-top: auto; padding-top: 1.2rem; }
+  html[data-installed] .welcome .vcard2 { width: min(34rem, 100%); margin: 0 auto; }
+}
+/* a message open is a screen of its own: the bar of the folders and the button to write leave it their room */
+@media (max-width: 760px) {
+  html[data-installed] .home.app.fixed:has(.mail[data-pane="read"]) { bottom: 0 !important; } html[data-installed] .home.app.fixed:has(.mail[data-pane="read"]) .so-bnav { display: none; }
+  html[data-installed] .rscroll { padding-bottom: calc(1.4rem + env(safe-area-inset-bottom)); }
+  html[data-installed] .rpaper { border: 0; border-radius: 0; margin-inline: -.8rem; }
+  html[data-installed] .rquick sav-button { flex: 1; }
+}
+@media (max-width: 640px) { html[data-installed] :is(.welcome .vcard2, .unl) { --sav-card-padding: .2rem; } html[data-installed] :is(.welcome .vcard2, .unl)::part(base) { border: 0; box-shadow: none; background: none; } html[data-installed] .ucenter { min-height: 0; } html[data-installed] .welcome .fh + p { display: none; } } /* (the box of the Vault says the same) */
+@media (max-width: 900px) and (max-height: 500px) { html[data-installed] body:has(.so-bnav) .home.app.fixed { bottom: calc(3rem + env(safe-area-inset-bottom)); } html[data-installed] .lbar { min-height: 2.7rem; padding-block: .2rem; }
+  html[data-installed] .welcome.first { min-height: 0; } html[data-installed] .welcome.first .vintro { width: 100%; } html[data-installed] .welcome.first :is(.kicker, .vintro > p) { display: none; } html[data-installed] .welcome.first h1 { font-size: 1.4rem; margin: 0; }
+  html[data-installed] .welcome.first .vpoints { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.2rem; margin-top: .8rem; font-size: .88rem; } }
+html[data-installed] .addr .agrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }

@@ -5,7 +5,7 @@
  * its person (#/person/<id>) or of its people together (#/together/<id,id>). Each can be hidden for good: that memory, every
  * memory with one of its people, or of its place (photos.memories.hide), and each can become a short video (./movie.js).
  */
-import { btn, dialog, empty, errText, fail, h, icon, iconBtn, put, toast } from './ui.js';
+import { btn, dialog, empty, errText, fail, h, icon, iconBtn, installed, put, toast } from './ui.js';
 import { getLang, placeLocal, t } from './i18n.js';
 import { api, thumbFor } from './store.js';
 import { commands, frame, prefs } from './account.js';
@@ -106,7 +106,7 @@ function card(m, again) {
   const more = iconBtn('eye-off', t('mem_hide_t'), (b, e) => { e?.preventDefault?.(); hide(); }, { class: 'mmore' });
   more.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
   a.append(more);
-  a.soMenu = () => [['folder-open', t('open_place'), () => { location.hash = memHref(m); }], ['app-window', t('new_tab'), () => window.open(a.href, '_blank', 'noopener')], ['clapperboard', t('mv_make_it'), film], '-', ['eye-off', t('mem_hide_t'), hide]];
+  a.soMenu = () => [['folder-open', t('open_place'), () => { location.hash = memHref(m); }], installed ? null : ['app-window', t('new_tab'), () => window.open(a.href, '_blank', 'noopener')], ['clapperboard', t('mv_make_it'), film], '-', ['eye-off', t('mem_hide_t'), hide]];
   return a;
 }
 
@@ -137,13 +137,15 @@ export const forgetMemories = () => { cache = null; };
 export function memoriesStrip(after = Promise.resolve()) {
   const box = h('section.mstrip', { hidden: true, 'aria-label': t('memories') });
   if (prefs().memories === false || prefs().memoriesHome === false) return box; // off, or only in their own page
-  after.catch(() => {}).then(load).then((r) => {
+  const draw = (r) => {
     if (!r.on || !r.memories.length) return;
     // one hidden: the row again without it (none left: the row goes)
     const again = () => load().then((r2) => { if (!r2.memories.length) { box.hidden = true; return; } put(box.querySelector('.mrow'), r2.memories.slice(0, 8).map((m) => card(m, again))); }).catch(() => {});
     put(box, h('div.mshead', h('h3', icon('heart'), t('memories')), h('a.mall', { href: '#/memories' }, t('see_all'))), h('div.mrow', r.memories.slice(0, 8).map((m) => card(m, again))));
     box.hidden = false;
-  }).catch(() => {});
+  };
+  if (cache?.day === localDay()) draw(cache.r); // known already: in its place at once, so the photos are found where they were left
+  else after.catch(() => {}).then(() => load()).then(draw).catch(() => {});
   return box;
 }
 

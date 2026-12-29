@@ -1,7 +1,16 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.2';
+export const VERSION = '1.6.3';
 
 export const CHANGES = [
+  {
+    v: '1.6.3', date: '2026-12-29', items: [
+      ['In the app for phones and tablets the arrow at the top left goes back to the list of the documents, and the back of the device closes first what is open over the page: a panel, a list, a window', 'Nell’app per telefoni e tablet la freccia in alto a sinistra torna all’elenco dei documenti, e l’indietro del dispositivo chiude prima ciò che è aperto sopra la pagina: un pannello, un elenco, una finestra'],
+      ['In the app for phones the tools used most come first in the bar, an element put in the page closes its panel, and a phone held on its side leaves more room to write', 'Nell’app per telefoni gli strumenti più usati vengono per primi nella barra, un elemento messo nella pagina chiude il suo pannello, e il telefono girato di lato lascia più spazio per scrivere'],
+      ['With a finger: words held are chosen with the handles of the device and «More» has «Comment on the selection»; «Copy format» works on the words you choose next; the focus mode has a button to leave it', 'Con il dito: le parole tenute premute si scelgono con le maniglie del dispositivo e «Altro» ha «Commenta la selezione»; «Copia formato» vale per le parole che scegli dopo; la modalità concentrazione ha un pulsante per uscirne'],
+      ['In the focus mode the page stays in the middle, also when the outline was open', 'Nella modalità concentrazione la pagina resta al centro, anche se la struttura era aperta'],
+      ['On tablets the star of the favourites is always visible on the cards: before, it appeared only under a mouse', 'Sui tablet la stella dei preferiti si vede sempre sulle schede: prima compariva solo sotto un mouse'],
+    ],
+  },
   {
     v: '1.6.2', date: '2026-12-29', items: [
       ['In the search of actions there are also the format of the text, the comments, what you can do with a table or an object, the view and the zoom', 'Nella ricerca delle azioni ci sono anche il formato del testo, i commenti, ciò che si può fare con una tabella o un oggetto, la vista e lo zoom'],

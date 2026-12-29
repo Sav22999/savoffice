@@ -33,7 +33,14 @@ export function createStage(ed) {
     ed.onZoom?.(Math.round(k * 100));
     drawOverlay();
   }
-  st.setZoom = (v) => {
+  /** `at`: the point of the slide (x, y) that must stay under a point of the screen (cx, cy), for two fingers. */
+  st.setZoom = (v, at) => {
+    if (at && v) {
+      zoom = clamp(v, .1, 5); layout();
+      const r = holder.getBoundingClientRect();
+      scroller.scrollLeft += r.left + at.x * k - at.cx; scroller.scrollTop += r.top + at.y * k - at.cy;
+      return;
+    }
     // the middle of the view stays in the middle
     const cx = (scroller.scrollLeft + scroller.clientWidth / 2) / k, cy = (scroller.scrollTop + scroller.clientHeight / 2) / k;
     zoom = v ? clamp(v, .1, 5) : 0; layout();
@@ -141,10 +148,14 @@ export function createStage(ed) {
   const hit = (e) => { const n = e.target.closest?.('.el[data-id]'); if (n && node?.contains(n)) return n.dataset.id; const b = e.target.closest?.('.sel'); return b ? b.dataset.id : null; };
   const pointers = new Map();
   let pinch = null;
+  const two = () => { const [a, b] = [...pointers.values()]; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), cx: (a.clientX + b.clientX) / 2, cy: (a.clientY + b.clientY) / 2 }; };
+  // with a finger a slide larger than the screen is moved by dragging, unless what is under the finger is the chosen element
+  st.larger = () => zoom > 0 && (holder.offsetWidth > scroller.clientWidth + 1 || holder.offsetHeight > scroller.clientHeight + 1);
+  const panner = (tap) => { const x = scroller.scrollLeft, y = scroller.scrollTop; return { move(dx, dy) { scroller.scrollLeft = x - dx * k; scroller.scrollTop = y - dy * k; }, end(moved) { if (!moved) tap(); } }; };
 
   scroller.addEventListener('pointerdown', (e) => {
     pointers.set(e.pointerId, e);
-    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k }; return; }
+    if (pointers.size === 2) { const m = two(), r = holder.getBoundingClientRect(); pinch = { d: m.d, k, x: (m.cx - r.left) / k, y: (m.cy - r.top) / k }; return; }
     if (e.button || e.target.closest('.pin, .ftb, .pop, .gadd')) return;
     if (ed.picking) return ed.pickAt(e, pos(e), hit(e));
     const id = hit(e);
@@ -157,18 +168,19 @@ export function createStage(ed) {
       const mates = e.altKey && e.shiftKey ? [id] : ed.groupOf(id);
       if (e.shiftKey) { const has = ed.sel.has(id); for (const m of mates) has ? ed.sel.delete(m) : ed.sel.add(m); ed.select([...ed.sel]); return; }
       const was = ed.sel.has(id);
+      if (!was && e.pointerType === 'touch' && st.larger()) return drag(e, panner(() => ed.select(mates)));
       if (!was) ed.select(mates);
       if (el.lock) return;
       return drag(e, ed.simple ? celler(e, id, was) : mover(e, id, was));
     }
-    if (e.target.closest('.sl') || e.target === overlay || e.target === scroller || e.target === holder) drag(e, marquee(e));
+    if (e.target.closest('.sl') || e.target === overlay || e.target === scroller || e.target === holder) drag(e, e.pointerType === 'touch' && st.larger() ? panner(() => { if (ed.sel.size) ed.select([]); }) : marquee(e));
   });
   scroller.addEventListener('pointermove', (e) => {
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, e);
-    if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; st.setZoom(pinch.k * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d); e.preventDefault(); return; }
+    if (pinch && pointers.size === 2) { const m = two(); st.setZoom(pinch.k * m.d / pinch.d, { x: pinch.x, y: pinch.y, cx: m.cx, cy: m.cy }); e.preventDefault(); return; }
     if (deck.people.length && e.pointerType === 'mouse') { const p = pos(e); if (p.x > -50 && p.y > -50 && p.x < ed.ctx.W + 50 && p.y < ed.ctx.H + 50) { clearTimeout(st.curT); st.curT = setTimeout(() => deck.setState({ x: Math.round(p.x), y: Math.round(p.y) }), 120); } }
   });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) scroller.addEventListener(ev, (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) scroller.addEventListener(ev, (e) => { pointers.delete(e.pointerId); if (pointers.size < 2 && pinch) { pinch = null; if (k < fitScale() * 1.04) st.setZoom(0); } }); // smaller than the screen: whole again
   scroller.addEventListener('dblclick', (e) => { if (!ed.edit || ed.picking) return; const id = hit(e); if (id) ed.enter(id); else if (e.target.closest('.sl, .overlay')) { const p = pos(e); if (ed.simple && gridOf(ed)) { const g = gridOf(ed), c = cellAt(g, p, ed.ctx); if (c >= 0 && !inCell(deck.slide(ed.sid).d.els, c).length) ed.insert('text:body', null, c); } else ed.insertText('body', p.x, p.y, true); /* a page without a grid is edited as it is */ } });
   scroller.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); st.setZoom(k * Math.exp(-e.deltaY * .004)); }, { passive: false });
   scroller.addEventListener('contextmenu', (e) => { if (!ed.edit || ed.editing) return; const id = hit(e); if (id && !ed.sel.has(id)) ed.select([id]); else if (!id && ed.sel.size) ed.select([]); e.preventDefault(); ed.contextMenu(e.clientX, e.clientY); }); // on an empty spot: the slide's menu, not the one of what was chosen
@@ -185,18 +197,18 @@ export function createStage(ed) {
     let moved = false;
     const move = (ev) => {
       if (ev.pointerId !== e.pointerId) return;
-      if (pinch) return up(ev);
+      if (pinch) return up(ev, true);
       const lim = e.pointerType === 'touch' ? 8 : 3;
       if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < lim) return;
       if (!moved) { moved = true; ed.dragging = true; d.start?.(); }
       d.move((ev.clientX - x0) / k, (ev.clientY - y0) / k, ev);
     };
-    const up = (ev) => {
+    const up = (ev, second) => {
       if (ev.pointerId !== undefined && ev.pointerId !== e.pointerId) return;
       removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       ed.dragging = false;
       guides = [];
-      d.end?.(moved, ev);
+      if (moved || second !== true) d.end?.(moved, ev); // a second finger came: it was not a tap
       drawOverlay();
       if (moved) ed.refreshPanel();
     };

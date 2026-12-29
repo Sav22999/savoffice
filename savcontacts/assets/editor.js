@@ -2,7 +2,7 @@
  * Writing a contact: a large dialog (a sheet on phones). The name on top next to the photo, then every list with its own
  * rows (a label and a value, as many as needed), the birthday (the year can be left out), groups, notes.
  */
-import { ask, btn, dialog, h, iconBtn, menuAt, select, toggle } from './ui.js';
+import { ask, btn, dialog, h, iconBtn, installed, menuAt, select, toggle } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { CHATS_ID, CHATS_RE, LABELS, RELATIONS, avatar, chatsLink, chatsOf, chatsShown, fullName, labelText, relText } from './people.js';
@@ -115,7 +115,7 @@ export function openEditor(c0, o = {}) {
     };
     drawRel();
     const moreBtn = btn(t('more_name'), { size: 'sm', appearance: 'ghost', icon: 'chevron-down', class: 'edmore', hidden: moreName, onclick: () => { extra.hidden = false; moreBtn.hidden = true; } });
-    const first = inp('first', t('first'), { attrs: { autofocus: true, autocomplete: 'off' } });
+    const first = inp('first', t('first'), { attrs: { autofocus: !c0 || !installed(), autocomplete: 'off' } }); // in the app changing a contact does not open the keyboard by itself
     const top = h('div.edtop', pic, h('div.edname', h('div.grid2', first, inp('last', t('last'))), h('div.grid2', nick, relBox), moreBtn));
 
     // ---- lists: [label] [value] [×]
@@ -184,7 +184,7 @@ export function openEditor(c0, o = {}) {
 
     let dlg;
     const err = (e) => { const a = dlg?.querySelector('.dlg-err'); if (a) { a.textContent = t('err_' + (e.code || 'server')); a.hidden = false; } };
-    dlg = dialog({ title: c0 ? t('edit_contact') : t('new_contact'), width: '42rem', cls: 'edlg', body, onclose: () => done(saved), actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => {
+    dlg = dialog({ title: c0 ? t('edit_contact') : t('new_contact'), width: '42rem', cls: 'edlg', guard: true, body, onclose: () => done(saved), actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => {
       if (chatsId && !CHATS_ID.test(chatsId)) throw Object.assign(new Error('bad_chats_id'), { code: 'bad_chats_id' });
       let birthday = '';
       if (bd.d && bd.m) birthday = bd.y && bd.y.length === 4 ? `${bd.y}-${bd.m.padStart(2, '0')}-${bd.d.padStart(2, '0')}` : `--${bd.m.padStart(2, '0')}-${bd.d.padStart(2, '0')}`;

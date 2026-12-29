@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.22.3';
+export const VERSION = '1.22.4';
 
 export const CHANGES = [
+  {
+    v: '1.22.4', date: '2026-12-29', items: [
+      ['In the app for iPhone and iPad the chat stays above the keyboard, with the name at the top still and the last message in sight', 'Nell’app per iPhone e iPad la chat resta sopra la tastiera, con il nome in alto fermo e l’ultimo messaggio in vista'],
+      ['In the app installed on a tablet opening a chat no longer opens the keyboard, and the bar has a back arrow', 'Nell’app installata sul tablet aprire una chat non apre più la tastiera, e la barra ha la freccia per tornare indietro'],
+      ['In the installed app «back» closes the details of the chat and the emojis before leaving the chat', 'Nell’app installata «indietro» chiude i dettagli della chat e gli emoji prima di uscire dalla chat'],
+    ],
+  },
   {
     v: '1.22.3', date: '2026-12-29', items: [
       ['With the Vault open, the search of actions (⌘J or Ctrl+J) opens a chat by its name; there are also the trash and the change of your last message', 'Con il Vault aperto, la ricerca delle azioni (⌘J o Ctrl+J) apre una chat dal suo nome; ci sono anche il cestino e la modifica del tuo ultimo messaggio'],

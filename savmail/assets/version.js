@@ -1,7 +1,15 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.25';
+export const VERSION = '1.0.26';
 
 export const CHANGES = [
+  {
+    v: '1.0.26', date: '2026-12-29', items: [
+      ['In the installed app an open message takes the whole screen of the phone, and the first screen fits without scrolling', 'Nell’app installata un messaggio aperto occupa tutto lo schermo del telefono, e la prima schermata si vede senza scorrere'],
+      ['In a narrow list the number of the selected messages no longer goes under the buttons', 'In un elenco stretto il numero dei messaggi selezionati non finisce più sotto i pulsanti'],
+      ['The tables inside a message are readable on a phone: words are no longer split letter by letter', 'Le tabelle dentro un messaggio si leggono anche sul telefono: le parole non sono più spezzate lettera per lettera'],
+      ['Email addresses, on a phone: the buttons of each address are on one row', 'Indirizzi email, sul telefono: i pulsanti di ogni indirizzo stanno su una riga'],
+    ],
+  },
   {
     v: '1.0.25', date: '2026-12-29', items: [
       ['The search of actions (⌘J or Ctrl+J) answers, moves and archives the message open or the ones chosen, and has every button of the window where you write', 'La ricerca delle azioni (⌘J o Ctrl+J) risponde, sposta e archivia il messaggio aperto o quelli scelti, e ha tutti i pulsanti della finestra in cui scrivi'],

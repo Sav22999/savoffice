@@ -196,7 +196,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .tgroup { margin-top: .9rem; } .tgroup:first-child { margin-top: .3rem; }
 .ghead { display: flex; align-items: center; gap: .5rem; font-size: .86rem; font-weight: 650; padding: .3rem .5rem; color: var(--sav-color-text); } .ghead::first-letter { text-transform: uppercase; }
 .ghead small { color: var(--sav-color-text-muted); font-weight: 500; } .ghead sav-button { margin-left: auto; } .tgroup.late .ghead { color: var(--no); }
-.gempty { color: var(--sav-color-text-muted); font-size: .84rem; padding: .25rem .6rem .6rem 2.6rem; }
+.gempty { color: var(--sav-color-text-muted); font-size: .84rem; padding: .25rem .6rem .6rem 2.6rem; } .twrapt .gempty { padding: 3rem 1rem; }
 .tlist { display: grid; gap: 0; }
 .trow { position: relative; display: flex; align-items: flex-start; gap: .55rem; padding: .55rem .5rem .55rem .6rem; border-radius: 12px; cursor: pointer; outline: none; transition: background .12s, opacity .3s; }
 .trow + .trow::before { content: ""; position: absolute; left: 2.6rem; right: .6rem; top: 0; border-top: 1px solid var(--grid); }
@@ -283,7 +283,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .glabel.out { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; font-size: .76rem; color: var(--sav-color-text-muted); white-space: nowrap; pointer-events: none; }
 .gdrag { cursor: grabbing; box-shadow: 0 8px 22px rgb(10 40 45 / .25); z-index: 5; }
 .gtip { position: fixed; z-index: 1000; padding: .3rem .6rem; border-radius: 8px; background: var(--sav-color-text); color: var(--sav-color-surface); font-size: .76rem; font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px rgb(0 0 0 / .2); }
-.gempty { padding: 3rem 1rem; }
+.gantt .gempty { position: sticky; left: 0; padding: 3rem 1rem; } @media (max-width: 900px) { .gantt .gempty { width: 100vw; box-sizing: border-box; } } /* in the middle of what is seen, not of the whole chart */
 @media (max-width: 640px) { .gantt { --gname: 8.5rem; } .ghint { display: none; } .gname { font-size: .82rem; gap: .35rem; padding: 0 .4rem 0 .5rem; } .gtools { padding: .1rem .7rem .5rem; } }
 
 /* ------------------------------------------------------------------ "New": the dialog in the middle */
@@ -320,7 +320,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .bmatrix .q1 { --q: #c93a2f; } .bmatrix .q2 { --q: #6f4321; } .bmatrix .q3 { --q: #a16207; } .bmatrix .q4 { --q: #8a8f9d; }
 .bht { display: grid; min-width: 0; line-height: 1.25; } .bq { color: var(--q, var(--sav-color-text-muted)); font-weight: 600; font-size: .74rem; }
 .bmatrix .bcards { flex: 1; }
-@media (max-width: 640px) { .board.bmatrix { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; scroll-snap-type: none; } .bmatrix .bcol { flex-basis: auto; min-height: 9rem; } }
+@media (max-width: 640px) { .board.bmatrix { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: max-content; scroll-snap-type: none; } .bmatrix .bcol { flex-basis: auto; min-height: 9rem; } }
 
 /* ------------------------------------------------------------------ table */
 .twrapt { overflow-x: auto; margin: 0 -.2rem; padding: 0 .2rem 1rem; }
@@ -479,6 +479,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 /* coloured icons (a colour of their own in --c): 3:1 on the page in both themes, whatever the colour */
 @supports (color: oklch(from red l c h)) {
     :is(.vrow sav-icon, .vicon, .lrow .licon) { color: oklch(from var(--c, var(--sav-color-text-muted)) min(l, 0.58) c h); }
+    .sav-theme-dark .bq { color: oklch(from var(--q, var(--sav-color-text-muted)) max(l, 0.72) c h); } @media (prefers-color-scheme: dark) { .sav-theme-auto .bq { color: oklch(from var(--q, var(--sav-color-text-muted)) max(l, 0.72) c h); } }
     .sav-theme-dark :is(.vrow sav-icon, .vicon, .lrow .licon) { color: oklch(from var(--c, var(--sav-color-text-muted)) max(l, 0.72) c h); }
     @media (prefers-color-scheme: dark) { .sav-theme-auto :is(.vrow sav-icon, .vicon, .lrow .licon) { color: oklch(from var(--c, var(--sav-color-text-muted)) max(l, 0.72) c h); } }
 }
@@ -519,3 +520,19 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .cmts .cmh { display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; } .cmts .cmh b { font-size: .88rem; } .cmts .cmh small, .cmts .cmn { color: var(--sav-color-text-muted); font-size: .76rem; }
 .cmts .cm p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
 .cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }
+
+/* installed on a phone or a tablet held upright (../../assets/savoffice/boot.js): no menu button, the lists are in the bar at the
+   bottom; the page goes from edge to edge */
+@media (max-width: 900px) {
+  html[data-installed] .ttop .only-mobile { display: none; } html[data-installed] .tapp { background: var(--sav-color-surface); }
+  html[data-installed] .twrap { padding: 0; } html[data-installed] .tmain { border: 0; border-radius: 0; }
+  html[data-installed] .m.tag { padding: .6rem .25rem; margin: -.6rem -.25rem; } html[data-installed] .tagl { padding: .5rem .8rem; } html[data-installed] .tags { gap: .5rem; } /* as big as a finger */
+  html[data-installed] .vhead:not(:has(.tvacts)) { flex-wrap: nowrap; } html[data-installed] .vhead > .spacer { display: none; } html[data-installed] .vtitle { flex: 1; }
+  html[data-installed] .gday small { font-size: .7rem; }
+  html[data-installed] :is(.vrow, .lrow) { min-height: 2.75rem; } html[data-installed] .tbottom::part(base) { border-width: 1px 0 0; border-radius: 0; }
+}
+html[data-installed][data-keyboard] .tbottom { display: none; } /* the keyboard is open: its room goes to what is being written */
+/* a phone held sideways is short: the bar on one line */
+@media (max-width: 900px) and (max-height: 500px) { html[data-installed] .tbottom sav-bottom-nav-item::part(base) { grid-auto-flow: column; align-items: center; justify-content: center; gap: .35rem; min-height: 36px; padding-block: 0; } html[data-installed] .vhead { padding-top: .3rem; } }
+html[data-installed] :is(.hday, .gday) small { font-size: .7rem; }
+@media (max-width: 640px) { html[data-installed] .hcell { width: 100%; height: 2.5rem; } } /* as big as a finger */

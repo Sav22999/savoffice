@@ -4,7 +4,7 @@
  * available, could free myself or not available, and later shows the slot the organiser gave to each person. The answer can be changed or
  * withdrawn later from the same browser, or from the private link (also sent by email).
  */
-import { btn, confirm, copyText, dialog, empty, errText, face, fail, h, icon, primary, put, toast } from './ui.js';
+import { backBtn, btn, confirm, copyText, dialog, empty, errText, face, fail, h, icon, installed, primary, put, toast } from './ui.js';
 import { getLang, t, tn, when } from './i18n.js';
 import { S, api, guest, keys } from './store.js';
 import { brand, credit, langButton, userMenu } from './account.js';
@@ -36,7 +36,7 @@ export async function answerPage(root, pid, urlKey) {
   const page = h('div.pub'), main = h('main.pmain');
   put(root, page);
   function header() {
-    return h('header.phead', brand(S.user ? '#/' : '#/welcome'), h('span.spacer'), langButton(), S.user ? userMenu() : btn(t('sign_in'), { size: 'sm', appearance: 'ghost', icon: 'log-in', href: '#/signin', onclick: () => sessionStorage.setItem('savschedules-next', '#/s/' + pid) }));
+    return h('header.phead', backBtn(), brand(S.user ? '#/' : '#/welcome'), h('span.spacer'), langButton(), S.user ? (installed() ? null : userMenu()) : btn(t('sign_in'), { size: 'sm', appearance: 'ghost', icon: 'log-in', href: '#/signin', onclick: () => sessionStorage.setItem('savschedules-next', '#/s/' + pid) }));
   }
 
   // ------------------------------------------------------------------ pieces

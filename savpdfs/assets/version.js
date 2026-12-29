@@ -1,7 +1,17 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.4';
+export const VERSION = '1.1.5';
 
 export const CHANGES = [
+  {
+    v: '1.1.5', date: '2026-12-29', items: [
+      ['In the app for phones and tablets the arrow at the top left goes back to the list of the PDFs, and the back of the device closes first what is open over the pages: a panel, a list, a window', 'Nell’app per telefoni e tablet la freccia in alto a sinistra torna all’elenco dei PDF, e l’indietro del dispositivo chiude prima ciò che è aperto sopra le pagine: un pannello, un elenco, una finestra'],
+      ['In the app for phones and tablets the words of a PDF can be chosen by holding them, to copy or highlight them', 'Nell’app per telefoni e tablet le parole di un PDF si scelgono tenendole premute, per copiarle o evidenziarle'],
+      ['In the app for phones «Save» and «Done» are always in sight at the top while you edit', 'Nell’app per telefoni «Salva» e «Fine» sono sempre in vista in alto mentre modifichi'],
+      ['With a finger the pages are moved by their handle, so the list can be scrolled; while you draw or write on the page, two fingers move it', 'Con il dito le pagine si spostano dalla loro maniglia, così l’elenco si può scorrere; mentre disegni o scrivi sulla pagina, due dita la spostano'],
+      ['If you go back with changes not saved and choose to stay, going back again asks once more instead of leaving the app', 'Se torni indietro con modifiche non salvate e scegli di restare, tornare ancora indietro lo chiede di nuovo invece di uscire dall’app'],
+      ['The window of the zoom takes any number, no longer only the multiples of 5', 'La finestra dello zoom accetta qualsiasi numero, non più solo i multipli di 5'],
+    ],
+  },
   {
     v: '1.1.4', date: '2026-12-29', items: [
       ['In the search of actions there are also «Add to favourites»', 'Nella ricerca delle azioni ci sono anche «Aggiungi ai preferiti»'],

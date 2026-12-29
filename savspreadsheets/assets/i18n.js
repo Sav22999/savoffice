@@ -497,6 +497,7 @@ const T = {
   hide_sheet: ["Hide sheet", "Nascondi foglio"],
   history: ["Version history", "Cronologia versioni"],
   home: ["Spreadsheets", "Fogli di calcolo"],
+  back: ["Back", "Indietro"],
   import_into: ["Add sheets from a file", "Aggiungi fogli da un file"],
   imported_sheets: ["{n} sheets added", "{n} fogli aggiunti"],
   importing: ["Opening the file…", "Apertura del file…"],
@@ -862,6 +863,19 @@ export function setLang(l) {
     document.documentElement.lang = lang;
 }
 
+// installed on a phone or a tablet one taps: the same words without the mouse and the keys
+if (document.documentElement.dataset.installed) {
+  Object.assign(T, {
+  dv_tri_t: ["A tap goes FALSE → TRUE → indeterminate (empty cell) → FALSE.", "Un tocco passa da FALSO → VERO → indeterminato (cella vuota) → FALSO."],
+  dv_dropdown_t: ["The cells show an arrow: tap it to choose one of these values.", "Le celle mostrano una freccia: toccala per scegliere uno di questi valori."],
+  clip_keys: ["The app cannot read the clipboard from here: tap the cell twice and paste in it.", "L’app non può leggere gli appunti da qui: tocca due volte la cella e incolla lì."],
+  verify_text: ["One tap and you can start.", "Un tocco e puoi cominciare."],
+  empty_starred_t: ['Choose “Add to favourites” in the menu of a spreadsheet to find it here.', 'Scegli «Aggiungi ai preferiti» nel menu di un foglio di calcolo per ritrovarlo qui.'],
+  });
+  // what stays in «this browser» stays, for who has the app, on this device
+  const DEVICE = [[/\bin this browser/g, 'on this device'], [/\bIn this browser/g, 'On this device'], [/\b(this|your) browser/g, '$1 device'], [/\bThis browser/g, 'This device'], [/\bin questo browser/g, 'su questo dispositivo'], [/\bIn questo browser/g, 'Su questo dispositivo'], [/\b(questo|tuo) browser/g, '$1 dispositivo'], [/\bQuesto browser/g, 'Questo dispositivo']];
+  for (const [k, v] of Object.entries(T)) if (Array.isArray(v)) T[k] = v.map((s) => (typeof s === 'string' && s.includes('browser') ? DEVICE.reduce((x, [a, b]) => x.replace(a, b), s) : s));
+}
 export const t = (k, v = {}) => (T[k] ? T[k][lang === 'it' ? 1 : 0] : k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
 export const has = (k) => !!T[k];
 

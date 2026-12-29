@@ -135,7 +135,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 @media (max-width: 640px) { .grid { grid-template-columns: 1fr 1fr; gap: .8rem; } .starb { opacity: 1; } .rows .card::part(body) { grid-template-columns: 5rem minmax(0, 1fr); } .dhead h1 { font-size: 1.25rem; } .dhead .lbl { display: none; } }
 
 /* ------------------------------------------------------------------ the viewer */
-.viewer { --barh: 3.2rem; position: relative; height: 100dvh; display: flex; flex-direction: column; background: var(--desk); overflow: hidden; color: var(--sav-color-text); }
+.viewer { --barh: 3.2rem; position: relative; height: var(--so-h, 100dvh); display: flex; flex-direction: column; background: var(--desk); overflow: hidden; overflow: clip; color: var(--sav-color-text); } /* clip: a panel out of sight could be scrolled to, and the bar went off the top */
 .vtop { position: absolute; left: 0; right: 0; top: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr); transition: transform .22s ease, opacity .22s; }
 .viewer[data-bar="bottom"] .vtop { top: auto; bottom: 0; }
 .viewer.barhidden .vtop { transform: translateY(-105%); opacity: 0; pointer-events: none; }
@@ -246,6 +246,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .edsel { font-size: .8rem; color: var(--sav-color-primary); font-weight: 600; margin-right: .3rem; white-space: nowrap; }
 .edpanel { display: grid; gap: .3rem; align-content: start; } .edph { display: flex; align-items: center; justify-content: space-between; padding: 0 .2rem; } .edpanel > p { margin: 0 .3rem; }
 .edth sav-checkbox { position: absolute; top: .5rem; left: .5rem; z-index: 2; } .edth.picked .th-pic { box-shadow: 0 0 0 3px color-mix(in oklab, var(--sav-color-primary) 55%, transparent); } .edth { cursor: grab; }
+.edth > [data-sav-grip] { position: absolute; top: .4rem; right: .4rem; z-index: 2; width: 2.2rem; height: 2.2rem; margin: 0 !important; padding: 0 !important; border-radius: 8px; background: var(--bar); font-size: 1.15rem; } @media (pointer: coarse) { .edsort > .edth { touch-action: auto; } }
 .viewer.editing .vedb { display: none; }
 .viewer.busy .vpages { opacity: .6; pointer-events: none; transition: opacity .2s .2s; }
 .viewer.tooling .pg { cursor: crosshair; touch-action: none; } .viewer.tooling .textLayer, .viewer.tooling .linkLayer { pointer-events: none; }
@@ -302,6 +303,7 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
   .vside { position: absolute; left: 0; top: 0; bottom: 0; width: min(19rem, 86vw); box-shadow: var(--shadow); z-index: 35; padding-top: max(.8rem, env(safe-area-inset-top)); }
   .viewer[data-bar="bottom"] .vside { padding-bottom: 1rem; }
   .vside-h { display: flex; }
+  .edpanel { flex: 1; min-height: 0; max-height: none; } /* the panel is as high as the screen, whatever the bars take */
   .vpage, .vsep, .vzo, .vzi, .vzb, .vacct, .vedb .lbl { display: none; } .vpbtn { display: inline-block; }
   .vmid, .vend { flex: none; } .vgrp:first-child { flex: 1 1 0; }
   .edwide { display: none; } .edrow .lbl { display: none; } .vfsave .lbl { display: none; }
@@ -331,3 +333,17 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
 .tlpick { max-height: 46vh; overflow: auto; } .tllist { display: grid; gap: .45rem; } .tllist sav-checkbox, .tllist sav-radio { display: flex; } .tlname { overflow-wrap: anywhere; } .tlnum { margin-left: .5rem; font-weight: 700; color: var(--sav-color-primary); font-size: .8rem; }
 @media (max-width: 900px) { .qrow { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; overflow: visible; } }
 @media (max-width: 640px) { .qrow, .grid.tpls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ------------------------------------------------------------------ installed on a phone or a tablet (../../assets/savoffice/boot.js) */
+html[data-installed] .textLayer .endOfContent { -webkit-user-select: none; user-select: none; }
+html[data-installed] .vbrand { display: none; } html[data-installed] .vgrp .mback { display: block; }
+html[data-installed] :is(.vbar, .vedit, .vfind) { padding-left: max(.4rem, env(safe-area-inset-left)); padding-right: max(.4rem, env(safe-area-inset-right)); }
+html[data-installed] .viewer[data-bar="bottom"] .vtop > .vbar:last-child { padding-bottom: max(.4rem, env(safe-area-inset-bottom)); }
+html[data-installed] :is(.thumbs, .edsort, .outline, .bms, .notes-pane) { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+@media (max-width: 900px) { html[data-installed] .thumbs { grid-template-columns: 1fr 1fr; } } /* the panel is over the page: more pages at a glance */
+@media (max-width: 640px) {
+  html[data-installed] .vbar { gap: 0; padding-inline: .15rem; } html[data-installed] .editing .vend sav-dropdown .lbl { display: none; }
+  html[data-installed] .grid .starb:not(.on) { display: none; } /* two cards side by side: the name comes first, the star is in the menu too */
+}
+/* writing on a phone on its side: the page needs the height */
+@media (max-height: 500px) and (min-width: 560px) { html[data-installed] .vbar { min-height: 2.6rem; padding-block: .1rem; } html[data-installed][data-keyboard] .vbar { display: none; } html[data-installed] .edrow2:not(:has(.edstyle > :not(.edtip))) { display: none; } }

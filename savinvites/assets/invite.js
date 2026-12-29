@@ -8,7 +8,7 @@
  * the link; the link of the email works on any device. The editor draws the same invitation (renderInvite) as its preview.
  */
 import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
-import { btn, copyText, dropBtn, empty, errText, fail, h, icon, primary, put, toast } from './ui.js';
+import { btn, copyText, dropBtn, empty, errText, fail, h, icon, iconBtn, installed, primary, put, toast } from './ui.js';
 import { getLang, softLang, t, when } from './i18n.js';
 import { S, api, inviteHash, keepToken, myToken, shareLink } from './store.js';
 import { go, langButton } from './account.js';
@@ -113,7 +113,7 @@ export async function inviteScreen(root, id, linkToken = '') {
   document.title = (E.title || t('untitled')) + ' – SavInvites';
   document.body.classList.add('inviting');
   const page = applyLook(h('div.ipage'), E.theme), main = h('main.iwrap');
-  const top = h('header.itop', h('a.ibrand', { href: './', title: 'SavInvites' }, h('img', { src: 'icons/favicon.svg', width: 22, height: 22, alt: '' }), h('span', 'Sav', h('b', 'Invites'))), h('div.spacer'),
+  const top = h('header.itop', installed() ? iconBtn('arrow-left', t('back'), () => (history.length > 1 ? history.back() : go('#/')), { class: 'iback' }) : null, h('a.ibrand', { href: './', title: 'SavInvites' }, h('img', { src: 'icons/favicon.svg', width: 22, height: 22, alt: '' }), h('span', 'Sav', h('b', 'Invites'))), h('div.spacer'),
     E.isHost ? btn(t('edit_invite'), { icon: 'pencil', size: 'sm', appearance: 'outline', href: '#/e/' + E.id }) : null, langButton());
   put(root, page);
   // «Report» (DSA): whoever has the link and is not a host (../../assets/savoffice/report.js, report.add of the API)

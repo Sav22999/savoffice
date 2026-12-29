@@ -72,7 +72,7 @@ $x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
-    <link rel="stylesheet" href="../identity/identity.css?v=4">
+    <link rel="stylesheet" href="../identity/identity.css?v=5">
     <link rel="stylesheet" href="<?= $v('../assets/brand/credit.css') ?>">
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
 </head>
@@ -90,7 +90,7 @@ $x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5
 <script src="<?= $v('assets/skel.js') ?>"></script>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
-<script defer src="../identity/identity.js?v=5"></script>
+<script defer src="../identity/identity.js?v=6"></script>
 <script type="module" src="<?= $v('assets/app.js') ?>"></script>
 </body>
 </html>

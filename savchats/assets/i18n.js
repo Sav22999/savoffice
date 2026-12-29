@@ -945,6 +945,28 @@ const T = {
   your_data_t: ['Download or delete what SavChats keeps: your chats (encrypted), your ID and its public key.', 'Scarica o elimina ciò che SavChats conserva: le tue chat (cifrate), il tuo ID e la sua chiave pubblica.'],
   your_name: ['Your name', 'Il tuo nome'],
 };
+
+/** Installed on a phone or a tablet there is no browser to speak of: the device takes its place in the texts, and what needs a mouse is not named. */
+if (document.documentElement.dataset.installed) {
+  const say = (s) => s.replace(/\bin (this|your) browser\b/g, 'on $1 device').replace(/\bin questo browser\b/g, 'su questo dispositivo').replace(/\bnel tuo browser\b/g, 'sul tuo dispositivo')
+    .replace(/\b(this|your) browser\b/gi, '$1 device').replace(/\b(questo|tuo) browser\b/gi, '$1 dispositivo')
+    .replace(/settings of the browser( or of the device)?/g, 'settings of the device').replace(/impostazioni del browser( o del dispositivo)?/g, 'impostazioni del dispositivo');
+  for (const k in T) T[k] = T[k].map(say);
+  Object.assign(T, {
+    cam_denied: ['The camera was not allowed: allow it in the settings of the device, or type the ID.', 'La fotocamera non è stata consentita: consentila nelle impostazioni del dispositivo, oppure scrivi l’ID.'],
+    plus_order_t: ['Drag an item by its handle; its switch shows it in the menu or hides it.', 'Trascina una voce dalla maniglia; il suo interruttore la mostra nel menu o la nasconde.'],
+    enter_sends_t: ['Off: Enter makes a new line, and the button sends.', 'Se disattivato: Invio va a capo, e si invia con il pulsante.'],
+    linkify_t: ['Web addresses can be opened with a tap.', 'Gli indirizzi web si aprono con un tocco.'],
+    new_tab: ['Open outside the app', 'Apri fuori dall’app'],
+    notify_denied: ['They are not allowed: allow them in the settings of the device.', 'Non sono consentite: consentile nelle impostazioni del dispositivo.'],
+    notify_none: ['They are not available here.', 'Qui non sono disponibili.'],
+    notify_t: ['Of this device.', 'Di questo dispositivo.'],
+    notify_open_only: ['Notifications come while SavChats is open with the Vault open: the messages are encrypted, so only the app can read them.', 'Le notifiche arrivano mentre SavChats è aperta con il Vault aperto: i messaggi sono cifrati, quindi solo l’app può leggerli.'],
+    osm_maps_t: ['The map of a position shows the streets and places of OpenStreetMap instead of the simple map drawn by SavChats. That area is then asked to the servers of OpenStreetMap, so they see your IP address and the area (not the messages).', 'La mappa di una posizione mostra le strade e i luoghi di OpenStreetMap al posto della mappa semplice disegnata da SavChats. Quella zona si chiede allora ai server di OpenStreetMap, che vedono il tuo indirizzo IP e la zona (non i messaggi).'],
+    maps_t: ['Where «Open the map» of a position goes. The maps of the device: Apple Maps on iPhone and iPad, the app you chose on Android.', 'Dove porta «Apri la mappa» di una posizione. Le mappe del dispositivo: Mappe di Apple su iPhone e iPad, l’app che hai scelto su Android.'],
+    va_err_no_crypto: ['This device cannot encrypt: it must be up to date.', 'Questo dispositivo non può cifrare: va aggiornato.'],
+  });
+}
 let lang = (() => { try { return localStorage.getItem('savchats-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
 export function setLang(l) {

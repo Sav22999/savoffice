@@ -3,7 +3,7 @@
  * day, who is coming, the new answers), with a search and a few sections on the side. As the homes of the other apps of
  * SavOffice.
  */
-import { btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, iconBtn, item, mobile, primary, put, tile, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, iconBtn, installed, item, mobile, primary, put, tile, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, drop, inviteHash, keep, shareLink, toTrash } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -87,7 +87,7 @@ export function newEvent(want) {
   const from = want && typeof want === 'object' ? given(want) : null;
   if (from) want = want.kind;
   let pick = KINDS.some((k) => k[0] === want) ? want : KINDS[0][0];
-  const name = h('sav-input', { label: t('inv_name'), placeholder: t('untitled'), maxlength: 160, autofocus: true, value: from?.title || '' });
+  const name = h('sav-input', { label: t('inv_name'), placeholder: t('untitled'), maxlength: 160, autofocus: !installed(), value: from?.title || '' }); // installed: the keyboard would cover the occasions
   // what came from the other app, said in the window: the date (and the place) the invitation will start with
   const note = from && (from.starts || from.place) ? h('sav-alert', { variant: 'primary', appearance: 'soft' }, icon('calendar-heart', { slot: 'icon' }), [from.starts ? longDay(from.starts, from.tz) + ' · ' + clock(from.starts, from.tz) : '', from.place].filter(Boolean).join(' · ')) : null;
   const findDate = from?.starts ? null : h('small.muted.ndate', t('no_date_yet'), ' ', h('a', { href: S.schedulesUrl + '#/new/poll', target: '_blank', rel: 'noopener' }, t('find_date')));

@@ -16,7 +16,7 @@ import { V, vaultSetup, subtle, keysOf, masterFrom, lock, lockNow, remember, rec
 import { vaultUi } from '../../savdrive/assets/vaultui.js';
 import * as ui from './ui.js';
 import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
-import { bytes, btn, confirm, ctxAt, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
+import { bytes, btn, confirm, ctxAt, dialog, drop, dropBtn, chooser, empty, fail, h, icon, iconBtn, inApp, inner, primary, put, selBar, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { API, S, api, request } from './store.js';
 import { commands, frame, go } from './account.js';
@@ -273,10 +273,10 @@ export async function vaultPage(rootEl) {
     const list = vaultAlbums();
     const until = V.rememberUntil ? new Date(V.rememberUntil).toLocaleTimeString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { hour: '2-digit', minute: '2-digit' }) : '';
     commands([t('vault'), [['plus', t('va_new'), add], ['lock', t('va_lock'), lockIt]]]);
-    put(head, h('h1', t('vault')), until ? h('sav-badge.vauntil', { variant: 'neutral', appearance: 'soft', pill: true }, icon('clock'), t('va_until', { time: until })) : null, h('span.grow'),
+    put(head, h('h1', t('vault')), until && !inApp() ? h('sav-badge.vauntil', { variant: 'neutral', appearance: 'soft', pill: true }, icon('clock'), t('va_until', { time: until })) : null, h('span.grow'),
       iconBtn('lock', t('va_lock'), lockIt),
-      dropBtn('settings', t('va_settings'), () => [{ head: t('va_one') }, ['key', t('va_change_pin'), () => vaults.newPin()], ['refresh-cw', t('va_new_rec'), () => vaults.newRecoveryPassword()], ['fingerprint', t('va_keys'), () => vaults.keys()]], { caret: false, placement: 'bottom-end' }),
-      btn(h('span.lbl', t('va_new')), { icon: 'plus', size: 'sm', label: t('va_new'), onclick: add }));
+      dropBtn('settings', t('va_settings'), () => [until && inApp() ? { head: t('va_until', { time: until }) } : null, { head: t('va_one') }, ['key', t('va_change_pin'), () => vaults.newPin()], ['refresh-cw', t('va_new_rec'), () => vaults.newRecoveryPassword()], ['fingerprint', t('va_keys'), () => vaults.keys()]], { caret: false, placement: 'bottom-end' }),
+      inApp() && !list.length ? null : btn(h('span.lbl', t('va_new')), { icon: 'plus', size: 'sm', label: t('va_new'), onclick: add }));
     put(body, list.length ? h('div.dgrid.albums.vagrid', { role: 'list' }, list.map((a) => card(a)))
       : h('div.dempty', empty('lock', t('va_no_albums'), t('va_empty'), primary(t('va_new'), { icon: 'plus', onclick: add }))));
   };
@@ -300,14 +300,14 @@ export async function vaultPage(rootEl) {
 export async function vaultAlbumPage(rootEl, id) {
   const head = h('div.dhead'), body = h('div.dbody'), main = h('main.hmain.dmain', head, body);
   frame(rootEl, 'vault', main, { cls: 'photos' });
-  const sel = new Set();
+  const sel = new Set(), choose = chooser(sel, () => draw());
   let alive = true;
   const album = () => nodes.get(id);
   const draw = () => {
     if (!alive) return;
     document.title = (album()?.name || t('va_title')) + ' – SavPhotos';
     if (!V.K) {
-      put(head, h('sav-breadcrumb.crumbs', h('sav-breadcrumb-item', { href: '#/vault' }, t('vault')), h('sav-breadcrumb-item', t('va_title'))));
+      put(head, inApp() ? inner('#/vault', t('va_title')) : h('sav-breadcrumb.crumbs', h('sav-breadcrumb-item', { href: '#/vault' }, t('vault')), h('sav-breadcrumb-item', t('va_title'))));
       put(body, h('div.dempty', empty('lock', t('va_locked'), t('va_locked_t'), primary(t('va_unlock'), { icon: 'unlock', onclick: async () => { if (await unlock()) draw(); } }))));
       return;
     }
@@ -316,25 +316,28 @@ export async function vaultAlbumPage(rootEl, id) {
     const list = photosOf(a.id);
     for (const s of [...sel]) if (!nodes.has(s)) sel.delete(s);
     commands([t('va_title'), [['plus', t('add_photos'), () => go('#/')], ['lock', t('va_lock'), () => lockNow()]]]);
-    if (sel.size) {
+    choose.mark(rootEl.firstElementChild);
+    if (choose.on) {
       const chosen = list.filter((x) => sel.has(x.id));
-      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); draw(); }), h('b', t(sel.size === 1 ? 'n_chosen_1' : 'n_selected', { n: sel.size })), h('span.grow'),
+      put(head, selBar(() => choose.clear(), t(sel.size === 1 ? 'n_chosen_1' : 'n_selected', { n: sel.size }), inApp() && sel.size < list.length ? iconBtn('square-check', t('select_all'), () => { list.forEach((x) => sel.add(x.id)); draw(); }) : null, !sel.size ? null : [
         iconBtn('image-up', t('va_out'), () => moveOut(chosen, () => { sel.clear(); draw(); })),
-        iconBtn('trash-2', t('delete_forever'), async () => { if (await deletePhotos(chosen)) { sel.clear(); draw(); } })));
+        iconBtn('trash-2', t('delete_forever'), async () => { if (await deletePhotos(chosen)) { sel.clear(); draw(); } })]));
     } else {
-      put(head, h('sav-breadcrumb.crumbs', h('sav-breadcrumb-item', { href: '#/vault' }, t('vault')), h('sav-breadcrumb-item', a.name)),
-        h('sav-badge.vaenc', { variant: 'success', appearance: 'soft', pill: true, title: t('va_enc_t') }, icon('lock'), t('va_enc')), h('span.grow'),
-        iconBtn('lock', t('va_lock'), () => { lockNow(); toast(t('va_locked_now'), 'neutral'); }));
+      put(head, inApp() ? inner('#/vault', a.name) : h('sav-breadcrumb.crumbs', h('sav-breadcrumb-item', { href: '#/vault' }, t('vault')), h('sav-breadcrumb-item', a.name)),
+        inApp() ? null : h('sav-badge.vaenc', { variant: 'success', appearance: 'soft', pill: true, title: t('va_enc_t') }, icon('lock'), t('va_enc')), h('span.grow'),
+        inApp() && list.length ? iconBtn('square-check', t('select'), () => choose.start()) : null, iconBtn('lock', t('va_lock'), () => { lockNow(); toast(t('va_locked_now'), 'neutral'); }));
     }
     if (!list.length) { put(body, h('div.dempty', empty('lock', t('va_album_empty'), t('va_album_empty_t')))); return; }
     put(body, h('p.muted.vanote', icon('lock'), t('va_note')), h('div.vawall', { role: 'list' }, list.map((x, i) => {
       const pick = h('sav-checkbox.pick', { checked: sel.has(x.id) || null, 'aria-label': t('select_item', { name: x.name }) });
       pick.addEventListener('click', (e) => e.stopPropagation());
       pick.addEventListener('change', () => { if (pick.checked) sel.add(x.id); else sel.delete(x.id); draw(); });
-      const c = tile(x, (y, e) => { if (sel.size || e.metaKey || e.ctrlKey) { if (sel.has(y.id)) sel.delete(y.id); else sel.add(y.id); draw(); return; } view(list, i, () => draw()); }, pick);
+      const c = tile(x, (y, e) => { if (choose.ended()) return; if (choose.on || e.metaKey || e.ctrlKey) { if (sel.has(y.id)) sel.delete(y.id); else sel.add(y.id); draw(); return; } view(list, i, () => draw()); }, pick);
       c.classList.toggle('on', sel.has(x.id));
+      c.addEventListener('pointerdown', (e) => choose.down(e));
       c.addEventListener('contextmenu', (e) => {
         e.preventDefault();
+        if (choose.hold(x.id)) return;
         // on one of many chosen: what the bar of the selection does, for all of them
         if (sel.has(x.id) && sel.size > 1) {
           const chosen = list.filter((y) => sel.has(y.id));
@@ -374,9 +377,9 @@ function view(list, i, changed) {
     d.setAttribute('label', x.name);
     put(stage, h('sav-spinner'), cur > 0 ? h('button.vanav.prev', { type: 'button', 'aria-label': t('previous'), onclick: () => step(-1) }, icon('chevron-left')) : null, cur < list.length - 1 ? h('button.vanav.next', { type: 'button', 'aria-label': t('next'), onclick: () => step(1) }, icon('chevron-right')) : null);
     put(info, h('small.muted', `${cur + 1} / ${list.length} · ${bytes(x.size)}`), h('span.grow'), h('sav-badge', { variant: 'success', appearance: 'soft', pill: true }, icon('lock'), t('va_local')),
-      btn(t('download'), { size: 'sm', icon: 'download', onclick: () => download(x) }),
-      btn(t('va_out'), { size: 'sm', icon: 'image-up', onclick: () => moveOut([x], (done) => { if (done.length) d.hide(); }) }),
-      btn(t('delete_forever'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: async () => { if (await deletePhotos([x])) d.hide(); } }));
+      btn(h('span.lbl', t('download')), { size: 'sm', icon: 'download', label: t('download'), onclick: () => download(x) }),
+      btn(h('span.lbl', t('va_out')), { size: 'sm', icon: 'image-up', label: t('va_out'), onclick: () => moveOut([x], (done) => { if (done.length) d.hide(); }) }),
+      btn(h('span.lbl', t('delete_forever')), { size: 'sm', icon: 'trash-2', label: t('delete_forever'), variant: 'danger', appearance: 'outline', onclick: async () => { if (await deletePhotos([x])) d.hide(); } }));
     try {
       let blob = await getFile(x);
       if (canDecode(x.mime, x.name)) blob = await decodeJpeg(blob, x.mime, x.name, 3000); // HEIC, TIFF: read here
@@ -386,6 +389,10 @@ function view(list, i, changed) {
       stage.querySelector('sav-spinner')?.replaceWith(x.mime.startsWith('video/') ? h('video.vavmedia', { src: url, controls: true, playsinline: true }) : h('img.vavmedia', { src: url, alt: x.name }));
     } catch (e) { if (my === token) stage.querySelector('sav-spinner')?.replaceWith(empty('alert-triangle', x.name, String(e.code || e.message))); }
   }
+  // a finger moves to the one before or after
+  let from = null;
+  stage.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !e.target.closest('video') ? e.touches[0] : null; }, { passive: true });
+  stage.addEventListener('touchend', (e) => { if (!from) return; const at = e.changedTouches[0], dx = at.clientX - from.clientX; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(at.clientY - from.clientY)) step(dx < 0 ? 1 : -1); from = null; });
   onLock.add(function gone() { onLock.delete(gone); d.hide(); });
   show();
 }

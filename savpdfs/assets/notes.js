@@ -13,7 +13,7 @@
  * which is then shown again (it is changed: Save, download, SavDrive and .savpdf take them). A press on a highlight or a
  * note opens it: its words can be changed, or it can be deleted. The side lists them (Notes) to go to each one.
  */
-import { btn, colorPop, dialog, h, mobile, put, segmented, toast, empty, icon } from './ui.js';
+import { autofocus, btn, colorPop, dialog, h, mobile, put, segmented, toast, empty, icon } from './ui.js';
 import { t } from './i18n.js';
 import { prefs, setPrefs } from './account.js';
 import { S } from './store.js';
@@ -275,7 +275,7 @@ export function setupNotes(ctx) {
     let out = null;
     const kind = a.subtype === 'Text' ? t('note') : a.subtype === 'Highlight' ? (a.contentsObj?.str ? t('comment') : t('highlight')) : a.subtype;
     const who = [a.titleObj?.str, a.modificationDate ? dateOf(a.modificationDate) : ''].filter(Boolean).join(' · ');
-    const ta = h('sav-textarea', { label: t('comment_text'), value: a.contentsObj?.str || '', rows: 4, maxlength: 4000, autofocus: true });
+    const ta = h('sav-textarea', { label: t('comment_text'), value: a.contentsObj?.str || '', rows: 4, maxlength: 4000, autofocus });
     ta.addEventListener('keydown', (e) => e.stopPropagation());
     noteDialog({ title: kind + ' · ' + t('page_n', { n }), body: h('div.form', who ? h('p.muted.small', who) : null, ta),
       actions: [{ label: t('delete'), danger: true, icon: 'trash', run: () => { out = { del: true }; } }, { label: t('cancel') }, { label: t('save'), primary: true, run: () => { out = { text: String(ta.value || '').trim() }; } }],

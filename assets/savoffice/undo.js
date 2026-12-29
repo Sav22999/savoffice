@@ -18,6 +18,7 @@ const T = {
   history: ['Recent actions', 'Azioni recenti'],
   none: ['Nothing done yet in this visit.', 'Ancora nulla in questa visita.'],
   note: ['Each one can be undone on its own; ⌘/Ctrl+Z undoes the last. The list starts again when the page is reloaded.', 'Ognuna si può annullare da sola; ⌘/Ctrl+Z annulla l’ultima. L’elenco riparte quando ricarichi la pagina.'],
+  note_app: ['Each one can be undone on its own. The list starts again when the app is opened again.', 'Ognuna si può annullare da sola. L’elenco riparte quando riapri l’app.'],
   undone: ['Undone: {what}', 'Annullato: {what}'],
   undone_s: ['undone', 'annullata'],
   never: ['cannot be undone', 'non si può annullare'],
@@ -27,7 +28,7 @@ const T = {
   failed: ['It could not be undone.', 'Non è stato possibile annullarlo.'],
 };
 /** The words of this module, for the app (e.g. the label of its button: undoText('history')). */
-export const undoText = (k, v = {}) => (T[k]?.[IT() ? 1 : 0] || k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+export const undoText = (k, v = {}) => (T[k === 'note' && document.documentElement.dataset.installed ? 'note_app' : k]?.[IT() ? 1 : 0] || k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
 const tx = undoText;
 
 export const HISTORY_ICON = 'so-history';

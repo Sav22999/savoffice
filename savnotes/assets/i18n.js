@@ -289,6 +289,18 @@ export function setLang(l) {
   try { localStorage.setItem('savnotes-lang', lang); } catch { /* private mode */ }
   document.documentElement.lang = lang;
 }
+// installed on a phone or a tablet one taps: the same words without the mouse
+if (document.documentElement.dataset.installed) {
+  Object.assign(T, {
+  verify_text: ['Tap the button to confirm the address and sign in.', 'Tocca il pulsante per confermare l’indirizzo e accedere.'],
+  hint_pan: ['Two fingers: scroll, and enlarge with a pinch.', 'Due dita: scorri, e ingrandisci con un pizzico.'],
+  empty_starred_t: ['Choose “Add to favourites” in the menu of a notebook to find it here.', 'Scegli «Aggiungi ai preferiti» nel menu di un quaderno per ritrovarlo qui.'],
+  how_2_t: ['By hand with a finger or a stylus, or with the keyboard.', 'A mano con un dito o un pennino, oppure con la tastiera.'],
+  });
+  // what stays in «this browser» stays, for who has the app, on this device
+  const DEVICE = [[/\bin this browser/g, 'on this device'], [/\bIn this browser/g, 'On this device'], [/\b(this|your) browser/g, '$1 device'], [/\bThis browser/g, 'This device'], [/\bin questo browser/g, 'su questo dispositivo'], [/\bIn questo browser/g, 'Su questo dispositivo'], [/\b(questo|tuo) browser/g, '$1 dispositivo'], [/\bQuesto browser/g, 'Questo dispositivo']];
+  for (const [k, v] of Object.entries(T)) if (Array.isArray(v)) T[k] = v.map((s) => (typeof s === 'string' && s.includes('browser') ? DEVICE.reduce((x, [a, b]) => x.replace(a, b), s) : s));
+}
 const DEV = /^(localhost|127\.)/.test(location.hostname);
 export const t = (k, v = {}) => { if (!T[k] && DEV) console.warn('i18n missing:', k); return (T[k] ? T[k][lang === 'it' ? 1 : 0] : k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m); };
 export const has = (k) => !!T[k];

@@ -9,7 +9,7 @@
  * Above the list: one format for all of them, several pictures in one PDF, where the results go (download, SavDrive, both)
  * and «Convert». The conversions run in runner.js and go on while the person moves around the app.
  */
-import { btn, dialog, drop, empty, h, icon, iconBtn, primary, put, select, toast, K, errText, mobile } from './ui.js';
+import { btn, dialog, drop, empty, h, icon, iconBtn, inApp, primary, put, select, toast, touch, K, errText, mobile } from './ui.js';
 import { t, has } from './i18n.js';
 import { S, api, bytes, took } from './store.js';
 import { commands, prefs, setPrefs } from './account.js';
@@ -17,7 +17,7 @@ import { jobRow } from './history.js';
 import { TOOLS, toolsRow, useTool } from './tools.js';
 import { frame, head } from './shell.js';
 import { APP_NAME, APP_OF, FORMATS, MERGE_TO, labelOf, nameOf, readable, tagOf, targets } from './formats.js';
-import { changed, enqueue, pickDevice, pickDrive } from './files.js';
+import { changed, enqueue, pickDevice, pickDrive, pickFolder } from './files.js';
 import { busy, dropResults, joinable, keep, optionsOf, start, stop } from './runner.js';
 import { blockOf, jobBlock, loadSupport, readBlock, support } from './support.js';
 
@@ -57,8 +57,8 @@ export async function convertScreen(root) {
   const tools = toolsRow();
 
   // ---------------------------------------------------------------- empty: the latest conversions, where files come from
-  const zone = h('sav-dropzone.czone', { multiple: true, label: t('drop_label'), help: t('drop_help') });
-  zone.addEventListener('change', (e) => { const f = [...(e.detail?.files || zone.files || [])]; zone.clear?.(); enqueue(f); });
+  const zone = h('sav-dropzone.czone', { multiple: true, label: t(touch ? 'drop_tap' : 'drop_label'), help: t('drop_help') });
+  zone.addEventListener('change', (e) => { const f = [...(e.detail?.files || zone.files || [])]; zone.formResetCallback?.(); enqueue(f); });
   const engineNote = h('sav-alert.enote', { variant: 'neutral', appearance: 'soft' }, h('sav-icon', { name: 'cpu', slot: 'icon' }), t('engine_note'));
   import('./engines/media.js').then(async (m) => { if (await m.engineReady()) engineNote.remove(); }).catch(() => {});
   // «Recent»: the last conversions of the account (the history), with «All the history»
@@ -74,7 +74,9 @@ export async function convertScreen(root) {
       put(recent, h('div.rhead', h('h2.hsub', t('recent')), btn(t('all_recent'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', href: '#/recent' })), h('div.hlist', list.map((j) => jobRow(j, null, { day: true }))));
     } catch { recent.hidden = true; }
   };
-  const emptyBox = h('div.cempty', recent, h('h2.hsub', t('open_files')), zone, engineNote, h('p.muted.small.privacy', icon('shield'), ' ', t('privacy_note')));
+  // installed on a phone: the other two ways in are under it, and the button + waits for the first file
+  const ways = inApp() && S.user ? h('div.cways', btn('SavDrive', { icon: 'hard-drive', onclick: () => pickDrive() }), btn(t('a_folder'), { icon: 'folder-up', onclick: () => pickFolder() })) : null;
+  const emptyBox = h('div.cempty', recent, h('h2.hsub', t('open_files')), zone, ways, engineNote, h('p.muted.small.privacy', icon('shield'), ' ', t('privacy_note')));
 
   // ---------------------------------------------------------------- the list
   // a guest only downloads (the attribute too: the group reads it again when it enters the page)
@@ -98,7 +100,7 @@ export async function convertScreen(root) {
   // «Open a file» at the top right, as in SavDocuments and SavPdfs (SavDrive and a folder are in «New» and in ⌘J)
   const openBtn = btn(h('span.lbl', t('open_file')), { icon: 'file-up', size: 'sm', appearance: 'outline', variant: 'neutral', label: t('open_file'), onclick: () => pickDevice() });
   const listBox = h('div.cfull', bar, list);
-  const title = head(t('nav_convert'), clearBtn, openBtn);
+  const title = head(t('nav_convert'), clearBtn, inApp() ? null : openBtn);
   put(main, title, tools, emptyBox, listBox);
 
   const convertAll = () => {
@@ -208,6 +210,7 @@ export async function convertScreen(root) {
     if (!main.isConnected) return off();
     const q = (S.homeQ || '').trim().toLowerCase(), shown = S.queue.filter((j) => !q || j.name.toLowerCase().includes(q));
     emptyBox.hidden = !!S.queue.length;
+    root.firstElementChild.classList.toggle('nofiles', !S.queue.length); // app.css: installed on a phone the tools leave the place to the list
     listBox.hidden = !S.queue.length;
     clearBtn.hidden = !S.queue.some((j) => j.state !== 'running' && j.state !== 'waiting');
     if (!S.queue.length) drawRecent();

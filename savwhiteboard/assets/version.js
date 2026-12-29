@@ -1,7 +1,15 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.7.2';
+export const VERSION = '1.7.3';
 
 export const CHANGES = [
+  {
+    v: '1.7.3', date: '2026-12-29', items: [
+      ['In the installed app the board is made for fingers: larger tools as wide as the phone, colours and sizes on two rows, an arrow to go back and the comments in a panel that leaves the board in sight', 'Nell’app installata la lavagna è fatta per le dita: strumenti più grandi, larghi quanto il telefono, colori e dimensioni su due righe, una freccia per tornare indietro e i commenti in un pannello che lascia vedere la lavagna'],
+      ['A text stays on its line while you write it, instead of breaking letter by letter', 'Un testo resta sulla sua riga mentre lo scrivi, invece di andare a capo lettera per lettera'],
+      ['A board never opens on an empty point: if nothing of it would be in sight, it is shown whole', 'Una lavagna non si apre più su un punto vuoto: se non se ne vedrebbe niente, viene mostrata tutta'],
+      ['Adding pictures twice in a row no longer adds the first ones again', 'Aggiungere immagini due volte di seguito non aggiunge più anche le prime'],
+    ],
+  },
   {
     v: '1.7.2', date: '2026-12-29', items: [
       ['In the search of actions there are also what you can do with what is selected, each shape and the two erasers; who only looks finds only what they can use', 'Nella ricerca delle azioni ci sono anche ciò che si può fare con quello che è selezionato, ogni forma e le due gomme; chi guarda soltanto trova solo ciò che può usare'],

@@ -13,7 +13,7 @@
  * there, on every device. The edit mode (edit.js) works on the same screen. The fields of a form are filled on the page
  * (forms.js) and written into the PDF when it is saved. The bar is customised (⋮ → Customise the bars: bars.js).
  */
-import { btn, confirm, copyText, dialog, drop, dropBtn, empty, errText, fail, favBtn, h, icon, iconBtn, mobile, primary, put, toast, unToast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, dropBtn, empty, errText, autofocus, fail, favBtn, h, icon, iconBtn, installed, layer, mobile, phone, primary, put, toast, toList, unToast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, setCounts } from './store.js';
 import { appsButton, commands, go, prefs, setPrefs, showShortcuts, userMenu } from './account.js';
@@ -160,17 +160,17 @@ export async function viewerScreen(root, id) {
   const formSave = drop(h('sav-button', { icon: 'save', size: 'sm', variant: 'primary', appearance: 'solid', caret: true, class: 'vfsave', hidden: true }, h('span.lbl', t('save'))), () => formSaveItems(), { placement: 'bottom-end', label: t('save') });
   const bar = h('header.vbar');
   // the logo leads home; the arrow only where the logo is hidden (phones: app.css .mback)
-  const backB = iconBtn('arrow-left', t('back_list'), () => go('#/')); backB.classList.add('mback');
+  const backB = iconBtn('arrow-left', t('back_list'), () => (installed ? toList() : go('#/'))); backB.classList.add('mback');
   const barLeft = h('div.vgrp', backB, h('a.vbrand', { href: '#/', title: 'SavPdfs' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: 'SavPdfs' })), title);
   const barAcct = h('div.vacct', S.user ? userMenu() : appsButton());
   // what the bar can hold (⋮ → Customise the bars): the back arrow, the logo, the name, ⋮ and the account always stay
   const VB = { side: sideBtn, prev: iconBtn('chevron-up', t('prev_page'), () => step(-1), { class: 'vprev' }), page: [h('div.vpage', pageIn, pageOf), pageBtn], next: iconBtn('chevron-down', t('next_page'), () => step(1), { class: 'vnext' }),
-    zoomout: iconBtn('zoom-out', t('zoom_out'), () => zoomStep(-1), { kbd: '-', class: 'vzo' }), zoom: zoomBtn, zoomin: iconBtn('zoom-in', t('zoom_in'), () => zoomStep(1), { kbd: '+', class: 'vzi' }), find: findBtn, star: file ? starBtn : null /* without the account there are no favourites */, bookmark: bmBtn, edit: editBtn };
+    zoomout: iconBtn('zoom-out', t('zoom_out'), () => zoomStep(-1), { kbd: '-', class: 'vzo' }), zoom: zoomBtn, zoomin: iconBtn('zoom-in', t('zoom_in'), () => zoomStep(1), { kbd: '+', class: 'vzi' }), find: findBtn, star: file && !phone() ? starBtn : null /* on an installed phone it is in the ⋮; without the account there are no favourites */, bookmark: bmBtn, edit: editBtn };
   /** The bar: what comes before the first adaptive space in the middle, the rest at the end (before ⋮ and the account). */
   function layoutBar() {
-    const list = barList('title', VIEW_DEF, VIEW_ITEMS()), cut = list.indexOf('~');
+    const list = V.edEnd ? ['~', 'side', 'page'] : barList('title', VIEW_DEF, VIEW_ITEMS()), cut = list.indexOf('~');
     const mid = cut < 0 ? [] : list.slice(0, cut), end = cut < 0 ? list : list.slice(cut + 1);
-    put(bar, barLeft, h('div.vgrp.vmid', mid.map((k) => barEl(k, VB))), h('div.vgrp.vend', end.map((k) => barEl(k, VB)), formSave, moreBtn, barAcct));
+    put(bar, barLeft, h('div.vgrp.vmid', mid.map((k) => barEl(k, VB))), h('div.vgrp.vend', end.map((k) => barEl(k, VB)), V.edEnd || formSave, moreBtn, barAcct));
   }
   layoutBar();
   const customise = () => toolsDialog(() => { layoutBar(); paintDir(); V.ed?.layoutBar?.(); });
@@ -324,7 +324,7 @@ export async function viewerScreen(root, id) {
   async function textLayer(n, page) {
     const d = V.pages[n];
     d.querySelector('.textLayer')?.remove();
-    const div = h('div.textLayer');
+    const div = h('div.textLayer', { 'data-select': '' }); // its words are chosen, copied and highlighted in the installed app too
     d.append(div);
     const layer = new L.TextLayer({ textContentSource: page.streamTextContent(), container: div, viewport: page.getViewport({ scale: V.scale }) });
     V.layers.set(n, layer);
@@ -443,7 +443,7 @@ export async function viewerScreen(root, id) {
     if (next) zoomTo(next);
   }
   function zoomDialog() {
-    const n = h('sav-number-input', { label: t('zoom') + ' (%)', value: pct(), min: 10, max: 500, step: 5, size: 'sm', autofocus: true });
+    const n = h('sav-number-input', { label: t('zoom') + ' (%)', value: pct(), min: 10, max: 500, step: 1, 'button-step': 5, size: 'sm', autofocus });
     dialog({ title: t('zoom'), width: '22rem', body: n, actions: [{ label: t('cancel') }, { label: t('ok'), primary: true, run: () => { const v = parseFloat(n.value); if (!Number.isFinite(v)) return false; zoomTo(Math.max(10, Math.min(500, Math.round(v)))); } }] });
   }
   /** The page under a point of the screen, and where on it (CSS pixels from its top left corner). */
@@ -466,15 +466,18 @@ export async function viewerScreen(root, id) {
     wheelRaf = requestAnimationFrame(() => { wheelRaf = 0; const w = wheelZ; wheelZ = null; zoomTo(Math.max(10, Math.min(500, Math.round(pct() * w.f))), w.x, w.y); });
   }, { passive: false });
   // two fingers: the pages follow the pinch at once (a transform), the real zoom comes when the fingers leave
-  let pinch = null;
+  let pinch = null, pan = null;
   const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   scroller.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 2 || V.tool) return;
+    // with a tool one finger draws: two move the pages
+    if (V.tool) { pan = e.touches.length === 2 ? { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 } : null; return; }
+    if (e.touches.length !== 2) return;
     const [a, b] = e.touches, br = box.getBoundingClientRect();
     pinch = { d0: dist(a, b), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, r: 1 };
     box.style.transformOrigin = `${pinch.x - br.left}px ${pinch.y - br.top}px`;
   }, { passive: true });
   scroller.addEventListener('touchmove', (e) => {
+    if (pan && e.touches.length === 2) { const x = (e.touches[0].clientX + e.touches[1].clientX) / 2, y = (e.touches[0].clientY + e.touches[1].clientY) / 2; if (e.cancelable) e.preventDefault(); scroller.scrollBy(pan.x - x, pan.y - y); pan = { x, y }; return; }
     if (!pinch || e.touches.length !== 2) return;
     e.preventDefault();
     const [a, b] = e.touches;
@@ -587,8 +590,10 @@ export async function viewerScreen(root, id) {
   const sideHead = h('div.vside-h', h('b', t('side')), iconBtn('x', t('close'), () => toggleSide(false)));
   put(side, sideHead, tabs);
   let sideBuilt = false;
+  let sideDone = null, findDone = null, editDone = null; // what the back of the system closes first, on phones and tablets
   function toggleSide(v = side.hidden) {
     side.hidden = !v;
+    sideDone?.(); sideDone = v && mobile() ? layer(() => toggleSide(false)) : null;
     sideBtn.on(v);
     viewer.classList.toggle('sideopen', v);
     if (v && !sideBuilt) { sideBuilt = true; buildThumbs(); buildOutline(); buildBookmarks(); }
@@ -630,7 +635,7 @@ export async function viewerScreen(root, id) {
     if (sideBuilt) buildBookmarks();
   }
   function renameBookmark(b) {
-    const i = h('sav-input', { label: t('bm_label'), value: b.label || '', maxlength: 200, autofocus: true });
+    const i = h('sav-input', { label: t('bm_label'), value: b.label || '', maxlength: 200, autofocus });
     dialog({ title: t('rename'), width: '24rem', body: i, actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => { const r = await api('pdf.bm.rename', { id: b.id, label: i.value }); V.bookmarks = r.bookmarks; buildBookmarks(); } }] });
   }
   async function deleteBookmark(b) { const r = await api('pdf.bm.delete', { id: b.id }); V.bookmarks = r.bookmarks; setCounts(r); paintBookmark(); buildBookmarks(); }
@@ -723,8 +728,8 @@ export async function viewerScreen(root, id) {
   fq.addEventListener('sav-clear', () => { F.q = ''; runFind(); });
   const toggleOpt = (b, k) => b.addEventListener('click', () => { F[k] = !F[k]; b.setAttribute('aria-pressed', String(F[k])); b.variant = F[k] ? 'primary' : 'neutral'; b.appearance = F[k] ? 'soft' : 'ghost'; runFind(); });
   toggleOpt(fcase, 'cs'); toggleOpt(fword, 'ww');
-  function openFind() { find.hidden = false; findBtn.on(true); showBar(true); requestAnimationFrame(() => { fq.focus(); layout(); }); const sel = String(getSelection() || '').trim(); if (sel && sel.length < 80 && !fq.value) { fq.value = sel; F.q = sel; runFind(); } }
-  function closeFind() { find.hidden = true; findBtn.on(false); F.q = ''; fq.value = ''; F.run++; clearHits(); F.hits = []; fcount.textContent = ''; layout(); }
+  function openFind() { if (find.hidden) findDone = layer(() => closeFind()); find.hidden = false; findBtn.on(true); showBar(true); requestAnimationFrame(() => { fq.focus(); layout(); }); const sel = String(getSelection() || '').trim(); if (sel && sel.length < 80 && !fq.value) { fq.value = sel; F.q = sel; runFind(); } }
+  function closeFind() { findDone?.(); findDone = null; find.hidden = true; findBtn.on(false); F.q = ''; fq.value = ''; F.run++; clearHits(); F.hits = []; fcount.textContent = ''; layout(); }
 
   // ------------------------------------------------------------- dark filter, night light (with their hours)
   let nightOver = {};
@@ -745,7 +750,7 @@ export async function viewerScreen(root, id) {
   function showBar(stay) {
     viewer.classList.remove('barhidden');
     clearTimeout(hideTimer);
-    if (!stay) hideBarSoon();
+    if (!stay && !installed) hideBarSoon(); // installed it holds the way back: it goes when the pages are read, not by itself
   }
   function hideBarSoon() {
     clearTimeout(hideTimer);
@@ -753,9 +758,9 @@ export async function viewerScreen(root, id) {
     hideTimer = setTimeout(() => {
       if (!find.hidden || V.editing || !side.hidden && mobile() || document.querySelector('sav-dropdown[open], sav-popover[open], sav-dialog[open]') || top.matches(':hover, :focus-within')) return;
       viewer.classList.add('barhidden');
-    }, 2600);
+    }, installed ? 900 : 2600);
   }
-  function readingScroll() { if (autoHide() && !viewer.classList.contains('barhidden')) hideBarSoon(); }
+  function readingScroll() { if (installed && !tapAt) return; if (autoHide() && !viewer.classList.contains('barhidden')) hideBarSoon(); }
   viewer.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || !viewer.classList.contains('barhidden')) return;
     const r = viewer.getBoundingClientRect();
@@ -771,7 +776,7 @@ export async function viewerScreen(root, id) {
   });
 
   // ------------------------------------------------------------- full screen
-  const canFull = !!(document.fullscreenEnabled && viewer.requestFullscreen);
+  const canFull = !!(!installed && document.fullscreenEnabled && viewer.requestFullscreen);
   const toggleFull = () => { if (!canFull) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else viewer.requestFullscreen().catch(() => {}); };
   const onFull = () => { requestAnimationFrame(() => { if (typeof V.zoom === 'string') { V.scale = scaleFor(V.zoom); layout(); goTo(V.page); } }); };
   document.addEventListener('fullscreenchange', onFull);
@@ -875,7 +880,7 @@ export async function viewerScreen(root, id) {
     dialog({ title: t('page_text_n', { n }), width: '40rem', body: text ? ta : h('p.muted', t('page_no_text')), actions: [{ label: t('close') }, text ? { label: t('copy_all'), primary: true, icon: 'copy', run: () => { copyText(text); } } : null].filter(Boolean) });
   }
   function goDialog() {
-    const i = h('sav-number-input', { label: t('page_of_n', { total: V.n }), value: V.page, min: 1, max: V.n, step: 1, size: 'sm', autofocus: true });
+    const i = h('sav-number-input', { label: t('page_of_n', { total: V.n }), value: V.page, min: 1, max: V.n, step: 1, size: 'sm', autofocus });
     dialog({ title: t('go_page'), width: '22rem', body: h('div.form', i, h('div.prow', btn(t('first_page'), { icon: 'chevron-first', size: 'sm', onclick: () => { goTo(1); i.closest('sav-dialog')?.hide(); } }), btn(t('last_page'), { icon: 'chevron-last', size: 'sm', onclick: () => { goTo(V.n); i.closest('sav-dialog')?.hide(); } }))),
       actions: [{ label: t('cancel') }, { label: t('go'), primary: true, run: () => { const v = parseInt(i.value, 10); if (!v) return false; goTo(v); } }] });
   }
@@ -897,7 +902,9 @@ export async function viewerScreen(root, id) {
     return [
       // the copy in SavDrive first, as in the other editors of SavOffice (a PDF linked to its file has the cloud button)
       drive ? ['cloud-upload', drive.label, drive.run] : null, drive ? '-' : null,
+      phone() && !V.editing ? ['pencil', t('edit'), () => startEdit()] : null,
       ['wrench', t('tl_title') + '…', () => pdfTools(curPdf, fail)], '-',
+      ...(phone() && V.file ? [['star', t(V.file.starred ? 'unstar' : 'star_add'), () => starBtn.button.toggle()], '-'] : []),
       { head: t('view') },
       ...dirs.map(([d, ic, l]) => [V.dir === d ? 'check' : ic, t(l), () => setDir(d)]),
       [V.single ? 'check' : 'file', t('single_page'), () => setSingle(!V.single)],
@@ -911,7 +918,7 @@ export async function viewerScreen(root, id) {
       ['chevron-first', t('first_page'), () => goTo(1), { kbd: 'Home' }],
       ['chevron-last', t('last_page'), () => goTo(V.n), { kbd: 'End' }],
       ['list-ordered', t('go_page'), () => goDialog()],
-      mobile() ? ['pencil', t('edit'), () => startEdit()] : null,
+      mobile() && !installed ? ['pencil', t('edit'), () => startEdit()] : null,
       ['file-text', t('page_text'), () => pageTextDialog()],
       '-',
       ['download', t('download'), () => saveOut()],
@@ -924,7 +931,7 @@ export async function viewerScreen(root, id) {
       '-',
       !mobile() && canCustomise() ? ['settings-2', customiseLabel(), () => customise()] : null,
       !mobile() && RB?.modeItem ? (() => { const m = RB.modeItem(); return [m.icon, m.label, m.run]; })() : null,
-      ['keyboard', t('shortcuts'), () => showShortcuts()],
+      phone() ? null : ['keyboard', t('shortcuts'), () => showShortcuts()],
       guest ? null : ['settings', t('settings'), () => go('#/settings/viewer')], // a guest: the settings are of an account
       // the trash last, as in SavDocuments (its file of SavDrive goes there too)
       V.file ? '-' : null, V.file ? ['trash', t('to_trash'), () => toTrash(), { danger: true }] : null,
@@ -1002,7 +1009,8 @@ export async function viewerScreen(root, id) {
   const ctx = {
     V, viewer, scroller, box, side, tabs, edbar, bar, title, reload, goTo, pageAt, layout, pump, toggleSide, showBar,
     /** The edit mode ended: its bar is empty again (in the menus, Tools offers to start it). */
-    afterEdit() { if (RB?.ribbon) { idleEdit(); rb?.show('view'); } },
+    editEnd(els) { V.edEnd = els; layoutBar(); },
+    afterEdit() { if (V.edEnd) { V.edEnd = null; layoutBar(); } editDone?.(); editDone = null; if (RB?.ribbon) { idleEdit(); rb?.show('view'); } },
     scaleFor, size, fileName, seal, download, customise, outBytes, topSpace,
     /** The pages drawn again (the edit mode draws the fields on them, the viewer as fields to fill). */
     redraw() { V.drawn.clear(); V.links.clear(); V.pages.forEach((d) => d?.querySelector('.annotationLayer')?.remove()); pump(); },
@@ -1053,6 +1061,9 @@ export async function viewerScreen(root, id) {
       const m = await import('./edit.js');
       edbar.classList.remove('idle');
       V.ed = await m.startEdit(ctx);
+      // the back of the system ends the changes, which stay (as Done); if they cannot be written the edit mode stays
+      const edLayer = () => { editDone = layer(() => { editDone = null; V.ed?.stop?.().then(() => { if (V.editing) edLayer(); }).catch(fail); }); };
+      edLayer();
       rb?.show('insert');
     } catch (e) { if (e.code === 'no_editing') { dialog({ title: t('edit'), width: '26rem', body: [h('sav-alert', { variant: 'neutral', appearance: 'soft' }, h('sav-icon', { name: 'sparkles', slot: 'icon' }), t('err_no_editing')), h('p.muted', { style: 'margin-top:.8rem' }, t('no_editing_t'))], actions: [{ label: t('ok'), primary: true }] }); return; } fail(e); }
   }
@@ -1087,7 +1098,7 @@ export async function viewerScreen(root, id) {
   const roTop = new ResizeObserver(() => { if (V.alive) layout(); });
   roTop.observe(top);
   scroller.focus({ preventScroll: true });
-  hideBarSoon();
+  if (!installed) hideBarSoon();
   allSizes().then(() => { if (!V.alive) return; const pg = V.page; layout(); if (pg > 1) goTo(pg); });
   // the full screen of the settings: it needs a press of the person, so only when the document was opened by one just now
   if (p0.defFull && navigator.userActivation?.isActive && canFull) viewer.requestFullscreen().catch(() => {});
@@ -1134,6 +1145,7 @@ export async function viewerScreen(root, id) {
   return async () => {
     if (V.dirty && !(await confirm(t('leave_q'), t('leave_t'), t('leave_anyway')))) return false;
     V.alive = false;
+    for (const done of [sideDone, findDone, editDone]) done?.();
     if (guest) window.SavOffice?.guest?.stop?.();
     clearTimeout(saveTimer); clearTimeout(hideTimer); clearInterval(nightTimer);
     if (V.file && !V.editing) api('pdf.update', { id: V.file.id, page: V.page }).catch(() => {});
