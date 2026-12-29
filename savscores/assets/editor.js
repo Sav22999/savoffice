@@ -188,6 +188,7 @@ export async function editorScreen(root, id) {
     render();
     undoB.button.disabled = !hist.length; redoB.button.disabled = !fut.length;
     refreshProps();
+    hearNow();
     queueSave();
   }
 
@@ -917,6 +918,25 @@ export async function editorScreen(root, id) {
     if (mode === 'section') { const [a, b] = sectionOf(mi); return { from: a, to: b }; }
     return sel?.k === 'range' ? { from: sel.m0, to: sel.m1 } : { from: mi, to: mi };
   }
+  /** How it plays: the metronome, the chords, the sound and the volume of each instrument. */
+  const howPlay = () => ({ metronome: !!P.metronome, chords: !!P.playChords, digital: digital(), mutes: new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes: Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8])) });
+  /** While playing, what changes in the instruments and in the Sound panel is heard at once, without a stop. */
+  let heard = '';
+  const partsNow = () => JSON.stringify([settings.parts.map((p) => [p.id, p.ins, p.tr, p.staves.length, p.vol, p.mute, p.off]), !!P.metronome, !!P.playChords]);
+  function hearNow() {
+    if (!player?.playing || heard === partsNow()) return;
+    heard = partsNow();
+    player.refresh(doc(), howPlay());
+  }
+  /** The volume of a part while its bar is dragged: it is saved when it is let go. */
+  function tryVolume(id, vol) { if (player?.playing) player.mix({ volumes: { ...howPlay().volumes, [id]: vol } }); }
+  /** Another speed: from where the music is. */
+  function hearSpeed() {
+    const pl = player, scale = (P.tempoScale || 100) / 100;
+    if (!pl?.playing || !playRange || scale === playScale) return;
+    const at = pl.time * playScale; playScale = scale;
+    pl.play(doc(), { ...playRange, fromTime: at / scale, loop: loopOn, scale, ...howPlay() });
+  }
   /** Play (Space, the button): pause, or go on from the pause, or play from the selection. play(mode): one of the ways of
    *  the menu ▾, from its beginning (also while playing). */
   function play(mode) {
@@ -927,12 +947,11 @@ export async function editorScreen(root, id) {
     const back = !mode && resume && resume.sel === sel ? resume : null;
     const r = back ? back.r : rangeOf(mode || 'here');
     if (!r) { toast(t('play_pick'), 'neutral'); return; }
-    resume = null; playScale = scale; playRange = r;
-    const mutes = new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes = Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8]));
+    resume = null; playScale = scale; playRange = r; heard = partsNow();
     pl.onPos = (mk) => { playAt = mk.id; paint(); followPlay(mk.id); };
     pl.onWait = (on) => waitPlay(on);
     pl.onEnd = () => { playAt = null; resume = null; syncPlay(); paint(); };
-    pl.play(doc(), { ...r, fromTime: back ? back.t / scale : null, loop: loopOn, scale, metronome: !!P.metronome, chords: !!P.playChords, digital: digital(), mutes, volumes });
+    pl.play(doc(), { ...r, fromTime: back ? back.t / scale : null, loop: loopOn, scale, ...howPlay() });
     syncPlay();
   }
   /** Play in a loop, on or off: while playing, the same stretch goes on from where it is. */
@@ -940,7 +959,7 @@ export async function editorScreen(root, id) {
     loopOn = !loopOn;
     syncPlay();
     const pl = player;
-    if (pl?.playing && playRange) { const at = pl.time; pl.play(doc(), { ...playRange, fromTime: at, loop: loopOn, scale: playScale, metronome: !!P.metronome, chords: !!P.playChords, digital: digital(), mutes: new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes: Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8])) }); }
+    if (pl?.playing && playRange) { const at = pl.time; pl.play(doc(), { ...playRange, fromTime: at, loop: loopOn, scale: playScale, ...howPlay() }); }
     else if (resume) resume = null;
     toast(t(loopOn ? 'loop_on' : 'loop_off'), 'neutral');
   }
@@ -949,7 +968,7 @@ export async function editorScreen(root, id) {
     if ((P.timbre || '') === v) return;
     ed.setPref({ timbre: v || null });
     const pl = player;
-    if (pl?.playing && playRange) { const at = pl.time; pl.play(doc(), { ...playRange, fromTime: at, loop: loopOn, scale: playScale, metronome: !!P.metronome, chords: !!P.playChords, digital: digital(), mutes: new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes: Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8])) }); }
+    if (pl?.playing && playRange) { const at = pl.time; pl.play(doc(), { ...playRange, fromTime: at, loop: loopOn, scale: playScale, ...howPlay() }); }
     if (tab === 'sound') setTab('sound');
   }
   const timbres = () => [[digital() ? 'audio-lines' : 'check', t('timbre_acoustic'), () => setTimbre('')], [digital() ? 'check' : 'audio-lines', t('timbre_digital'), () => setTimbre('digital')]];
@@ -987,7 +1006,7 @@ export async function editorScreen(root, id) {
     get settings() { return settings; }, get sel() { return sel; }, get input() { return input; }, get info() { return info; }, it, measures, keys, selEvents, selEv, selMeasure, selStaff, partOf,
     setSettings, patchMeasure, measureProps, setTime, setKey, setClef, setAcc, toggleArt, setDyn, setHead, setBeam, setStem, addLine, removeLinesOf, toRest, toggleTie, toggleDot, setDuration, tuplet, flipStem,
     insertMeasures, appendMeasures, addMeasure, deleteMeasures, startText, nextMark, select, setInput, mapEvents, mapNotes, applyMeasures, transposeSel, change, all, order: () => order, keyOf,
-    get prefs() { return P; }, noteLang, buildKeys: () => { if (keysBox.firstChild) buildKeys(); }, setPref: (x) => { P = { ...P, ...x }; setPrefs(x).catch(() => {}); }, play, stopPlay, playing, setTimbre, openPanel: (k) => setTab(k), render: () => { info = walk(all(), settings); render(); },
+    get prefs() { return P; }, noteLang, buildKeys: () => { if (keysBox.firstChild) buildKeys(); }, setPref: (x) => { P = { ...P, ...x }; setPrefs(x).catch(() => {}); hearNow(); }, tryVolume, hearSpeed, play, stopPlay, playing, setTimbre, openPanel: (k) => setTab(k), render: () => { info = walk(all(), settings); render(); },
   };
   // the bar of the notes
   const durB = {};
@@ -1503,9 +1522,28 @@ export async function editorScreen(root, id) {
   addEventListener('beforeunload', onUnload);
   addEventListener('resize', onResize);
 
-  commands([t('notes'), [['pencil', t('input_mode'), () => setInput(!input.on), 'N'], ...[1, 2, 4, 8, 16, 32].map((d) => ['music', t('dur_' + d), () => setDuration(d, 0), DUR_KEYS[d]]), ['play', t('play'), () => play(), 'Space']]],
-    [t('sec_play'), [...playWays().map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]), ['repeat', t('play_loop'), () => toggleLoop(), null]]],
-    [t('more_tools'), moreList().filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null])], [t('download_as'), dlList.filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn])]);
+  // the search of actions: also what is in a closed panel (every palette, the instruments, the sound), has only a key, or was
+  // taken off the bars; asked each time it opens, for the instruments of now and for who can no longer write
+  const NB_KEYS = { dot: '.', tuplet: 'Mod+3', octUp: 'Mod+Up', octDown: 'Mod+Down', keyboard: 'Shift+P' };
+  const plain = (list) => list.filter((x) => Array.isArray(x) && !x[3]?.disabled).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]);
+  const partName = (p) => p.name || INSTRUMENT[p.ins]?.[ed.it ? 2 : 1] || '';
+  const setPart = (i, x) => { const parts = clone(settings.parts); parts[i] = { ...parts[i], ...x }; for (const k in x) if (!x[k]) delete parts[i][k]; ed.setSettings({ parts }); };
+  const partActions = () => { const on = settings.parts.filter((p) => !p.off).length; return settings.parts.flatMap((p, i) => [
+    p.off || on > 1 ? [p.off ? 'eye' : 'eye-off', partName(p) + ' › ' + t(p.off ? 'turn_on' : 'turn_off'), () => setPart(i, { off: p.off ? 0 : 1 }), null, t('instruments')] : null,
+    p.off ? null : ['audio-lines', partName(p) + ' › ' + t(p.mute ? 'cmd_unmute' : 'cmd_mute'), () => setPart(i, { mute: p.mute ? 0 : 1 }), null, t('mixer')]]); };
+  const soundSwitch = (key, label, on) => ['audio-lines', t(on ? 'cmd_off' : 'cmd_on', { x: t(label) }), () => { ed.setPref({ [key]: !on }); if (tab === 'sound') drawPanel(); }];
+  commands([t('notes'), () => (ro ? [] : [['pencil', t('input_mode'), () => setInput(!input.on), 'N'], ...[1, 2, 4, 8, 16, 32, 64].map((d) => ['m-n' + d, t('dur_' + d), () => setDuration(d, 0), DUR_KEYS[d]]),
+    ...NB_ITEMS.filter(([k]) => !/^(input|voices|d\d+)$/.test(k)).map(([k, ic, l]) => [ic, l, () => NB[k].click(), NB_KEYS[k]]), ...[0, 1].map((v) => ['layers', t('voice') + ' ' + (v + 1), () => setVoice(v), 'Mod+Alt+' + (v + 1)])])],
+    [t('cmd_edit'), () => (ro ? [] : [['undo-2', t('undo'), () => undo(), 'Mod+Z'], ['redo-2', t('redo'), () => redo(), 'Mod+Shift+Z'],
+      ...(sel ? [['copy', t('copy'), () => navigator.clipboard?.writeText(copySel(false) || '').catch(() => {}), 'Mod+C'], ['scissors', t('cut'), () => navigator.clipboard?.writeText(copySel(true) || '').catch(() => {}), 'Mod+X'],
+        ['eraser', t('to_rest'), () => toRest(), 'Del'], ['repeat', t('k_repeat'), () => repeatSel(), 'R']] : []),
+      ['mic-vocal', t('lyrics'), () => startText('lyr'), 'Mod+L'], ['hash', t('chord'), () => startText('ch'), 'Mod+K'], ['type', t('staff_text'), () => startText('tx'), 'Mod+T'], ['m-mark', t('rehearsal'), () => measureProps({ mark: nextMark() }), 'Mod+M']])],
+    [t('sec_play'), () => [['play', t('play'), () => play(), 'Space'], ...plain(playWays()), ['repeat', t('play_loop'), () => toggleLoop()], ...timbres().map(([ic, l, fn]) => [ic, l, fn, null, t('timbre')]),
+      soundSwitch('metronome', 'metronome', !!P.metronome), soundSwitch('playChords', 'play_chords', !!P.playChords), ro ? null : soundSwitch('sound', 'sound_input', P.sound !== false)]],
+    [t('instruments'), () => (ro ? [] : [['plus', t('add_instrument'), () => setTab('instruments')], ...partActions()])],
+    [t('more_tools'), () => [...plain(ro ? moreList().slice(moreList().findIndex((x) => x?.[1] === t('select_all')) + 1) : moreList()), ...TABS.filter(([k]) => !['instruments', 'sound', 'page'].includes(k)).map(([k, ic, l]) => [ic, t(l), () => setTab(k)]), ['panel-left', t('toggle_pages'), () => toggleStrip()], ['scan', t('zoom_100'), () => setZoom(1), 'Mod+0']]],
+    [t('palettes'), () => (ro ? [] : (window.SavOffice?.buttonsOf?.(buildPalette(ed), 'shapes') || []))],
+    [t('download_as'), plain(dlList)]);
   document.title = title + ' – SavScores';
   setStatus('saved');
   render();

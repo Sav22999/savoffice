@@ -207,6 +207,7 @@ const T = {
   forward: ["Bring forward", "Porta avanti"],
   backward: ["Send backward", "Porta indietro"],
   undo: ["Undo", "Annulla"],
+  cmd_edit: ["Edit", "Modifica"], cmd_on: ["Turn on: {x}", "Attiva: {x}"], cmd_off: ["Turn off: {x}", "Disattiva: {x}"], cmd_mute: ["Mute", "Silenzia"], cmd_unmute: ["Unmute", "Togli il silenzioso"],
   redo: ["Redo", "Ripeti"],
   zoom_in: ["Zoom in", "Ingrandisci"],
   zoom_out: ["Zoom out", "Riduci"],

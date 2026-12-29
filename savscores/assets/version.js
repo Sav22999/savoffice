@@ -1,7 +1,15 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.14.0';
+export const VERSION = '1.15.0';
 
 export const CHANGES = [
+  {
+    v: '1.15.0', date: '2026-12-29', items: [
+      ['What you change in the instruments while the score plays is heard at once, without a pause: turning one off or on, another instrument, its volume while you drag it, silence, transposition, the speed, the metronome and the chords', 'Quello che cambi negli strumenti mentre lo spartito suona si sente subito, senza pausa: disattivarne o riattivarne uno, un altro strumento, il suo volume mentre lo trascini, il silenzio, la trasposizione, la velocità, il metronomo e gli accordi'],
+      ['In the search of actions there are also every note value, dynamic and symbol, each instrument to turn off or silence, the metronome and the kind of sound', 'Nella ricerca delle azioni ci sono anche ogni durata, dinamica e simbolo, ogni strumento da disattivare o silenziare, il metronomo e il tipo di suono'],
+      ['The search of actions (⌘J or Ctrl+J) finds each section of the settings, also by the names of what is in it, and opens also while you write in a field; the actions of a menu carry the name of what they act on', 'La ricerca delle azioni (⌘J o Ctrl+J) trova ogni sezione delle impostazioni, anche dai nomi di ciò che contiene, e si apre anche mentre scrivi in un campo; le azioni di un menu portano il nome di ciò su cui agiscono'],
+      ['In the window Share, the row of the single-use links no longer goes beyond the edge and «For whom (optional)» is read in full', 'Nella finestra Condividi la riga dei link usa e getta non esce più dal bordo e «Per chi (facoltativo)» si legge per intero'],
+    ],
+  },
   {
     v: '1.14.0', date: '2026-12-29', items: [
       ['Instruments can be turned off for now, with the eye on their card in the Instruments panel: an instrument that is off is not on the page, in the playback or in the print, and its notes are kept until you turn it on again', 'Gli strumenti si possono disattivare per un po’, con l’occhio nella loro scheda nel pannello Strumenti: uno strumento disattivato non è nella pagina, nell’ascolto e nella stampa, e le sue note restano finché non lo riattivi'],

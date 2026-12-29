@@ -15,7 +15,7 @@ Premi [[icon:play|Riproduci]] in alto, o [[key:Space]]. Lo spartito suona dalla 
 
 ## Scegliere cosa suonare
 
-Il pulsante [[icon:chevron-down|Altri modi di riprodurre]] accanto a Riproduci apre le scelte; le trovi anche con il clic destro sullo spartito (tieni premuto sui telefoni) e nella ricerca dei comandi ([[key:Mod+J]]):
+Il pulsante [[icon:chevron-down|Altri modi di riprodurre]] accanto a Riproduci apre le scelte; le trovi anche con il clic destro sullo spartito (tieni premuto sui telefoni) e nella ricerca delle azioni ([[key:Mod+J]]):
 
 | Scelta | Cosa suona |
 |---|---|
@@ -40,6 +40,8 @@ Apri il pannello [[icon:audio-lines|Suono]] a destra:
 - **Suona le sigle degli accordi**: anche gli accordi scritti sopra la melodia suonano, piano.
 - **Suono mentre scrivi**: ogni nota suona quando la metti o la selezioni.
 - Un cursore per ogni strumento, e un interruttore per zittirlo.
+
+Tutto questo si può cambiare mentre la musica suona, e lo senti subito: anche uno strumento che cambi, trasporti, disattivi o riattivi nel [pannello Strumenti](help:savscores/instruments-page), senza fermarti.
 
 Velocità, metronomo e i due interruttori sono tuoi e valgono per ogni spartito; metronomo e interruttori sono anche in [[menu:Impostazioni > Spartiti]]. Volume e silenzio restano nello spartito.
 

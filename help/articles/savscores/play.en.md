@@ -15,7 +15,7 @@ Press [[icon:play|Play]] at the top, or [[key:Space]]. The score plays from the 
 
 ## Choose what to play
 
-The [[icon:chevron-down|More ways to play]] button next to Play opens the choices; you find them also with a right click on the score (press and hold on phones) and in the search of commands ([[key:Mod+J]]):
+The [[icon:chevron-down|More ways to play]] button next to Play opens the choices; you find them also with a right click on the score (press and hold on phones) and in the search of actions ([[key:Mod+J]]):
 
 | Choice | What plays |
 |---|---|
@@ -40,6 +40,8 @@ Open the [[icon:audio-lines|Sound]] panel on the right:
 - **Play the chord symbols**: the chords written over the melody sound too, softly.
 - **Sound while writing**: each note sounds when you put it or select it.
 - One slider for each instrument, and a switch to silence it.
+
+All of this can be changed while the music plays, and you hear it at once: also an instrument you change, transpose, turn off or turn on again in the [Instruments panel](help:savscores/instruments-page), without stopping.
 
 Speed, metronome and the two switches are yours and hold for every score; metronome and switches are also in [[menu:Settings > Scores]]. Volume and silence are kept in the score.
 

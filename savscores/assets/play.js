@@ -185,7 +185,8 @@ export function strike(c, bank, x, vol, t, dur, to, digital) {
 
 /**
  * The player: play(score, {from, to, startId, fromTime, loop, scale, metronome, chords, mutes, volumes}), stop(), onPos(mark)
- * called as the music goes on, onEnd() at the end. What it plays is a stretch of the score's time [t0, t1): from the start
+ * called as the music goes on, onEnd() at the end. While it plays: mix({volumes, metronome}) changes them at once;
+ * refresh(score, opts) goes on with other instruments (added, turned off, changed, silenced…), without a stop. What it plays is a stretch of the score's time [t0, t1): from the start
  * of measure `from` (or the note `startId`) to the end of measure `to` (the first time they are played, repeats and jumps
  * counted), else from the beginning to the end; fromTime (a pause) starts inside it. With loop the stretch plays again and
  * again until stop(). digital: the computed sound, not the recorded one. The notes that are not there yet are fetched first:
@@ -200,7 +201,8 @@ export function createPlayer() {
   let t0 = 0, t1 = 0, start = 0, base = 0, loop = false, cut = Infinity, crowd = 1;
   // what is still to give to the audio clock (the lap and the next note, the next beat) and the cursor (its lap, next mark)
   const N = { lap: 0, i: 0 }, B = { lap: 0, i: 0 };
-  let mLap = 0, mk = 0;
+  // given: up to where (audio clock) the notes were given; looks: what each part sounds like (see refresh); fresh: which refresh it is
+  let mLap = 0, mk = 0, given = 0, looks = {}, fresh = 0;
   const first = (list, t) => { const i = list.findIndex((x) => x.t >= t - .01); return i < 0 ? list.length : i; };
   /** The audio clock at which a lap begins, minus the score's time of its beginning: + x.t gives the clock of x. */
   const lapAt = (k) => base + (k ? t1 - start + (k - 1) * (t1 - t0) - t0 : -start);
@@ -220,19 +222,36 @@ export function createPlayer() {
     }
     nodes = []; out = null; places = {};
   };
-  /** Where a part sits, from left to right, as on a stage. */
+  const levelOf = (part) => (opts.volumes?.[part] ?? .8) * crowd;
+  const panOf = (part) => { const list = [...new Set(sched.notes.map((x) => x.part))], n = list.length; return n > 1 ? (list.indexOf(part) / (n - 1) - .5) * Math.min(.9, .3 + n * .12) : 0; };
+  /** Where a part sits, from left to right, as on a stage, and its volume. */
   function placeOf(part) {
     if (!places[part]) {
-      const list = [...new Set(sched.notes.map((x) => x.part))], n = list.length, p = places[part] = ac.createStereoPanner();
-      p.pan.value = n > 1 ? (list.indexOf(part) / (n - 1) - .5) * Math.min(.9, .3 + n * .12) : 0;
-      p.connect(out);
+      const pan = ac.createStereoPanner(), vol = ac.createGain();
+      pan.pan.value = panOf(part); vol.gain.value = levelOf(part);
+      vol.connect(pan).connect(out);
+      places[part] = { vol, pan };
     }
-    return places[part];
+    return places[part].vol;
   }
+  /** The volumes of now, also for the notes that are sounding. */
+  function levels() { for (const [part, p] of Object.entries(places)) { p.vol.gain.setTargetAtTime(levelOf(part), ac.currentTime, .02); p.pan.pan.setTargetAtTime(panOf(part), ac.currentTime, .02); } }
+  /** A part falls silent now: the notes it was given are taken back. */
+  function hush(part) {
+    const p = places[part], ns = nodes.filter((n) => n._part === part);
+    nodes = nodes.filter((n) => n._part !== part);
+    if (!p) return;
+    delete places[part];
+    p.vol.gain.setTargetAtTime(0, ac.currentTime, .012);
+    setTimeout(() => { for (const n of ns) { try { n.stop(); } catch { /* already stopped */ } } try { p.pan.disconnect(); } catch { /* gone */ } }, 90);
+  }
+  const crowdOf = () => 1 / Math.sqrt(Math.max(1, new Set(sched.notes.map((x) => x.part)).size / 2));
+  /** What makes a part sound as it does, but its volume: another look, and its notes are given again. */
+  const looksOf = (score, o) => Object.fromEntries([...score.settings.parts.filter((p) => !p.off && !o.mutes?.has(p.id)).map((p) => [p.id, [p.ins, p.tr, p.staves.length].join()]), ...(o.chords ? [['_chords', 'piano']] : [])]);
   /** One note at the time of the audio clock it falls on (late: what is left of it, from now). */
   function sound(x, at, dur) {
-    const n = strike(ac, out0.bank, x, (opts.volumes?.[x.part] ?? .8) * crowd, at, dur, placeOf(x.part), opts.digital);
-    if (n) nodes.push(n);
+    const n = strike(ac, out0.bank, x, 1, at, dur, placeOf(x.part), opts.digital);
+    if (n) { n._part = x.part; nodes.push(n); }
   }
   /** The events of a list (notes, beats) whose time comes before `ahead`, lap after lap, each given once to play(x, at). */
   function feed(list, st, ahead, play) {
@@ -252,15 +271,16 @@ export function createPlayer() {
   // The notes are given to the audio clock ahead of time, in the timer: when the timer comes late (a busy page, a tab in
   // the background, where timers run once a second at most) the notes whose time has gone are not all started at
   // once on the same instant: a short note that is over is left out, a long one plays what is left of it.
+  function give(x, at, cur) {
+    const dur = Math.min(x.dur, cut - x.t); // a stretch ends where it ends: no note rings into the next lap
+    if (at >= cur - .03) sound(x, Math.max(cur, at), dur);
+    else if (x.sound !== 'drums' && at + dur > cur + .15) sound(x, cur, at + dur - cur);
+  }
   function tick() {
     if (!playing || waiting) return;
     const cur = ac.currentTime, ahead = cur + (document.hidden ? 2.5 : .6);
-    feed(sched.notes, N, ahead, (x, at) => {
-      if (opts.mutes?.has(x.part)) return;
-      const dur = Math.min(x.dur, cut - x.t); // a stretch ends where it ends: no note rings into the next lap
-      if (at >= cur - .03) sound(x, Math.max(cur, at), dur);
-      else if (x.sound !== 'drums' && at + dur > cur + .15) sound(x, cur, at + dur - cur);
-    });
+    feed(sched.notes, N, ahead, (x, at) => { if (!opts.mutes?.has(x.part)) give(x, at, cur); });
+    given = Math.max(given, ahead);
     if (opts.metronome) feed(sched.beats, B, ahead, (b, at) => {
       if (at < cur - .03) return;
       const o = ac.createOscillator(), g = ac.createGain();
@@ -302,7 +322,7 @@ export function createPlayer() {
       opts = o;
       sched = schedule(score, { scale: o.scale, chords: o.chords });
       // many parts together are quieter each (a quartet by 3 dB, an orchestra more): their sum stays under the limiter
-      crowd = 1 / Math.sqrt(Math.max(1, new Set(sched.notes.map((x) => x.part)).size / 2));
+      crowd = crowdOf(); looks = looksOf(score, o); given = 0; fresh++;
       // the stretch: the first time measure `from` (or the note) is played, to the end of the first `to` after it
       t0 = 0; t1 = sched.total;
       if (o.from != null) { const b = sched.bars.find((x) => x.mi === o.from); if (b) t0 = b.t; }
@@ -339,6 +359,42 @@ export function createPlayer() {
       return { ...sched, t0, t1 };
     },
     stop,
+    /** Other volumes, or the metronome, from this moment: {volumes, metronome}. */
+    mix(o) {
+      if (!playing) return;
+      opts = { ...opts, ...o };
+      levels();
+    },
+    /**
+     * The same music with other instruments, from where it is and without a stop: only the parts that change are given again
+     * (o: as in play). When its times are no longer the ones that are playing (measures or a tempo changed), it plays again from here.
+     */
+    refresh(score, o = {}) {
+      if (!playing) return;
+      const next = { ...opts, ...o }, s = schedule(score, { scale: next.scale, chords: next.chords });
+      const moved = s.bars.length !== sched.bars.length || s.bars.some((b, i) => b.mi !== sched.bars[i].mi || Math.abs(b.t - sched.bars[i].t) > 1e-6) || Math.abs(s.total - sched.total) > 1e-6;
+      if (moved || waiting || !!next.digital !== !!opts.digital) return this.play(score, { ...next, fromTime: this.time });
+      const me = ++fresh, was = run, on = () => playing && run === was && fresh === me, now = looksOf(score, next), bank = out0.bank;
+      const swap = () => {
+        if (!on()) return;
+        const changed = new Set([...Object.keys(looks), ...Object.keys(now)].filter((k) => looks[k] !== now[k])), cur = ac.currentTime, [k, at] = where();
+        sched = s; opts = next; looks = now; crowd = crowdOf();
+        for (const part of changed) hush(part);
+        // the notes between now and what was already given, only of the parts that changed; and the ones that are sounding
+        const mine = (x) => changed.has(x.part) && now[x.part] !== undefined;
+        N.lap = k; N.i = first(sched.notes, at);
+        for (let i = 0; i < N.i; i++) { const x = sched.notes[i]; if (x.t >= t0 - .01 && mine(x)) give(x, lapAt(k) + x.t, cur); }
+        feed(sched.notes, N, given, (x, a) => { if (mine(x)) give(x, a, cur); });
+        mk = first(sched.marks, at);
+        levels();
+        tick();
+      };
+      // a part that begins to sound waits for its recordings, while the others go on
+      const need = s.notes.filter((x) => now[x.part] !== undefined && now[x.part] !== looks[x.part] && x.t < t1 && (loop || x.t + x.dur > this.time));
+      if (!need.length) return swap();
+      const soon = need.filter((x) => x.t < this.time + 8);
+      Promise.race([bank.load(soon, next.digital, on), new Promise((ok) => setTimeout(ok, 6000))]).then(() => { swap(); if (on()) bank.load(need, next.digital, on); });
+    },
     /** The time (seconds of the score) the player is at. */
     get time() { return !playing ? 0 : waiting ? start : where()[1]; },
     /** The stretch played: [t0, t1], and whether it loops. */
