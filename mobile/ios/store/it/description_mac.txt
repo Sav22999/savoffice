@@ -1,0 +1,47 @@
+Tutto SavOffice in una sola app: 29 app con un solo account e un solo accesso, dai documenti e fogli di calcolo a posta, calendario, foto e quaderni.
+
+SavOffice contiene già tutte le app della suite: se la installi, non serve scaricare anche quelle singole.
+
+• Una griglia con tutte le app e una ricerca per trovare quella che ti serve
+• Accedi una volta: tutte le app sono pronte e si aprono a vicenda
+• Apre i tuoi file dal Finder e dalle altre app: Word, Excel, PowerPoint, OpenDocument, PDF, CSV, EPUB, iCalendar, vCard, draw.io e i formati di SavOffice
+• I file di SavOffice mostrano la prima pagina nel Finder e si aprono con Visualizzazione rapida
+• Touch ID apre il tuo Vault al posto del PIN
+• Stampa, condividi e salva con gli strumenti del tuo Mac
+• Chiara e scura, per Mac, iPhone e iPad
+
+Le app:
+• SavAuthenticator: codici di verifica
+• SavBooks: libri
+• SavCalendar: calendario
+• SavChats: messaggi
+• SavClasses: classi
+• SavCompresser: comprimi i file
+• SavContacts: contatti
+• SavConverter: converti i file
+• SavDiagrams: diagrammi
+• SavDiary: diario
+• SavDocuments: documenti
+• SavDrive: file e cartelle
+• SavForms: moduli
+• SavInvites: inviti
+• SavMail: posta
+• SavNewsletters: newsletter
+• SavNotebooks: quaderni
+• SavPdfs: PDF
+• SavPhotos: foto e video
+• SavPodcasts: podcast
+• SavPresentations: presentazioni
+• SavReads: da leggere
+• SavSchedules: sondaggi e posti
+• SavScores: spartiti
+• SavSplits: spese condivise
+• SavSpreadsheets: fogli di calcolo
+• SavTasks: attività
+• SavTrackers: viaggi, ricette e altro
+• SavWhiteboard: lavagna
+
+SavOffice non è un dispositivo medico: non diagnostica, tratta, cura o previene alcuna malattia. Per la tua salute, rivolgiti a un medico.
+
+Open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

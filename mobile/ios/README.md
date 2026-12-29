@@ -16,7 +16,8 @@ is made for iOS. On the Mac it is the same app (Mac Catalyst), for the Mac App S
 | `SavOffice/Incoming.swift` | A file opened with SavOffice, read by the page a piece at a time |
 | `../quicklook/` | The previews of the files of SavOffice in Files and in the Finder: `build.mjs` puts their page together |
 | `generate.mjs` | Writes `Suite.swift`, the `Info.plist` of the app and of its extensions, and the pictures from the rest of the repository |
-| `store/` | The texts of the App Store, in Italian and English |
+| `Extension.entitlements` | The permissions of the previews on the Mac: the sandbox and the web view, nothing else |
+| `store/` | The texts of the App Store, in Italian and English: `description_mac.txt` and `images/mac-*` are for the Mac, `review_notes*.txt` for App Review |
 
 After a change to the apps, their icons or the files they open:
 

@@ -1,0 +1,12 @@
+SavOffice is an office suite: 29 apps (documents, spreadsheets, presentations, PDF, mail, calendar, notes, photos and more) with one account.
+
+How to try it
+1. The first screen is the grid of the apps. Open SavDocuments and press "Sign in" (or "Use without an account": editors work without one, nothing is saved).
+2. Sign in with the test account given above. The sign-in is one for all the apps.
+3. In SavDocuments press New to write a document, then print it, share it or export it (Word, PDF).
+4. In the Finder, open a Word, Excel or PDF file with SavOffice: it is opened by the right app.
+
+Native parts: the grid and its search, opening files from the Finder and other apps, Quick Look previews and thumbnails of the formats of SavOffice, Touch ID for the Vault, printing, sharing and saving, and use without a network after the first opening of an app.
+
+The Vault is an optional encrypted area, protected by a PIN chosen by the person. Camera and microphone are not used on the Mac.
+There is nothing to buy in the app: it is free, with no ads.
