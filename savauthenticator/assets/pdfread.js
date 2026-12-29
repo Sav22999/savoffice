@@ -106,6 +106,8 @@ export function fromLines(lines) {
  */
 export async function fromPdf(data, { readQr, onPage } = {}) {
   const L = await pdfjs();
+  // SavOffice for iPhone, iPad and Mac: a protected PDF is opened with the ciphers of the system (savpdfs/assets/crypt.js)
+  if (globalThis.window?.__savofficeIos) data = await (await import(new URL('../../savpdfs/assets/crypt.js', import.meta.url).href)).clearPdf(new Uint8Array(data));
   const doc = await L.getDocument({ data, isEvalSupported: false, enableXfa: false, disableFontFace: true }).promise;
   try {
     const lines = [];

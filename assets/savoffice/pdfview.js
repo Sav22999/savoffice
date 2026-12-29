@@ -145,7 +145,13 @@ export function pdfView(src, { title = '' } = {}) {
     let L;
     try { L = await pdfjs(); } catch { return fallback(); }
     try {
-      const task = L.getDocument({ ...(src instanceof Blob ? { data: await src.arrayBuffer() } : { url: src }), isEvalSupported: false, enableXfa: false, disableRange: true, disableStream: true });
+      let from = src instanceof Blob ? { data: await src.arrayBuffer() } : { url: src };
+      // SavOffice for iPhone, iPad and Mac: a protected PDF is opened with the ciphers of the system (savpdfs/assets/crypt.js)
+      if (window.__savofficeIos) {
+        const { clearPdf } = await import(new URL('../../savpdfs/assets/crypt.js', import.meta.url).href);
+        try { from = { data: await clearPdf(new Uint8Array(from.data || await (await fetch(src)).arrayBuffer())) }; } catch (e) { if (/^pdf_/.test(e.code || '')) return note(tr('locked')); throw e; }
+      }
+      const task = L.getDocument({ ...from, isEvalSupported: false, enableXfa: false, disableRange: true, disableStream: true });
       let locked = false;
       task.onPassword = () => { locked = true; task.destroy(); };
       try { doc = await task.promise; } catch (e) { if (locked || e?.name === 'PasswordException') return note(tr('locked')); throw e; }

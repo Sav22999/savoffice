@@ -17,7 +17,7 @@ const le32 = (n) => Uint8Array.of(n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >
 const random = (n) => crypto.getRandomValues(new Uint8Array(n));
 const sha = async (bits, ...d) => new Uint8Array(await crypto.subtle.digest('SHA-' + bits, cat(...d)));
 
-// ------------------------------------------------------------------ MD5 and RC4 (the old protections; the browser has neither)
+// ------------------------------------------------------------------ MD5 and RC4 (the old protections)
 
 const MK = Int32Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0), MR = [[7, 12, 17, 22], [5, 9, 14, 20], [4, 11, 16, 23], [6, 10, 15, 21]];
 function md5(...list) {
@@ -35,74 +35,41 @@ function md5(...list) {
   }
   return cat(le32(a), le32(b), le32(c), le32(e));
 }
-function rc4(key, d) {
-  const s = Uint8Array.from({ length: 256 }, (_, i) => i), o = new Uint8Array(d.length);
-  for (let i = 0, j = 0; i < 256; i++) { j = (j + s[i] + key[i % key.length]) & 255; const x = s[i]; s[i] = s[j]; s[j] = x; }
-  for (let n = 0, i = 0, j = 0; n < d.length; n++) { i = (i + 1) & 255; const x = s[i]; j = (j + x) & 255; s[i] = s[j]; s[j] = x; o[n] = d[n] ^ s[(s[i] + x) & 255]; }
-  return o;
+/**
+ * RC4, of the oldest protections. In SavOffice for iPhone, iPad and Mac it is the one of the system (CommonCrypto), asked to
+ * the app: the only ciphers used there are Apple's. Elsewhere the browser has none, and it is in ./rc4.js, loaded only here.
+ */
+const APPLE = globalThis.window?.__savofficeIos?.rc4;
+let script = null, queue = null;
+async function rc4(key, d) {
+  if (!d.length) return new Uint8Array(0);
+  if (!APPLE) return (await (script ||= import('./rc4.js'))).rc4(key, d);
+  // what is asked at the same moment goes together
+  if (!queue) { const q = (queue = []); q.done = Promise.resolve().then(() => { queue = null; return APPLE(q); }); }
+  const i = queue.push([key, d]) - 1;
+  return (await queue.done)[i];
 }
 
-// ------------------------------------------------------------------ AES (here and not in the browser's: thousands of short strings, at once, and files with a wrong padding)
+// ------------------------------------------------------------------ AES-CBC, the one of the browser (Web Crypto)
 
-let TB = null;
-function tables() {
-  if (TB) return TB;
-  const S = new Uint8Array(256), I = new Uint8Array(256), E = [0, 1, 2, 3].map(() => new Uint32Array(256)), D = [0, 1, 2, 3].map(() => new Uint32Array(256));
-  const x2 = (x) => ((x << 1) ^ (x & 128 ? 283 : 0)) & 255, mul = (a, b) => { let r = 0; for (; b; b >>= 1, a = x2(a)) if (b & 1) r ^= a; return r; };
-  for (let p = 1, q = 1, first = true; first || p !== 1; first = false) {
-    p ^= x2(p); q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255; if (q & 128) q ^= 9;
-    const s = (q ^ (q << 1 | q >> 7) ^ (q << 2 | q >> 6) ^ (q << 3 | q >> 5) ^ (q << 4 | q >> 4)) & 255 ^ 99; S[p] = s; I[s] = p;
-  }
-  S[0] = 99; I[99] = 0;
-  for (let i = 0; i < 256; i++) {
-    const s = S[i], e = (x2(s) << 24 | s << 16 | s << 8 | (x2(s) ^ s)) >>> 0, v = I[i], d = (mul(v, 14) << 24 | mul(v, 9) << 16 | mul(v, 13) << 8 | mul(v, 11)) >>> 0;
-    for (let k = 0; k < 4; k++) { E[k][i] = k ? e >>> (8 * k) | e << (32 - 8 * k) : e; D[k][i] = k ? d >>> (8 * k) | d << (32 - 8 * k) : d; }
-  }
-  return (TB = { S, I, E, D });
-}
-/** The keys of the rounds. dec: the ones to decrypt. */
-function schedule(key, dec) {
-  const { S, D } = tables(), nk = key.length >> 2, nr = nk + 6, w = new Uint32Array(4 * (nr + 1)), v = new DataView(key.buffer, key.byteOffset, key.length);
-  for (let i = 0; i < nk; i++) w[i] = v.getUint32(i * 4);
-  const sub = (x) => (S[x >>> 24] << 24 | S[x >> 16 & 255] << 16 | S[x >> 8 & 255] << 8 | S[x & 255]) >>> 0;
-  for (let i = nk, rc = 1; i < w.length; i++) {
-    let x = w[i - 1];
-    if (i % nk === 0) { x = sub(x << 8 | x >>> 24) ^ rc << 24; rc = rc << 1 ^ (rc & 128 ? 283 : 0); } else if (nk > 6 && i % nk === 4) x = sub(x);
-    w[i] = w[i - nk] ^ x;
-  }
-  if (!dec) return w;
-  const r = new Uint32Array(w.length);
-  for (let k = 0; k <= nr; k++) for (let j = 0; j < 4; j++) { const x = w[4 * (nr - k) + j]; r[4 * k + j] = k === 0 || k === nr ? x : D[0][S[x >>> 24]] ^ D[1][S[x >> 16 & 255]] ^ D[2][S[x >> 8 & 255]] ^ D[3][S[x & 255]]; }
-  return r;
-}
-/** CBC over whole blocks, no padding. */
-function cbc(key, iv, d, dec) {
-  const { S, I, E, D } = tables(), w = schedule(key, dec), [A, B, C, F] = dec ? D : E, box = dec ? I : S, end = w.length - 4, p1 = dec ? 3 : 1, p3 = dec ? 1 : 3;
-  const n = d.length & ~15, o = new Uint8Array(n), vi = new DataView(d.buffer, d.byteOffset, d.length), vo = new DataView(o.buffer), vv = new DataView(iv.buffer, iv.byteOffset, 16);
-  const c = new Uint32Array(4), s = new Uint32Array(4), t = new Uint32Array(4);
-  for (let j = 0; j < 4; j++) c[j] = vv.getUint32(j * 4);
-  for (let p = 0; p < n; p += 16) {
-    for (let j = 0; j < 4; j++) s[j] = vi.getUint32(p + j * 4) ^ w[j] ^ (dec ? 0 : c[j]);
-    for (let k = 4; k < end; k += 4) {
-      for (let j = 0; j < 4; j++) t[j] = A[s[j] >>> 24] ^ B[s[(j + p1) & 3] >>> 16 & 255] ^ C[s[(j + 2) & 3] >>> 8 & 255] ^ F[s[(j + p3) & 3] & 255] ^ w[k + j];
-      s[0] = t[0]; s[1] = t[1]; s[2] = t[2]; s[3] = t[3];
-    }
-    for (let j = 0; j < 4; j++) {
-      const x = (box[s[j] >>> 24] << 24 | box[s[(j + p1) & 3] >>> 16 & 255] << 16 | box[s[(j + 2) & 3] >>> 8 & 255] << 8 | box[s[(j + p3) & 3] & 255]) ^ w[end + j];
-      if (dec) { vo.setUint32(p + j * 4, x ^ c[j]); t[j] = vi.getUint32(p + j * 4); } else { vo.setUint32(p + j * 4, x); t[j] = x; }
-    }
-    c.set(t);
-  }
-  return o;
+const KEYS = new WeakMap();
+const aesKey = (key) => { if (!KEYS.has(key)) KEYS.set(key, crypto.subtle.importKey('raw', key, 'AES-CBC', false, ['encrypt', 'decrypt'])); return KEYS.get(key); };
+const aes = async (key, iv, d, how) => new Uint8Array(await crypto.subtle[how]({ name: 'AES-CBC', iv }, await aesKey(key), d));
+/** CBC over whole blocks, no padding. Web Crypto always wants it: added after the last block to read, taken away when written. */
+async function cbc(key, iv, d, dec) {
+  const n = d.length & ~15;
+  if (!n) return new Uint8Array(0);
+  d = d.subarray(0, n);
+  return dec ? aes(key, iv, cat(d, await aes(key, d.subarray(n - 16), new Uint8Array(0), 'encrypt')), 'decrypt') : (await aes(key, iv, d, 'encrypt')).slice(0, n);
 }
 const ZERO = new Uint8Array(16);
-/** As PDF stores it: the 16 bytes of the IV, then the blocks; the last byte says how many were added. */
-function aesOpen(key, d) {
+/** As PDF stores it: the 16 bytes of the IV, then the blocks; the last byte says how many were added (some files have it wrong). */
+async function aesOpen(key, d) {
   if (d.length < 32) return new Uint8Array(0);
-  const o = cbc(key, d.subarray(0, 16), d.subarray(16), true), n = o[o.length - 1];
+  const o = await cbc(key, d.subarray(0, 16), d.subarray(16), true), n = o[o.length - 1];
   return n >= 1 && n <= 16 ? o.slice(0, o.length - n) : o;
 }
-function aesSeal(key, d, iv) { const n = 16 - (d.length & 15); return cat(iv, cbc(key, iv, cat(d, new Uint8Array(n).fill(n)), false)); }
+const aesSeal = async (key, d, iv) => cat(iv, await aes(key, iv, d, 'encrypt'));
 const gcm = async (key, d, iv) => {
   const k = await crypto.subtle.importKey('raw', key, 'AES-GCM', false, [iv ? 'encrypt' : 'decrypt']);
   if (iv) return cat(iv, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, d)));
@@ -124,7 +91,7 @@ function oldKey(L, pw, n) {
   if (L.R >= 3) for (let i = 0; i < 50; i++) k = md5(k.subarray(0, n));
   return k.slice(0, n);
 }
-const rounds = (key, d, back) => { for (let i = 0; i < 20; i++) { const x = back ? 19 - i : i; d = rc4(key.map((b) => b ^ x), d); } return d; };
+const rounds = async (key, d, back) => { for (let i = 0; i < 20; i++) { const x = back ? 19 - i : i; d = await rc4(key.map((b) => b ^ x), d); } return d; };
 const oldU = (L, key) => (L.R === 2 ? rc4(key, PAD) : rounds(key, md5(PAD, L.id)));
 function ownerKey(R, pw, n) { let k = md5(padded(pw)); if (R >= 3) for (let i = 0; i < 50; i++) k = md5(k); return k.slice(0, n); }
 /** The hash of R6 (algorithm 2.B of ISO 32000-2); R5 stops at the first SHA-256. */
@@ -134,7 +101,7 @@ async function hash256(R, pw, salt, u = new Uint8Array(0)) {
   for (let i = 0, last = 0; i < 64 || last > i - 32; i++) {
     const one = cat(pw, k, u), all = new Uint8Array(one.length * 64);
     for (let j = 0; j < 64; j++) all.set(one, j * one.length);
-    const e = cbc(k.slice(0, 16), k.slice(16, 32), all, false);
+    const e = await cbc(k.slice(0, 16), k.slice(16, 32), all, false);
     let m = 0; for (let j = 0; j < 16; j++) m += e[j];
     k = await sha([256, 384, 512][m % 3], e); last = e[e.length - 1];
   }
@@ -145,23 +112,24 @@ async function unlockWith(L, password) {
   if (L.R >= 5) {
     for (const pw of [utf(prep(password)), utf(password)]) {
       const u = L.U.slice(0, 48);
-      if (eq(await hash256(L.R, pw, L.O.slice(32, 40), u), L.O, 32)) { L.key = cbc(await hash256(L.R, pw, L.O.slice(40, 48), u), ZERO, L.OE.slice(0, 32), true); L.owner = true; return true; }
-      if (eq(await hash256(L.R, pw, L.U.slice(32, 40)), L.U, 32)) { L.key = cbc(await hash256(L.R, pw, L.U.slice(40, 48)), ZERO, L.UE.slice(0, 32), true); L.owner = false; return true; }
+      if (eq(await hash256(L.R, pw, L.O.slice(32, 40), u), L.O, 32)) { L.key = await cbc(await hash256(L.R, pw, L.O.slice(40, 48), u), ZERO, L.OE.slice(0, 32), true); L.owner = true; return true; }
+      if (eq(await hash256(L.R, pw, L.U.slice(32, 40)), L.U, 32)) { L.key = await cbc(await hash256(L.R, pw, L.U.slice(40, 48)), ZERO, L.UE.slice(0, 32), true); L.owner = false; return true; }
     }
     return false;
   }
-  const good = (pw, n) => { const k = oldKey(L, pw, n); if (!eq(oldU(L, k), L.U, L.R === 2 ? 32 : 16)) return false; L.key = k; return true; };
+  const good = async (pw, n) => { const k = oldKey(L, pw, n); if (!eq(await oldU(L, k), L.U, L.R === 2 ? 32 : 16)) return false; L.key = k; return true; };
   for (const pw of [docBytes(password), utf(password)].filter(Boolean)) for (const n of L.sizes) {
     const k = ownerKey(L.R, pw, n), o = L.O.slice(0, 32);
-    if (password && good(L.R === 2 ? rc4(k, o) : rounds(k, o, true), n)) { L.owner = true; return true; }
-    if (good(pw, n)) { L.owner = false; return true; }
+    if (password && await good(await (L.R === 2 ? rc4(k, o) : rounds(k, o, true)), n)) { L.owner = true; return true; }
+    if (await good(pw, n)) { L.owner = false; return true; }
   }
   return false;
 }
 
 /** What turns the bytes of an object: method none | rc4 | aes | aes256 | gcm. iv: when they are written (else read). */
-function turn(L, method, ref, d, iv) {
+async function turn(L, method, ref, d, iv) {
   if (method === 'none') return d;
+  iv = await iv;
   if (method === 'gcm') return gcm(L.key, d, iv?.subarray(0, 12));
   let k = L.key;
   if (method !== 'aes256') { const n = ref.objectNumber, g = ref.generationNumber; k = md5(L.key, Uint8Array.of(n & 255, n >> 8 & 255, n >> 16 & 255, g & 255, g >> 8 & 255), method === 'aes' ? latin('sAlT') : new Uint8Array(0)).slice(0, Math.min(16, L.key.length + 5)); }
@@ -209,7 +177,7 @@ async function read(P, bytes, locked) {
   try { await parser.parseDocument(); } finally { console.warn = warn; }
   return { ctx: parser.context, list };
 }
-/** Every string and the stream of one object, turned by fn(method, bytes), which may take its time (GCM). */
+/** Every string and the stream of one object, turned by fn(method, bytes), which takes its time. */
 async function each(P, L, ctx, ref, obj, fn, sealing) {
   const N = (k) => P.PDFName.of(k), later = [];
   const put = (r, set) => (r instanceof Promise ? later.push(r.then(set)) : set(r));
@@ -328,10 +296,12 @@ export async function lockedPdf(bytes) {
     async open(password) { const ok = await unlockWith(L, password); if (ok && password) L.pw = true; return ok; },
     async plain() {
       let packed = false;
-      for (const it of list) {
-        if (it.ref === encRef || it.obj instanceof P.PDFInvalidObject) continue;
-        const o = await each(P, { ...L, filter }, ctx, it.ref, it.obj, (m, d) => turn(L, m, it.ref, d));
-        if (it.box) { packed = true; ctx.delete(it.ref); await P.PDFObjectStreamParser.forStream(o).parseIntoContext(); } else ctx.assign(it.ref, o);
+      // some together, up to an object with others inside
+      const todo = list.filter((it) => it.ref !== encRef && !(it.obj instanceof P.PDFInvalidObject));
+      for (let i = 0, j; i < todo.length; i = j) {
+        for (j = i + 1; j < todo.length && j - i < 60 && !todo[j - 1].box;) j++;
+        const part = todo.slice(i, j), out = await Promise.all(part.map((it) => each(P, { ...L, filter }, ctx, it.ref, it.obj, (m, d) => turn(L, m, it.ref, d))));
+        for (const [k, it] of part.entries()) if (it.box) { packed = true; ctx.delete(it.ref); await P.PDFObjectStreamParser.forStream(out[k]).parseIntoContext(); } else ctx.assign(it.ref, out[k]);
       }
       if (encRef instanceof P.PDFRef) ctx.delete(encRef);
       ctx.trailerInfo.Encrypt = undefined;
@@ -339,6 +309,16 @@ export async function lockedPdf(bytes) {
       return write(P, ctx, { packed, version: versionOf(ctx) });
     },
   };
+}
+/**
+ * The bytes of a PDF to be only shown, in clear: for the pages that give them to pdf.js in SavOffice for iPhone, iPad and
+ * Mac, where its own ciphers are never used (see rc4). Throws err_pdf_password when it needs one.
+ */
+export async function clearPdf(bytes) {
+  const x = await lockedPdf(bytes);
+  if (!x) return bytes;
+  if (!(await x.open(''))) throw err('pdf_password');
+  return x.plain();
 }
 const versionOf = (ctx) => (/%PDF-(\d\.\d)/.exec(String(ctx.header)) || [])[1]?.replace(/^1\.[0-6]$/, '1.7') || '1.7';
 
@@ -353,15 +333,16 @@ export async function sealPdf(bytes, L) {
   const seal = (ref, o) => each(P, L, ctx, ref, o, (m, d) => turn(L, m, ref, d, iv()), true);
   // V4 and later: the small objects go together in streams, encrypted as a whole
   const packed = L.V >= 4 && L.stm !== 'none' && L.str !== 'none';
-  for (const [ref, o] of ctx.enumerateIndirectObjects()) {
-    if (o instanceof P.PDFInvalidObject || (packed && !(o instanceof P.PDFStream) && !ref.generationNumber && ref !== ctx.trailerInfo.Root)) continue;
-    ctx.assign(ref, await seal(ref, o));
+  const todo = ctx.enumerateIndirectObjects().filter(([ref, o]) => !(o instanceof P.PDFInvalidObject || (packed && !(o instanceof P.PDFStream) && !ref.generationNumber && ref !== ctx.trailerInfo.Root)));
+  for (let i = 0; i < todo.length; i += 60) {
+    const part = todo.slice(i, i + 60), done = await Promise.all(part.map(([ref, o]) => seal(ref, o)));
+    part.forEach(([ref], k) => ctx.assign(ref, done[k]));
   }
   let Pm = L.P, Perms = L.Perms;
   if (V5) {
     // the code of ISO/TS 32004 that some files carry is not made again: the permissions say it may be missing
     Pm |= 4096;
-    if (Pm !== L.P || Perms.length < 16) { L.P = Pm; L.Perms = Perms = cbc(L.key, ZERO, permBlock(Pm, L.meta), false); }
+    if (Pm !== L.P || Perms.length < 16) { L.P = Pm; L.Perms = Perms = await cbc(L.key, ZERO, permBlock(Pm, L.meta), false); }
     if (L.R === 6) { const root = ctx.lookup(ctx.trailerInfo.Root); if (root instanceof P.PDFDict && !root.get(P.PDFName.of('Extensions'))) root.set(P.PDFName.of('Extensions'), ctx.obj({ ADBE: { BaseVersion: '1.7', ExtensionLevel: 8 } })); }
   }
   const CFM = { rc4: 'V2', aes: 'AESV2', aes256: 'AESV3', gcm: 'AESV4' }, names = {}, CF = {};
@@ -370,7 +351,7 @@ export async function sealPdf(bytes, L) {
   if (V5) Object.assign(D, { OE: hexOf(P, L.OE.slice(0, 32)), UE: hexOf(P, L.UE.slice(0, 32)), Perms: hexOf(P, Perms.slice(0, 16)) });
   if (L.V >= 4) { Object.assign(D, { CF, StmF: names[L.stm] || 'Identity', StrF: names[L.str] || 'Identity' }); if (L.eff !== L.stm) D.EFF = names[L.eff] || 'Identity'; if (!L.meta) D.EncryptMetadata = false; }
   const enc = ctx.register(ctx.obj(D));
-  return write(P, ctx, { packed, enc, ids: [L.id, iv()], version: L.V === 6 ? '2.0' : versionOf(ctx), seal });
+  return write(P, ctx, { packed, enc, ids: [L.id, await iv()], version: L.V === 6 ? '2.0' : versionOf(ctx), seal });
 }
 const permBlock = (p, meta) => cat(le32(p), Uint8Array.of(255, 255, 255, 255), latin(meta ? 'T' : 'F'), latin('adb'), random(4));
 
@@ -384,17 +365,17 @@ export async function newLock({ user = '', owner = '', kind = 'aes-256', may = {
   if (R === 6) {
     const u = utf(prep(user)), o = utf(prep(owner || user)), us = random(16), os = random(16);
     L.key = random(32);
-    L.U = cat(await hash256(6, u, us.slice(0, 8)), us); L.UE = cbc(await hash256(6, u, us.slice(8)), ZERO, L.key, false);
-    L.O = cat(await hash256(6, o, os.slice(0, 8), L.U), os); L.OE = cbc(await hash256(6, o, os.slice(8), L.U), ZERO, L.key, false);
-    L.P |= 4096; L.Perms = cbc(L.key, ZERO, permBlock(L.P, true), false);
+    L.U = cat(await hash256(6, u, us.slice(0, 8)), us); L.UE = await cbc(await hash256(6, u, us.slice(8)), ZERO, L.key, false);
+    L.O = cat(await hash256(6, o, os.slice(0, 8), L.U), os); L.OE = await cbc(await hash256(6, o, os.slice(8), L.U), ZERO, L.key, false);
+    L.P |= 4096; L.Perms = await cbc(L.key, ZERO, permBlock(L.P, true), false);
     return L;
   }
   const u = docBytes(user), o = docBytes(owner || user);
   if (!u || !o) throw err('pw_letters');
   const k = ownerKey(R, o, n);
-  L.O = R === 2 ? rc4(k, padded(u)) : rounds(k, padded(u));
+  L.O = await (R === 2 ? rc4(k, padded(u)) : rounds(k, padded(u)));
   L.key = oldKey(L, u, n);
-  L.U = cat(oldU(L, L.key), new Uint8Array(16)).slice(0, 32);
+  L.U = cat(await oldU(L, L.key), new Uint8Array(16)).slice(0, 32);
   return L;
 }
 /** In words: 'AES-256', 'RC4 128 bit'… */

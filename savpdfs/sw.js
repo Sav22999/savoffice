@@ -6,10 +6,10 @@
  * The PDFs opened from the files of the device (installed app, manifest.webmanifest file_handlers) are a navigation like any other.
  */
 importScripts('../assets/savoffice/offline-sw.js?v=2');
-const CACHE = 'savpdfs-81';
+const CACHE = 'savpdfs-82';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/boot.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/skeleton.js', '../assets/savoffice/links.js', '../assets/savoffice/media.js', '../assets/savoffice/scan.js', '../assets/savoffice/fonts.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/slots.js', '../assets/savoffice/eta.js', '../identity/identity.css?v=4', '../identity/identity.js?v=5',
   'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs', 'vendor/pdf-lib.min.js', 'vendor/fontkit.umd.min.js',
-  ...['account.js', 'app.css', 'app.js', 'bars.js', 'changelog.js', 'crypt.js', 'drive.js', 'edit.js', 'engine.js', 'files.js', 'forms.js', 'hero.js', 'home.js', 'i18n.js', 'icons.js', 'mini.js', 'notes.js', 'offline.js', 'options.js', 'shell.js', 'store.js', 'tools.js', 'ui.js', 'upload.js', 'version.js', 'viewer.js', 'zip.js'].map((f) => 'assets/' + f)];
+  ...['account.js', 'app.css', 'app.js', 'bars.js', 'changelog.js', 'crypt.js', 'drive.js', 'edit.js', 'engine.js', 'files.js', 'forms.js', 'hero.js', 'home.js', 'i18n.js', 'icons.js', 'mini.js', 'notes.js', 'offline.js', 'options.js', 'rc4.js', 'shell.js', 'store.js', 'tools.js', 'ui.js', 'upload.js', 'version.js', 'viewer.js', 'zip.js'].map((f) => 'assets/' + f)];
 
 self.addEventListener('install', (e) => e.waitUntil(self.SavOfficeData.fill(CACHE, SHELL).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('savpdfs-') && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

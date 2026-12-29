@@ -1,3 +1,4 @@
+import CommonCrypto
 import UIKit
 import WebKit
 
@@ -245,9 +246,27 @@ extension PageController {
             Vault.forget()
             shell?.vaultChanged()
             reply(true, nil)
+        case "rc4":
+            guard let list = body["list"] as? [[String]] else { return reply(nil, "refused") }
+            Task {
+                let out = await Task.detached { list.map { Self.rc4($0) } }.value
+                if out.contains(nil) { reply(nil, "The PDF could not be read") } else { reply(out.compactMap { $0 }, nil) }
+            }
         default:
             reply(nil, "unknown")
         }
+    }
+
+    /// RC4 of the system on [key, bytes] in base 64, for the PDFs with the oldest protections: the pages of the app have no
+    /// cipher of their own (savpdfs/assets/crypt.js).
+    nonisolated private static func rc4(_ pair: [String]) -> String? {
+        guard pair.count == 2, let key = Data(base64Encoded: pair[0]), let data = Data(base64Encoded: pair[1]), (kCCKeySizeMinRC4...kCCKeySizeMaxRC4).contains(key.count) else { return nil }
+        var out = Data(count: data.count), done = 0
+        let size = data.count
+        let status = out.withUnsafeMutableBytes { o in data.withUnsafeBytes { d in key.withUnsafeBytes { k in
+            CCCrypt(CCOperation(kCCEncrypt), CCAlgorithm(kCCAlgorithmRC4), 0, k.baseAddress, k.count, nil, d.baseAddress, size, o.baseAddress, size, &done)
+        } } }
+        return status == kCCSuccess && done == size ? out.base64EncodedString() : nil
     }
 
     private func printPage(_ title: String) {

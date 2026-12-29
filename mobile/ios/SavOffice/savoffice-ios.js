@@ -15,6 +15,9 @@
   const H = window.webkit?.messageHandlers?.savoffice;
   if (!H) return;
   const call = (name, args) => H.postMessage({ name, ...args });
+  const PIECE = 3 * 1048576;
+  const to64 = (b) => { let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
+  const from64 = (t) => { const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
 
   // ---------------------------------------------------------------- the other apps of the suite
   window.SavOfficeDesktop = Object.freeze({
@@ -30,7 +33,20 @@
 
   // ---------------------------------------------------------------- the Vault with Face ID or Touch ID
   let vault = VAULT; // {can, id}
-  window.__savofficeIos = { vault: (v) => { vault = v; }, files: () => take() };
+  window.__savofficeIos = {
+    vault: (v) => { vault = v; },
+    files: () => take(),
+    // RC4 of the system, for the PDFs with the oldest protections (savpdfs/assets/crypt.js): [[key, bytes], …] → [bytes, …]
+    async rc4(list) {
+      const out = [];
+      for (let i = 0; i < list.length;) {
+        const part = [];
+        for (let n = 0; i < list.length && (!part.length || n + list[i][1].length < PIECE); i++) { part.push(list[i].map(to64)); n += list[i][1].length; }
+        out.push(...(await call('rc4', { list: part })).map(from64));
+      }
+      return out;
+    },
+  };
   const answer = (n, p) => p.then((r) => window.__savofficeBio?.(n, r.status, r.data), () => window.__savofficeBio?.(n, 'failed', ''));
   window.SavOfficeAndroid = Object.freeze({
     bioState: (id) => (!vault.can ? '' : id && id === vault.id ? 'on' : 'off'),
@@ -41,15 +57,12 @@
   window.__savofficeSavesBig = true; // files of any size can be saved: the page never keeps them in memory
 
   // ---------------------------------------------------------------- files opened with the app
-  const PIECE = 3 * 1048576;
   let consumer = null;
   const waiting = [];
   const read = async (f) => {
     const parts = [];
     for (let at = 0; at < f.size; at += PIECE) {
-      const s = atob(await call('readFile', { id: f.id, at, size: PIECE })), b = new Uint8Array(s.length);
-      for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
-      parts.push(b);
+      parts.push(from64(await call('readFile', { id: f.id, at, size: PIECE })));
     }
     return new File(parts, f.name, { type: f.type, lastModified: f.mtime });
   };

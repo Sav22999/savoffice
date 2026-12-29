@@ -35,11 +35,23 @@ while (todo.length) {
   for (const m of names) todo.push(path.join(path.dirname(f), m[1].replace(/[?#].*/, '')));
 }
 
+/** pdf.js without its ciphers: the app uses only the ones of the system. A PDF with a password says that it is protected. */
+function noCiphers(js) {
+  for (const name of ['ARCFourCipher', 'AESBaseCipher', 'AES128Cipher', 'AES256Cipher', 'CipherTransformFactory']) {
+    const at = js.indexOf(`class ${name}`);
+    if (at < 0) throw new Error('pdf.js has changed: ' + name);
+    let i = js.indexOf('{', at), deep = 0;
+    do { if (js[i] === '{') deep++; else if (js[i] === '}') deep--; i++; } while (deep);
+    js = `${js.slice(0, at)}class ${name}{constructor(){throw new PasswordException("",1)}}${js.slice(i)}`;
+  }
+  return js;
+}
+
 fs.rmSync(OUT, { recursive: true, force: true });
 const by = new Map(), same = {};
 let bytes = 0;
 for (const f of [...seen].sort()) {
-  const data = fs.readFileSync(path.join(ROOT, f)), hash = crypto.createHash('sha256').update(data).digest('hex');
+  const kept = fs.readFileSync(path.join(ROOT, f)), data = f.endsWith('pdf.worker.min.mjs') ? Buffer.from(noCiphers(kept.toString('utf8'))) : kept, hash = crypto.createHash('sha256').update(data).digest('hex');
   if (/\.(woff2?|ttf|otf)$/.test(f) && by.has(hash)) { same[f] = by.get(hash); continue; }
   by.set(hash, f);
   fs.mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true });

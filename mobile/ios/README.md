@@ -41,5 +41,9 @@ Then open `SavOffice.xcodeproj` with Xcode, or:
   the previews of the site (`assets/savoffice/preview.js`) in a web view; the build copies that page and the modules it
   needs into the app (about 15 MB), so building needs Node.js. Word, Excel, PDF…
   keep the previews of the system.
+- **Encryption**: only the one of the system. The pages use Web Crypto; the oldest PDF protections (RC4), which Web Crypto
+  does not have, are asked to CommonCrypto (`rc4` in `PageController.swift`, `savpdfs/assets/crypt.js`), and the previews
+  carry a pdf.js without its ciphers (`../quicklook/build.mjs`). A cipher written or bundled here changes the answers on
+  export compliance in App Store Connect.
 - **Donations**: the invitations of the pages are hidden here (`savoffice-ios.js`), for the rules of the App Store.
 - `com.saverio.savoffice://savnotes` opens an app.

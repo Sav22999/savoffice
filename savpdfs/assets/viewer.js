@@ -81,12 +81,13 @@ export async function viewerScreen(root, id) {
   }
   bookmarks ||= [];
   // a protected PDF: from here on its bytes are in clear, and lock protects them again in everything that goes out. One that
-  // crypt.js cannot read is still shown by pdf.js, only to be read
+  // crypt.js cannot read is still shown by pdf.js, only to be read (not in SavOffice for iPhone, iPad and Mac: crypt.js, rc4)
   let opened, lock = S.open?.bytes === bytes ? S.open.lock || null : null, readOnly = false;
   try {
     if (!lock) {
       try { ({ bytes, lock } = await unlocked(bytes, name)); } catch (e) {
         if (['cancelled', 'pdf_cert', 'pdf_lock_kind'].includes(e.code)) throw e;
+        if (window.__savofficeIos) throw Object.assign(e, { code: 'pdf_lock_kind' });
         console.warn('a protected PDF that can only be read', e);
         readOnly = true;
       }
