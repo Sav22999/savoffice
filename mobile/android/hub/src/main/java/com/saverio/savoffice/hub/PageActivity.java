@@ -67,9 +67,10 @@ public abstract class PageActivity extends SavOfficeActivity {
         return false;
     }
 
-    /** Inside SavOffice everything opens in SavOffice, also an app that is installed on its own. */
+    /** Another app opens in its own Android app when it is installed, with the same account; else here, in SavOffice. */
     @Override
     protected void openApp(String other, String url) {
+        if (Suite.installed(this, other)) { super.openApp(other, url); return; }
         Intent i = intent(this, other);
         if (url != null) i.setAction(Intent.ACTION_VIEW).setData(android.net.Uri.parse(url));
         startActivity(i);

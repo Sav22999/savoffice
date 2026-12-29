@@ -4,4 +4,9 @@
     <color name="hub_muted">#A9A3B5</color>
     <color name="hub_surface">#1E2229</color>
     <color name="hub_touch">#33A58BFF</color>
+    <color name="hub_accent">#A58BFF</color>
+    <color name="hub_on_accent">#1B1724</color>
+    <color name="hub_savaccount">#2A3550</color>
+    <color name="hub_on_savaccount">#FFFFFF</color>
+    <color name="hub_danger">#F2B8B5</color>
 </resources>

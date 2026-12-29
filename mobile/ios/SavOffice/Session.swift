@@ -51,7 +51,10 @@ final class Session: NSObject, WKHTTPCookieStoreObserver {
     }
 
     /// At the start: the widgets know who is signed in before any app is opened.
-    func begin() { Task { await turn { [self] in _ = await everything() } } }
+    func begin() { Task { await known() } }
+
+    /// Once it is known who is signed in.
+    func known() async { await turn { [self] in _ = await everything() } }
 
     /// Before the first page of an app: its store gets the cookies of the suite, and from then on it is listened to.
     func join(_ slug: String) async {
@@ -94,9 +97,27 @@ final class Session: NSObject, WKHTTPCookieStoreObserver {
         NotificationCenter.default.post(name: Self.changed, object: source)
     }
 
+    /// Signed out from the first screen: what a page that signs out does (copy), in every store.
+    func signOut() async {
+        await turn { [self] in
+            let before = await everything(), next = before.filter { $0.value.name != Self.cookie }
+            guard next.count != before.count else { return }
+            all = next
+            await write(next, over: before, in: common)
+            for (id, other) in joined {
+                await write(next, over: other.last, in: other.store)
+                joined[id]?.last = await read(other.store)
+            }
+            token = ""
+            Vault.forget()
+            await forget(except: nil)
+            NotificationCenter.default.post(name: Self.changed, object: nil)
+        }
+    }
+
     /// The service worker deletes what was kept of the account at sign-out (assets/savoffice/offline-sw.js), but only in its own
     /// store: in the others it goes from here, with the workers, which come back at the next visit.
-    private func forget(except source: WKHTTPCookieStore) async {
+    private func forget(except source: WKHTTPCookieStore?) async {
         let there = Set(await WKWebsiteDataStore.allDataStoreIdentifiers)
         let old = Suite.apps.filter { there.contains(Self.id($0.id)) }.map { store($0.id) }.filter { $0.httpCookieStore !== source }
         await withTaskGroup(of: Void.self) { group in

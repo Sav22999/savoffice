@@ -170,6 +170,12 @@ public class SavOfficeActivity extends Activity {
     /** The other apps live in this same app, with the same cookies: signing in or out in one is seen by the others at once. */
     protected boolean sharesCookies() { return false; }
 
+    /** What else a page gets before its own scripts, after savoffice-android.js. */
+    protected String more() { return ""; }
+
+    /** "Back" from the first page: out of the app, which stays where it was. */
+    protected void leave() { moveTaskToBack(true); }
+
     // ------------------------------------------------------------------ start
 
     @Override
@@ -240,7 +246,7 @@ public class SavOfficeActivity extends Activity {
         web.addJavascriptInterface(bridge, "SavOfficeAndroid");
         web.addJavascriptInterface(bridge, name + "Android"); // the name the apps already use (SavNotesAndroid.saveFile…)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            WebViewCompat.addDocumentStartJavaScript(web, script(), Collections.singleton(Suite.ORIGIN));
+            WebViewCompat.addDocumentStartJavaScript(web, script() + more(), Collections.singleton(Suite.ORIGIN));
         }
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
@@ -426,7 +432,7 @@ public class SavOfficeActivity extends Activity {
                 if (System.currentTimeMillis() - givenAt < GIVE_AGAIN) waitingFiles.addAll(0, givenFiles);
                 givenFiles.clear();
             }
-            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && onSitePage) view.evaluateJavascript(script(), null);
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && onSitePage) view.evaluateJavascript(script() + more(), null);
         }
 
         @Override
@@ -624,7 +630,7 @@ public class SavOfficeActivity extends Activity {
     private void goBack() {
         if (fullscreen != null) web.getWebChromeClient().onHideCustomView();
         else if (web.canGoBack()) web.goBack();
-        else moveTaskToBack(true);
+        else leave();
     }
 
     @SuppressWarnings("deprecation")

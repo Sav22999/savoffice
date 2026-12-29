@@ -20,7 +20,7 @@ import java.util.List;
  * Only apps of the suite signed with one of its keys may ask or tell, both ways (Suite.trusted: the one asking is
  * checked by SessionProvider, the one answering or told is checked here).
  */
-final class SessionSync {
+public final class SessionSync {
     static final String COOKIE = "savoffice_auth";
     private static final String PREFS = "savoffice_session";
     private static final long MAX_AGE = 90L * 86400; // the server decides how long the session lasts; this only keeps it
@@ -87,6 +87,13 @@ final class SessionSync {
         if (now.isEmpty()) Biometrics.forget(ctx);
         new Thread(() -> tellAll(null), "savoffice-session").start();
         return true;
+    }
+
+    /** Signed out from the first screen of SavOffice: the cookie goes from the pages, and the other apps are told. */
+    public static void signOut(Context ctx) {
+        SessionSync s = new SessionSync(ctx, Suite.SLUGS[0]);
+        if (s.offer("", System.currentTimeMillis())) s.apply();
+        new Thread(() -> s.tellAll(null), "savoffice-session").start();
     }
 
     /** Tells the state of this app to the other installed apps (only to `only` when given), all at once, for a few seconds at most. */

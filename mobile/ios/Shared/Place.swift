@@ -18,4 +18,16 @@ enum Place {
         guard let first = route.split(separator: "/").first, shown.contains(String(first)), route.count < 300, !route.contains("..") else { return (slug, nil) }
         return (slug, URL(string: "\(Suite.origin)/\(slug)/#/\(route)"))
     }
+
+    /// The same place in the app `slug` has of its own: nil for a page that app would not follow (read, above).
+    static func own(_ slug: String, _ page: URL?) -> URL? {
+        guard Suite.single.contains(slug) else { return nil }
+        let start = "com.saverio.\(slug)://\(slug)/"
+        guard let page, let c = URLComponents(url: page, resolvingAgainstBaseURL: false) else { return URL(string: start) }
+        guard c.path == "/\(slug)/" || c.path == "/\(slug)", c.query == nil else { return nil }
+        let route = (c.percentEncodedFragment ?? "").drop { $0 == "/" }
+        if route.isEmpty { return URL(string: start) }
+        guard let first = route.split(separator: "/").first, shown.contains(String(first)) else { return nil }
+        return URL(string: start + route)
+    }
 }

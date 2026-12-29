@@ -18,6 +18,8 @@ final class PageController: UIViewController {
     private var lost: URL?
     private var light: Bool?
     private var seen: String? // the session of the page now open
+    private let signing: SignIn? // the page of the sign-in, over the first screen (SignInController)
+    private var starting = false // on the way to SavAccount
 
     private static let bridge: String = {
         guard let url = Bundle.main.url(forResource: "savoffice-ios", withExtension: "js"), let s = try? String(contentsOf: url, encoding: .utf8) else { fatalError("savoffice-ios.js") }
@@ -26,9 +28,11 @@ final class PageController: UIViewController {
     private static var downloads: URL { FileManager.default.temporaryDirectory.appendingPathComponent("downloads") }
     static func sweep() { try? FileManager.default.removeItem(at: downloads) }
 
-    init(app: SuiteApp, shell: Shell) {
+    init(app: SuiteApp, shell: Shell, signing: SignIn? = nil) {
         self.app = app
         self.shell = shell
+        self.signing = signing
+        starting = signing == .savaccount
         super.init(nibName: nil, bundle: nil)
         let c = WKWebViewConfiguration()
         c.websiteDataStore = Session.shared.store(app.id)
@@ -58,7 +62,7 @@ final class PageController: UIViewController {
         web.frame = view.bounds
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(web)
-        if web.isLoading || web.url == nil { showCover(Loading(app)) }
+        if web.isLoading || web.url == nil { showCover(Loading(app, icon: signing == nil)) }
         // the swipe from the edge goes back in the page, and from its first screen to the grid (Shell)
         watching = web.observe(\.canGoBack, options: .initial) { w, _ in MainActor.assumeIsolated { w.allowsBackForwardNavigationGestures = w.canGoBack } }
     }
@@ -101,6 +105,16 @@ final class PageController: UIViewController {
         let suite = Self.json(Shell.here), content = web.configuration.userContentController
         content.removeAllUserScripts()
         content.addUserScript(WKUserScript(source: "{ const SUITE = \(suite), VAULT = \(vault);\n\(Self.bridge)\n}", injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+        if signing != nil { content.addUserScript(WKUserScript(source: "{\n\(SignInController.script)\n}", injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page)) }
+    }
+
+    /// Straight to SavAccount, for who asked for it; if it does not answer, the page of the sign-in has its button.
+    private func startSavAccount() {
+        starting = false
+        Task {
+            let found = try? await web.callAsyncJavaScript(SignInController.start, arguments: ["lang": Suite.italian ? "it" : "en"], contentWorld: .page) as? String
+            if let u = found.flatMap(URL.init(string:)), Self.signIn(u) { web.load(URLRequest(url: u)) } else { showCover(nil) }
+        }
     }
 
     private var vault: String { Self.json(["can": Vault.can, "id": Vault.id] as [String: Any]) }
@@ -182,7 +196,7 @@ final class PageController: UIViewController {
         c.button = .borderedProminent()
         c.button.title = String(localized: "Try again")
         c.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.again() }
-        if Suite.alone == nil {
+        if Suite.alone == nil, signing == nil {
             c.secondaryButton = .plain()
             c.secondaryButton.title = String(localized: "All the apps")
             c.secondaryButtonProperties.primaryAction = UIAction { [weak self] _ in self?.shell?.home() }
@@ -191,7 +205,7 @@ final class PageController: UIViewController {
     }
 
     private func again() {
-        showCover(Loading(app))
+        showCover(Loading(app, icon: signing == nil))
         load(lost ?? URL(string: "\(Suite.origin)/\(app.id)/")!)
     }
 }
@@ -222,6 +236,9 @@ extension PageController {
             reply(true, nil)
         case "home":
             shell?.home()
+            reply(true, nil)
+        case "signed": // done, or closed in the page
+            if signing != nil { shell?.home() }
             reply(true, nil)
         case "uploads":
             uploading = body["on"] as? Bool ?? false
@@ -309,8 +326,12 @@ extension PageController: WKNavigationDelegate, WKDownloadDelegate {
     func webView(_ w: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
     func webView(_ w: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
 
-    func webView(_ w: WKWebView, didCommit navigation: WKNavigation!) { if cover is UIContentUnavailableView { showCover(nil) } }
-    func webView(_ w: WKWebView, didFinish navigation: WKNavigation!) { showCover(nil) }
+    func webView(_ w: WKWebView, didCommit navigation: WKNavigation!) {
+        if cover is UIContentUnavailableView { showCover(nil) }
+        // where the password is asked, when it is not SavOffice
+        if signing != nil { navigationItem.title = w.url.flatMap { Self.onSite($0) ? nil : $0.host } }
+    }
+    func webView(_ w: WKWebView, didFinish navigation: WKNavigation!) { if starting { startSavAccount() } else { showCover(nil) } }
     /// The session changed in the page of `source`, which knows already. Another one in sight opens again now, the others
     /// when they come back (viewWillAppear).
     func sessionChanged(in source: WKHTTPCookieStore?) {
@@ -414,10 +435,11 @@ private final class Popup: NSObject, WKNavigationDelegate {
 
 /// While an app opens: its icon.
 private final class Loading: UIView {
-    init(_ app: SuiteApp) {
+    init(_ app: SuiteApp, icon shown: Bool) {
         super.init(frame: .zero)
         let icon = UIImageView(image: UIImage(named: app.id)), wheel = UIActivityIndicatorView(style: .medium)
         wheel.startAnimating()
+        icon.isHidden = !shown
         let s = UIStackView(arrangedSubviews: [icon, wheel])
         s.axis = .vertical
         s.spacing = 24

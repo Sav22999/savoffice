@@ -495,6 +495,14 @@ ${MIC_XML('the pages of ' + [...MIC].join(', '))}${LOCATION_XML('the pages of ' 
             </intent-filter>
         </activity>
 
+        <!-- Signing in from the grid -->
+        <activity
+                android:name="com.saverio.savoffice.hub.SignInActivity"
+                android:exported="false"
+                android:launchMode="singleTop"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+
         <!-- Links and files of every app enter here, and go on to its page -->
         <activity
                 android:name="com.saverio.savoffice.hub.EntryActivity"

@@ -209,6 +209,10 @@ for (const { slug } of catalog) {
   json(dir, { images: [{ idiom: 'universal', filename: 'icon.png' }] });
   fs.copyFileSync(path.join(ROOT, 'mobile/android/savoffice/app/src/main/res/drawable-nodpi', `grid_${slug}.png`), path.join(dir, 'icon.png'));
 }
+const sav = path.join(ASSETS, 'SavAccount.imageset');
+fs.mkdirSync(sav, { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'identity/savaccount.svg'), path.join(sav, 'savaccount.svg'));
+fs.writeFileSync(path.join(sav, 'Contents.json'), JSON.stringify({ images: [{ idiom: 'universal', filename: 'savaccount.svg' }], info: { author: 'xcode', version: 1 }, properties: { 'preserves-vector-representation': true } }, null, 2) + '\n');
 const logo = path.join(ASSETS, 'Logo.imageset');
 json(logo, { images: [{ idiom: 'universal', filename: 'logo.svg' }, { idiom: 'universal', filename: 'logo-dark.svg', appearances: DARK }], properties: { 'preserves-vector-representation': true } });
 fs.copyFileSync(path.join(ROOT, 'assets/brand/savoffice-lockup.svg'), path.join(logo, 'logo.svg'));

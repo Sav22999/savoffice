@@ -7,11 +7,15 @@ is made for iOS. On the Mac it is the same app (Mac Catalyst), for the Mac App S
 
 The project makes seven apps: SavOffice, and six of the apps that also have one of their own (SavScores, SavDrive, SavReads,
 SavPhotos, SavPodcasts and SavAuthenticator), which open at once on their page. The code is one for all; whoever has
-SavOffice does not need the others. Each has its widgets.
+SavOffice does not need the others, but when one of them is on the device SavOffice opens that app instead of its own page
+(not for a file opened with SavOffice, nor for an address the other app would not follow: `Place.own`). Each has its widgets.
 
 | File | What it does |
 |---|---|
-| `SavOffice/HomeView.swift` | The grid of the apps and its search |
+| `SavOffice/HomeView.swift` | The grid of the apps, its search, and the pencil to put them in another order |
+| `SavOffice/Order.swift` | The order of the apps: the same of the account in the grid of the site (`suite.order` of SavSchedules) |
+| `SavOffice/Account.swift` | Who is signed in, for the grid: asked to the API of the accounts with the session of the pages; signing out of every app |
+| `SavOffice/SignIn.swift` | Signing in from the grid (SavAccount, email and password, a new account), and the window of the account |
 | `SavOffice/AppDelegate.swift` | The window, the last apps kept open (`Shell`), files and links that arrive from outside |
 | `SavOffice/Session.swift` | The data of each app and the sign-in they share, given to the widgets too |
 | `SavOffice/PageController.swift` | The page of an app: where links go, downloads, printing, windows, camera and microphone |

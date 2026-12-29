@@ -4,4 +4,24 @@
     <string name="hub_help">Guide</string>
     <string name="hub_pin">Add to the home screen</string>
     <string name="hub_hint">Press and hold an app to add it to the home screen.</string>
+    <string name="hub_order">Reorder the apps</string>
+    <string name="hub_done">Done</string>
+    <string name="hub_az">Alphabetical order</string>
+    <string name="hub_order_t">Hold an app and drag it where you want it. The order is the same in all of SavOffice, on the web too, and it is kept with your account.</string>
+    <string name="hub_installed">Installed</string>
+    <string name="hub_installed_t">Installed: it opens in its own app</string>
+    <string name="hub_before">Move before</string>
+    <string name="hub_after">Move after</string>
+    <string name="hub_join">One account for all the apps</string>
+    <string name="hub_join_t">Sign in once: it works in every app of SavOffice.</string>
+    <string name="hub_with_savaccount">Continue with SavAccount</string>
+    <string name="hub_with_email">Sign in with email</string>
+    <string name="hub_new">Create an account</string>
+    <string name="hub_account">Account</string>
+    <string name="hub_account_t">The same account in every app of SavOffice</string>
+    <string name="hub_account_settings">Account settings</string>
+    <string name="hub_sign_out">Sign out</string>
+    <string name="hub_sign_out_q">Sign out of SavOffice?</string>
+    <string name="hub_sign_out_t">You will be signed out of every app of SavOffice on this device.</string>
+    <string name="hub_savaccount" translatable="false">SavAccount</string>
 </resources>

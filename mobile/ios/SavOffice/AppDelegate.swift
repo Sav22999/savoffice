@@ -55,12 +55,13 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
         setNavigationBarHidden(true, animated: false)
-        let home = UIHostingController(rootView: HomeView(open: { [weak self] in self?.open($0.id) }, help: { [weak self] in self?.browse(URL(string: Suite.origin + "/help/")!) }))
+        let home = UIHostingController(rootView: HomeView(open: { [weak self] in self?.open($0.id) }, help: { [weak self] in self?.browse(URL(string: Suite.origin + "/help/")!) }, signIn: { [weak self] in self?.signIn($0) }, account: { [weak self] in self?.account($0) }))
         viewControllers = [home]
         if let app = Suite.alone { open(app.id) }
         NotificationCenter.default.addObserver(forName: Session.changed, object: nil, queue: .main) { [weak self] note in
             MainActor.assumeIsolated {
                 self?.pages.forEach { $0.sessionChanged(in: note.object as? WKHTTPCookieStore); $0.tellVault() }
+                if !Session.shared.token.isEmpty { self?.signedIn() }
                 WidgetCenter.shared.reloadAllTimelines()
             }
         }
@@ -84,8 +85,20 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
     @discardableResult
     func open(_ slug: String, url: URL? = nil, file: Incoming? = nil) -> Bool {
         guard let app = Suite.app(slug) else { return false }
-        if let mine = Suite.alone, mine != app { elsewhere(app, url); return true }
-        let page: PageController
+        if let mine = Suite.alone { if mine != app { elsewhere(app, url); return true } }
+        else if file == nil, let there = Place.own(slug, url), UIApplication.shared.canOpenURL(there) {
+            // the app of its own, when it is on this device; a file stays here: it was given to SavOffice
+            UIApplication.shared.open(there) { [weak self] done in if !done { self?.show(app, url) } }
+            remember(app)
+            return true
+        }
+        show(app, url, file)
+        return true
+    }
+
+    /// The page of an app, here.
+    private func show(_ app: SuiteApp, _ url: URL?, _ file: Incoming? = nil) {
+        let slug = app.id, page: PageController
         if let i = pages.firstIndex(where: { $0.app.id == slug }) {
             page = pages.remove(at: i)
             if let file { page.receive(file) }
@@ -102,11 +115,29 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
             else if topViewController is PageController { setViewControllers([viewControllers[0], page], animated: false) } else { pushViewController(page, animated: true) }
         }
         remember(app)
-        return true
+    }
+
+    /// Signing in from the grid.
+    private func signIn(_ how: SignIn) { top.present(SignInController(how, shell: self), animated: true) }
+
+    /// Done in the window over the grid: it goes, and the page of SavDrive that was open here, which shared its store, starts anew.
+    private func signedIn() {
+        guard let window = presentedViewController as? SignInController else { return }
+        pages.removeAll { $0.app.id == SignInController.slug }
+        window.dismiss(animated: true)
+    }
+
+    /// The pages of the account: its settings in SavOffice, or SavAccount.
+    private func account(_ place: AccountPlace) {
+        switch place {
+        case .settings: show(Suite.app("savdrive")!, URL(string: Suite.origin + "/savdrive/#/settings/account")!)
+        case .savaccount: browse(URL(string: "https://www.savaccount.eu/account")!)
+        }
     }
 
     /// The grid. An app of its own has none: SavOffice, if it is on this device, or the site.
     func home() {
+        if let window = presentedViewController as? SignInController { window.dismiss(animated: true); return }
         guard Suite.alone != nil else { popToRootViewController(animated: true); return }
         UIApplication.shared.open(URL(string: "com.saverio.savoffice:")!) { [weak self] done in if !done { self?.browse(URL(string: Suite.origin + "/")!) } }
     }

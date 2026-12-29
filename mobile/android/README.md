@@ -9,7 +9,7 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
 | `core/` | What every app has (an Android library, Java): `SavOfficeActivity` (the WebView, links, files, printing, sharing), `SessionSync` + `SessionProvider` (one sign-in for all the apps), `Suite` (the apps, written by `generate.mjs`), `assets/savoffice-android.js` (given to every page before its own scripts) |
 | `<app>/` | One app: its Gradle files, `AndroidManifest.xml` (the files it opens), `MainActivity` (only `extends SavOfficeActivity`), colours, words and icons. **Written by `generate.mjs`: do not edit by hand** |
 | `savoffice/` | SavOffice, all the apps in one: its manifest (the page and the door of each app), `Apps.java`, the icons. **Written by `generate.mjs`**, but `store/` |
-| `hub/` | The screens of SavOffice (a library, Java): `HomeActivity` (the grid), `PageActivity` (an app in it), `EntryActivity` and `Doors` (links and files), `releases.js` (its notes) |
+| `hub/` | The screens of SavOffice (a library, Java): `HomeActivity` (the grid, with `Order` and `Account`), `SignInActivity` (signing in from the grid), `PageActivity` (an app in it), `EntryActivity` and `Doors` (links and files), `releases.js` (its notes) |
 | `generate.mjs` | Writes `<app>/`, `savoffice/` and `core/…/Suite.java` from `desktop/src/catalog.json`, the `manifest.webmanifest` and the `icons/` of each app, `versions.json` and `certificates.txt` (needs macOS: `sips`) |
 | `versions.json` | `versionCode` and `versionName` of each app: raise them here, then `node generate.mjs`. `"hold": true`: GitHub Actions leaves the app out, so nothing of it is published |
 | `releases.js` | What is new, newest first: the notes of Google Play and of the GitHub releases (the same for every app) |
@@ -65,8 +65,13 @@ one is the same `SavOfficeActivity` as in its own app, in the same process:
 - **One sign-in**: one WebView store for all the pages, so one cookie. A page already open is opened again when it comes
   back to the front after signing in or out in another one. To the other apps on the device SavOffice is one app more
   (`SessionSync`): they share the session from the version after 1.2.0, the first one that knows it.
-- **Inside SavOffice everything opens in SavOffice**, also an app installed on its own. An app on its own opens the pages
-  of an app that is not installed in SavOffice, when there is SavOffice.
+- **The account** is in the grid too: SavAccount, email and password or a new account (`SignInActivity`, the sign-in page of
+  SavDrive with the look of SavOffice, which closes when the session is there), then who is signed in and signing out of
+  every app (`Account`, `auth.me` and `auth.logout` of SavSchedules).
+- **The order of the apps** in the grid is the one of the account, the same as on the site (`Order`, `suite.order` of
+  SavSchedules): the pencil changes it.
+- **An app installed on its own opens on its own**, from the grid and from the pages, with the same account; the others open
+  in SavOffice. It has a mark in the grid. An app on its own opens the pages of an app that is not installed in SavOffice, when there is SavOffice.
 - **Links and files from outside** go to the app installed on its own, when there is one: the door of that app in
   SavOffice (the alias `open.<app>`, with its intent filters) is turned off by `Doors`, so Android lists it once. Android
   tells SavOffice only when an app is removed, not when one is installed: the doors are looked at again each time the grid

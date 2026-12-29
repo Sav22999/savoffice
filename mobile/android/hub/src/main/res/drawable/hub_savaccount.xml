@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo of SavAccount (../../../../../../../identity/savaccount.svg): what is cut out of the square has the colour of the button -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="512" android:viewportHeight="512">
+    <group android:rotation="10" android:pivotX="246" android:pivotY="266"><path android:fillColor="#66CBFF" android:pathData="M71,91h350v350h-350z"/></group>
+    <path android:fillColor="@color/hub_savaccount" android:pathData="M246,222m-60,0a60,60 0,1 1,120 0a60,60 0,1 1,-120 0"/>
+    <path android:fillColor="@color/hub_savaccount" android:pathData="M246,262c50,0 82,38 92,104h-184c10,-66 42,-104 92,-104z"/>
+    <group android:rotation="24" android:pivotX="404" android:pivotY="104"><path android:fillColor="#9FDFFF" android:pathData="M352,52h104v104h-104z"/></group>
+</vector>
