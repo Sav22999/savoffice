@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Written by mobile/ios/generate.mjs: do not edit by hand. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>SavPhotos</string>
+	<key>SavOfficeGroup</key>
+	<string>$(AppIdentifierPrefix)com.saverio.savphotos.shared</string>
+	<key>SavOfficeScheme</key>
+	<string>com.saverio.savphotos</string>
+	<key>SavOfficeApp</key>
+	<string>savphotos</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.photography</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.saverio.savphotos</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.saverio.savphotos</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>com.saverio.savoffice</string>
+		<string>com.saverio.savscores</string>
+		<string>com.saverio.savdrive</string>
+		<string>com.saverio.savreads</string>
+		<string>com.saverio.savpodcasts</string>
+		<string>com.saverio.savauthenticator</string>
+	</array>
+	<key>WKAppBoundDomains</key>
+	<array>
+		<string>savoffice.eu</string>
+		<string>savaccount.eu</string>
+	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID opens your Vault in the place of the PIN.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera takes the pictures you add.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone records the sound of the videos you take.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>The pictures you save go in your photo library.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>HomeBackground</string>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,3 @@
+"NSFaceIDUsageDescription" = "Face ID apre il tuo Vault al posto del PIN.";
+"NSCameraUsageDescription" = "La fotocamera legge i codici QR dei servizi che aggiungi.";
+"NSPhotoLibraryAddUsageDescription" = "Le immagini che salvi vanno nella tua libreria foto.";

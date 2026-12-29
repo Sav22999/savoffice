@@ -5,6 +5,12 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>SavOffice</string>
+	<key>SavOfficeGroup</key>
+	<string>$(AppIdentifierPrefix)com.saverio.savoffice.shared</string>
+	<key>SavOfficeScheme</key>
+	<string>com.saverio.savoffice</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>CFBundleURLTypes</key>
@@ -17,6 +23,15 @@
 				<string>com.saverio.savoffice</string>
 			</array>
 		</dict>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>com.saverio.savscores</string>
+		<string>com.saverio.savdrive</string>
+		<string>com.saverio.savreads</string>
+		<string>com.saverio.savphotos</string>
+		<string>com.saverio.savpodcasts</string>
+		<string>com.saverio.savauthenticator</string>
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
@@ -619,12 +634,18 @@
 		<string>savoffice.eu</string>
 		<string>savaccount.eu</string>
 	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID opens your Vault in the place of the PIN.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera reads the QR codes of SavAuthenticator and records the video messages of SavChats.</string>
+	<string>The camera reads the QR codes of SavAuthenticator, records the video messages of SavChats and takes the pictures you add.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>The microphone records the voice messages of SavChats.</string>
+	<string>The microphone records the voice messages of SavChats and the sound of the videos you take.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>The pictures you save go in your photo library.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>The place is added to what you write only when you ask for it.</string>
 	<key>UIApplicationSceneManifest</key>

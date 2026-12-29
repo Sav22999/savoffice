@@ -1,0 +1,4 @@
+"NSFaceIDUsageDescription" = "Face ID apre il tuo Vault al posto del PIN.";
+"NSCameraUsageDescription" = "La fotocamera scatta le immagini che aggiungi.";
+"NSMicrophoneUsageDescription" = "Il microfono registra l’audio dei video che giri.";
+"NSPhotoLibraryAddUsageDescription" = "Le immagini che salvi vanno nella tua libreria foto.";

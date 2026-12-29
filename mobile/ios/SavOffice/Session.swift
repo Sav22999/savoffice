@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import WebKit
+import WidgetKit
 
 /// One sign-in for all the apps. Each app has a store of its own for its data, because WebKit gives an app three service
 /// workers at most for each store, and every app of the suite has one (without it, it does not open offline). So the cookies
@@ -34,7 +35,23 @@ final class Session: NSObject, WKHTTPCookieStoreObserver {
     }
 
     /// The session everybody has: another one, or none, and the pages open again.
-    private(set) var token = ""
+    private(set) var token = "" { didSet { tell() } }
+
+    /// The widgets have the same session (Shared/Keep.swift), and none after a sign-out.
+    private func tell() {
+        #if DEBUG
+        // SAVOFFICE_TEST="http://localhost:8080 <session>": the widgets show the account of a test server
+        if let test = ProcessInfo.processInfo.environment["SAVOFFICE_TEST"]?.split(separator: " ").map(String.init), test.count == 2 {
+            if Keep.write({ $0.origin = test[0]; $0.token = test[1] }) { WidgetCenter.shared.reloadAllTimelines() }
+            return
+        }
+        #endif
+        let mine = token
+        if Keep.write({ $0 = Kept(token: mine, last: $0.last) }) { WidgetCenter.shared.reloadAllTimelines() }
+    }
+
+    /// At the start: the widgets know who is signed in before any app is opened.
+    func begin() { Task { await turn { [self] in _ = await everything() } } }
 
     /// Before the first page of an app: its store gets the cookies of the suite, and from then on it is listened to.
     func join(_ slug: String) async {

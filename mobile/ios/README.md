@@ -5,25 +5,33 @@ One app with all the apps of the suite in it, as `../android/hub`: a grid, then 
 is made for iOS. On the Mac it is the same app (Mac Catalyst), for the Mac App Store; the DMG of the site is another one,
 `../../desktop/`.
 
+The project makes seven apps: SavOffice, and six of the apps that also have one of their own (SavScores, SavDrive, SavReads,
+SavPhotos, SavPodcasts and SavAuthenticator), which open at once on their page. The code is one for all; whoever has
+SavOffice does not need the others. Each has its widgets.
+
 | File | What it does |
 |---|---|
 | `SavOffice/HomeView.swift` | The grid of the apps and its search |
 | `SavOffice/AppDelegate.swift` | The window, the last apps kept open (`Shell`), files and links that arrive from outside |
-| `SavOffice/Session.swift` | The data of each app and the sign-in they share |
+| `SavOffice/Session.swift` | The data of each app and the sign-in they share, given to the widgets too |
 | `SavOffice/PageController.swift` | The page of an app: where links go, downloads, printing, windows, camera and microphone |
 | `SavOffice/savoffice-ios.js` | Given to every page before its scripts: what connects it to the app |
 | `SavOffice/Vault.swift` | The Vault opened with Face ID or Touch ID: the key in the keychain, only on this device |
 | `SavOffice/Incoming.swift` | A file opened with SavOffice, read by the page a piece at a time |
+| `Shared/` | What apps and widgets have in common: the list of the apps, their icons, the links and the session (`Keep.swift`) |
+| `Widgets/` | The widgets: `Site.swift` asks the site, `Look.swift` is the look they share, then one file for each app; `Today.swift` and `Apps.swift` are the ones of SavOffice |
+| `Agenda/` | The day of SavCalendar and SavTasks, worked out with the code of the site, for the widget Today |
+| `Apps/<app>/`, `Config/` | The icon and texts of each app; `Info.plist` and permissions of every app and extension |
 | `../quicklook/` | The previews of the files of SavOffice in Files and in the Finder: `build.mjs` puts their page together |
-| `generate.mjs` | Writes `Suite.swift`, the `Info.plist` of the app and of its extensions, and the pictures from the rest of the repository |
-| `Extension.entitlements` | The permissions of the previews on the Mac: the sandbox and the web view, nothing else |
-| `store/` | The texts of the App Store, in Italian and English: `description_mac.txt` and `images/mac-*` are for the Mac, `review_notes*.txt` for App Review |
+| `generate.mjs` | Writes the Xcode project, `Suite.swift`, `Config/`, `Agenda/calendar.js`, the texts of `Apps/` and the pictures from the rest of the repository; versions and the list of the single apps are at the top |
+| `store/` | The texts and pictures of the App Store, in Italian and English: SavOffice at the top, the others in `store/<app>/`; `description_mac.txt` and `images/mac-*` are for the Mac, `review_notes*.txt` for App Review |
 
-After a change to the apps, their icons or the files they open:
+After a change to the apps, their icons, the files they open or a version (the project is written by it: a change made in
+Xcode to targets or settings goes away):
 
     node mobile/ios/generate.mjs
 
-Then open `SavOffice.xcodeproj` with Xcode, or:
+Then open `SavOffice.xcodeproj` with Xcode, or (`-scheme SavScores` and so on for the others):
 
     xcodebuild -project mobile/ios/SavOffice.xcodeproj -scheme SavOffice -destination 'platform=iOS Simulator,name=iPhone 17' build
 
@@ -47,4 +55,9 @@ Then open `SavOffice.xcodeproj` with Xcode, or:
   own, for encrypted videos, which nothing in the app calls. A cipher written or bundled here changes the answers on
   export compliance in App Store Connect.
 - **Donations**: the invitations of the pages are hidden here (`savoffice-ios.js`), for the rules of the App Store.
-- `com.saverio.savoffice://savnotes` opens an app.
+- `com.saverio.savoffice://savnotes` opens an app, `com.saverio.savoffice://savdrive/recent` one of its pages: this is how
+  the widgets open what is touched.
+- **Widgets**: they ask the site with the session of the app, about every half hour, and keep the last answer for when there
+  is no network. The session is in a keychain group of the app and its widgets only, and goes away at sign-out.
+  The one of SavAuthenticator is a shortcut and never shows a code. To see them with a test server, start the app from a
+  debug build with `SAVOFFICE_TEST="http://localhost:8080 <session>"`.

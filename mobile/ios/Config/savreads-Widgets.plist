@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Written by mobile/ios/generate.mjs: do not edit by hand. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>SavReads</string>
+	<key>SavOfficeGroup</key>
+	<string>$(AppIdentifierPrefix)com.saverio.savreads.shared</string>
+	<key>SavOfficeScheme</key>
+	<string>com.saverio.savreads</string>
+	<key>SavOfficeApp</key>
+	<string>savreads</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+</dict>
+</plist>

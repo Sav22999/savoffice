@@ -33,6 +33,7 @@ struct Incoming {
 
     /// The apps that open it: only its own for a file of the suite (.savtas: SavTasks).
     var apps: [SuiteApp] {
+        if let mine = Suite.alone { return [mine] }
         let ext = url.pathExtension.lowercased(), apps = (Suite.opens[ext] ?? []).compactMap(Suite.app)
         if let first = apps.first, ext.hasPrefix("sav"), first.id.hasPrefix(ext) { return [first] }
         return apps

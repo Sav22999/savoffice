@@ -3,13 +3,13 @@
    <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
       <BuildActionEntries>
          <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
-            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "5A0000000000000000000009" BuildableName = "SavOffice.app" BlueprintName = "SavOffice" ReferencedContainer = "container:SavOffice.xcodeproj"></BuildableReference>
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "6EB9987D23FA6CF1D25A8368" BuildableName = "SavOffice.app" BlueprintName = "SavOffice" ReferencedContainer = "container:SavOffice.xcodeproj"></BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <LaunchAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" allowLocationSimulation = "YES">
       <BuildableProductRunnable runnableDebuggingMode = "0">
-         <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "5A0000000000000000000009" BuildableName = "SavOffice.app" BlueprintName = "SavOffice" ReferencedContainer = "container:SavOffice.xcodeproj"></BuildableReference>
+         <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "6EB9987D23FA6CF1D25A8368" BuildableName = "SavOffice.app" BlueprintName = "SavOffice" ReferencedContainer = "container:SavOffice.xcodeproj"></BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
    <ArchiveAction buildConfiguration = "Release" revealArchiveInOrganizer = "YES"></ArchiveAction>

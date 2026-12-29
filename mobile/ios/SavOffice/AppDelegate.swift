@@ -1,13 +1,17 @@
+import AVFoundation
 import SafariServices
 import SwiftUI
 import UIKit
 import WebKit
+import WidgetKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         Incoming.sweep()
         PageController.sweep()
+        // with UIBackgroundModes: what is playing goes on with the screen off or the silent switch on
+        if Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") != nil { try? AVAudioSession.sharedInstance().setCategory(.playback) }
         return true
     }
 }
@@ -23,9 +27,13 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         w.tintColor = UIColor(named: "AccentColor")
         w.makeKeyAndVisible()
         window = w
+        Session.shared.begin()
         if let item = options.shortcutItem { shell.open(item.type) }
         open(options.urlContexts)
     }
+
+    /// What was done in the app shows in the widgets once it is left.
+    func sceneDidEnterBackground(_ scene: UIScene) { WidgetCenter.shared.reloadAllTimelines() }
 
     func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) { open(contexts) }
 
@@ -33,12 +41,13 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     private func open(_ contexts: Set<UIOpenURLContext>) {
         for url in contexts.map(\.url) {
-            if url.isFileURL { shell.receive(url) } else if url.scheme == "com.saverio.savoffice", let slug = url.host { shell.open(slug) } // com.saverio.savoffice://savnotes
+            if url.isFileURL { shell.receive(url) } else if let place = Place.read(url) { shell.open(place.slug, url: place.page) } // com.saverio.savoffice://savnotes
         }
     }
 }
 
-/// The grid of the apps and, over it, the page of the one in use. The last apps stay open, where they were left.
+/// The grid of the apps and, over it, the page of the one in use. The last apps stay open, where they were left. In an app of
+/// its own (Suite.alone) there is no grid, only its page, and the other apps open where they are.
 final class Shell: UINavigationController, UIGestureRecognizerDelegate {
     private var pages: [PageController] = [] // the last used at the end
     private static let kept = 5
@@ -48,8 +57,12 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
         setNavigationBarHidden(true, animated: false)
         let home = UIHostingController(rootView: HomeView(open: { [weak self] in self?.open($0.id) }, help: { [weak self] in self?.browse(URL(string: Suite.origin + "/help/")!) }))
         viewControllers = [home]
+        if let app = Suite.alone { open(app.id) }
         NotificationCenter.default.addObserver(forName: Session.changed, object: nil, queue: .main) { [weak self] note in
-            MainActor.assumeIsolated { self?.pages.forEach { $0.sessionChanged(in: note.object as? WKHTTPCookieStore); $0.tellVault() } }
+            MainActor.assumeIsolated {
+                self?.pages.forEach { $0.sessionChanged(in: note.object as? WKHTTPCookieStore); $0.tellVault() }
+                WidgetCenter.shared.reloadAllTimelines()
+            }
         }
         // the bar is hidden: without a delegate the swipe from the edge would not go back
         interactivePopGestureRecognizer?.delegate = self
@@ -59,7 +72,7 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         // inside an app the swipe goes back in its pages first
-        guard let page = topViewController as? PageController else { return false }
+        guard viewControllers.count > 1, let page = topViewController as? PageController else { return false }
         return !page.canGoBack
     }
 
@@ -71,6 +84,7 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
     @discardableResult
     func open(_ slug: String, url: URL? = nil, file: Incoming? = nil) -> Bool {
         guard let app = Suite.app(slug) else { return false }
+        if let mine = Suite.alone, mine != app { elsewhere(app, url); return true }
         let page: PageController
         if let i = pages.firstIndex(where: { $0.app.id == slug }) {
             page = pages.remove(at: i)
@@ -84,13 +98,31 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
         pages.append(page)
         if pages.count > Self.kept, let i = pages.firstIndex(where: { $0 !== page && !$0.uploading }) { pages.remove(at: i) }
         if topViewController !== page {
-            if topViewController is PageController { setViewControllers([viewControllers[0], page], animated: false) } else { pushViewController(page, animated: true) }
+            if Suite.alone != nil { setViewControllers([page], animated: false) }
+            else if topViewController is PageController { setViewControllers([viewControllers[0], page], animated: false) } else { pushViewController(page, animated: true) }
         }
         remember(app)
         return true
     }
 
-    func home() { popToRootViewController(animated: true) }
+    /// The grid. An app of its own has none: SavOffice, if it is on this device, or the site.
+    func home() {
+        guard Suite.alone != nil else { popToRootViewController(animated: true); return }
+        UIApplication.shared.open(URL(string: "com.saverio.savoffice:")!) { [weak self] done in if !done { self?.browse(URL(string: Suite.origin + "/")!) } }
+    }
+
+    /// Another app of the suite, from an app of its own: its own app or SavOffice if they are on this device, or the browser.
+    private func elsewhere(_ app: SuiteApp, _ page: URL?) {
+        if let there = Shell.installed(app.id) { UIApplication.shared.open(there) } else { browse(page ?? URL(string: "\(Suite.origin)/\(app.id)/")!) }
+    }
+
+    private static func installed(_ slug: String) -> URL? {
+        let own = Suite.single.contains(slug) ? URL(string: "com.saverio.\(slug)://\(slug)") : nil
+        return [own, URL(string: "com.saverio.savoffice://\(slug)")].compactMap { $0 }.first { UIApplication.shared.canOpenURL($0) }
+    }
+
+    /// The apps that open as apps here, for the SavOffice button of the pages: all of them in SavOffice.
+    static var here: [String] { Suite.alone.map { mine in Suite.apps.map(\.id).filter { $0 == mine.id || installed($0) != nil } } ?? Suite.apps.map(\.id) }
 
     /// The Vault changed in one app: the others know it.
     func vaultChanged() { pages.forEach { $0.tellVault() } }
@@ -99,9 +131,11 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
 
     /// The last apps used, when the icon of SavOffice is held.
     private func remember(_ app: SuiteApp) {
-        let last = ([app.id] + (UserDefaults.standard.stringArray(forKey: "last") ?? []).filter { $0 != app.id }).prefix(4)
+        guard Suite.alone == nil else { return }
+        let last = ([app.id] + (UserDefaults.standard.stringArray(forKey: "last") ?? []).filter { $0 != app.id }).prefix(16)
         UserDefaults.standard.set(Array(last), forKey: "last")
-        UIApplication.shared.shortcutItems = last.compactMap(Suite.app).map {
+        if Keep.write({ $0.last = Array(last) }) { WidgetCenter.shared.reloadAllTimelines() }
+        UIApplication.shared.shortcutItems = last.prefix(4).compactMap(Suite.app).map {
             UIApplicationShortcutItem(type: $0.id, localizedTitle: $0.name, localizedSubtitle: $0.short, icon: UIApplicationShortcutIcon(systemImageName: "square.grid.2x2"))
         }
     }

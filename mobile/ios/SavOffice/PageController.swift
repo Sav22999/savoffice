@@ -98,7 +98,7 @@ final class PageController: UIViewController {
     // MARK: what the page gets
 
     private func script() {
-        let suite = Self.json(Suite.apps.map(\.id)), content = web.configuration.userContentController
+        let suite = Self.json(Shell.here), content = web.configuration.userContentController
         content.removeAllUserScripts()
         content.addUserScript(WKUserScript(source: "{ const SUITE = \(suite), VAULT = \(vault);\n\(Self.bridge)\n}", injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
     }
@@ -182,9 +182,11 @@ final class PageController: UIViewController {
         c.button = .borderedProminent()
         c.button.title = String(localized: "Try again")
         c.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.again() }
-        c.secondaryButton = .plain()
-        c.secondaryButton.title = String(localized: "All the apps")
-        c.secondaryButtonProperties.primaryAction = UIAction { [weak self] _ in self?.shell?.home() }
+        if Suite.alone == nil {
+            c.secondaryButton = .plain()
+            c.secondaryButton.title = String(localized: "All the apps")
+            c.secondaryButtonProperties.primaryAction = UIAction { [weak self] _ in self?.shell?.home() }
+        }
         showCover(UIContentUnavailableView(configuration: c))
     }
 

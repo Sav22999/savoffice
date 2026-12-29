@@ -154,5 +154,9 @@ enum Suite {
         "xlsx": ["savspreadsheets", "savcompresser", "savconverter"],
         "zip": ["savconverter"],
     ]
+    /// The apps that have an app of their own too.
+    static let single: Set<String> = ["savscores", "savdrive", "savreads", "savphotos", "savpodcasts", "savauthenticator"]
+    /// In one of those, its app; nil in SavOffice, which has them all.
+    static let alone = (Bundle.main.object(forInfoDictionaryKey: "SavOfficeApp") as? String).flatMap(app)
     static func app(_ id: String) -> SuiteApp? { apps.first { $0.id == id } }
 }
