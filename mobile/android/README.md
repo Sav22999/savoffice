@@ -13,7 +13,7 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
 | `generate.mjs` | Writes `<app>/`, `savoffice/` and `core/…/Suite.java` from `desktop/src/catalog.json`, the `manifest.webmanifest` and the `icons/` of each app, `versions.json` and `certificates.txt` (needs macOS: `sips`) |
 | `versions.json` | `versionCode` and `versionName` of each app: raise them here, then `node generate.mjs`. `"hold": true`: GitHub Actions leaves the app out, so nothing of it is published |
 | `releases.js` | What is new, newest first: the notes of Google Play and of the GitHub releases (the same for every app) |
-| `certificates.txt` | The signing certificates the apps trust (SHA-256): the upload key of each app, and Google's app signing key of each app once on Google Play |
+| `certificates.txt` | The signing certificates the apps trust (SHA-256): the upload key of each app, and Google's app signing key of each app once on Google Play; and those of the SavAccount app |
 | `build.sh` | Builds on this computer: debug APKs, or signed release APKs and AABs |
 | `test/smoke.mjs`, `test/hub.mjs` | The automatic tests on an emulator or a device (debug builds): the apps, and SavOffice |
 
@@ -30,6 +30,10 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
   (`content://com.saverio.<app>.savoffice`, `call()` only), which put the same cookie in their WebView when they come to
   the front; an app installed later asks the others once. Both sides check the other: a package of the suite, signed
   with a key of `certificates.txt` (or the same key as itself). Nothing is sent to anyone else.
+- **SavAccount**: when its app is installed (`com.saverio.savaccount`, signed with a key of `certificates.txt`), *Continue
+  with SavAccount* asks it (`SavAccountApp`, `startActivityForResult`), and its answer ends in the web view that asked, which
+  has the cookie of the request. Without it, or after a request left without an answer, its page opens here as before. The
+  protocol and its reasons are in the repository of SavAccount (`native/README.md`).
 - **Files**: each app is offered by Android for the files its web app opens (the `file_handlers` of its manifest, plus
   `EXTRA` in `generate.mjs`): its own `.sav…` format (by name too, since Android does not know it), and Word, Excel,
   PowerPoint, OpenDocument, PDF, CSV, iCalendar, vCard, EPUB, draw.io, OPML. "Open with" and "Share" give the file to the

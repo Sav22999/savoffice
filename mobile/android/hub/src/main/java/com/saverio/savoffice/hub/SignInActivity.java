@@ -37,6 +37,8 @@ public class SignInActivity extends SavOfficeActivity {
     @Override protected void openApp(String other, String url) { finish(); }
     @Override protected void showApps() { finish(); }
     @Override protected void leave() { finish(); }
+    /** The page was hidden on its way to SavAccount: again from the start, as when its page is cancelled (more). */
+    @Override protected void notSignedIn() { load(Suite.ORIGIN + "/" + HOST + "/?sav=cancelled"); }
 
     @Override
     protected void onCreate(Bundle state) {

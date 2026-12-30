@@ -133,7 +133,7 @@ final class PageController: UIViewController {
 
     // MARK: where a link goes
 
-    private static func onSite(_ u: URL) -> Bool { u.scheme == "https" && u.host?.lowercased() == Suite.host }
+    static func onSite(_ u: URL) -> Bool { u.scheme == "https" && u.host?.lowercased() == Suite.host }
 
     /// The app a page belongs to: anything under /<app>/.
     private static func owner(_ u: URL) -> String? {
@@ -157,10 +157,19 @@ final class PageController: UIViewController {
     /// True when the link was taken by SavOffice: another app, or a page outside.
     private func route(_ u: URL) -> Bool {
         if let other = Self.start(u), other != app.id { shell?.open(other, url: u); return true }
+        // signing in, in the SavAccount app when it is installed; from a page of SavAccount to another one there is nothing to ask
+        // (web.url may already be the address that is opening)
+        if web.backForwardList.currentItem.map({ Self.onSite($0.url) }) == true, SavAccount.shared.takes(u, from: self, app: app.id, signing: signing != nil, otherwise: { [weak self] in self?.web.load(URLRequest(url: u)) }) {
+            showCover(nil) // for who comes back without an answer
+            return true
+        }
         if Self.owner(u) != nil || Self.signIn(u) { return false }
         if ["https", "http", "mailto", "tel", "sms", "facetime", "maps"].contains(u.scheme?.lowercased() ?? "") { shell?.browse(u) }
         return true
     }
+
+    /// Cancelled in the SavAccount app: the window of the sign-in says it, as when its page is cancelled in here.
+    func notSignedIn() { if signing != nil { load(URL(string: "\(Suite.origin)/\(app.id)/?sav=cancelled")!) } }
 
     fileprivate func follow(_ u: URL) { if !route(u) { web.load(URLRequest(url: u)) } }
 

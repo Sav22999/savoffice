@@ -36,6 +36,7 @@
         <package android:name="com.saverio.savtrackers"/>
         <package android:name="com.saverio.savwhiteboard"/>
         <package android:name="com.saverio.savoffice"/>
+        <package android:name="com.saverio.savaccount"/>
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>

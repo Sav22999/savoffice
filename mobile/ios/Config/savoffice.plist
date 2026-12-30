@@ -32,6 +32,7 @@
 		<string>com.saverio.savphotos</string>
 		<string>com.saverio.savpodcasts</string>
 		<string>com.saverio.savauthenticator</string>
+		<string>com.saverio.savaccount</string>
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>

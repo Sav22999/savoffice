@@ -128,6 +128,8 @@ public final class Suite {
             "43f20d98d54eaa32a2cd466b931690753bfd673140a42673a255d19bc9d28ff1",
             "48db242a22754701511a4caa619fb4ede058c6e27883df5bc3d036b5b333c688",
             "fb8c89923960f8de5646cafbec1dea3ee0032183dd2e90a3aeccb26df2cfed99"};
+    /** The keys of the SavAccount app (as above), which is not of the suite: it only signs in (SavAccountApp). */
+    static final String[] SAVACCOUNT = {"3aa678aea5d30107592176ffdff144ad6aadd0adda21cd3688ddac1da17ee584"};
 
     public static String packageOf(String slug) { return "com.saverio." + slug; }
 

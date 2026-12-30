@@ -12,7 +12,7 @@ final class SignInController: UINavigationController {
     /// The app that lends its page and its store, with the name and the ground of SavOffice.
     private static let host = SuiteApp(id: slug, name: "SavOffice", shortEn: "", shortIt: "", color: 0x6A3FE0, background: 0xF6F4F9)
 
-    init(_ how: SignIn, shell: Shell) {
+    init(_ how: SignIn, shell: Shell, at url: URL? = nil) {
         let page = PageController(app: Self.host, shell: shell, signing: how)
         super.init(rootViewController: page)
         page.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
@@ -25,7 +25,7 @@ final class SignInController: UINavigationController {
         view.backgroundColor = UIColor(named: "HomeBackground")
         modalPresentationStyle = .formSheet
         preferredContentSize = CGSize(width: 560, height: 780)
-        page.load(URL(string: "\(Suite.origin)/\(Self.slug)/#/\(how == .new ? "signup" : "signin")")!)
+        page.load(url ?? URL(string: "\(Suite.origin)/\(Self.slug)/#/\(how == .new ? "signup" : "signin")")!)
     }
     required init?(coder: NSCoder) { fatalError() }
 

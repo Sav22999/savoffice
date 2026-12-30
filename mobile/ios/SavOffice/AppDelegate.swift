@@ -40,6 +40,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func windowScene(_ scene: UIWindowScene, performActionFor item: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) { completionHandler(shell.open(item.type)) }
 
     private func open(_ contexts: Set<UIOpenURLContext>) {
+        if let answer = SavAccount.shared.answer(contexts) { return shell.signIn(with: answer) }
         for url in contexts.map(\.url) {
             if url.isFileURL { shell.receive(url) } else if let place = Place.read(url) { shell.open(place.slug, url: place.page) } // com.saverio.savoffice://savnotes
         }
@@ -119,6 +120,13 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
 
     /// Signing in from the grid.
     private func signIn(_ how: SignIn) { top.present(SignInController(how, shell: self), animated: true) }
+
+    /// The SavAccount app answered.
+    func signIn(with answer: SavAccount.Answer) {
+        if let page = answer.page { page.load(answer.url) }
+        else if answer.signing { top.present(SignInController(.email, shell: self, at: answer.url), animated: true) }
+        else if let app = Suite.app(answer.app) { show(app, answer.url) }
+    }
 
     /// Done in the window over the grid: it goes, and the page of SavDrive that was open here, which shared its store, starts anew.
     private func signedIn() {

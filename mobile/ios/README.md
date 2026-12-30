@@ -16,6 +16,7 @@ SavOffice does not need the others, but when one of them is on the device SavOff
 | `SavOffice/Order.swift` | The order of the apps: the same of the account in the grid of the site (`suite.order` of SavSchedules) |
 | `SavOffice/Account.swift` | Who is signed in, for the grid: asked to the API of the accounts with the session of the pages; signing out of every app |
 | `SavOffice/SignIn.swift` | Signing in from the grid (SavAccount, email and password, a new account), and the window of the account |
+| `SavOffice/SavAccount.swift` | *Continue with SavAccount* through the SavAccount app, when it is installed: the request, and its answer to the page that asked |
 | `SavOffice/AppDelegate.swift` | The window, the last apps kept open (`Shell`), files and links that arrive from outside |
 | `SavOffice/Session.swift` | The data of each app and the sign-in they share, given to the widgets too |
 | `SavOffice/PageController.swift` | The page of an app: where links go, downloads, printing, windows, camera and microphone |

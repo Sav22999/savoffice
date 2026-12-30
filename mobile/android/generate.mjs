@@ -38,7 +38,11 @@ const HUB = { slug: 'savoffice', name: 'SavOffice', id: 'com.saverio.savoffice',
 const CLASS = { savnotes: 'SavNotes' };
 const classOf = (app) => CLASS[app.slug] || app.name;
 /** The signing certificates the apps trust (certificates.txt): SHA-256 in hex, without colons. */
-const TRUSTED = fs.readFileSync(path.join(HERE, 'certificates.txt'), 'utf8').split('\n').filter((l) => /^[0-9A-F:]{95}\s/.test(l)).map((l) => l.slice(0, 95).replace(/:/g, '').toLowerCase());
+const LINES = fs.readFileSync(path.join(HERE, 'certificates.txt'), 'utf8').split('\n').filter((l) => /^[0-9A-F:]{95}\s/.test(l));
+const hexOf = (l) => l.slice(0, 95).replace(/:/g, '').toLowerCase(), ofSavAccount = (l) => /^\S+\s+savaccount\b/.test(l);
+const TRUSTED = LINES.filter((l) => !ofSavAccount(l)).map(hexOf);
+/** The SavAccount app, which is not of the suite: it signs in for the apps (core: SavAccountApp), and gets no session. */
+const SAVACCOUNT = LINES.filter(ofSavAccount).map(hexOf);
 
 /** Formats an app opens (its launchQueue consumer reads them) that its web manifest does not list. */
 const EXTRA = {
@@ -623,6 +627,8 @@ public final class Suite {
 
     /** The keys of the suite (mobile/android/certificates.txt): SHA-256 of the signing certificates. */
     private static final String[] TRUSTED = {${TRUSTED.map(jstr).join(',\n            ')}};
+    /** The keys of the SavAccount app (as above), which is not of the suite: it only signs in (SavAccountApp). */
+    static final String[] SAVACCOUNT = {${SAVACCOUNT.map(jstr).join(', ')}};
 
     public static String packageOf(String slug) { return "com.saverio." + slug; }
 
@@ -700,7 +706,8 @@ write(path.join(HERE, 'core/src/main/AndroidManifest.xml'), `${xmlHead('What eve
 
     <!-- The other apps of the suite: whether they are installed, to open them and to share the sign-in with them -->
     <queries>
-${[...catalog, HUB].map((a) => `        <package android:name="com.saverio.${a.slug}"/>\n`).join('')}        <intent>
+${[...catalog, HUB].map((a) => `        <package android:name="com.saverio.${a.slug}"/>\n`).join('')}        <package android:name="com.saverio.savaccount"/>
+        <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
         </intent>

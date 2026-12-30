@@ -118,6 +118,7 @@ public class SavOfficeActivity extends Activity {
     private long lostAt;
     private SessionSync session;
     private Biometrics biometrics;
+    private SavAccountApp savAccount;
     private final List<Incoming> waitingFiles = Collections.synchronizedList(new ArrayList<>());
     /** The files just given to the page, and when: a page that starts again at once (a new version of the site, a new session,
      *  its process stopped) gets them again, or they would be lost. Used with the lock of waitingFiles. */
@@ -173,6 +174,9 @@ public class SavOfficeActivity extends Activity {
     /** What else a page gets before its own scripts, after savoffice-android.js. */
     protected String more() { return ""; }
 
+    /** Back from the SavAccount app without having signed in: the page is still as it was. */
+    protected void notSignedIn() { }
+
     /** "Back" from the first page: out of the app, which stays where it was. */
     protected void leave() { moveTaskToBack(true); }
 
@@ -193,6 +197,7 @@ public class SavOfficeActivity extends Activity {
         setContentView(root);
         setupSystemBars();
         setupWebView();
+        savAccount = new SavAccountApp(this, web, SavOfficeActivity::onSite, state);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
 
         String url = urlFrom(getIntent());
@@ -215,7 +220,7 @@ public class SavOfficeActivity extends Activity {
         }
     }
 
-    private void load(String url) {
+    protected void load(String url) {
         loaded = true;
         seen = session.cookie();
         web.loadUrl(url);
@@ -327,6 +332,7 @@ public class SavOfficeActivity extends Activity {
     private boolean route(Uri u) {
         String other = appPage(u);
         if (other != null && !other.equals(slug) && has(other)) { openApp(other, u.toString()); return true; }
+        if (savAccount.takes(u)) return true; // signing in, in the SavAccount app when it is installed
         if (underApp(u) || signIn(u)) return false; // this app, an app not installed (here, same account), signing in
         String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
         if (scheme.equals("blob") || scheme.equals("data") || scheme.equals("about") || scheme.equals("javascript")) return true;
@@ -698,6 +704,7 @@ public class SavOfficeActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (savAccount.cancelled(requestCode, resultCode, data)) notSignedIn();
         if (requestCode == REQ_CHOOSE && chooseCallback != null) {
             chooseCallback.onReceiveValue(chosen(resultCode, data));
             chooseCallback = null;
@@ -1110,6 +1117,7 @@ public class SavOfficeActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        savAccount.save(out);
         web.saveState(out);
     }
 

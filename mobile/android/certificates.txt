@@ -92,3 +92,6 @@ EF:B1:A3:E3:9B:17:E9:C0:23:9D:50:F3:37:EA:CC:5C:F1:3F:AC:EA:99:60:80:ED:2C:65:56
 43:F2:0D:98:D5:4E:AA:32:A2:CD:46:6B:93:16:90:75:3B:FD:67:31:40:A4:26:73:A2:55:D1:9B:C9:D2:8F:F1 savinvites play
 48:DB:24:2A:22:75:47:01:51:1A:4C:AA:61:9F:B4:ED:E0:58:C6:E2:78:83:DF:5B:C3:D0:36:B5:B3:33:C6:88 savtrackers play
 FB:8C:89:92:39:60:F8:DE:56:46:CA:FB:EC:1D:EA:3E:E0:03:21:83:DD:2E:90:A3:AE:CC:B2:6D:F2:CF:ED:99 savtrackers play
+# The SavAccount app (com.saverio.savaccount): the apps sign in with it when it has one of these. TO ADD when it is on Google
+# Play: a line "<SHA-256> savaccount play" (Play Console, SavAccount, App integrity, App signing).
+3A:A6:78:AE:A5:D3:01:07:59:21:76:FF:DF:F1:44:AD:6A:AD:D0:AD:DA:21:CD:36:88:DD:AC:1D:A1:7E:E5:84 savaccount upload

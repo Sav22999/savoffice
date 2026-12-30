@@ -139,7 +139,7 @@ const info = (slug) => {
     ...both(slug),
     LSApplicationCategoryType: `public.app-category.${(SINGLE[slug] || SUITE).category}`,
     CFBundleURLTypes: [{ CFBundleURLName: bundle(slug), CFBundleURLSchemes: [bundle(slug)] }], // not savoffice:, which is of SavOffice for Mac (desktop/)
-    LSApplicationQueriesSchemes: ['savoffice', ...Object.keys(SINGLE)].filter((x) => x !== slug).map(bundle),
+    LSApplicationQueriesSchemes: ['savoffice', ...Object.keys(SINGLE)].filter((x) => x !== slug).concat('savaccount').map(bundle), // savaccount: its app signs in (SavAccount.swift)
     ...((own_.length || others_.length) && {
       CFBundleDocumentTypes: [
         ...(own_.length ? [{ CFBundleTypeName: 'SavOffice', LSHandlerRank: 'Owner', LSItemContentTypes: own_.map(([e]) => id(e)) }] : []),
