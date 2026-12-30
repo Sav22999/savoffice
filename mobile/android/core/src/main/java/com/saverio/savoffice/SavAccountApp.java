@@ -82,10 +82,38 @@ final class SavAccountApp {
 
     /** True when the page of SavAccount that was about to open here is opened in its app. */
     boolean takes(Uri u) {
-        if (!"https".equals(u.getScheme()) || !HOST.equalsIgnoreCase(u.getEncodedAuthority()) || !"/authorize".equals(u.getEncodedPath())) return false;
-        String from = web.getUrl(), back = u.getQueryParameter("redirect_uri"), state = u.getQueryParameter("state");
-        if (from == null || !ours.test(Uri.parse(from)) || back == null || !ours.test(Uri.parse(back)) || state == null || state.isEmpty()) return false;
-        if (SystemClock.elapsedRealtime() < inside || !usable()) return false;
+        if (!isPage(u)) return false;
+        if ("/open-app".equals(u.getEncodedPath()) && onPage()) { // the button of its page, which carries the same request
+            Uri asked = u.buildUpon().path("/authorize").build();
+            if (!asks(asked) || !usable() || !opens(asked)) web.loadUrl(asked.toString());
+            return true;
+        }
+        String from = web.getUrl();
+        if (!"/authorize".equals(u.getEncodedPath()) || from == null || !ours.test(Uri.parse(from)) || !asks(u) || !usable()) return false;
+        if (SystemClock.elapsedRealtime() >= inside) return opens(u);
+        offer(100);
+        return false;
+    }
+
+    private static boolean isPage(Uri u) { return "https".equals(u.getScheme()) && HOST.equalsIgnoreCase(u.getEncodedAuthority()); }
+
+    private boolean onPage() { return web.getUrl() != null && isPage(Uri.parse(web.getUrl())); }
+
+    /** A request that this app can finish. */
+    private boolean asks(Uri u) {
+        String back = u.getQueryParameter("redirect_uri"), state = u.getQueryParameter("state");
+        return back != null && ours.test(Uri.parse(back)) && state != null && !state.isEmpty();
+    }
+
+    /** The page of SavAccount is about to open in here, with the app installed: once there, it shows the button that opens the app
+     *  (assets/auth.js there). */
+    private void offer(int tries) {
+        web.postDelayed(() -> web.evaluateJavascript("location.host === '" + HOST + "' && document.documentElement ? (document.documentElement.dataset.savaccountInstalled = '', 1) : 0", v -> {
+            if (!"1".equals(v) && tries > 0) offer(tries - 1);
+        }), 200);
+    }
+
+    private boolean opens(Uri u) {
         try {
             activity.startActivityForResult(new Intent(ACTION, u).setPackage(APP), REQUEST);
         } catch (ActivityNotFoundException | SecurityException e) {
@@ -120,7 +148,7 @@ final class SavAccountApp {
         }
         uncover();
         inside = SystemClock.elapsedRealtime() + 120_000; // cancelled there: who wants to go on finds the page in here
-        if (data == null || !data.getBooleanExtra("refused", false)) return true;
+        if (data == null || !data.getBooleanExtra("refused", false)) return !onPage(); // asked from the page of SavAccount: it is still there
         web.loadUrl(asked);
         return false;
     }

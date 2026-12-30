@@ -159,6 +159,11 @@ final class PageController: UIViewController {
     /// True when the link was taken by SavOffice: another app, or a page outside.
     private func route(_ u: URL) -> Bool {
         if let other = Self.start(u), other != app.id { shell?.open(other, url: u); return true }
+        if let asked = SavAccount.button(u, on: web.backForwardList.currentItem?.url) {
+            let inHere = { [weak self] in self?.stay(); _ = self?.web.load(URLRequest(url: asked)) }
+            if SavAccount.shared.takes(asked, from: self, app: app.id, signing: signing != nil, now: true, otherwise: inHere) { waitForSignIn() } else { inHere() }
+            return true
+        }
         // signing in, in the SavAccount app when it is installed; from a page of SavAccount to another one there is nothing to ask
         // (web.url may already be the address that is opening)
         if web.backForwardList.currentItem.map({ Self.onSite($0.url) }) == true, SavAccount.shared.takes(u, from: self, app: app.id, signing: signing != nil, otherwise: { [weak self] in self?.stay(); self?.web.load(URLRequest(url: u)) }) {
@@ -173,7 +178,7 @@ final class PageController: UIViewController {
     /// Cancelled in the SavAccount app: the window of the sign-in says it, as when its page is cancelled in here.
     func notSignedIn() {
         stay()
-        if signing != nil { load(URL(string: "\(Suite.origin)/\(app.id)/?sav=cancelled")!) }
+        if signing != nil, !SavAccount.isPage(web.url) { load(URL(string: "\(Suite.origin)/\(app.id)/?sav=cancelled")!) }
     }
 
     fileprivate func follow(_ u: URL) { if !route(u) { web.load(URLRequest(url: u)) } }
@@ -391,6 +396,7 @@ extension PageController: WKNavigationDelegate, WKDownloadDelegate {
         if returning { arriving() }
         // where the password is asked, when it is not SavOffice
         if signing != nil { navigationItem.title = w.url.flatMap { Self.onSite($0) ? nil : $0.host } }
+        if SavAccount.isPage(w.url), SavAccount.installed { w.evaluateJavaScript("document.documentElement.dataset.savaccountInstalled = ''; 0") }
     }
     func webView(_ w: WKWebView, didFinish navigation: WKNavigation!) { if starting { startSavAccount() } else if !returning { showCover(nil) } }
     /// The session changed in the page of `source`, which knows already. Another one in sight opens again now, the others

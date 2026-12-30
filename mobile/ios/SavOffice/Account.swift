@@ -24,7 +24,7 @@ final class Account {
 
     func pull() async {
         await Session.shared.known()
-        guard !Keep.now.token.isEmpty else { return set(.out) }
+        guard !Site.session.isEmpty else { return set(.out) }
         if case .signed = state {} else { state = .signed(kept) }
         guard let me: Me = try? await Site.ask("auth.me") else { return }
         set(me.user.map { .signed($0) } ?? .out) // a session that ended on its own is one to sign in again
@@ -47,19 +47,27 @@ final class Account {
 /// The API of the accounts of the suite (../../../savschedules/api/), asked by the app itself with the session of its pages.
 @MainActor
 enum Site {
+    /// The session of the pages, and not its copy for the widgets: that one is in the keychain, which can refuse it.
+    static var session: String {
+        #if DEBUG
+        if Keep.now.origin != nil { return Keep.now.token }
+        #endif
+        return Session.shared.token
+    }
+
     static func ask<Answer: Decodable>(_ call: String) async throws -> Answer { try await ask(call, String?.none) }
 
     static func ask<Answer: Decodable>(_ call: String, _ body: (some Encodable)?, csrf: String = "") async throws -> Answer {
         await Session.shared.known()
-        let kept = Keep.now
-        guard !kept.token.isEmpty else { throw URLError(.userAuthenticationRequired) }
+        let token = session
+        guard !token.isEmpty else { throw URLError(.userAuthenticationRequired) }
         var origin = Suite.origin
         #if DEBUG
-        origin = kept.origin ?? origin
+        origin = Keep.now.origin ?? origin
         #endif
         var r = URLRequest(url: URL(string: "\(origin)/savschedules/api/?r=\(call)")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         r.httpShouldHandleCookies = false // the session is written by hand, as in the widgets
-        r.setValue("savoffice_auth=\(kept.token)", forHTTPHeaderField: "Cookie")
+        r.setValue("savoffice_auth=\(token)", forHTTPHeaderField: "Cookie")
         if let body {
             r.httpMethod = "POST"
             r.setValue("application/json", forHTTPHeaderField: "Content-Type")

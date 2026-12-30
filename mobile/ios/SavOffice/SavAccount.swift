@@ -19,16 +19,34 @@ import UIKit
     /// The app gave no answer: until then who tries again finds the page in here, as without the app.
     private var inside = Date.distantPast
 
+    /// It is on this device: its page, when it is open in here, shows the button that opens the app (assets/auth.js there).
+    static var installed: Bool {
+        #if targetEnvironment(macCatalyst)
+        false
+        #else
+        UIApplication.shared.canOpenURL(URL(string: "\(app)://authorize")!)
+        #endif
+    }
+    static func isPage(_ u: URL?) -> Bool { u?.scheme == "https" && u?.host?.lowercased() == "www.savaccount.eu" }
+
+    /// The request behind that button ("/open-app" and the same query), or nil when `u` is something else.
+    static func button(_ u: URL, on page: URL?) -> URL? {
+        guard isPage(page), isPage(u), u.path == "/open-app", var c = URLComponents(url: u, resolvingAgainstBaseURL: true) else { return nil }
+        c.path = "/authorize"
+        return c.url
+    }
+
     /// True when the page of SavAccount was opened in its app and not in here; `otherwise` is called if in the end it could not be.
-    func takes(_ u: URL, from page: PageController, app: String, signing: Bool, otherwise: @escaping () -> Void) -> Bool {
+    /// `now`: the person asked for the app, also right after a time without an answer.
+    func takes(_ u: URL, from page: PageController, app: String, signing: Bool, now: Bool = false, otherwise: @escaping () -> Void) -> Bool {
         #if targetEnvironment(macCatalyst)
         return false
         #else
-        guard u.scheme == "https", u.host?.lowercased() == "www.savaccount.eu", u.path == "/authorize", let c = URLComponents(url: u, resolvingAgainstBaseURL: true), let query = c.percentEncodedQuery,
+        guard Self.isPage(u), u.path == "/authorize", let c = URLComponents(url: u, resolvingAgainstBaseURL: true), let query = c.percentEncodedQuery,
               let redirect = Self.value("redirect_uri", c), let back = URL(string: redirect), PageController.onSite(back), let state = Self.value("state", c), !state.isEmpty, let me = Bundle.main.bundleIdentifier,
               let ask = URL(string: "\(Self.app)://authorize?\(query)&back=\(me)"), UIApplication.shared.canOpenURL(ask) else { return false }
         if asked != nil, !old { (asked, inside) = (nil, .now + 120) }
-        if Date.now < inside { return false }
+        if Date.now < inside, !now { return false }
         asked = ["redirect": redirect, "state": state, "at": String(Date.now.timeIntervalSince1970), "app": app, "signing": signing ? "1" : "0"]
         self.page = page
         UIApplication.shared.open(ask) { [weak self] done in

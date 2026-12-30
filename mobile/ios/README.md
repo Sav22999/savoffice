@@ -29,6 +29,7 @@ SavOffice does not need the others, but when one of them is on the device SavOff
 | `Apps/<app>/`, `Config/` | The icon and texts of each app; `Info.plist` and permissions of every app and extension |
 | `../quicklook/` | The previews of the files of SavOffice in Files and in the Finder: `build.mjs` puts their page together |
 | `generate.mjs` | Writes the Xcode project, `Suite.swift`, `Config/`, `Agenda/calendar.js`, the texts of `Apps/` and the pictures from the rest of the repository; versions and the list of the single apps are at the top |
+| `tools/testflight.sh` | Archives one of the apps and uploads it for TestFlight |
 | `store/` | The texts and pictures of the App Store, in Italian and English: SavOffice at the top, the others in `store/<app>/`; `description_mac.txt` and `images/mac-*` are for the Mac, `review_notes*.txt` for App Review |
 
 After a change to the apps, their icons, the files they open or a version (the project is written by it: a change made in
