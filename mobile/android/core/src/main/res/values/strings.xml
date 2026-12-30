@@ -6,6 +6,7 @@
     <string name="savoffice_offline_title">No connection</string>
     <string name="savoffice_offline_text">%1$s needs the internet the first time; then it works offline too.</string>
     <string name="savoffice_retry">Try again</string>
+    <string name="savoffice_signing">Signing in…</string>
     <string name="savoffice_apps">SavOffice apps</string>
     <string name="savoffice_open">Open</string>
     <string name="savoffice_get">Get it on Google Play</string>

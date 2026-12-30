@@ -3,6 +3,7 @@
     <string name="savoffice_offline_title">Nessuna connessione</string>
     <string name="savoffice_offline_text">La prima volta %1$s ha bisogno di internet; poi funziona anche offline.</string>
     <string name="savoffice_retry">Riprova</string>
+    <string name="savoffice_signing">Accesso in corso…</string>
     <string name="savoffice_apps">App di SavOffice</string>
     <string name="savoffice_open">Apri</string>
     <string name="savoffice_get">Scarica da Google Play</string>

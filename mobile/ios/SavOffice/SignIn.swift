@@ -25,7 +25,7 @@ final class SignInController: UINavigationController {
         view.backgroundColor = UIColor(named: "HomeBackground")
         modalPresentationStyle = .formSheet
         preferredContentSize = CGSize(width: 560, height: 780)
-        page.load(url ?? URL(string: "\(Suite.origin)/\(Self.slug)/#/\(how == .new ? "signup" : "signin")")!)
+        if let url { page.finish(url) } else { page.load(URL(string: "\(Suite.origin)/\(Self.slug)/#/\(how == .new ? "signup" : "signin")")!) }
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -44,7 +44,7 @@ final class SignInController: UINavigationController {
         :root .authp .aw::before,:root .authp .amain:has(>.acard)::before{background-image:url(/icons/favicon.svg)!important}
         .sav-theme-light,.sav-theme-auto,:root:not(.sav-theme-dark){--sav-color-primary:#6a3fe0!important;--sav-color-on-primary:#fff!important;--sav-color-bg:#f6f4f9!important;--sav-color-surface-2:#ebe7f5!important}
         .sav-theme-dark{--sav-color-primary:#b9a2ff!important;--sav-color-on-primary:#1d1038!important;--sav-color-bg:#14161b!important}
-        @media (prefers-color-scheme:dark){.sav-theme-auto{--sav-color-primary:#b9a2ff!important;--sav-color-on-primary:#1d1038!important;--sav-color-bg:#14161b!important;--sav-color-surface-2:#292433!important}}`;
+        @media (prefers-color-scheme:dark){:root:not(.sav-theme-light){--sav-color-primary:#b9a2ff!important;--sav-color-on-primary:#1d1038!important;--sav-color-bg:#14161b!important;--sav-color-surface-2:#292433!important}}`;
       document.documentElement.append(style);
     }
     """

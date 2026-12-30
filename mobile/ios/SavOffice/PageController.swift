@@ -20,6 +20,8 @@ final class PageController: UIViewController {
     private var seen: String? // the session of the page now open
     private let signing: SignIn? // the page of the sign-in, over the first screen (SignInController)
     private var starting = false // on the way to SavAccount
+    /// From the way to the SavAccount app until the page it sends back is ready: the sign-in left behind would look as if nothing had happened.
+    private var returning = false
 
     private static let bridge: String = {
         guard let url = Bundle.main.url(forResource: "savoffice-ios", withExtension: "js"), let s = try? String(contentsOf: url, encoding: .utf8) else { fatalError("savoffice-ios.js") }
@@ -62,7 +64,7 @@ final class PageController: UIViewController {
         web.frame = view.bounds
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(web)
-        if web.isLoading || web.url == nil { showCover(Loading(app, icon: signing == nil)) }
+        if returning { waitForSignIn() } else if web.isLoading || web.url == nil { showCover(Loading(app, icon: signing == nil)) }
         // the swipe from the edge goes back in the page, and from its first screen to the grid (Shell)
         watching = web.observe(\.canGoBack, options: .initial) { w, _ in MainActor.assumeIsolated { w.allowsBackForwardNavigationGestures = w.canGoBack } }
     }
@@ -79,7 +81,7 @@ final class PageController: UIViewController {
         setNeedsStatusBarAppearanceUpdate()
     }
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { cover != nil ? .default : light.map { $0 ? .lightContent : .darkContent } ?? .default }
+    override var preferredStatusBarStyle: UIStatusBarStyle { cover != nil && !returning ? .default : light.map { $0 ? .lightContent : .darkContent } ?? .default }
 
     func load(_ url: URL) {
         lost = nil
@@ -159,8 +161,8 @@ final class PageController: UIViewController {
         if let other = Self.start(u), other != app.id { shell?.open(other, url: u); return true }
         // signing in, in the SavAccount app when it is installed; from a page of SavAccount to another one there is nothing to ask
         // (web.url may already be the address that is opening)
-        if web.backForwardList.currentItem.map({ Self.onSite($0.url) }) == true, SavAccount.shared.takes(u, from: self, app: app.id, signing: signing != nil, otherwise: { [weak self] in self?.web.load(URLRequest(url: u)) }) {
-            showCover(nil) // for who comes back without an answer
+        if web.backForwardList.currentItem.map({ Self.onSite($0.url) }) == true, SavAccount.shared.takes(u, from: self, app: app.id, signing: signing != nil, otherwise: { [weak self] in self?.stay(); self?.web.load(URLRequest(url: u)) }) {
+            waitForSignIn()
             return true
         }
         if Self.owner(u) != nil || Self.signIn(u) { return false }
@@ -169,9 +171,57 @@ final class PageController: UIViewController {
     }
 
     /// Cancelled in the SavAccount app: the window of the sign-in says it, as when its page is cancelled in here.
-    func notSignedIn() { if signing != nil { load(URL(string: "\(Suite.origin)/\(app.id)/?sav=cancelled")!) } }
+    func notSignedIn() {
+        stay()
+        if signing != nil { load(URL(string: "\(Suite.origin)/\(app.id)/?sav=cancelled")!) }
+    }
 
     fileprivate func follow(_ u: URL) { if !route(u) { web.load(URLRequest(url: u)) } }
+
+    // MARK: signing in in the SavAccount app
+
+    private func waitForSignIn() {
+        returning = true
+        guard isViewLoaded else { return } // viewDidLoad does it
+        let c = Loading(app, icon: signing == nil, text: String(localized: "Signing in…"))
+        if let light { c.overrideUserInterfaceStyle = light ? .dark : .light } // of the theme of the page
+        showCover(c)
+    }
+
+    /// Back with the answer.
+    func finish(_ u: URL) {
+        waitForSignIn()
+        load(u)
+    }
+
+    /// Back without an answer: cancelled there, or the app was only opened again. The page is still where it was.
+    func stay() {
+        guard returning else { return }
+        returning = false
+        showCover(nil)
+    }
+
+    /// The page is arriving, and asks who is signed in: the cover goes when it has everything it asked for.
+    private func arriving() {
+        let settled = """
+            (() => {
+              if (!window.signingIn) {
+                const ask = window.fetch, now = window.signingIn = { asking: 0 };
+                window.fetch = function () { now.asking++; return ask.apply(this, arguments).finally(() => now.asking--); };
+              }
+              return document.readyState === 'complete' && !window.signingIn.asking ? performance.getEntriesByType('resource').length : -1;
+            })()
+            """
+        Task {
+            var quiet = 0, seen = -1
+            for _ in 0..<100 where returning && quiet < 4 {
+                let n = (try? await web.evaluateJavaScript(settled)) as? Int ?? -1
+                (quiet, seen) = (n >= 0 && n == seen ? quiet + 1 : 0, n)
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            stay()
+        }
+    }
 
     // MARK: covers
 
@@ -194,7 +244,7 @@ final class PageController: UIViewController {
         let e = error as NSError
         // stopped by a new page, by a download or by a link opened elsewhere: nothing went wrong
         if (e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled) || (e.domain == "WebKitErrorDomain" && e.code == 102) {
-            if web.url != nil { showCover(nil) }
+            if web.url != nil, !returning { showCover(nil) }
             return
         }
         lost = e.userInfo[NSURLErrorFailingURLErrorKey] as? URL ?? web.url
@@ -210,6 +260,7 @@ final class PageController: UIViewController {
             c.secondaryButton.title = String(localized: "All the apps")
             c.secondaryButtonProperties.primaryAction = UIAction { [weak self] _ in self?.shell?.home() }
         }
+        returning = false
         showCover(UIContentUnavailableView(configuration: c))
     }
 
@@ -337,10 +388,11 @@ extension PageController: WKNavigationDelegate, WKDownloadDelegate {
 
     func webView(_ w: WKWebView, didCommit navigation: WKNavigation!) {
         if cover is UIContentUnavailableView { showCover(nil) }
+        if returning { arriving() }
         // where the password is asked, when it is not SavOffice
         if signing != nil { navigationItem.title = w.url.flatMap { Self.onSite($0) ? nil : $0.host } }
     }
-    func webView(_ w: WKWebView, didFinish navigation: WKNavigation!) { if starting { startSavAccount() } else { showCover(nil) } }
+    func webView(_ w: WKWebView, didFinish navigation: WKNavigation!) { if starting { startSavAccount() } else if !returning { showCover(nil) } }
     /// The session changed in the page of `source`, which knows already. Another one in sight opens again now, the others
     /// when they come back (viewWillAppear).
     func sessionChanged(in source: WKHTTPCookieStore?) {
@@ -444,19 +496,28 @@ private final class Popup: NSObject, WKNavigationDelegate {
 
 /// While an app opens: its icon.
 private final class Loading: UIView {
-    init(_ app: SuiteApp, icon shown: Bool) {
+    init(_ app: SuiteApp, icon shown: Bool, text: String? = nil) {
         super.init(frame: .zero)
         let icon = UIImageView(image: UIImage(named: app.id)), wheel = UIActivityIndicatorView(style: .medium)
         wheel.startAnimating()
         icon.isHidden = !shown
         let s = UIStackView(arrangedSubviews: [icon, wheel])
+        if let text {
+            let l = UILabel()
+            l.text = text
+            l.font = .preferredFont(forTextStyle: .body)
+            l.adjustsFontForContentSizeCategory = true
+            l.textColor = .secondaryLabel
+            s.addArrangedSubview(l)
+        }
         s.axis = .vertical
+        s.alignment = .center
         s.spacing = 24
         s.translatesAutoresizingMaskIntoConstraints = false
         addSubview(s)
         NSLayoutConstraint.activate([icon.widthAnchor.constraint(equalToConstant: 88), icon.heightAnchor.constraint(equalToConstant: 88), s.centerXAnchor.constraint(equalTo: centerXAnchor), s.centerYAnchor.constraint(equalTo: centerYAnchor)])
         isAccessibilityElement = true
-        accessibilityLabel = app.name
+        accessibilityLabel = text ?? app.name
     }
     required init?(coder: NSCoder) { fatalError() }
 }

@@ -169,6 +169,7 @@ function icons(src, res, bg) {
     write(path.join(dir, 'ic_launcher_foreground.png'), fs.readFileSync(f));
   }
   fs.rmSync(tmp, { recursive: true, force: true });
+  write(path.join(res, 'drawable-nodpi/savoffice_logo.png'), fs.readFileSync(path.join(src, 'icon-192.png'))); // the logo alone (SavOfficeActivity.logo)
   write(path.join(res, 'mipmap-anydpi-v26/ic_launcher.xml'), `<?xml version="1.0" encoding="utf-8"?>
 ${head('<!--').replace('\n', ' -->\n')}<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background"/>

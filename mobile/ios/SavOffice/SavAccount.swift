@@ -56,6 +56,9 @@ import UIKit
         return Answer(url: u, app: app, signing: asked["signing"] == "1", page: page)
     }
 
+    /// Opened again without an answer: the page is still where it was.
+    func unanswered() { page?.stay() }
+
     private var old: Bool { abs(Date.now.timeIntervalSince1970 - (Double(asked?["at"] ?? "") ?? 0)) > 600 }
 
     private static func value(_ name: String, _ c: URLComponents) -> String? {

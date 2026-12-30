@@ -19,6 +19,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private let shell = Shell()
+    private var answered = false
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
@@ -33,14 +34,27 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     /// What was done in the app shows in the widgets once it is left.
-    func sceneDidEnterBackground(_ scene: UIScene) { WidgetCenter.shared.reloadAllTimelines() }
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        answered = false
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Back from the SavAccount app, whose answer comes about now, if it comes.
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [self] in
+            if !answered { SavAccount.shared.unanswered() }
+        }
+    }
 
     func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) { open(contexts) }
 
     func windowScene(_ scene: UIWindowScene, performActionFor item: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) { completionHandler(shell.open(item.type)) }
 
     private func open(_ contexts: Set<UIOpenURLContext>) {
-        if let answer = SavAccount.shared.answer(contexts) { return shell.signIn(with: answer) }
+        if let answer = SavAccount.shared.answer(contexts) {
+            answered = true
+            return shell.signIn(with: answer)
+        }
         for url in contexts.map(\.url) {
             if url.isFileURL { shell.receive(url) } else if let place = Place.read(url) { shell.open(place.slug, url: place.page) } // com.saverio.savoffice://savnotes
         }
@@ -98,16 +112,17 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
     }
 
     /// The page of an app, here.
-    private func show(_ app: SuiteApp, _ url: URL?, _ file: Incoming? = nil) {
+    private func show(_ app: SuiteApp, _ url: URL?, _ file: Incoming? = nil, returning: Bool = false) {
         let slug = app.id, page: PageController
         if let i = pages.firstIndex(where: { $0.app.id == slug }) {
             page = pages.remove(at: i)
             if let file { page.receive(file) }
-            if let url { page.load(url) }
+            if let url { returning ? page.finish(url) : page.load(url) }
         } else {
             page = PageController(app: app, shell: self)
             if let file { page.receive(file) }
-            page.load(url ?? URL(string: "\(Suite.origin)/\(slug)/")!)
+            let first = url ?? URL(string: "\(Suite.origin)/\(slug)/")!
+            returning ? page.finish(first) : page.load(first)
         }
         pages.append(page)
         if pages.count > Self.kept, let i = pages.firstIndex(where: { $0 !== page && !$0.uploading }) { pages.remove(at: i) }
@@ -123,9 +138,9 @@ final class Shell: UINavigationController, UIGestureRecognizerDelegate {
 
     /// The SavAccount app answered.
     func signIn(with answer: SavAccount.Answer) {
-        if let page = answer.page { page.load(answer.url) }
+        if let page = answer.page { page.finish(answer.url) }
         else if answer.signing { top.present(SignInController(.email, shell: self, at: answer.url), animated: true) }
-        else if let app = Suite.app(answer.app) { show(app, answer.url) }
+        else if let app = Suite.app(answer.app) { show(app, answer.url, returning: true) }
     }
 
     /// Done in the window over the grid: it goes, and the page of SavDrive that was open here, which shared its store, starts anew.

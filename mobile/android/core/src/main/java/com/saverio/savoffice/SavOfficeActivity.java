@@ -13,6 +13,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Insets;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -159,6 +160,9 @@ public class SavOfficeActivity extends Activity {
 
     protected int background() { return getColor(R.color.savoffice_background); }
 
+    /** The logo of the app, without the ground it has among the icons of the phone (generate.mjs). */
+    protected Drawable logo() { return getDrawable(getResources().getIdentifier("savoffice_logo", "drawable", getPackageName())); }
+
     /** Another app of the suite can open its own pages: installed on its own, or in SavOffice. Otherwise they open here. */
     protected boolean has(String other) { return Suite.placeOf(this, other) != null; }
 
@@ -197,7 +201,7 @@ public class SavOfficeActivity extends Activity {
         setContentView(root);
         setupSystemBars();
         setupWebView();
-        savAccount = new SavAccountApp(this, web, SavOfficeActivity::onSite, state);
+        savAccount = new SavAccountApp(this, web, SavOfficeActivity::onSite, logo(), background(), state);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
 
         String url = urlFrom(getIntent());

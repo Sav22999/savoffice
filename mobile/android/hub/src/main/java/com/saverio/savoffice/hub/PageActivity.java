@@ -3,6 +3,7 @@ package com.saverio.savoffice.hub;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.drawable.Drawable;
 
 import com.saverio.savoffice.SavOfficeActivity;
 import com.saverio.savoffice.Suite;
@@ -41,6 +42,8 @@ public abstract class PageActivity extends SavOfficeActivity {
         boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         return night ? super.background() : Suite.BACKGROUND[index];
     }
+
+    @Override protected Drawable logo() { return getDrawable(getResources().getIdentifier("grid_" + slug(), "drawable", getPackageName())); }
 
     @Override protected boolean has(String other) { return Suite.isSlug(other); }
 
