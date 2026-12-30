@@ -16,7 +16,8 @@ import java.util.List;
  *
  * Each app keeps the last state it knows (the token, or "" when signed out) with the time it changed. Whoever sees its
  * cookie change (a sign-in or a sign-out in its pages) tells the other installed apps (SessionProvider "set"); they put
- * the same cookie in their WebView when they come to the front. An app installed later asks the others once ("get").
+ * the same cookie in their WebView when they come to the front, or at once when they are there already. An app installed
+ * later asks the others once ("get"). The newest state wins: a sign-in made here after another app told its sign-out stays.
  * Only apps of the suite signed with one of its keys may ask or tell, both ways (Suite.trusted: the one asking is
  * checked by SessionProvider, the one answering or told is checked here).
  */
@@ -24,6 +25,9 @@ public final class SessionSync {
     static final String COOKIE = "savoffice_auth";
     private static final String PREFS = "savoffice_session";
     private static final long MAX_AGE = 90L * 86400; // the server decides how long the session lasts; this only keeps it
+
+    /** Called when another app tells a newer state and this one is on the screen (any thread). */
+    public static volatile Runnable told;
 
     private final Context ctx;
     private final String slug, own;
@@ -41,11 +45,23 @@ public final class SessionSync {
     synchronized String token() { return prefs.getString("token", ""); }
     synchronized long at() { return prefs.getLong("at", 0); }
 
-    /** Another app tells a newer state: kept, put in the WebView at the next apply(). */
-    synchronized boolean offer(String token, long at) {
-        if (at <= at()) return false;
-        prefs.edit().putString("token", token == null ? "" : token).putLong("at", at).putBoolean("pending", true).apply();
+    /** Another app tells a newer state: kept, put in the WebView at the next apply(). "had" is what the pages here had until then. */
+    boolean offer(String token, long at) {
+        synchronized (this) {
+            if (at <= at()) return false;
+            SharedPreferences.Editor e = prefs.edit();
+            if (!prefs.getBoolean("pending", false)) { if (at() > 0) e.putString("had", token()); else e.remove("had"); }
+            e.putString("token", token == null ? "" : token).putLong("at", at).putBoolean("pending", true).apply();
+        }
+        Runnable r = told;
+        if (r != null) r.run();
         return true;
+    }
+
+    /** The pages here got a session of their own after a state told by another app that is still waiting: that one is older. */
+    private boolean newer(String now) {
+        String had = prefs.getString("had", null);
+        return had != null && !now.isEmpty() && !now.equals(had) && !now.equals(token());
     }
 
     /** The cookie of the session in this app's WebView ("" when there is none). */
@@ -60,12 +76,27 @@ public final class SessionSync {
     }
 
     /** A state told by another app, not yet in the WebView: written there now. True when the cookie changed. */
-    synchronized boolean apply() {
+    boolean apply() {
+        return prefs.getBoolean("pending", false) && !observe() && put();
+    }
+
+    /** At the start of the app: a session this app knows and its WebView lost (closed before it wrote its cookies) goes back
+     *  there, or the other apps would be told of a sign-out nobody asked for. */
+    synchronized void restore() {
+        if (!prefs.getBoolean("pending", false) && !token().isEmpty() && cookie().isEmpty()) write(token());
+    }
+
+    private synchronized boolean put() {
         if (!prefs.getBoolean("pending", false)) return false;
         prefs.edit().putBoolean("pending", false).apply();
         String want = token();
         if (want.isEmpty()) Biometrics.forget(ctx); // signed out: the fingerprint opens the Vault no more (Biometrics)
         if (want.equals(cookie())) return false;
+        write(want);
+        return true;
+    }
+
+    private static void write(String want) {
         CookieManager cm = CookieManager.getInstance();
         for (String path : Suite.cookiePaths()) {
             String v = want.isEmpty()
@@ -74,15 +105,14 @@ public final class SessionSync {
             cm.setCookie(Suite.ORIGIN + path, v);
         }
         cm.flush();
-        return true;
     }
 
     /** The cookie changed in this app (signed in or out in its pages): kept, and the other apps are told. True when it changed. */
     boolean observe() {
         String now = cookie();
         synchronized (this) {
-            if (prefs.getBoolean("pending", false) || now.equals(token())) return false;
-            prefs.edit().putString("token", now).putLong("at", System.currentTimeMillis()).apply();
+            if (prefs.getBoolean("pending", false) ? !newer(now) : now.equals(token())) return false;
+            prefs.edit().putString("token", now).putLong("at", System.currentTimeMillis()).putBoolean("pending", false).apply();
         }
         if (now.isEmpty()) Biometrics.forget(ctx);
         new Thread(() -> tellAll(null), "savoffice-session").start();
@@ -92,7 +122,7 @@ public final class SessionSync {
     /** Signed out from the first screen of SavOffice: the cookie goes from the pages, and the other apps are told. */
     public static void signOut(Context ctx) {
         SessionSync s = new SessionSync(ctx, Suite.SLUGS[0]);
-        if (s.offer("", System.currentTimeMillis())) s.apply();
+        if (s.offer("", System.currentTimeMillis())) s.put();
         new Thread(() -> s.tellAll(null), "savoffice-session").start();
     }
 
@@ -153,6 +183,9 @@ public final class SessionSync {
         }
         return offer(found, foundAt);
     }
+
+    /** The first start of SavOffice, whose first screen is not a page: another app may be signed in already ("told" says it). Not on the UI thread. */
+    public static void ask(Context ctx) { new SessionSync(ctx, Suite.SLUGS[0]).askOthers(8000); }
 
     private static void waitFor(List<Thread> threads, long ms) {
         long end = System.currentTimeMillis() + ms;

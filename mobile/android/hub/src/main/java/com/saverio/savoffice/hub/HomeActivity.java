@@ -43,6 +43,7 @@ import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+import com.saverio.savoffice.SessionSync;
 import com.saverio.savoffice.Suite;
 
 import java.util.Arrays;
@@ -108,6 +109,7 @@ public class HomeActivity extends Activity {
     }
 
     private void draw() {
+        drawn = state(); // before: who signs in or out meanwhile is seen as a change
         Configuration c = getResources().getConfiguration();
         apps = order.apps();
         tiles.clear();
@@ -149,7 +151,6 @@ public class HomeActivity extends Activity {
         scroll.addView(page, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         scroll.post(() -> scroll.scrollTo(0, at));
         done.setVisibility(ordering ? View.VISIBLE : View.GONE);
-        drawn = state();
     }
 
     /** What the grid shows: when it is not the same any more, it is drawn again. */
@@ -564,14 +565,29 @@ public class HomeActivity extends Activity {
         m.show();
     }
 
+    /** Another app signs in or out while the grid is on the screen. */
+    private final Runnable told = () -> runOnUiThread(() -> {
+        if (isDestroyed()) return;
+        if (held == null && !drawn.equals(state())) draw();
+        account.pull();
+    });
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (SessionSync.told == told) SessionSync.told = null;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        SessionSync.told = told; // before looking, or what is told in between is lost
         if (held == null && !drawn.equals(state())) draw(); // an app installed or removed meanwhile
         account.pull();
         order.pull();
         Context app = getApplicationContext();
         new Thread(() -> Doors.refresh(app), "savoffice-doors").start();
+        new Thread(() -> SessionSync.ask(app), "savoffice-session").start();
     }
 
     // ------------------------------------------------------------------ pieces

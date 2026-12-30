@@ -21,8 +21,8 @@ android {
         applicationId = "com.saverio.savdrive"
         minSdk = 24
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.2.5"
+        versionCode = 10
+        versionName = "1.2.6"
     }
 
     signingConfigs {

@@ -21,8 +21,8 @@ android {
         applicationId = "com.saverio.savcompresser"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.2.5"
+        versionCode = 7
+        versionName = "1.2.6"
     }
 
     signingConfigs {

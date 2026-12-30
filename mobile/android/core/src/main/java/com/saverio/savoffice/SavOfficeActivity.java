@@ -205,6 +205,7 @@ public class SavOfficeActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
 
         String url = urlFrom(getIntent());
+        session.restore();
         if (state != null && web.restoreState(state) != null) { loaded = true; seen = session.cookie(); return; }
         // the first start: the other apps may already be signed in. Asked away from the screen; the page waits a moment
         // for the answer, then opens anyway (and opens again signed in if the answer comes later)
@@ -1125,9 +1126,36 @@ public class SavOfficeActivity extends Activity {
         web.saveState(out);
     }
 
+    // A sign-in is kept, and told to the other apps, as soon as it is made (often without another page): a web view writes its
+    // cookies half a minute later, and an app closed from the recent ones, or stopped by the system, may not be paused before.
+    private final Runnable watch = this::watch;
+
+    private void watch() {
+        if (!inFront) return;
+        root.removeCallbacks(watch);
+        if (loaded && !session.cookie().equals(seen)) {
+            session.observe();
+            seen = session.cookie();
+            new Thread(() -> CookieManager.getInstance().flush(), "savoffice-keep").start();
+        }
+        root.postDelayed(watch, 1000);
+    }
+
+    /** Another app signed in or out while this one is on the screen (SessionSync): the same here, now. */
+    private final Runnable told = () -> runOnUiThread(() -> {
+        if (inFront && loaded && lostPage == null && session.apply()) web.reload();
+    });
+
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        watch();
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
+        if (SessionSync.told == told) SessionSync.told = null;
         CookieManager.getInstance().flush();
         session.observe();
         seen = session.cookie();
@@ -1140,6 +1168,8 @@ public class SavOfficeActivity extends Activity {
         super.onResume();
         web.onResume();
         inFront = true;
+        SessionSync.told = told;
+        root.post(watch);
         if (lostPage != null) { session.apply(); openLostPage(); return; }
         // signed in or out in another app meanwhile: the same here
         if (loaded && (session.apply() || (sharesCookies() && !session.cookie().equals(seen)))) web.reload();

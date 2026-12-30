@@ -4,6 +4,20 @@
  */
 const RELEASES = [
   {
+    version: '1.2.6',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'You stay signed in also when you close the app straight after signing in',
+        'Signing in after signing out in another app of SavOffice is no longer undone: what you did last counts, in every app',
+      ],
+      it: [
+        'Resti connesso anche se chiudi l’app subito dopo l’accesso',
+        'Se esci in un’app di SavOffice e poi accedi in un’altra, l’accesso non viene più annullato: vale l’ultima cosa che hai fatto, in tutte le app',
+      ],
+    },
+  },
+  {
     version: '1.2.5',
     date: '2026-12-30',
     notes: {

@@ -28,7 +28,9 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
 - **One sign-in**: each app has its own WebView, so its own cookies. The session of the suite is the cookie
   `savoffice_auth` (`identity/suite.php`); the app that sees it change (signed in, or out) tells the other installed apps
   (`content://com.saverio.<app>.savoffice`, `call()` only), which put the same cookie in their WebView when they come to
-  the front; an app installed later asks the others once. Both sides check the other: a package of the suite, signed
+  the front, or at once when they are there already; an app installed later asks the others once. The newest state wins: a
+  sign-in made after the sign-out of another app stays. The cookie is written on the device as soon as it changes, not only
+  when the app is left: one closed from the recent apps may not be paused before. Both sides check the other: a package of the suite, signed
   with a key of `certificates.txt` (or the same key as itself). Nothing is sent to anyone else.
 - **SavAccount**: when its app is installed (`com.saverio.savaccount`, signed with a key of `certificates.txt`), *Continue
   with SavAccount* asks it (`SavAccountApp`, `startActivityForResult`), and its answer ends in the web view that asked, which
