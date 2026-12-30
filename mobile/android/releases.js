@@ -4,6 +4,22 @@
  */
 const RELEASES = [
   {
+    version: '1.2.5',
+    date: '2026-12-30',
+    notes: {
+      en: [
+        'On phones and tablets the app has a new look: signing in fits on one screen and windows open from below',
+        'The back gesture closes what is open, one step at a time',
+        'After the first time the app opens also without a connection',
+      ],
+      it: [
+        'Su telefoni e tablet l’app ha un aspetto nuovo: l’accesso sta in una schermata e le finestre si aprono dal basso',
+        'Il gesto indietro chiude ciò che è aperto, un passo alla volta',
+        'Dopo la prima volta l’app si apre anche senza connessione',
+      ],
+    },
+  },
+  {
     version: '1.2.4',
     date: '2026-12-28',
     notes: {
