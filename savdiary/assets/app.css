@@ -381,7 +381,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; }
   :root[data-installed] .ebar { top: 0; min-height: 3.4rem; margin-inline: calc(-1 * clamp(.8rem, 2vw, 1.6rem)); padding: max(.35rem, env(safe-area-inset-top)) clamp(.8rem, 2vw, 1.6rem) .35rem; border-bottom: 1px solid var(--sav-color-border); }
   :root[data-installed] .editp { margin-inline: auto; }
 }
-@media (max-width: 640px) { :root[data-installed] .dhead > .segm { order: 2; flex: 1 0 100%; } :root[data-installed] .dhead > .segm::part(base) { display: flex; } :root[data-installed] .dhead > .segm > sav-radio { flex: 1; } }
+@media (max-width: 640px) { :root[data-installed] .dhead:has(> .segm) { flex-wrap: wrap; } :root[data-installed] .dhead > .segm { order: 2; flex: 1 0 100%; } :root[data-installed] .dhead > .segm::part(base) { display: flex; } :root[data-installed] .dhead > .segm > sav-radio { flex: 1; } }
 /* the Vault is made on one screen of a phone, without scrolling */
 @media (max-width: 640px) {
   :root[data-installed] body:has(.hmain .vbox) { padding-bottom: 0; } :root[data-installed] .home:has(.hmain .vbox) .credit { display: none; }

@@ -3748,7 +3748,7 @@ body:has(sav-bottom-nav) :is(.so-fab,.so-fabm,.hside .newbtn,.hside .newb){botto
     // the strip of the clock takes the colour of <body> (page.js of the iOS app): over an editor, which covers the page, the one of its bar
     let top = '';
     const strip = () => {
-      const bar = document.querySelector('.writer>.etop,.sheetapp>.etop,.editor>.etop,.sc>.stop,.viewer .vbar,body>.nb,body>*>.nb,.wb');
+      const bar = document.querySelector('.writer>.etop,.sheetapp>.etop,.editor>.etop,.sc>.stop,.viewer .vbar,body>.nb,body>*>.nb,div.wb');
       const c = bar ? getComputedStyle(bar).backgroundColor.replace(/^rgba\((.+), [\d.]+\)$/, 'rgb($1)').replace(/ \/ [\d.]+\)$/, ')') : '';
       if (c !== top) document.body.style.backgroundColor = top = c;
     };

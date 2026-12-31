@@ -1,7 +1,13 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.18';
+export const VERSION = '1.2.19';
 
 export const CHANGES = [
+  {
+    v: '1.2.19', date: '2026-12-31', items: [
+      ['In the installed app, on a phone, the period of the statistics is on a line of its own: the page no longer moves sideways and the bar at the bottom is always there', 'Nell’app installata, sul telefono, il periodo delle statistiche è su una riga sua: la pagina non si sposta più di lato e la barra in basso c’è sempre'],
+      ['In the installed app a page with its weather chosen keeps the colour of the others behind it', 'Nell’app installata una pagina con il meteo scelto mantiene lo stesso sfondo delle altre'],
+    ],
+  },
   {
     v: '1.2.18', date: '2026-12-29', items: [
       ['In the installed app a page of the diary has a bar with a back arrow, and the day and the time are in the page', 'Nell’app installata una pagina del diario ha una barra con la freccia per tornare indietro, e giorno e ora sono nella pagina'],
