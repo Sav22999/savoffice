@@ -12,5 +12,5 @@ return [
     'savoffice_desktop' => 'https://github.com/Sav22999/savoffice/releases/latest/download/',
     // SavOffice for Android, the app with all the others in it: its id on Google Play (com.saverio.savoffice), '' until
     // Google has approved it. The apps on their own have theirs in data/projects.php ('play')
-    'savoffice_play' => '',
+    'savoffice_play' => 'com.saverio.savoffice',
 ];
