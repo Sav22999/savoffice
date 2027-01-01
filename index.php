@@ -622,7 +622,7 @@ $graph = $legal !== ''
         @media (prefers-reduced-motion: reduce) { .pulse::after { animation: none !important; display: none; } }
         .sth { font-size: clamp(1.3rem, 2.4vw, 1.7rem) !important; letter-spacing: -.03em; margin: 0 0 .2rem !important; }
         .sts { color: var(--muted); margin: 0 0 1rem; } .sts.small { font-size: .88rem; margin-top: 1rem; }
-        .dot { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--st); box-shadow: 0 0 0 3px color-mix(in oklab, var(--st) 20%, transparent); }
+        .stpage .dot { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--st); box-shadow: 0 0 0 3px color-mix(in oklab, var(--st) 20%, transparent); }
         .stl { flex: none; font-size: .78rem; font-weight: 700; padding: .2rem .6rem; border-radius: 99px; color: color-mix(in oklab, var(--st) 62%, var(--text)); background: color-mix(in oklab, var(--st) 13%, transparent); white-space: nowrap; }
         .stchk { display: flex; align-items: center; gap: .75rem; min-width: 0; }
         .stchk .stn { flex: 1; min-width: 0; font-size: .93rem; }
@@ -781,7 +781,8 @@ $graph = $legal !== ''
         // SavOffice for Android: only what can already be downloaded from Google Play (data/projects.php and data/site.php)
         $onPlay = array_values(array_filter(array_keys($apps), fn($s) => $projects[$s]['play'] !== ''));
         usort($onPlay, fn($a, $b) => strcmp($projects[$a]['name'], $projects[$b]['name']));
-        $soon = count($apps) - count($onPlay);
+        $soon = array_values(array_diff(array_keys($apps), $onPlay));
+        $last = count($soon) === 1 ? $projects[$soon[0]]['name'] : ''; // only one left: the note says its name
         if ($hub !== '' || $onPlay): ?>
         <section class="droid getapp" id="android" aria-labelledby="droid-h">
             <p class="eyebrow"><?= $L('Nuovo · per Android', 'New · for Android') ?></p>
@@ -793,7 +794,7 @@ $graph = $legal !== ''
             <?php if ($onPlay): ?>
             <ul><?php foreach ($onPlay as $s): ?><li><a href="<?= $h($play($projects[$s]['play'])) ?>"><?= $ico($s, 30) ?><span><?= $name($s) ?></span></a></li><?php endforeach; ?></ul>
             <?php endif; ?>
-            <?php if ($soon > 0): ?><p class="droid-note"><?= $L('Le altre app arrivano su Google Play dopo la revisione di Google; intanto si usano dal browser.', 'The other apps come to Google Play after Google’s review; meanwhile they work in the browser.') ?></p><?php endif; ?>
+            <?php if ($last !== ''): ?><p class="droid-note"><?= $L("$last arriva su Google Play dopo la revisione di Google; intanto si usa dal browser.", "$last comes to Google Play after Google’s review; meanwhile it works in the browser.") ?></p><?php elseif ($soon): ?><p class="droid-note"><?= $L('Le altre app arrivano su Google Play dopo la revisione di Google; intanto si usano dal browser.', 'The other apps come to Google Play after Google’s review; meanwhile they work in the browser.') ?></p><?php endif; ?>
         </section>
         <?php endif; ?>
 
