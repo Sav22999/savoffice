@@ -7,8 +7,8 @@
 #   - <slug>.txt  "password key / key-alias / password key-alias", the password made at random here, never shown
 #   - upload_certificate.pem, for Play Console
 # An app that already has a key is left alone. Then, with --secrets, the four secrets of each app go to the repository
-# (secrets-from-folder.sh: <SLUG>_KEYSTORE_BASE64, _KEYSTORE_PASSWORD, _KEY_ALIAS, _KEY_PASSWORD), in the environment
-# savoffice-android of the repository (readable only by jobs on main; .github/workflows/savoffice-android.yml).
+# (secrets-from-folder.sh: <SLUG>_KEYSTORE_BASE64, _KEYSTORE_PASSWORD, _KEY_ALIAS, _KEY_PASSWORD), in the environments
+# savoffice-android and savoffice-android-2 of the repository (readable only by jobs on main; .github/workflows/savoffice-android.yml).
 # Last, it prints the SHA-256 of every certificate: mobile/android/certificates.txt keeps them, so that the
 # apps trust each other (they share the sign-in only with apps signed by these keys: core/SessionProvider).
 set -euo pipefail
@@ -46,7 +46,7 @@ for app in "${apps[@]}"; do
   echo "✓ $name: $app.jks, $app.txt, upload_certificate.pem"
 done
 
-if [ $secrets = 1 ]; then SECRETS_ENV=savoffice-android tools/android/secrets-from-folder.sh "$KEYS" "${apps[@]}"; fi
+if [ $secrets = 1 ]; then tools/android/secrets-from-folder.sh "$KEYS" "${apps[@]}"; fi
 
 echo
 echo "SHA-256 of the certificates (mobile/android/certificates.txt):"

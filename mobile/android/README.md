@@ -102,8 +102,9 @@ Needs the Android SDK (`ANDROID_HOME`), a JDK 17+ and Gradle 8.13.
 
 One upload key per app, kept with the keys of the other apps (`<keys folder>/<Name>/<app>.jks`, `<app>.txt`,
 `upload_certificate.pem`), made by `tools/android/savoffice-keys.sh "<keys folder>"`. With `--secrets` it stores them in
-the environment **savoffice-android** of the repository (the repository holds at most 100 secrets; the secrets of an
-environment are read only by the jobs it allows: main). It prints the certificates for `certificates.txt`.
+the environments **savoffice-android** and **savoffice-android-2** of the repository (each holds at most 100 secrets, read
+only by the jobs it allows: main). The apps of the second one are listed in the workflow and in
+`tools/android/secrets-from-folder.sh`: keep the two lists the same. It prints the certificates for `certificates.txt`.
 
 On Google Play, Google signs each app with its own app signing key: add its SHA-256 (Play Console › Test and release ›
 App integrity › App signing) to `certificates.txt` as `<sha> <app> play`, then `node generate.mjs` and a new version, so

@@ -14,9 +14,9 @@ cd "$(dirname "$0")/../.."
 command -v gh > /dev/null || { echo "gh is missing (brew install gh, then gh auth login)"; exit 1; }
 command -v keytool > /dev/null || { echo "keytool is missing (install a JDK)"; exit 1; }
 REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner)
-# The secrets go to the environment savoffice-android of the repository, which only the jobs of main can read (and the
-# repository itself holds at most 100 secrets)
-WHERE=(--repo "$REPO" --env "${SECRETS_ENV:-savoffice-android}")
+# The secrets go to two environments of the repository, which only the jobs of main can read: each of them, and the
+# repository itself, holds at most 100 secrets. The apps of the second one: the same list as in the workflow
+env_of() { case "$1" in savoffice|savscores|savtrackers|savinvites|savclasses|savchats) echo savoffice-android-2 ;; *) echo savoffice-android ;; esac; }
 
 # the name an app had before a rename, whose folder of keys may still be called so (SavNotebooks was SavNotes)
 former() { case "$1" in savnotes) echo SavNotes ;; esac; }
@@ -53,6 +53,7 @@ for app in "$@"; do
     echo "✗ $app: keytool refuses the password or the alias of $(basename "$jks")"; continue
   fi
   P=$(echo "$app" | tr 'a-z-' 'A-Z_')
+  WHERE=(--repo "$REPO" --env "$(env_of "$app")")
   base64 -i "$jks" | gh secret set "${P}_KEYSTORE_BASE64" "${WHERE[@]}"
   printf %s "$store" | gh secret set "${P}_KEYSTORE_PASSWORD" "${WHERE[@]}"
   printf %s "$alias" | gh secret set "${P}_KEY_ALIAS" "${WHERE[@]}"

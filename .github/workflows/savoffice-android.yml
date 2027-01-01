@@ -8,8 +8,9 @@
 #     Console as DRAFT releases (nothing is sent for review: "Send for review" stays a click in Play Console)
 #
 # Security:
-#   - the keys are secrets of the environment "savoffice-android", which only jobs running on main can read (pull
-#     requests and other branches never see them); four per app, as tools/android/savoffice-keys.sh --secrets stores them:
+#   - the keys are secrets of the environments "savoffice-android" and "savoffice-android-2" (one holds at most 100), which
+#     only jobs running on main can read (pull requests and other branches never see them); four per app, as
+#     tools/android/savoffice-keys.sh --secrets stores them:
 #     <APP>_KEYSTORE_BASE64, <APP>_KEYSTORE_PASSWORD, <APP>_KEY_ALIAS, <APP>_KEY_PASSWORD (APP = the folder in capitals)
 #   - the key is written only in the runner's temporary folder (umask 077), handed to Gradle with -Pkeystore and deleted
 #     at the end of the job, whatever happens; nothing of it is printed; Gradle builds outside the checkout
@@ -72,7 +73,8 @@ jobs:
   build:
     needs: plan
     runs-on: ubuntu-latest
-    environment: savoffice-android
+    # the apps whose keys are in the second environment: the same list as in tools/android/secrets-from-folder.sh
+    environment: ${{ contains(fromJSON('["savoffice", "savscores", "savtrackers", "savinvites", "savclasses", "savchats"]'), matrix.app) && 'savoffice-android-2' || 'savoffice-android' }}
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -110,7 +112,7 @@ jobs:
           PREFIX: ${{ steps.gradle.outputs.secret }}
         run: |
           for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            [ -n "${!v}" ] || { echo "::error::Missing secret ${PREFIX}_$v in the environment savoffice-android"; exit 1; }
+            [ -n "${!v}" ] || { echo "::error::Missing secret ${PREFIX}_$v in the environment of this app (savoffice-android or savoffice-android-2)"; exit 1; }
           done
           umask 077
           mkdir -p "$RUNNER_TEMP/key"
