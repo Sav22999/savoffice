@@ -21,12 +21,12 @@ const CAMERA = ['savauthenticator', 'savchats'], MIC = ['savchats'];
 /** SavOffice, and the apps with one of their own: the version, the category, what else of the device they use. */
 const SUITE = { version: '1.1', build: 1, category: 'productivity' };
 const SINGLE = {
-  savscores: { version: '1.0', build: 1, category: 'music' },
-  savdrive: { version: '1.0', build: 1, category: 'productivity', vault: true, video: true },
-  savreads: { version: '1.0', build: 1, category: 'news' },
-  savphotos: { version: '1.0', build: 1, category: 'photography', vault: true, video: true },
-  savpodcasts: { version: '1.0', build: 1, category: 'entertainment', audio: true },
-  savauthenticator: { version: '1.0', build: 1, category: 'utilities', vault: true, camera: ['The camera reads the QR codes of the services you add.', 'La fotocamera legge i codici QR dei servizi che aggiungi.'] },
+  savscores: { version: '1.0.1', build: 1, category: 'music' },
+  savdrive: { version: '1.0.1', build: 1, category: 'productivity', vault: true, video: true },
+  savreads: { version: '1.0.1', build: 1, category: 'news' },
+  savphotos: { version: '1.0.1', build: 1, category: 'photography', vault: true, video: true },
+  savpodcasts: { version: '1.0.1', build: 1, category: 'entertainment', audio: true },
+  savauthenticator: { version: '1.0.1', build: 1, category: 'utilities', vault: true, camera: ['The camera reads the QR codes of the services you add.', 'La fotocamera legge i codici QR dei servizi che aggiungi.'] },
 };
 
 /** The types iOS knows, by extension. */
