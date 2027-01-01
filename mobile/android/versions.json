@@ -1,12 +1,12 @@
 {
- "savauthenticator": { "code": 7, "name": "1.2.6", "hold": true },
+ "savauthenticator": { "code": 7, "name": "1.2.6" },
  "savbooks": { "code": 9, "name": "1.2.6" },
  "savcalendar": { "code": 11, "name": "1.2.6" },
  "savchats": { "code": 2, "name": "1.2.6" },
  "savclasses": { "code": 2, "name": "1.2.6" },
- "savcompresser": { "code": 7, "name": "1.2.6", "hold": true },
+ "savcompresser": { "code": 7, "name": "1.2.6" },
  "savcontacts": { "code": 9, "name": "1.2.6" },
- "savconverter": { "code": 8, "name": "1.2.6", "hold": true },
+ "savconverter": { "code": 8, "name": "1.2.6" },
  "savdiagrams": { "code": 9, "name": "1.2.6" },
  "savdiary": { "code": 4, "name": "1.2.6", "hold": true },
  "savdocuments": { "code": 11, "name": "1.2.6" },
@@ -22,11 +22,11 @@
  "savpodcasts": { "code": 9, "name": "1.2.6" },
  "savpresentations": { "code": 11, "name": "1.2.6" },
  "savreads": { "code": 9, "name": "1.2.6" },
- "savschedules": { "code": 11, "name": "1.2.6", "hold": true },
+ "savschedules": { "code": 11, "name": "1.2.6" },
  "savscores": { "code": 2, "name": "1.2.6" },
- "savsplits": { "code": 9, "name": "1.2.6", "hold": true },
- "savspreadsheets": { "code": 11, "name": "1.2.6", "hold": true },
- "savtasks": { "code": 11, "name": "1.2.6", "hold": true },
+ "savsplits": { "code": 9, "name": "1.2.6" },
+ "savspreadsheets": { "code": 11, "name": "1.2.6" },
+ "savtasks": { "code": 11, "name": "1.2.6" },
  "savtrackers": { "code": 2, "name": "1.2.6" },
- "savwhiteboard": { "code": 11, "name": "1.2.6", "hold": true }
+ "savwhiteboard": { "code": 11, "name": "1.2.6" }
 }
