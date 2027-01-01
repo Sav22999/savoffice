@@ -21,8 +21,8 @@ android {
         applicationId = "com.saverio.savchats"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.2.3"
+        versionCode = 2
+        versionName = "1.2.6"
     }
 
     signingConfigs {

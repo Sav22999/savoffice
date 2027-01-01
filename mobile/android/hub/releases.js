@@ -4,6 +4,24 @@
  */
 const RELEASES = [
   {
+    version: '1.1.0',
+    date: '2027-01-01',
+    notes: {
+      en: [
+        'Sign in from the first screen, with SavAccount or with your email: one sign-in for all the apps',
+        'The pencil changes the order of the apps, the same on all your devices',
+        'An app you installed on its own opens on its own, and has a mark in the grid',
+        'On phones and tablets the apps have a new look, and after the first time they open also without a connection',
+      ],
+      it: [
+        'Accedi dalla prima schermata, con SavAccount o con la tua email: un solo accesso per tutte le app',
+        'La matita cambia l’ordine delle app, lo stesso su tutti i tuoi dispositivi',
+        'Un’app installata a parte si apre per conto suo, e nella griglia ha un segno',
+        'Su telefoni e tablet le app hanno un aspetto nuovo, e dopo la prima volta si aprono anche senza connessione',
+      ],
+    },
+  },
+  {
     version: '1.0.0',
     date: '2026-12-16',
     notes: {
